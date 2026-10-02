@@ -1,0 +1,42 @@
+# CODEOWNERS - one writer per folder, review routing by path.
+#
+# Membership: the eight members of the merged team (formerly proposal groups 4
+# and 5). All eight handles were verified as existing GitHub users on
+# 2026-10-02 (one-runbook probe); no unverified handles are listed below.
+#
+# Path owners for the docs layers and application modules beyond the catch-all
+# are assigned when the Phase 1 RACI lands. Until then the catch-all routes
+# them to the repo admin, and the QA layer keeps its named owner.
+#
+# Format: /path/ @handle
+
+# --- Governance -------------------------------------------------------------
+/.github/           @cikeyz
+/README.md          @cikeyz
+/LICENSE.md         @cikeyz
+/CONTRIBUTING.md    @cikeyz
+/AGENTS.md          @cikeyz
+/.gitignore         @cikeyz
+/.gitattributes     @cikeyz
+/.env.example       @cikeyz
+
+# --- Contract (single owner: one writer, no drift) --------------------------
+/contracts/         @cikeyz
+
+# --- Data layer -------------------------------------------------------------
+/db/                @cikeyz
+
+# --- Documentation layers (owners beyond these pending the Phase 1 RACI) ----
+/docs/              @cikeyz
+/docs/07-testing/   @AlfonsoPaulo    # QA lead (team precedent)
+/docs/decisions/    @cikeyz
+/docs/06-brand/     @cikeyz
+
+# --- Application modules (scaffolded in Phase 1) ----------------------------
+# Fill in the module paths with their owners when the module map lands:
+# /api/    @handle
+# /web/    @handle
+# /seeds/  @handle
+
+# Everything else.
+*                   @cikeyz

@@ -1,0 +1,67 @@
+# Operating system files
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+*.lnk
+.DS_Store
+
+# Office lock files (OneDrive/Windows sync noise)
+~$*
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node and Bun
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.cache/
+.bun/
+*.local
+
+# Python (reference tooling only)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dumps and database artifacts (never commit)
+backups/
+*.dump
+*.pgdump
+*.sql.gz
+*.db
+*.db-wal
+*.db-shm
+pgdata/
+
+# Local logs and temporary caches
+*.log
+.temp/
+.tmp/
+
+# Agent and memory files: memory never commits; the constitution does.
+# The negation keeps the repo-root AGENTS.md tracked while every other
+# AGENTS.md, MEMORY.md, and JOURNAL.md stays out.
+AGENTS.md
+!/AGENTS.md
+MEMORY.md
+JOURNAL.md
+.agents/
+**/.agents/
+
+# Obsidian workspace config
+.obsidian/

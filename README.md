@@ -1,0 +1,155 @@
+<h1 align="center">[BRAND-NAME]</h1>
+
+<p align="center">
+  <strong>Fused Shared-Condominium Management System</strong> (interim title)<br>
+  CMPE 401: Database Management Systems &bull; Department of Computer Engineering &bull; Polytechnic University of the Philippines - Manila
+</p>
+
+<p align="center">
+  <a href="#status">Status</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#overview">Overview</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#stack">Stack</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#repository-layout">Layout</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#documentation-index">Docs</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#team">Team</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#academic-context">Academic Context</a>
+</p>
+
+<p align="center">
+  <img alt="Status" src="https://img.shields.io/badge/Status-Initialized%20(pre--build)-00599C">
+  <img alt="Course" src="https://img.shields.io/badge/Course-CMPE%20401%20DBMS-00599C">
+  <img alt="Institution" src="https://img.shields.io/badge/Institution-PUP%20Manila%20(BSCpE%204--6)-7b1113">
+  <img alt="Stack" src="https://img.shields.io/badge/Stack-Bun%20%2B%20TypeScript%20%2B%20PostgreSQL%2016-ca8a04">
+  <img alt="License" src="https://img.shields.io/badge/License-Restricted%20Academic-red">
+</p>
+
+---
+
+## Contents
+
+- [Status](#status)
+- [Overview](#overview)
+- [Stack](#stack)
+- [Repository Layout](#repository-layout)
+- [Documentation Index](#documentation-index)
+- [Contributing (CONTRIBUTING.md)](CONTRIBUTING.md)
+- [Team](#team)
+- [Academic Context](#academic-context)
+
+---
+
+## Status
+
+Repository initialized before the build phase. What exists today: this README, the
+license, the contributing guide, the committed agent constitution, the ignore and
+attribute files, the environment template, the `.github/` collaboration kit, the
+`docs/` layer skeleton with stub READMEs, and placeholder READMEs for `contracts/`
+and `db/`. What does not exist yet: application code, database migrations, seeds,
+the OpenAPI contract, and the graded documents. Phase 1 fills the docs layers and
+scaffolds the single fused application.
+
+`[BRAND-NAME]` is a placeholder. The final product name is undecided; the rename
+lands with the brand decision record planned under `docs/06-brand/`.
+
+## Overview
+
+This project fuses two earlier course proposals into one software product for
+student condominium rentals: a rental and billing module (tenancies, occupancy,
+bills, payments) and a property care module (assets, condition records, damage
+reports, maintenance). The fused decision is one application, one PostgreSQL
+database, and one user interface, with both modules joined by real foreign keys
+in a single schema instead of a REST boundary. Rental money truth and property
+condition truth remain separate module responsibilities inside that one database.
+
+## Stack
+
+The stack is inherited from the project's locked planning record. Final wiring is
+confirmed in Phase 1.
+
+| Layer | Choice |
+|---|---|
+| Runtime and language | Bun + TypeScript; Node 22 runs submit and defense |
+| Backend | Hono, Web Standards only |
+| Database | PostgreSQL 16; local instance is graded truth, Neon branch is demo face |
+| ORM and migrations | Drizzle + Drizzle Kit, ordered SQL migration files |
+| Frontend | React + Vite SPA, React Query, Zustand, Tailwind |
+| Contract | OpenAPI YAML plus runtime Zod schemas |
+| Tests | Vitest against a real PostgreSQL instance |
+
+## Repository Layout
+
+```text
+04-Joint-Project/            <- repository root (inside OneDrive; git-initialized)
+  README.md                  <- this file
+  LICENSE.md                 <- restricted academic license, all rights reserved
+  CONTRIBUTING.md            <- team SOP: branches, commits, reviews, line endings
+  AGENTS.md                  <- committed agent constitution
+  .gitignore  .gitattributes  .env.example
+  .github/                   <- PR template, issue forms, CODEOWNERS
+  docs/
+    README.md                <- documentation layer index
+    00-pm/ ... 09-development/  <- layer folders with planned-document stubs
+    decisions/               <- architecture decision records (ADRs)
+    presentations/           <- representation and defense materials
+  contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
+  db/                        <- placeholder: single-schema migrations, seeds, verify SQL
+```
+
+Historical source folders (`01-RENTRACK-Group4/`, `02-DORMCARE-Group5/`,
+`03-Joint-Concept/`) stay outside this repository and are never edited by it.
+
+## Documentation Index
+
+| Layer | Planned content |
+|---|---|
+| [`docs/00-pm/`](docs/00-pm/README.md) | charter, schedule, RACI, risk register, change log |
+| [`docs/01-requirements/`](docs/01-requirements/README.md) | PRD, use cases, requirement traceability matrix |
+| [`docs/02-data/`](docs/02-data/README.md) | fused ERD, data dictionary, normalization, constraints |
+| [`docs/03-architecture/`](docs/03-architecture/README.md) | C4 diagrams, deployment, security and privacy |
+| [`docs/04-ui/`](docs/04-ui/README.md) | page map, flow specs, role visibility |
+| [`docs/05-api/`](docs/05-api/README.md) | human API reference mirroring the machine contract |
+| [`docs/06-brand/`](docs/06-brand/README.md) | brand decision, naming conventions, logo usage |
+| [`docs/07-testing/`](docs/07-testing/README.md) | test plan, UAT scripts, evidence |
+| [`docs/08-operations/`](docs/08-operations/README.md) | deployment runbook, user manual |
+| [`docs/09-development/`](docs/09-development/README.md) | development standards and definition of done |
+| [`docs/decisions/`](docs/decisions/README.md) | ADR log and records |
+| [`docs/presentations/`](docs/presentations/README.md) | representation and final defense materials |
+
+## For Members: Start Here
+
+1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) once before your first edit.
+2. Read [`AGENTS.md`](AGENTS.md) if an agent works on your behalf in this repo.
+3. Find your path owner in `.github/CODEOWNERS`.
+4. Done means observed evidence: a pushed commit, captured output, and the doc
+   update that belongs with the change. Exit code 0 alone is not evidence.
+
+## Team
+
+| Member | Former proposal group | GitHub |
+|---|---|---|
+| ALFEREZ, Rey Lawrence P. | 4 | @renceeyy |
+| ORTIZ, Carl Kristian R. | 4, repo admin | @cikeyz |
+| PATANAO, Xian Zheniel Asha R. | 4 | @zeyniel |
+| PAULO, Alfonso Leon A. | 4 | @AlfonsoPaulo |
+| ESPINA, Ma. Kristina M. | 5 | @Martina22O |
+| GONZAGA, Vince Harvey P. | 5 | @vinxbee |
+| JALANDONI, Mark I. | 5 | @jalandonimark |
+| MANGLICMOT, Leonard D. | 5 | @leonardmanglicmot |
+
+Handles were verified as existing GitHub users on 2026-10-02.
+
+## Academic Context
+
+- Course: CMPE 401 - Database Management Systems
+- Instructor: Engr. Florinda Hortal Oquindo
+- Section: BSCpE 4-6
+- Institution: Polytechnic University of the Philippines - Manila
+- Term: First Semester, AY 2026-2027
+- Working title notice: `[BRAND-NAME]` is a placeholder. All other names in this
+  repository are interim or neutral until the brand decision lands.

@@ -1,0 +1,25 @@
+# LF endings enforced for all text files on every platform.
+* text=auto eol=lf
+
+# Explicit for the formats whose line endings break tooling
+# (migration checksums, OpenAPI diffs).
+*.ts text eol=lf
+*.tsx text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.dbml text eol=lf
+
+# Binary formats (text=auto would be wrong for these)
+*.db binary
+*.sqlite binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.zip binary

@@ -1,0 +1,38 @@
+name: Feature request
+description: New or changed behavior. Scope changes go through the change log first.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [rental-billing, property-care, shared, contracts, docs]
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Acceptance criteria in plain sentences.
+    validations: { required: true }
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID (or new)
+      placeholder: FR-012 or new
+  - type: dropdown
+    id: moscow
+    attributes:
+      label: MoSCoW priority
+      options: [Must, Should, Could, Won't]
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This swaps something out of scope (nothing enters scope without a swap)
