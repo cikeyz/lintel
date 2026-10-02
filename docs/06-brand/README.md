@@ -11,6 +11,6 @@ The brand for the fused product is locked: **Lintel** (2026-10-02).
   (logo source file and the places it appears), `brand-decision.md` (how Lintel
   was chosen, superseding the earlier RENTRACK and DORMCARE naming candidates).
 
-Open items: the module naming option is not picked yet (A: Lintel Rent /
-Lintel Care, B: Lintel Ledger / Lintel Upkeep); availability checks (domain,
-app store, trademark) are pending per the guide's watch-outs.
+Module names (picked 2026-10-02, Option B): **Lintel Ledger** (rental/billing)
+and **Lintel Upkeep** (condition/maintenance). Open item: availability checks
+(domain, app store, trademark) are pending per the guide's watch-outs.

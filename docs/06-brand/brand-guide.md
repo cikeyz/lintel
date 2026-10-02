@@ -62,7 +62,7 @@ The guide defines two options for the module pair. Either way, the modules read 
 | A (module style) | Lintel Rent | Lintel Care | Keeps the original RENTRACK / DORMCARE roles obvious |
 | B (structural family) | Lintel Ledger | Lintel Upkeep | Reads as two halves of one product; supports the story |
 
-Open item: the team has not picked A or B yet. Until then, repo and planning docs describe the modules generically (rental/billing module, property care module).
+Picked 2026-10-02: Option B - the rental/billing module is **Lintel Ledger**, the condition/maintenance module is **Lintel Upkeep**. Repo and planning docs use these names from here on.
 
 ## Watch-outs
 
