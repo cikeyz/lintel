@@ -1,8 +1,8 @@
-<h1 align="center">[BRAND-NAME]</h1>
+<h1 align="center">Lintel</h1>
 
 <p align="center">
-  <strong>Fused Shared-Condominium Management System</strong> (interim title)<br>
-  CMPE 401: Database Management Systems &bull; Department of Computer Engineering &bull; Polytechnic University of the Philippines - Manila
+  <strong>Shared-Condominium Rental, Billing, and Property Management System</strong><br>
+  formerly RENTRACK + DORMCARE - CMPE 401: Database Management Systems &bull; Department of Computer Engineering &bull; Polytechnic University of the Philippines - Manila
 </p>
 
 <p align="center">
@@ -49,13 +49,16 @@
 Repository initialized before the build phase. What exists today: this README, the
 license, the contributing guide, the committed agent constitution, the ignore and
 attribute files, the environment template, the `.github/` collaboration kit, the
-`docs/` layer skeleton with stub READMEs, and placeholder READMEs for `contracts/`
-and `db/`. What does not exist yet: application code, database migrations, seeds,
-the OpenAPI contract, and the graded documents. Phase 1 fills the docs layers and
-scaffolds the single fused application.
+`docs/` layer skeleton with stub READMEs, the locked brand guide under
+`docs/06-brand/`, and placeholder READMEs for `contracts/` and `db/`. What does
+not exist yet: application code, database migrations, seeds, the OpenAPI contract,
+and the graded documents. Phase 1 fills the docs layers and scaffolds the single
+fused application.
 
-`[BRAND-NAME]` is a placeholder. The final product name is undecided; the rename
-lands with the brand decision record planned under `docs/06-brand/`.
+The product name is **Lintel**, locked 2026-10-02. A lintel is the horizontal beam
+above a doorway that carries the weight of the wall above it; the system carries
+the occupancy, billing, and condition records the same way. The brand guide
+(identity, taglines, palette, typography, voice) lives in `docs/06-brand/`.
 
 ## Overview
 
@@ -95,6 +98,7 @@ confirmed in Phase 1.
   docs/
     README.md                <- documentation layer index
     00-pm/ ... 09-development/  <- layer folders with planned-document stubs
+    06-brand/                <- Lintel brand guide (xlsx source + markdown extract)
     decisions/               <- architecture decision records (ADRs)
     presentations/           <- representation and defense materials
   contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
@@ -114,7 +118,7 @@ Historical source folders (`01-RENTRACK-Group4/`, `02-DORMCARE-Group5/`,
 | [`docs/03-architecture/`](docs/03-architecture/README.md) | C4 diagrams, deployment, security and privacy |
 | [`docs/04-ui/`](docs/04-ui/README.md) | page map, flow specs, role visibility |
 | [`docs/05-api/`](docs/05-api/README.md) | human API reference mirroring the machine contract |
-| [`docs/06-brand/`](docs/06-brand/README.md) | brand decision, naming conventions, logo usage |
+| [`docs/06-brand/`](docs/06-brand/README.md) | Lintel brand guide, naming conventions, logo usage |
 | [`docs/07-testing/`](docs/07-testing/README.md) | test plan, UAT scripts, evidence |
 | [`docs/08-operations/`](docs/08-operations/README.md) | deployment runbook, user manual |
 | [`docs/09-development/`](docs/09-development/README.md) | development standards and definition of done |
@@ -151,5 +155,6 @@ Handles were verified as existing GitHub users on 2026-10-02.
 - Section: BSCpE 4-6
 - Institution: Polytechnic University of the Philippines - Manila
 - Term: First Semester, AY 2026-2027
-- Working title notice: `[BRAND-NAME]` is a placeholder. All other names in this
-  repository are interim or neutral until the brand decision lands.
+- Brand notice: the product name is Lintel (locked 2026-10-02); the brand guide
+  lives in `docs/06-brand/`. The historical folders `01-`, `02-`, and `03-`
+  keep their original names as the submitted record.
