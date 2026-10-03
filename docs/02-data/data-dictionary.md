@@ -57,7 +57,7 @@ Keys: PK (property_id); UQ (property_code). No composite UQ on this table itself
 
 Relationships: Property 1:N rental_unit (child total); Property 1:N rental_rate (child total assumed, confirm at freeze [INF]); Property 1:N billing_cycle (child total); Property 1:N allocation_rule plus RentalUnit 1:N allocation_rule (partial); app_user access via user_property_access. Source: C01:269-278.
 
-Business rules and invariants: FR-001 spaces CRUD and FR-008 scope (C08:97-99); scope predicate in the same SQL (BR-AUTH-02/03, Table B candidates INV-AUTH-002/003, C08:154-156); property-default rule host (NULL unit_id = property default, C01:738). Freeze check: one code format (C01:750 FLAG-16).
+Business rules and invariants: FR-001 spaces CRUD and FR-008 scope (C08:97-99); scope predicate in the same SQL (BR-AUTH-02/03, Table B candidates INV-AUTH-002/003, C08:154-156); property-default rule host (NULL unit_id = property default, C01:66; also C01:277, C01:455). Freeze check: one code format (C01:750 FLAG-16).
 
 ---
 
@@ -79,7 +79,7 @@ Keys: PK (unit_id); UQ (unit_code). Freeze note: C01:269 asserts UQ (property_id
 
 Relationships: Property 1:N rental_unit; rental_unit 1:N room (child total); rental_unit 1:N property_asset (child total); rental_unit 1:N utility_charge (child total, every charge is unit-targeted); rental_unit 1:N allocation_rule (partial). Source: C01:269-278, C01:284.
 
-Business rules and invariants: FR-001 (C08:311); A1 grouping leg (C01:221); INV-OCC-001 capacity via rooms, not a stored unit column (C08:119). No status column and no restriction_state on unit by ruling (C01:735 FLAG-01); unit-level blocks are expressed by restricting all its rooms/beds [INF].
+Business rules and invariants: FR-001 (C08:311); A1 grouping leg (C01:223); INV-OCC-001 capacity via rooms, not a stored unit column (C08:119). No status column and no restriction_state on unit by ruling (C01:735 FLAG-01); unit-level blocks are expressed by restricting all its rooms/beds [INF].
 
 ---
 
@@ -175,7 +175,7 @@ Granularity: one row per rate version; tenancies pin one row.
 | unit_id | bigint | YES | - | FK -> rental_unit.unit_id | Scope leg; which legs must be set vs NULL is Group 11 CV1-08 OPEN (C07:236). Working scope follows 09 scope columns. |
 | room_id | bigint | YES | - | FK -> room.room_id | Scope leg; same open CHECK note as unit_id. |
 | bed_space_id | bigint | YES | - | FK -> bed_space.bed_space_id | Scope leg; same open CHECK note. |
-| monthly_rent | numeric(12,2) | NO | - | CHECK >= 0 | Monthly rent. Integer centavos; never float (INV-MONEY-001). |
+| monthly_rent | numeric(12,2) | NO | - | CHECK >= 0 | Monthly rent. Integer centavos in code, NUMERIC(12,2) at the DB boundary; never float (INV-MONEY-001). |
 | is_active | bool | NO | true | - | Version flag. OQ1 ruled: is_active wins over effective daterange (C01:737). |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 | updated_at | timestamptz | NO | now() | - | Last write time. |
@@ -281,7 +281,7 @@ Granularity: one row per line per bill.
 |---|---|---|---|---|---|
 | item_id | bigint | NO | identity | PK | Surrogate key. |
 | bill_id | bigint | NO | - | FK -> bill.bill_id, NOT NULL | Parent bill; part of UQ. |
-| item_key | text | NO | - | part of UQ (bill_id, item_key) | Line key. Vocabulary: `rent`, `util:<charge_id>`, `damage:<inspectionId>`, `adj:<n>`, `prev-balance` (carry-over restored per FLAG-06; damage prefix `damage:` ruled). |
+| item_key | text | NO | - | part of UQ (bill_id, item_key) | Line key. Vocabulary: `rent`, `util:<charge_id>`, `damage:<inspectionId>`, `adj:<n>`, `prev-balance` (carry-over restored per FLAG-06; damage prefix `damage:` ruled; a stored `prev-balance` line maps to kind `adjustment` [INF]). |
 | kind | text | NO | - | CHECK in (rent, utility, damage, adjustment) | Line kind. |
 | description | text | NO | - | - | Human line description. |
 | amount | numeric(12,2) | NO | - | CHECK amount <> 0 AND (kind = adjustment OR amount > 0) | Line amount. Negatives only for adjustment. |
@@ -425,7 +425,7 @@ Keys: PK (settlement_id); indexes on (tenancy_id) and (bill_id) WHERE NOT NULL p
 
 Relationships: tenancy 1:N deposit_settlement (child total); bill 1:N deposit_settlement (partial). Source: C01:288.
 
-Business rules and invariants: candidate INV-DEP-001 deposit lifecycle (Table B, C08:176); OQ5 open (C08:351); A5 settle leg and 09:114-116 lifecycle; MOVEOUT-vs-BILLING writer boundary preserved by keeping the table (C01:198 V3-08).
+Business rules and invariants: candidate INV-DEP-001 deposit lifecycle (Table B, C08:176); OQ5 open (C08:351); A5 settle leg and 09:114-116 lifecycle; MOVEOUT-vs-BILLING writer boundary preserved by keeping the table (C01:199 V3-08).
 
 ---
 
@@ -447,7 +447,7 @@ Keys: PK (history_id). Append-only; INSERT-only policy with trigger/REVOKE by de
 
 Relationships: tenancy 1:N occupancy_history (child partial per CV1-01). Source: C01:289.
 
-Business rules and invariants: FR-002 transfer never-UPDATE + FR-006 ledgers (C08:312/316); INV-HIST-002 append-only (C08:126); INV-TEN-002 transfer pairing (C08:124); Q4a/Q4b/Q6 probes (C02:479-499). Writers: rental writes assign/transfer/move_out; care writes restrict/clear in the same DB (C02:126-137).
+Business rules and invariants: FR-002 transfer never-UPDATE + FR-006 ledgers (C08:312/316); INV-HIST-002 append-only (C08:126); INV-TEN-002 transfer pairing (C08:124); Q4a/Q4b/Q6 probes (C02:479-499, C02:505-539). Writers: rental writes assign/transfer/move_out; care writes restrict/clear in the same DB (C02:126-137).
 
 ## 3. Domain tables, property care side (T17-T25, all [INF] column sets for the freeze to ratify)
 
@@ -483,7 +483,7 @@ Business rules and invariants: FR-009 assets + condition history (C08:322); INV-
 
 ## T18 issue_category - Issue Category
 
-Purpose: lookup table for issue types (plumbing, electrical, etc.). One lookup table per value set. The recurring rule keys on (asset, category). Source: C01:79, C01:519-525; C02:253-254.
+Purpose: lookup table for issue types (plumbing, electrical, etc.). One lookup table per value set. The recurring rule keys on (asset, category). Source: C01:79, C01:519-525; C02:253.
 
 Granularity: one row per category.
 
@@ -762,7 +762,7 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 | billing_cycle.status | open, posted | billing_cycle.status CHECK, default open | No `locked` (OQ7 ruled). Serialization is SELECT cycle FOR UPDATE on the open row. Source: C01:739 FLAG-05. |
 | bill.kind | regular, final | bill.kind CHECK, default regular | Damage line posts only to kind = final. Source: C01:64; C02:218. |
 | bill_item.kind | rent, utility, damage, adjustment | bill_item.kind CHECK | Amount rule: amount <> 0 AND (kind = adjustment OR amount > 0). Negatives only for adjustment. Source: C01:743 FLAG-09; C02:219. |
-| bill_item.item_key | rent, util:<charge_id>, damage:<inspectionId>, adj:<n>, prev-balance | bill_item.item_key with UQ (bill_id, item_key) | Prefix `damage:` ruled (09 wins over 08 `verified:`). Carry-over `prev-balance` restored from 08 (required by carry-over; 09 drops it). Source: C01:740 FLAG-06. |
+| bill_item.item_key | rent, util:<charge_id>, damage:<inspectionId>, adj:<n>, prev-balance | bill_item.item_key with UQ (bill_id, item_key) | Prefix `damage:` ruled (09 wins over 08 `verified:`). Carry-over `prev-balance` restored from 08 (required by carry-over; 09 drops it); a stored `prev-balance` line maps to kind `adjustment` [INF]. Source: C01:740 FLAG-06. |
 | utility_charge.scope | unit, room, individual | utility_charge.scope CHECK with CK scope = room iff room_id set | Every charge is unit-targeted (unit_id NOT NULL). Source: C01:65; C02:220. |
 | utility_charge.utility_type | electricity, water, internet, aircon, damage, other | utility_charge.utility_type CHECK | 09 column. Source: C01:437-449. |
 | allocation_rule.method | included, equal, room_based, occupancy_day, fixed | allocation_rule.method CHECK with CK method <> room_based OR scope = room | Underscore spelling locked. Selection fail-closed (zero or multiple matches fail before any write). OQ2 ruled. Source: C01:744 FLAG-10; C02:651 D-28. |
@@ -778,6 +778,7 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 | deposit_settlement.kind | deposit_hold, deposit_apply, settlement, refund | deposit_settlement.kind CHECK | Amount sign by kind. Sample 4000/1500/2500. Source: C01:69; C02:224. |
 | deposit_settlement.status | open, settled | deposit_settlement.status CHECK, default open | Lifecycle status; deposit lifecycle OQ5 open. Source: C01:69. |
 | app_user.role | landlord, admin, tenant | app_user.role CHECK with CHECK role = tenant iff tenant_id set | Tenant self-scope join via tenant_id. Maintenance role is a candidate (C08:99). Source: C01:614-628; C02:236. |
+| app_user.status | active, disabled (disabled = ACCOUNT_LOCKED) | app_user.status, default active; no CHECK in the C01 DBML | Vocabulary from 09:136 (`status DEFAULT active CHECK active/disabled`). C01:620 carries no CHECK note and constraints-index has no status row: open at freeze, add the CHECK note or defer in writing. Source: 09:136; C01:620; C02:236. |
 | outbox.topic | reminder (only) | outbox.topic CHECK = reminder | inspection_request deleted with the wire; inspection requests are same-DB transactions. If reminders go synchronous, drop the table in one migration. Source: C01:100, C01:751 FLAG-17; C02:238. |
 | outbox.status | pending, sent, failed, dead | outbox.status CHECK, default pending | APPLIED/DUPLICATE_IGNORED/STALE_REJECTED are display-only labels, not stored (V1-FIX-3). Source: C02:238, C02:702. |
 | sessions lifecycle | max 5 live; rotation; idle 30m; absolute 8h (policy, not CHECK) | sessions columns + app policy | Table name `sessions` ruled (08 app_session stale). Argon2id p=1, m=65536, t=3. Source: C01:752 FLAG-18; C02:237, C02:240. |
@@ -788,7 +789,7 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 
 - PKs: every base table carries a surrogate PK (bigint identity except app_user/sessions uuid, audit_log bigserial, and user_property_access, whose PK is the composite (user_id, property_id) with no surrogate column). Source: C01:306-681 DBML.
 - Human UQs: property_code, unit_code, room_code, space_code, tenant_code, tenancy_code, cycle_code, bill_number, charge_code, transaction_reference, run_idempotency_key, event_key, category_code, asset_code, inspection_code, report_code. app_user.email citext UNIQUE NOT NULL; tenant.contact_email text, partial UQ when present; contact_phone has no UQ. Source: same DBML.
-- Composite UQs: (unit_id, room_label); (room_id, space_label); (property_id, period_start); (cycle_id, tenancy_id); (bill_id, item_key); (charge_id, tenancy_id); (inspection_id, tenancy_id); PK (user_id, property_id) on access. Source: same DBML.
+- Composite UQs: (unit_id, room_label); (room_id, space_label); (property_id, period_start); (cycle_id, tenancy_id); (bill_id, item_key); (charge_id, tenancy_id); (inspection_id, tenancy_id); PK (user_id, property_id) on access. Plus the single-column UNIQUE (verified_charge_id) on bill_item for the 1:1 charge-to-line link (C01:432). Source: same DBML.
 - One-level CHECK: tenancy num_nonnulls(unit_id, room_id, bed_space_id) = 1 (C02:205). Rate scope CHECK is CV1-08 OPEN (C07:236).
 - EXCLUDEs (migration 003, never 001): no_overlap_bed canonical text plus no_overlap_room and no_overlap_unit partial equivalents (default names [INF]); btree_gist in 001 ships first because the gist opclass for bigint = is required (C02:177-184, C02:308-315).
 - FK action policy: real BIGINT/uuid FKs throughout (fusion rule, C02:115); ON DELETE behavior and the OD-5 RESTRICT-vs-retired_at ruling go in constraints-index.md.
@@ -806,14 +807,14 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 - seed_unit1205: 1/1/3/6/6/6/6/1/5/3/23/6 rows with money 1100.00/1400.00/500.00/5550.00 and core allocation sum 6300.00 (C02:340-366; AC-5 at C02:716).
 - seed_demo_sec13: 4/6/14/14/14 plus stagger/carry/transfer beats and care beats (counts frozen at seed authoring: 1+ property_asset, 1 inspection, 2+ condition_record, 1 damage report, 1 repair, 1 verified charge + 1 damage bill_item, 3 settlement rows, restrict + clear pair); combined 5/9/20/20/20 with 20 bills (C02:373-393; AC-6 at C02:717).
 - Verify: Q1b/Q2/Q3/Q4b/Q7/Q8/Q9/Q10/Q11 zero rows where defined (Q10 informational: 0 rows, or exactly the seeded flagged asset); Q1a/Q4a/Q5/Q6 exact; raw outputs saved; double-run inserts zero new rows (C02:418-554; AC-8/AC-9 at C02:719-720).
-- Golden payload contracts/examples/1205-split.json is a planned fixture, not yet on file; it will carry the five charges, 23 allocations, the three per-tenant totals, and the 5550 statement as five stored lines plus a display-only derived zero prev-balance line (C02:395-405).
+- Golden payload contracts/examples/1205-split.json is a planned fixture, not yet on file; it will carry the five charges, 23 allocations, the three per-tenant totals, and the 5550 statement as five stored lines plus a display-only derived zero prev-balance line (C02:395-405; C02:402 still reads six-line while the display-only reading keeps five stored lines, restatement tracked at PA-18, C07:268).
 
 ## 8. Sources cited per section
 
 - Sections 1-2 (counts, T01-T16): C01:47-70 (entity list), C01:306-505 (DBML T01-T16), C01:688-719 (counts), C01:735-746 (FLAG-01..12), C02:153-175 (migrations), C02:186-230 (002-004 detail), C02:612-637 (D-01..D-19), C08:78-147 (A1-A6, FR, INV map).
 - Section 3 (T17-T25): C01:72-86 (care tables), C01:507-611 (DBML T17-T25), C01:745 (FLAG-11), C02:93-124 (folding), C02:141-150 (care DDL guards), C02:249-279 (007-010), C08:320-336 (DORMCARE RTM rows).
 - Section 4 (views): C01:104-108 (views), C01:741 (FLAG-07 rewrite), C02:215/227 (004 views last + rewrite), C02:706 (V1-FIX-7).
-- Section 5 (lookups): C01:735-752 (FLAG-01..17 rulings), C01:764-780 (OD-2..OD-6, OD-12..OD-13), C02:702 (V1-FIX-3 stored-vs-display), C08:342-356 (open register).
+- Section 5 (lookups): C01:735-752 (FLAG-01..18 rulings), C01:764-780 (OD-2..OD-6, OD-12..OD-13), C02:702 (V1-FIX-3 stored-vs-display), C08:342-356 (open register).
 - Appendix A (infra): C01:96-102 (infra), C01:614-681 (DBML infra), C02:232-247 (005-006).
 - Group 11: C07:228-244 (all 10 OPEN rows with owners).
 
@@ -921,7 +922,7 @@ Purpose: append-only tamper-evident trail for both modules, written in the write
 
 | field | type | nullable | default | constraints | description |
 |---|---|---|---|---|---|
-| id | bigserial | NO | identity | PK | Surrogate key; order source for RESTRICT/CLEAR pairing (Q6). |
+| id | bigserial | NO | - | PK | Surrogate key (bigserial = nextval sequence, not an identity column); order source for RESTRICT/CLEAR pairing (Q6). |
 | created_at | timestamptz | NO | now() | - | Action time. Index on created_at. |
 | actor_type | text | NO | - | - | Actor type. Index on (actor_type, actor_id). |
 | actor_id | text | YES | - | - | Actor id. |
@@ -941,11 +942,11 @@ Keys: PK (id). Enforcement: app role INSERT + SELECT only; BEFORE UPDATE/DELETE 
 
 ## Appendix B. What was absorbed without a table (not counted)
 
-- Property Reference -> property (V3-14 APPROVED). Source: C01:90, C01:204.
-- Unit/Room Reference -> rental_unit/room/bed_space with real FKs (V3-15 APPROVED). Source: C01:91, C01:205.
-- Damage Classification -> damage_report.classification CHECK (V3-16 APPROVED). Source: C01:92, C01:206.
-- Restriction/Clearance -> restriction_state + occupancy_history events (V3-17 APPROVED). Source: C01:93, C01:207.
-- Repair History -> v_repair_history view (V3-18 APPROVED). Source: C01:94, C01:208.
+- Property Reference -> property (V3-14 APPROVED). Source: C01:90, C01:205.
+- Unit/Room Reference -> rental_unit/room/bed_space with real FKs (V3-15 APPROVED). Source: C01:91, C01:206.
+- Damage Classification -> damage_report.classification CHECK (V3-16 APPROVED). Source: C01:92, C01:207.
+- Restriction/Clearance -> restriction_state + occupancy_history events (V3-17 APPROVED). Source: C01:93, C01:208.
+- Repair History -> v_repair_history view (V3-18 APPROVED). Source: C01:94, C01:209.
 - Other merge rulings (not absorbed-without-table): Verified Charge kept as table with link (V3-19 APPROVED); 08-vs-09 rename pass (V3-20 APPROVED). Source: C01:210-211.
 
 (End of file.)

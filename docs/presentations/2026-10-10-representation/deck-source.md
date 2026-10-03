@@ -1,4 +1,4 @@
-# Lintel - October 3 Re-presentation Deck Source
+# Lintel - October 10 Re-presentation Deck Source
 
 Status: DRAFT for team assembly on 2026-10-10 (rescheduled from Oct 3).
 Owner: deck owner (Carl + one Group 5 member; single writer rule).
@@ -225,7 +225,7 @@ Pre-Move-In Damage Flow
 8. Landlord verifies; classification is set (four values)
 9. Only verified tenant-caused difference -> Verified Charge
 10. Charge lands as exactly one damage line on the final statement; deposit settlement applies it
-11. Serious unresolved issue -> restriction blocks reassignment -> repair -> clearance -> AVAILABLE
+11. Serious unresolved issue -> restriction blocks reassignment -> repair -> clearance -> clear
 ```
 
 Speaker notes:
@@ -260,6 +260,7 @@ Speaker notes:
 - Trace one line, not all six: common 3000 divided across six occupants is 500 each; the master AC 2400 divided across four occupied bed spaces is 600 each; BR2 gets the full 900 because only one tenant is billed for it.
 - Per-tenant totals: the master tenant 1100 (500 + 600), BR2 tenant 1400 (500 + 900), BR3 tenant 500 (500 + 0).
 - The statement adds up to 5550 with the rule per line; the zero previous balance is a display-only line, not a stored charge.
+- A2 anchors (prd.md:109, rtm.md:94) print the same six-addend shape; the +0 addend is display-only per data-dictionary.md:711 (five stored lines plus a derived zero). Do not renumber the shape.
 - Then the care tie-in: one verified damage line of 1500 on the final statement, and the deposit settlement applies 1500 against it, refunding 2500 of the 4000 hold.
 
 Talk track: SP1 (75 seconds).
@@ -419,5 +420,5 @@ After the session (same evening):
 - Brand: `DBMS/Project/04-Joint-Project/docs/06-brand/brand-guide.md` (status 3; defense statement 12; taglines 14-19; palette 21-30; typography 34-41; module pick 65; watch-outs 67-71).
 - Repo content and team: `DBMS/Project/04-Joint-Project/README.md` (formerly line 5, status 49-56, team 136-147).
 - Repo state before presenting (observed 2026-10-03): private at github.com:cikeyz/Lintel, origin main pushed; working tree expected clean after the docs commit; re-verify with git log -1 and git status.
-- Golden numbers: C01 section 5.1 (A1, A2); C02-data-build.md 5.2 (1100/1400/500, 5550, deposit 4000/1500/2500, verified charge 1500); C05-workflows.md lines 568-570.
+- Golden numbers: C01 section 5.1 (A1, A2); C02-data-build.md 5.2 (1100/1400/500, 5550, deposit 4000/1500/2500, verified charge 1500); C05-workflows.md lines 579-585. A2 zero addend display-only per data-dictionary.md:711.
 - Status: all schema, data, and demo material is planned for Phase 1; nothing is built yet.

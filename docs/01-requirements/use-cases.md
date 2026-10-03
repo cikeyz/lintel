@@ -28,7 +28,7 @@ user role (`06BRIEF:180`).
 
 ## UC-01 Assign occupancy to a space
 
-- Requirement: FR-001, FR-002 (see `rtm.md`).
+- Requirement: FR-001, FR-002, FR-006 (see `rtm.md`).
 - Actors: primary landlord / admin-staff. Secondary: none. Tenant is
   read-only and never transitions tenancy state (`C05:130`).
 
@@ -85,7 +85,7 @@ never by updating history in place (`C05:165-168`).
 
 ## UC-02 Run the billing cycle
 
-- Requirement: FR-003, FR-004, FR-005 (A1, A2, A3, A6 anchors).
+- Requirement: FR-003, FR-004, FR-005, FR-025 (A1, A2, A3, A6 anchors).
 - Actors: primary landlord / admin-staff. Secondary: system worker running
   the batch as one transaction (`C05:346-349`).
 
@@ -107,7 +107,7 @@ never by updating history in place (`C05:165-168`).
 4. Allocate each charge with Largest Remainder exactness, tiebreak
    `tenancy_id ASC`, storing rule name plus an inputs snapshot on every
    allocation row.
-5. Insert bill and bill item under `UNIQUE(bill_id, item_key)` (pre-fusion form (billing_cycle_id, tenancy_id, item_key) equivalent while bill keeps UQ (cycle_id, tenancy_id), C01:740), allocations under `UNIQUE(utility_charge_id, tenancy_id)`,
+5. Insert bill and bill item under `UNIQUE(bill_id, item_key)` (pre-fusion form (billing_cycle_id, tenancy_id, item_key) equivalent while bill keeps UQ (cycle_id, tenancy_id), C01:740), allocations under `UNIQUE(charge_id, tenancy_id)`,
    and the internal outbox reminder row written in this transaction and
    dispatched post-commit.
 6. Zero-variance check per charge: `SUM(allocations) = charge` total, else
@@ -204,7 +204,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 
 ## UC-04 Move-out inspection with verified charge
 
-- Requirement: FR-007 (internal umbrella), FR-012, FR-018, FR-020, FR-021.
+- Requirement: FR-007 (internal umbrella), FR-012, FR-018, FR-020, FR-021, FR-024.
   Carries the A5 observable outcomes (`C08:88`).
 - Actors: primary landlord / admin-staff as verifier (landlord or
   authorized staff). Secondary: system worker running the expected move-out
@@ -258,7 +258,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 - Repeat verification: one open verification per inspection; a superseding
   verification writes a new row (append-only); `UNIQUE (inspection_id,
   tenancy_id)` blocks a second charge.
-- Replay: same idempotency key plus same body returns the original result as
+- Replay (FR-024): same idempotency key plus same body returns the original result as
   200 with zero new domain writes; same key with a different body is rejected
   422 `KEY_REUSE`.
 - Duplicate inspection request: returns the original inspection id.
@@ -278,7 +278,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 
 ## UC-05 Report damage
 
-- Requirement: FR-010, FR-011, FR-015. Frozen workflow vocabulary:
+- Requirement: FR-009, FR-010, FR-011, FR-015. Frozen workflow vocabulary:
   `REPORTED -> VERIFIED -> FOR REPAIR -> REPAIRED -> CLOSED`
   (`C08:30`). Stored value is `FOR_REPAIR`; prose reads FOR REPAIR.
 - Actors: reporter = tenant or landlord; verifier = landlord or authorized
@@ -335,7 +335,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 
 ## UC-06 Restrict or clear a space
 
-- Requirement: FR-019, FR-022, FR-023 (A5; AC-D6 in `rtm.md` section 4).
+- Requirement: FR-008, FR-017, FR-019, FR-022, FR-023 (A5; AC-D6 in `rtm.md` section 4).
 - Actors: primary maintenance administrator (proposed role, RQ-06) records
   the serious unresolved issue; landlord as repair closer authorizes
   clearance; admin/staff manual override with reason plus audit is pending
@@ -413,14 +413,14 @@ principals (`C08:56`), and any cross-system REST peer.
 
 | # | Use case | Primary actor | Requirement |
 |---|---|---|---|
-| UC-01 | Assign occupancy to a space | Landlord / Admin-staff | FR-001, FR-002 |
-| UC-02 | Run the billing cycle | Landlord / Admin-staff | FR-003, FR-004, FR-005 |
+| UC-01 | Assign occupancy to a space | Landlord / Admin-staff | FR-001, FR-002, FR-006 |
+| UC-02 | Run the billing cycle | Landlord / Admin-staff | FR-003, FR-004, FR-005, FR-025 |
 | UC-03 | Record a payment | Landlord / Admin-staff | FR-003 |
-| UC-04 | Move-out inspection with verified charge | Landlord / Admin-staff | FR-007, FR-012, FR-018, FR-020, FR-021 |
-| UC-05 | Report damage | Tenant / Landlord | FR-010, FR-011, FR-015 |
-| UC-06 | Restrict or clear a space | Maintenance administrator | FR-019, FR-022, FR-023 |
+| UC-04 | Move-out inspection with verified charge | Landlord / Admin-staff | FR-007, FR-012, FR-018, FR-020, FR-021, FR-024 |
+| UC-05 | Report damage | Tenant / Landlord | FR-009, FR-010, FR-011, FR-015 |
+| UC-06 | Restrict or clear a space | Maintenance administrator | FR-008, FR-017, FR-019, FR-022, FR-023 |
 
-Scope note: FR-013 (recurring flag), FR-014 (preventive schedules), and FR-016 (history/reporting) are diagram-excluded in this cut: detection is a DB rule, tasks are worker-generated, and reporting is a read view, not an actor-facing flow.
+Scope note: FR-013 (recurring flag), FR-014 (preventive schedules), and FR-016 (history/reporting) are diagram-excluded in this cut: detection is a DB rule, tasks are worker-generated, and reporting is a read view, not an actor-facing flow. Every other FR is named in a UC requirement line above.
 
 Included fragments (draw as ovals only if the diagram keeps them; otherwise
 annotate in text):
@@ -430,6 +430,7 @@ annotate in text):
 | UC-02A | Allocate utility charge | UC-02 `<<include>>` |
 | UC-02B | Generate tenant statement | UC-02 `<<include>>` |
 | UC-04A | Compare baseline vs final condition | UC-04 `<<include>>` |
+| UC-04B | Append verified charge to final statement | UC-04 `<<extend>>` (extension-only fragment, not a base oval) |
 
 ### Include, extend, and generalization notes
 
@@ -439,7 +440,7 @@ annotate in text):
 | UC-02 | `<<include>>` | UC-02B | Always: statements follow the item writes in the same flow. |
 | UC-04 | `<<include>>` | UC-04A | Always: a move-out inspection is a baseline-versus-final comparison. |
 | UC-04B Append verified charge to final statement | `<<extend>>` | UC-04 | Only when classification is Tenant-Caused and verification passes. Draw the extension oval separate if the base diagram is crowded. |
-| UC-05 | `<<extend>>` | UC-06 | Only when the reported issue is serious and unresolved, so it triggers restriction (`C05:1324-1331`). |
+| UC-06 | `<<extend>>` | UC-05 | Only when the reported issue is serious and unresolved, so it triggers restriction (`C05:1324-1331`). |
 | UC-01 | association label `checks` | UC-06 state | Not a line: UC-01 reads the restriction state as a precondition, shown as a note, never actor-to-actor. |
 
 Generalization: optional, draw only if RQ-06 resolves. If maintenance staff

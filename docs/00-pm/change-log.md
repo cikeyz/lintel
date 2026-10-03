@@ -12,5 +12,5 @@ Rules:
 
 | Date | Item | Type | Impact | Decision | Owner |
 |---|---|---|---|---|---|
-| 2026-10-03 | Phase 1 core docs PR: PRD, use cases, RTM, data dictionary, normalization, constraints index (commit `fd147b4`, branch `feat/phase-1-core-docs`) | Baseline | Adds the Phase 1 requirements and data baseline; every item stays `[CANDIDATE]` until the G1 freeze | pending review | Carl |
+| 2026-10-03 | Phase 1 core docs PR: PRD, use cases, RTM, data dictionary, normalization, constraints index (commit `0024eae`, 12 files, branch `feat/phase-1-core-docs`) | Baseline | Adds the Phase 1 requirements and data baseline; every item stays `[CANDIDATE]` until the G1 freeze | pending review | Carl |
 | 2026-10-03 | Presentation moved: the Oct 3 showing rescheduled to Sat Oct 10, 4:30 PM | Schedule | Deck assembly, the G0 gate, and presentation status lines move to the Oct 10 showing | rescheduled | Carl |

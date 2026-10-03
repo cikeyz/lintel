@@ -52,8 +52,9 @@ section 3.1 (placement rule).
   is sourced (08:91); `no_overlap_room` and `no_overlap_unit` are default
   names [INF] per C02:207. Per C01 FLAG-19 this catalog owns the freeze set,
   so C02 bare texts (tenancy_one_level, no_overlap_bed, no_overlap_room,
-  no_overlap_unit) are superseded by the ck_/ex_ forms here; DDL copied from
-  C02 must use the catalog names, and name-filtered verify probes rely on this.
+  no_overlap_unit) and the C02:271 name `uq_billitem_verified_charge` are superseded
+  by the ck_/ex_/uq_ forms here (`uq_bill_item_verified_charge`); DDL copied from
+  C02 must use the catalog names.
 - Default FK policy `D` = `ON DELETE RESTRICT, ON UPDATE CASCADE` [INF], proposed
   as the freeze default pending OD-5 ratification. C01
   and C02 state no action for domain FKs. RESTRICT
@@ -100,7 +101,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | ck_bed_space_restriction_state | CHECK | bed_space | 002 | restriction_state | - | - | INV-OCC-003 | IN (clear, restricted), default clear (C01 FLAG-01). |
 | pk_tenant | PK | tenant | 003 | tenant_id | - | - | - | bigint identity key (C01 T05). |
 | uq_tenant_code | UNIQUE | tenant | 003 | tenant_code | - | - | - | Format `T-0001` zero-padded 4-digit (C01 FLAG-16). |
-| uq_tenant_email | UNIQUE | tenant | 003 | contact_email | - | - | [CANDIDATE] | Partial unique WHERE contact_email IS NOT NULL (09:49; OD-12 open). |
+| uq_tenant_email | UNIQUE INDEX (partial) | tenant | 003 | contact_email | - | - | [CANDIDATE] | Partial unique WHERE contact_email IS NOT NULL (09:49; OD-12 open). Postgres cannot put a predicate on a table UNIQUE, so this ships as `CREATE UNIQUE INDEX uq_tenant_email ON tenant (contact_email) WHERE contact_email IS NOT NULL`, not an auto-created constraint. |
 | pk_rental_rate | PK | rental_rate | 003 | rate_id | - | - | - | bigint identity key (C01 T06). |
 | fk_rental_rate_property | FK | rental_rate | 003 | property_id | property.property_id | D | - | Rate scope anchor (C01 T06, 09:57). |
 | fk_rental_rate_unit | FK | rental_rate | 003 | unit_id | rental_unit.unit_id | D | - | Nullable scope level. |
@@ -176,7 +177,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_deposit_settlement_bill | FK | deposit_settlement | 004 | bill_id | bill.bill_id | D | - | Nullable link to the bill the settlement applies to (09:102-116). |
 | ck_deposit_settlement_kind | CHECK | deposit_settlement | 004 | kind | - | - | - | IN (deposit_hold, deposit_apply, settlement, refund), 09:104-114. |
 | ck_deposit_settlement_status | CHECK | deposit_settlement | 004 | status | - | - | INV-DEP-001 [CANDIDATE] | IN (open, settled), 09:102-116; INV-DEP-001 is a C08 Table B candidate. |
-| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | BR-TEN-05 [CANDIDATE] | OPEN at freeze: amount >= 0 per BR-TEN-05 (C08:176) vs C01 T15 sign-by-kind note. Close the deposit-lifecycle question (C08 Table B INV-DEP-001 candidate) then write one CHECK text; register row pending in C07. |
+| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | INV-DEP-001 [CANDIDATE] (BR-TEN-05) | OPEN at freeze: amount >= 0 per BR-TEN-05 (C08:176) vs C01 T15 sign-by-kind note. Close the deposit-lifecycle question (C08 Table B INV-DEP-001 candidate) then write one CHECK text; register row pending in C07. |
 | pk_occupancy_history | PK | occupancy_history | 004 | history_id | - | - | - | bigint identity key (C01 T16). |
 | fk_occupancy_history_tenancy | FK | occupancy_history | 004 | tenancy_id | tenancy.tenancy_id | D | INV-HIST-002 | Nullable under ruling CV1-01 (C01 T16). |
 | ck_occupancy_history_event | CHECK | occupancy_history | 004 | event | - | - | INV-HIST-002 (BR-OCC-11) | IN (assign, transfer_out, transfer_in, move_out, restrict, clear), 08:61 and 09:118-130. |
@@ -286,8 +287,8 @@ Sources: C01 FLAG-19 (the catalog owns the final index list, union of the 08 and
 C02 section 6 (the query each index must serve).
 
 Rows marked `constraint` are backed by a unique constraint from section 2.1, so
-the index exists automatically; they are listed because their query purpose is
-load-bearing.
+the index exists automatically; rows marked `authored` need an explicit statement.
+Both are listed because their query purpose is load-bearing.
 
 | Table | Columns | Type | Purpose | Query supported |
 |---|---|---|---|---|
@@ -329,7 +330,7 @@ load-bearing.
 | property_asset | (unit_id, room_id) | btree | Assets of a space; leftmost-prefix covers unit-only scans, add a plain (unit_id) row at freeze if scans prove otherwise | Lintel Upkeep screens, baseline gate |
 | maintenance_schedule | (asset_id) | btree | Schedules for one asset | maintenance screen |
 | maintenance_task | (due_date) WHERE status = 'pending' | btree partial | Overdue is derived, so only pending rows matter | overdue probe, PROP:147 |
-| tenant | (contact_email) WHERE contact_email IS NOT NULL | unique btree partial (constraint) | UQ when present | OD-12 contact rule |
+| tenant | (contact_email) WHERE contact_email IS NOT NULL | unique btree partial (authored, not auto-created) | UQ when present; ships as CREATE UNIQUE INDEX ... WHERE | OD-12 contact rule |
 | app_user | (email) | unique citext btree (constraint) | Login identifier lookup | auth |
 
 Intentionally unindexed in this cut (no separate row; add a row at freeze if
@@ -408,8 +409,9 @@ Runner is `db:verify` on the direct, unpooled connection (C02 6.0). Raw output
 is saved before every rehearsal.
 
 - [ ] `btree_gist` present: `\dx` shows btree_gist after migration 001 (C02 AC-2).
-- [ ] Constraint probe after 003, expected one row for ck_tenancy_one_level and
-      three rows for the EXCLUDEs (C02 AC-2, C02 3.4):
+- [ ] Constraint probe after 003, expected four CHECK rows (ck_tenancy_one_level,
+      ck_tenancy_stay_bounds, ck_tenancy_status, ck_tenancy_deposit) plus three
+      EXCLUDE rows (C02 AC-2, C02 3.4):
 
 ```sql
 SELECT conname, contype

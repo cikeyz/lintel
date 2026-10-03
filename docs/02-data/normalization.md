@@ -197,11 +197,11 @@ Functional dependencies:
 - Reverse key: (charge_id, tenancy_id) -> allocation_id. No schema change.
 - Largest Remainder: shares are integer centavos. Floor each share, distribute leftover centavos
   by largest fractional remainder, break ties by tenancy_id ASC; the result guarantees
-  SUM(shares) = total and byte-identical reruns (04:24; 12:20-27). Method weights [INF,
-  pending check against source 12 before freeze]: equal and
-  room-based use weight 1 over N or M; occupancy-day uses days_present/days_total; fixed pct
-  uses pct_bp/10000 (12:20-27; 04:15-19 names the five methods only). Tiebreak example: 120500c / 6 = 20083c remainder 2;
-  the two lowest tenancy_id rows get 20084c and four get 20083c (04:35; 09:15).
+  SUM(shares) = total and byte-identical reruns (04:24; 12:20-27). Method weights (12:15):
+  equal and room-based use weight 1 over N or M; occupancy-day uses days_present/days_total;
+  fixed pct uses pct_bp/10000 (12:20-27; 04:15-19 names the five methods only). Tiebreak
+  example: 120500c / 6 = 20083c remainder 2; the two lowest tenancy_id rows get 20084c and
+  four get 20083c (04:35; 09:15).
 
 Walkthrough:
 - 1NF
@@ -236,7 +236,7 @@ Walkthrough:
   - decomposes: the total stays once on utility_charge; shares stay on utility_allocation; the
     rule is referenced, not copied.
 
-Verdict: in 3NF. BCNF: section 9.
+Verdict: in 3NF conditional on the rule-uniformity [CANDIDATE] ruling above (declared FDs only until C07 ratifies). BCNF: section 9.
 
 ## 5. Cluster: payments (payment)
 
@@ -344,7 +344,7 @@ Walkthrough:
     restrict, and clear as separate events and their transfer pairing (09:128-130; C01 V3-09).
   - decomposes: care facts in their own tables; bill money facts stay in bill_item.
 
-Verdict: in 3NF. BCNF: section 9.
+Verdict: in 3NF conditional on the tenancy-equality [CANDIDATE] ruling above (declared FDs only until C07 ratifies). BCNF: section 9.
 
 ## 7. The two deliberate 3NF fixes, called out
 
@@ -478,12 +478,13 @@ FD trace through the clusters:
 2. utility_allocation holds one share per (charge_id, tenancy_id): common 3000.00 / 6 = six rows
    of 500.00; master AC 2400.00 / 4 = four rows of 600.00; BR2 AC 900.00 / 1 = one row of 900.00
    (04:32; 11:23).
-3. Per-tenant sums: master tenant 500 + 600 = 1100.00; BR2 tenant 500 + 900 = 1400.00; BR3
-   tenant 500 alone = 500.00 with no AC share (the + 0 in the frozen A1/A2 text is display-only) (04:33; 08:82; PRD:48).
+3. Per-tenant electricity/AC subtotals (common plus AC): master tenant 500 + 600 = 1100.00; BR2 tenant 500 + 900 = 1400.00; BR3
+   tenant 500 alone = 500.00 with no AC share (the + 0 in the frozen A1/A2 text is display-only); water and internet shares
+   add 200 + 250 per tenant in step 4 (04:33; 08:82; PRD:48).
 4. Statement for TEN-1205-01 as five stored bill_item rows plus one display-only line: rent 4000.00 (pinned rate) + common 500.00 +
    master AC 600.00 + water 200.00 + internet 250.00 plus a derived zero prev-balance line = 5550.00 (04:34;
    08:82; 09:71; water is CHG-WA-UNIT 1200.00 and internet is CHG-NET-UNIT 1500.00, both split
-   over six, 11:23; C02:352). The zero prev-balance line is display-only and is never stored (ck_bill_item_amount <> 0).
+   over six, 11:23; C02:352). The zero prev-balance line is display-only and is never stored (the CHECK amount <> 0, 09:71) [INF].
 5. Verification anchors: per charge, SUM(allocations) = charge amount, mismatch zero rows (Q2,
    C02:458-468; 09:15); money gates 1100.00, 1400.00, 500.00, and 5550.00 exact (C02:468;
    11:33; 15:11).
@@ -501,9 +502,11 @@ five golden charges are not altered for it (C02:368; C01 section 8.1, C01:759).
 
 ## 12. UNF to 3NF exhibits (before/after)
 
+Shapes abbreviated to keys and discussed columns; full sets in erd.dbml.
+
 Exhibit A, tenancy stay history (clusters section 2).
 - Before (UNF): tenant_stay (tenant_id, tenant_code, full_name, stay1_space, stay1_period, stay2_space, stay2_period, ...). Repeating stay groups; a tenant with no stay needs NULLs; a transfer rewrites the tenant row and loses history.
-- After (3NF): tenant (tenant_id, tenant_code, contacts) + rental_rate (rate_id, scope legs, monthly_rent, is_active) + tenancy (tenancy_id, tenant_id, rate_id, one space leg, stay, status, deposit_amount) + deposit_settlement (settlement_id, tenancy_id, kind, status, amount). One row per stay; transfer is close-old plus open-new, never UPDATE (09:53; 09:17; C01 T07; C02:205).
+- After (3NF): tenant (tenant_id, tenant_code, contacts) + rental_rate (rate_id, scope legs, monthly_rent, is_active) + tenancy (tenancy_id, tenant_id, rate_id, one space leg, stay, status, deposit_amount) + deposit_settlement (settlement_id, tenancy_id, bill_id nullable, kind, status, amount). One row per stay; transfer is close-old plus open-new, never UPDATE (09:53; 09:17; C01 T07, C01 T15; C02:205).
 
 Exhibit B, bill statement lines (clusters sections 3 and 8).
 - Before (UNF): bill_flat (bill_id, cycle_id, tenancy_id, rent_amount, util1_amount, util2_amount, damage_amount, total_due). Repeating line groups plus a stored total_due that drifts from SUM(lines) after any correction.
