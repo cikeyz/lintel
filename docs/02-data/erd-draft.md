@@ -1,6 +1,6 @@
-# Lintel ERD Draft - for the 2026-10-03 presentation
+# Lintel ERD Draft - for the 2026-10-10 presentation
 
-Status: DRAFT for the 2026-10-03 presentation. Not frozen, not built.
+Status: DRAFT for the 2026-10-10 presentation. Not frozen, not built.
 Source: C01-fused-schema.md (consolidation swarm, fixed post fix-wave 2026-10-02).
 Companion files: erd.dbml (the countable DBML source), damage-flow-draft.md (the damage flow).
 Product: Lintel, one app, one PostgreSQL 16 database, one UI.
@@ -165,10 +165,33 @@ never mixed in one diagram; every diagram needs title, date, legend, source file
 link; DBML is the logical source of truth. Mermaid is for architecture and
 sequences, not the ERD. (Per C01 section 6.)
 
-### 3.1 Entities (26 boxes: 25 tables + 1 derived view shown dashed)
+### 3.0 Notation legend (marks used in this inventory)
 
-Attribute hints are key columns only; full columns live in erd.dbml and the
-future data-dictionary.md. Care-table columns are [INF] proposals.
+- Weak entity: double box. A table with no independent business key without
+  its parent, kept because it carries a constraint (BED_SPACE, BILL_ITEM).
+- Associative entity: diamond-in-box. A table that resolves a relationship
+  between two entities (TENANCY, BILL_ITEM, UTILITY_ALLOCATION, VERIFIED_CHARGE).
+- Participation: child total = double line (FK NOT NULL); child partial =
+  single line (FK nullable).
+- Cardinality: Chen writes 1 and N at the relationship ends; the crow's-foot
+  render (erd.dbml in dbdiagram.io) uses its own glyphs. The Mermaid block in
+  section 2 is a presentation overview, not either graded notation.
+- JSONB snapshot columns (T13 typed snapshot, T16 space_snapshot) are stored
+  inputs, not derived data: totals stay computed on read, so atomicity is
+  preserved by design (normalization.md stored-inputs defense).
+- [INF]: inferred or designed content, ratified at freeze. Dashed box: a
+  derived view that carries identity for relationships (v_repair_history only).
+- PK underlined in the Chen render; FK arrows in the crow's-foot render.
+
+Worked relationship row, both notations in one line: TENANCY 1:N BILL, child
+total, UQ per cycle and tenancy. Chen: TENANCY -1- has -N- BILL, double
+participation line on BILL. Crow's foot: `tenancy ||--o{ bill : billed_on` in
+erd.dbml, child FK NOT NULL, UQ (cycle_id, tenancy_id).
+
+### 3.1 Entities (26 Chen boxes: 25 domain tables + 1 derived view shown dashed; the 5 infra tables are listed after the boxes, not drawn)
+
+Attribute hints are key columns only; full columns live in erd.dbml and
+  data-dictionary.md. Care-table columns are [INF] proposals.
 
 - T01 PROPERTY: property_id PK, property_code UQ, property_name, address_line, city.
 - T02 RENTAL_UNIT: unit_id PK, property_id FK, unit_code UQ. No stored capacity;
@@ -176,13 +199,13 @@ future data-dictionary.md. Care-table columns are [INF] proposals.
 - T03 ROOM: room_id PK, unit_id FK, room_code UQ, room_label, room_kind
   studio or bedroom, capacity, has_ac, restriction triple
   (restriction_state, restricted_at, restriction_reason).
-- T04 BED_SPACE: bed_space_id PK, room_id FK, space_code UQ, space_label,
+- T04 BED_SPACE (weak): bed_space_id PK, room_id FK, space_code UQ, space_label,
   restriction triple. One occupant by definition, no capacity column.
 - T05 TENANT: tenant_id PK, tenant_code UQ format T-0001, full_name,
   contact_phone, contact_email nullable UQ-when-present.
 - T06 RENTAL_RATE: rate_id PK, property and space scope columns, monthly_rent
   NUMERIC(12,2), is_active versioning.
-- T07 TENANCY (the merge hub): tenancy_id PK, tenant_id FK, rate_id FK,
+- T07 TENANCY (associative; the merge hub): tenancy_id PK, tenant_id FK, rate_id FK,
   one-of-three space refs (unit_id, room_id, bed_space_id with one-level CHECK),
   stay daterange, status active or ended or cancelled, deposit_amount,
   expected_move_out DATE NULL (restored per C01 FLAG-04), closed_at.
@@ -191,7 +214,7 @@ future data-dictionary.md. Care-table columns are [INF] proposals.
   status open or posted, run_idempotency_key UQ, posted_at.
 - T09 BILL: bill_id PK, bill_number UQ, cycle_id FK, tenancy_id FK,
   kind regular or final, issue_date, due_date. Totals derived, never typed.
-- T10 BILL_ITEM: item_id PK, bill_id FK, item_key UQ per bill
+- T10 BILL_ITEM (weak, associative): item_id PK, bill_id FK, item_key UQ per bill
   (rent, util charge id, damage inspection id, adj n, prev-balance),
   kind rent or utility or damage or adjustment, amount CHECK nonzero with
   negatives only for adjustment, allocation_id FK nullable, verified_charge_id
@@ -202,7 +225,7 @@ future data-dictionary.md. Care-table columns are [INF] proposals.
 - T12 ALLOCATION_RULE: rule_id PK, property_id FK, unit_id FK nullable with
   NULL meaning property default, scope, method, utility_type nullable,
   is_active. Selection stays fail-closed.
-- T13 UTILITY_ALLOCATION: allocation_id PK, charge_id FK, tenancy_id FK,
+- T13 UTILITY_ALLOCATION (associative): allocation_id PK, charge_id FK, tenancy_id FK,
   allocation_rule_id FK, typed snapshot (occupant_count, days_present,
   days_total, fixed_amount, fixed_pct), amount. UQ per charge and tenancy.
 - T14 PAYMENT: payment_id PK, bill_id FK, amount CHECK above zero,
@@ -235,7 +258,7 @@ future data-dictionary.md. Care-table columns are [INF] proposals.
 - T22 REPAIR [INF]: repair_id PK, report_id FK, action, cost NUMERIC(12,2)
   CHECK at or above zero, repaired_at. Append-only. Non-repair closures carry
   a resolution-kind value on the damage_report row.
-- T23 VERIFIED_CHARGE [INF]: verified_charge_id PK, inspection_id FK,
+- T23 VERIFIED_CHARGE [INF] (associative): verified_charge_id PK, inspection_id FK,
   report_id FK nullable, tenancy_id FK, amount CHECK above zero,
   classification_snapshot CHECK equals tenant_caused, verified_by FK app_user
   NOT NULL, verified_at NOT NULL, state ready or billed, bill_item_id FK NULL
@@ -250,6 +273,36 @@ future data-dictionary.md. Care-table columns are [INF] proposals.
   damage_report instead of writing a second cost row [INF].
 - V-REPAIR_HISTORY (derived, dashed box): view over repair per asset ordered
   by time, not a base table.
+
+Infra tables (not Chen boxes; kept on the DDL plan per MASTER:199; column truth
+in data-dictionary.md):
+
+- I01 APP_USER: auth subjects; email citext unique; referenced by the actor FKs
+  across the model.
+- I02 USER_PROPERTY_ACCESS: user-to-property grant rows; delete behavior still
+  pending the OD-5 grant-delete ruling.
+- I03 SESSIONS: session rows; the user FK is the one sourced CASCADE.
+- I04 OUTBOX: notifications outbox (reminder-only under fusion).
+- I05 AUDIT_LOG: append-only audit trail.
+
+Inventory completeness check (scripted, never eyeballed):
+
+- Table blocks in erd.dbml: 30 = 25 domain (T01-T25, each listed above) + 5
+  infra (I01-I05, listed above).
+- Named source entities close at 30 = 16 RENTRACK (all keep tables T01-T16) +
+  14 DORMCARE (9 become T17-T25, 5 absorbed per section 4.2).
+- Derived views: 3; only v_repair_history renders as a dashed box; v_bill_paid
+  and v_tenant_balance stay annotations (section 1).
+
+```powershell
+(Select-String -Path erd-draft.md -Pattern '^- T\d\d ').Count  # expect 25
+(Select-String -Path erd-draft.md -Pattern '^- I\d\d ').Count  # expect 5
+(Select-String -Path erd.dbml -Pattern '^Table ').Count        # expect 30
+```
+
+Pass rule: 25 + 5 = 30 erd.dbml Table blocks; any entity added or removed
+updates this inventory, section 1, and the erd.dbml header comment in the same
+edit.
 
 ### 3.2 Relationships (cardinality + participation; 1:N reads parent to child;
 child participation total means FK NOT NULL, partial means FK nullable)
@@ -316,7 +369,7 @@ ratified finally at the schema freeze. Full rows live in C01 section 4.
 
 ### 4.1 Candidate cuts evaluated (REJECTED, rental side keeps all 16)
 
-- V3-01 Property into Unit (M01): REJECTED, breaks FR8 scope, cycle UQ, and
+- V3-01 Property into Unit (M01): REJECTED, breaks FR-008 scope, cycle UQ, and
   property-default rules.
 - V3-02 Room plus BedSpace into Space (M02): REJECTED, destroys the bed EXCLUDE
   key, the room scope guard, and restrict granularity.
@@ -382,5 +435,5 @@ sets are [INF] proposals anchored to the proposal text, for the freeze to ratify
    GitHub and in any Mermaid renderer with no extra tooling.
 3. Chen diagram for class: draw by hand from the section 3 inventory (26 boxes,
    30 relationships with the participation marks above); keep it on one page
-   for the Oct 3 board work or split Ledger (T01-T16) and Upkeep (T17-T25)
+   for the Oct 10 board work or split Ledger (T01-T16) and Upkeep (T17-T25)
    across two pages with TENANCY as the shared hub.

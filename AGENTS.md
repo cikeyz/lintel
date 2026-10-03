@@ -16,10 +16,12 @@ two applications joined by REST are inputs, not the target. Anything marked
 |---|---|---|
 | `README.md` | What the system is, the stack, the layout | exists |
 | `CONTRIBUTING.md` | Branching, commits, PR flow, evidence rule | exists |
-| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | Phase 1 |
+| `docs/01-requirements/prd.md` | Requirement text, scope, personas | exists (v0.1 draft) |
+| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | exists (v0.1 draft) |
+| `docs/01-requirements/use-cases.md` | Flows the system must support | exists (v0.1 draft) |
 | `contracts/openapi.yaml` | The API contract | Phase 1 |
 | `docs/decisions/` | Accepted decisions that bind changes | Phase 1 |
-| `docs/02-data/data-dictionary.md` | Column and constraint truth | Phase 1 |
+| `docs/02-data/data-dictionary.md` | Column and constraint truth | exists (v0.1 draft) |
 
 ## Source of Truth (highest wins)
 
@@ -114,15 +116,18 @@ computed by script, never eyeballed.
 
 | Question | Read | Status |
 |---|---|---|
-| What must the system do? | `docs/01-requirements/prd.md` | Phase 1 |
-| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | Phase 1 |
-| What does the data model look like? | `docs/02-data/erd.md`, `data-dictionary.md` | Phase 1 |
-| What does a table or column mean? | `docs/02-data/data-dictionary.md` | Phase 1 |
+| What must the system do? | `docs/01-requirements/prd.md` | exists (v0.1 draft) |
+| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | exists (v0.1 draft) |
+| What flows must the system support? | `docs/01-requirements/use-cases.md` | exists (v0.1 draft) |
+| What does the data model look like? | `docs/02-data/erd-draft.md` (target `erd.md` at freeze) | exists (draft) |
+| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `constraints-index.md` | exists (v0.1 draft) |
 | What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | Phase 1 |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | Phase 1 |
 | How do we test, and what is evidence? | `docs/07-testing/` | Phase 1 |
 | How do we run, deploy, roll back? | `docs/08-operations/` | Phase 1 |
+| What is the brand treatment and naming rule? | `docs/06-brand/brand-guide.md` | exists (locked 2026-10-02) |
+| Where do scope-change fixes get logged? | `docs/00-pm/change-log.md` | exists (starter) |
 | Who owns what path? | `.github/CODEOWNERS` | exists |
 | How do we run this repo? | `CONTRIBUTING.md` | exists |
 | Where do deliverables stand? | `docs/README.md` | exists |

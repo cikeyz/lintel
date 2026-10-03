@@ -1,6 +1,6 @@
-# Lintel Damage Flow Draft - for the 2026-10-03 presentation
+# Lintel Damage Flow Draft - for the 2026-10-10 presentation
 
-Status: DRAFT for the 2026-10-03 presentation. Not frozen, not built.
+Status: DRAFT for the 2026-10-10 presentation. Not frozen, not built.
 Sources: C05-workflows.md flows F7, F8, F9, F13, F14 (fused internal mechanics,
 fix wave 2026-10-02); C01-fused-schema.md section 3 (baseline home and lifecycle
 placement); JOINT concept damage order REPORTED to CLOSED at JOINT:139.

@@ -1,6 +1,6 @@
-# Lintel - October 3 Re-presentation Deck Source
+# Lintel - October 10 Re-presentation Deck Source
 
-Status: DRAFT for team assembly on 2026-10-03.
+Status: DRAFT for team assembly on 2026-10-10 (rescheduled from Oct 3).
 Owner: deck owner (Carl + one Group 5 member; single writer rule).
 Plan of record: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C10-phase0.md` section 3.2: 10 slides (cap 12), two speakers, 10-12 minutes plus Q&A.
 
@@ -9,7 +9,16 @@ How to use this file: each slide carries the title, the exact on-slide text (sho
 Assembler notes:
 - On-slide text blocks are copy-paste exact. Do not add claims to them; everything spoken is in the notes.
 - Every number and name below is traceable. Sources are listed at the end.
-- Old product names (RENTRACK, DORMCARE) appear only in the title slide "formerly" line and nowhere else.
+- Old product names (RENTRACK, DORMCARE) appear on slide 1's "formerly" line only; speaker notes and Q&A may cite them as historical source names, but no other on-slide text carries them.
+
+## Known open items from review (demo-fix wave; unresolved here on purpose)
+
+The A1-12 demo-path review (2026-10-03) flags the demo charge set. Two findings stay open in this deck pass and close in the planning files, not here:
+
+- Charge identity and amount (A1-12 F-03): C05 F14.4 still carries a TEN-1205-03 / 75000c / EV-STUB-01 sample while the seeds, C02, and this deck use TEN-1205-01 / 1500.00 with the 4000/1500/2500 settlement. One demo charge must be frozen before seed authoring.
+- Final-bill creator (A1-12 F-02): no fused workflow or requirement step yet says who creates the kind=final bill the move-out example depends on.
+
+If either comes up live, answer as an open review item, not a settled behavior. The full demo-path finding set (F-01..F-05) is registered in `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C07-fix-register.md` Group 12.
 
 ---
 
@@ -51,7 +60,7 @@ Holds the whole place up.
 
 formerly RENTRACK + DORMCARE
 
-CMPE 401 - Database Management Systems | BSCpE 4-6 | October 3, 2026
+CMPE 401 - Database Management Systems | BSCpE 4-6 | October 10, 2026
 
 ALFEREZ, Rey Lawrence P. | ORTIZ, Carl Kristian R. | PATANAO, Xian Zheniel Asha R. | PAULO, Alfonso Leon A.
 ESPINA, Ma. Kristina M. | GONZAGA, Vince Harvey P. | JALANDONI, Mark I. | MANGLICMOT, Leonard D.
@@ -60,7 +69,7 @@ ESPINA, Ma. Kristina M. | GONZAGA, Vince Harvey P. | JALANDONI, Mark I. | MANGLI
 Speaker notes:
 - Open with the product, not the process: "This is Lintel: one system for shared-condominium rental, billing, and property care."
 - Read the names line quickly; the panel knows the group split.
-- The "formerly" line is the only place the old names appear. Say it once: "RENTRACK and DORMCARE are the two earlier proposals; this is the fused product."
+- The "formerly" line is where the deck names them on the slide; after that they are historical sources, cited in notes and Q&A only. Say it once: "RENTRACK and DORMCARE are the two earlier proposals; this is the fused product."
 - Tagline appears here only. Do not repeat it in speech beyond reading it once.
 
 Talk track: SP1 opens (30 seconds).
@@ -121,11 +130,11 @@ On-slide text:
 ```text
 Entity Optimization: Every Candidate Evaluated
 
-- Ask: trim RENTRACK's 16 entities; integrate pre-move-in damage
+- Ask: trim the rental proposal's 16 entities; integrate pre-move-in damage
 - Method: one merge-log row per candidate (20 rows, every row decided)
 - Result: 30 named source entities -> 25 domain tables, counts script-derived
 - 5 care-side entities absorbed without adding a table; column-level trims along the way
-- Every RENTRACK-side cut was rejected because it broke a must-survive mechanism
+- Every rental-side cut was rejected because it broke a must-survive mechanism
 - No target count was given; the process is the requirement
 ```
 
@@ -216,7 +225,7 @@ Pre-Move-In Damage Flow
 8. Landlord verifies; classification is set (four values)
 9. Only verified tenant-caused difference -> Verified Charge
 10. Charge lands as exactly one damage line on the final statement; deposit settlement applies it
-11. Serious unresolved issue -> restriction blocks reassignment -> repair -> clearance -> AVAILABLE
+11. Serious unresolved issue -> restriction blocks reassignment -> repair -> clearance -> clear
 ```
 
 Speaker notes:
@@ -250,7 +259,8 @@ Speaker notes:
 - These are the project's golden numbers, planned behavior for Phase 1, not a live demo today. Say that explicitly.
 - Trace one line, not all six: common 3000 divided across six occupants is 500 each; the master AC 2400 divided across four occupied bed spaces is 600 each; BR2 gets the full 900 because only one tenant is billed for it.
 - Per-tenant totals: the master tenant 1100 (500 + 600), BR2 tenant 1400 (500 + 900), BR3 tenant 500 (500 + 0).
-- The statement adds up to 5550 with the rule per line; the zero previous balance is a line too.
+- The statement adds up to 5550 with the rule per line; the zero previous balance is a display-only line, not a stored charge.
+- A2 anchors (prd.md:109, rtm.md:97) print the same six-addend shape; the +0 addend is display-only per data-dictionary.md:711 (five stored lines plus a derived zero). Do not renumber the shape.
 - Then the care tie-in: one verified damage line of 1500 on the final statement, and the deposit settlement applies 1500 against it, refunding 2500 of the 4000 hold.
 
 Talk track: SP1 (75 seconds).
@@ -410,5 +420,5 @@ After the session (same evening):
 - Brand: `DBMS/Project/04-Joint-Project/docs/06-brand/brand-guide.md` (status 3; defense statement 12; taglines 14-19; palette 21-30; typography 34-41; module pick 65; watch-outs 67-71).
 - Repo content and team: `DBMS/Project/04-Joint-Project/README.md` (formerly line 5, status 49-56, team 136-147).
 - Repo state before presenting (observed 2026-10-03): private at github.com:cikeyz/Lintel, origin main pushed; working tree expected clean after the docs commit; re-verify with git log -1 and git status.
-- Golden numbers: C01 section 5.1 (A1, A2); C02-data-build.md 5.2 (1100/1400/500, 5550, deposit 4000/1500/2500, verified charge 1500); C05-workflows.md lines 568-570.
+- Golden numbers: C01 section 5.1 (A1, A2); C02-data-build.md 5.2 (1100/1400/500, 5550, deposit 4000/1500/2500, verified charge 1500); C05-workflows.md lines 579-584 and 1598-1600. A2 zero addend display-only per data-dictionary.md:711.
 - Status: all schema, data, and demo material is planned for Phase 1; nothing is built yet.
