@@ -1,6 +1,6 @@
 # Lintel Data Dictionary - Phase 1 Core Docs
 
-Status: v0.1 draft. Schema freeze pending. Nothing here is built; this file is the field-level companion to the freeze.
+Status: v0.1 draft, 2026-10-03. Schema freeze pending. Nothing here is built; this file is the field-level companion to the freeze.
 Sources of record: C01-fused-schema.md v1.0 DRAFT (25 domain tables + 5 infra + 3 views, DBML source of truth) and C02-data-build.md v2 (migrations 001-010, seeds, verify). Requirement anchors: C08-requirements.md (INV/BR mapping, FR disposition).
 Product: Lintel, one app, one PostgreSQL 16 database, one UI. Modules: Lintel Ledger (rental/billing, T01-T16) and Lintel Upkeep (condition/maintenance, T17-T25), Option B locked 2026-10-02.
 Open freeze blockers: C07 Group 11 holds 10 OPEN rows registered 2026-10-03 (CV1-06, CV1-07, CV1-08, CV1-09, CV1-10, CV1-13, CV1-14, CV1-15, XC-2, XC-4; C07:228-244). Each affected section below marks the open item inline. Do not scaffold locked-shape DDL before C01 rules them. C01 OD-1 through OD-13 (C01:764-780) also remain owned-not-open-ended and are summarized in section 9.
@@ -39,7 +39,7 @@ Each table carries: name, purpose, granularity (one row per what), column table 
 
 ## T01 property - Property
 
-Purpose: the building registry and the FR8 scope anchor. One row per building. All cycles, rates, rules, and access grants hang off it. Source: C01:55, C01:311-319; C02:190.
+Purpose: the building registry and the FR-008 scope anchor. One row per building. All cycles, rates, rules, and access grants hang off it. Source: C01:55, C01:311-319; C02:190.
 
 Granularity: one row per property.
 
@@ -75,7 +75,7 @@ Granularity: one row per unit within a property.
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 | updated_at | timestamptz | NO | now() | - | Last write time. |
 
-Keys: PK (unit_id); UQ (unit_code). 09 form drops 08 unit_no and status; capacity is derived as SUM(room.capacity), never stored. Source: C01:56; C02:191, C02:620 (D-03).
+Keys: PK (unit_id); UQ (unit_code). Freeze note: C01:269 asserts UQ (property_id, unit_label-equivalent) per C02:195, while the C01 DBML and constraints-index carry only the global unit_code UQ; global code UNIQUEs supersede per-parent UQs, pending the constraint-catalog ruling at freeze. 09 form drops 08 unit_no and status; capacity is derived as SUM(room.capacity), never stored. Source: C01:56, C01:269; C02:191, C02:195, C02:620 (D-03).
 
 Relationships: Property 1:N rental_unit; rental_unit 1:N room (child total); rental_unit 1:N property_asset (child total); rental_unit 1:N utility_charge (child total, every charge is unit-targeted); rental_unit 1:N allocation_rule (partial). Source: C01:269-278, C01:284.
 
@@ -238,7 +238,7 @@ Granularity: one row per property per period.
 | posted_at | timestamptz | YES | - | - | Post time; set by the billing run at post time. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
-Keys: PK (cycle_id); UQ (cycle_code); UQ (property_id, period_start) (V1-FIX-2; never unitCode+yearMonth). Source: C01:396-409; C02:217, C02:700 (V1-FIX-2).
+Keys: PK (cycle_id); UQ (cycle_code); UQ (property_id, period_start) (V1-FIX-2; never unitCode+yearMonth). Source: C01:396-409; C02:217, C02:701 (V1-FIX-2).
 
 Relationships: property 1:N billing_cycle; billing_cycle 1:N bill; billing_cycle 1:N utility_charge. Source: C01:276, C01:278, C01:282.
 
@@ -346,7 +346,7 @@ Granularity: one row per rule version.
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 | updated_at | timestamptz | NO | now() | - | Last write time. |
 
-Keys: PK (rule_id). OQ2 ruled keep-fail-closed (C01:740). Source: C01:451-463; C02:221.
+Keys: PK (rule_id). OQ2 ruled keep-fail-closed (C01:744). Source: C01:451-463; C02:221.
 
 Relationships: property 1:N allocation_rule; rental_unit 1:N allocation_rule (partial); allocation_rule 1:N utility_allocation. Source: C01:277, C01:283.
 
@@ -467,7 +467,7 @@ Granularity: one row per asset.
 | asset_code | text | NO | - | UNIQUE NOT NULL | Human code. |
 | unit_id | bigint | NO | - | FK -> rental_unit.unit_id, NOT NULL | Owning unit; always set. |
 | room_id | bigint | YES | - | FK -> room.room_id | Owning room; NULL means unit-level or common-area asset (V3-15 ruling). |
-| asset_type | text | NO | - | - | Asset type vocabulary. FLAG-11 recommends TEXT CHECK with a frozen seed list [INF]; DBML is plain text. Group 11 CV1-09 OPEN (C07:237): add the CHECK note or defer in writing. |
+| asset_type | text | NO | - | - | Asset type vocabulary (beds, cabinets, doors, windows, AC, lights, outlets, refrigerators, tables, sinks, other per PROP:47 / C01:78). FLAG-11 recommends TEXT CHECK with a frozen seed list [INF]; DBML is plain text. Group 11 CV1-09 OPEN (C07:237): list is a proposal, frozen at seed authoring; add the CHECK note or defer in writing. |
 | description | text | NO | - | - | Human description. |
 | installed_at | date | YES | - | - | Install date. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
@@ -495,7 +495,7 @@ Granularity: one row per category.
 | description | text | YES | - | - | Category description. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
-Keys: PK (issue_category_id); UQ (category_code). Open list frozen at seed authoring; OD-4 open (C01:770). Source: C01:519-525.
+Keys: PK (issue_category_id); UQ (category_code). Issue-category seed list proposed by OD-4 (plumbing, electrical, aircon, lock, cabinet, appliance, fixtures [INF]); open list frozen at seed authoring, OD-4 open (C01:770). Source: C01:519-525.
 
 Relationships: issue_category 1:N damage_report (child total) [INF]. Source: C01:291.
 
@@ -708,7 +708,7 @@ GROUP BY b.bill_id;
 -- unpaid when paid = 0; overdue when unpaid/partial and now > bill.due_date.
 ```
 
-Expected demo values: TEN-1205-01 six-line statement 4000 + 500 + 600 + 200 + 250 + 0 = 5550.00; master-tenant share 1100.00; BR2 1400.00; BR3 500.00 (C02:357-366). Q5 serializes payments against this view (C02:501-503). Source: C01:106; C02:227-229.
+Expected demo values: TEN-1205-01 statement 4000 + 500 + 600 + 200 + 250 plus a display-only derived zero prev-balance line = 5550.00 (five stored bill_item lines; the zero line is never stored per ck_bill_item_amount <> 0); master-tenant share 1100.00; BR2 1400.00; BR3 500.00 (C02:357-366). Q5 serializes payments against this view (C02:501-503). Source: C01:106; C02:227-229.
 
 ### V2 v_tenant_balance - Tenant balance
 
@@ -752,7 +752,7 @@ Recurring-maintenance detection stays a QUERY (Q10), not a table and not a view,
 
 ## 5. Lookup and value-set section (canonical values and where enforced)
 
-All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (property_code, unit_code, room_code, space_code, tenant_code, bill_number, item_key, charge_code, inspection_code, report_code, asset_code, category_code) are human-facing UNIQUE labels, never authorization inputs (BR-STMT-05, candidate INV-AUTH-019, C08:173).
+All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (property_code, unit_code, room_code, space_code, tenant_code, tenancy_code, cycle_code, bill_number, charge_code, inspection_code, report_code, asset_code, category_code) plus the line key item_key (UQ with bill_id) are human-facing labels, never authorization inputs (BR-STMT-05, candidate INV-AUTH-019, C08:173).
 
 | value set | canonical values | stored on (enforced by) | notes and source |
 |---|---|---|---|
@@ -761,14 +761,14 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 | room.room_kind | studio, bedroom | room.room_kind CHECK | No `common`; common-area assets are property_asset rows with room_id NULL (V3-15). Source: C01:749 FLAG-15. |
 | billing_cycle.status | open, posted | billing_cycle.status CHECK, default open | No `locked` (OQ7 ruled). Serialization is SELECT cycle FOR UPDATE on the open row. Source: C01:739 FLAG-05. |
 | bill.kind | regular, final | bill.kind CHECK, default regular | Damage line posts only to kind = final. Source: C01:64; C02:218. |
-| bill_item.kind | rent, utility, damage, adjustment | bill_item.kind CHECK | Amount rule: amount <> 0 AND (kind = adjustment OR amount > 0). Negatives only for adjustment. Source: C01:742 FLAG-09; C02:219. |
+| bill_item.kind | rent, utility, damage, adjustment | bill_item.kind CHECK | Amount rule: amount <> 0 AND (kind = adjustment OR amount > 0). Negatives only for adjustment. Source: C01:743 FLAG-09; C02:219. |
 | bill_item.item_key | rent, util:<charge_id>, damage:<inspectionId>, adj:<n>, prev-balance | bill_item.item_key with UQ (bill_id, item_key) | Prefix `damage:` ruled (09 wins over 08 `verified:`). Carry-over `prev-balance` restored from 08 (required by carry-over; 09 drops it). Source: C01:740 FLAG-06. |
 | utility_charge.scope | unit, room, individual | utility_charge.scope CHECK with CK scope = room iff room_id set | Every charge is unit-targeted (unit_id NOT NULL). Source: C01:65; C02:220. |
 | utility_charge.utility_type | electricity, water, internet, aircon, damage, other | utility_charge.utility_type CHECK | 09 column. Source: C01:437-449. |
-| allocation_rule.method | included, equal, room_based, occupancy_day, fixed | allocation_rule.method CHECK with CK method <> room_based OR scope = room | Underscore spelling locked. Selection fail-closed (zero or multiple matches fail before any write). OQ2 ruled. Source: C01:740 FLAG-10; C02:651 D-28. |
-| occupancy_history.event | assign, transfer_out, transfer_in, move_out, restrict, clear | occupancy_history.event CHECK | Tenancy-scoped events require tenancy_id NOT NULL; restrict/clear on vacant space use NULL tenancy + space_snapshot (CV1-01). Source: C01:746 FLAG-13; C02:225. |
+| allocation_rule.method | included, equal, room_based, occupancy_day, fixed | allocation_rule.method CHECK with CK method <> room_based OR scope = room | Underscore spelling locked. Selection fail-closed (zero or multiple matches fail before any write). OQ2 ruled. Source: C01:744 FLAG-10; C02:651 D-28. |
+| occupancy_history.event | assign, transfer_out, transfer_in, move_out, restrict, clear | occupancy_history.event CHECK | Tenancy-scoped events require tenancy_id NOT NULL; restrict/clear on vacant space use NULL tenancy + space_snapshot (CV1-01). Source: C01:747 FLAG-13; C02:225. |
 | damage_report.status | REPORTED, VERIFIED, FOR_REPAIR, REPAIRED, CLOSED | damage_report.status CHECK, default REPORTED | Canonical UPPERCASE wording REPORTED wins per JOINT:139 over the proposal first-stage label (known defect). Lifecycle table in C01:168-176. Source: C01:82, C01:168-176; C02:268. |
-| damage_report.classification | normal_wear, existing_damage, tenant_caused, undetermined | damage_report.classification CHECK, default undetermined | Closed 4-value set; lookup alternative retired (V3-16). Only tenant_caused may proceed to charge, only post-verification. Source: C01:745 FLAG-14; C02:268. |
+| damage_report.classification | normal_wear, existing_damage, tenant_caused, undetermined | damage_report.classification CHECK, default undetermined | Closed 4-value set; lookup alternative retired (V3-16). Only tenant_caused may proceed to charge, only post-verification. Source: C01:748 FLAG-14; C02:268. |
 | inspection.kind | move_in, move_out | inspection.kind CHECK | Source: C01:80; C02:261. |
 | inspection.status | pending, performed | inspection.status CHECK, default pending | Minimal set; extended states are V2 Q8 open until ruled. Source: C01:80; C02:261. |
 | condition_record.condition_state | no frozen vocabulary (free snapshot text) | condition_record.condition_state TEXT NOT NULL | Values ride the inspection checklist; Existing Damage proof requires pointing at the prior baseline row or staying `undetermined`. Photo-required list is OD-3 open. Source: C01:81, C01:164-166. |
@@ -782,31 +782,38 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 | outbox.status | pending, sent, failed, dead | outbox.status CHECK, default pending | APPLIED/DUPLICATE_IGNORED/STALE_REJECTED are display-only labels, not stored (V1-FIX-3). Source: C02:238, C02:702. |
 | sessions lifecycle | max 5 live; rotation; idle 30m; absolute 8h (policy, not CHECK) | sessions columns + app policy | Table name `sessions` ruled (08 app_session stale). Argon2id p=1, m=65536, t=3. Source: C01:752 FLAG-18; C02:237, C02:240. |
 | tenant/contact rules | both nullable; format CHECK on write; partial UQ on email | tenant.contact_phone/phone + contact_email UQ-when-present | OQ3 recommendation (OD-12). Source: C01:778. |
-| asset_type | frozen seed list proposed (plumbing, electrical, aircon, lock, cabinet, appliance, fixtures [INF]) | property_asset.asset_type TEXT (CHECK note pending) | Group 11 CV1-09 OPEN: DBML is plain text; add the CHECK note or defer in writing (C07:237). Source: C01:745 FLAG-11. |
+| asset_type | proposed frozen seed list (beds, cabinets, doors, windows, AC, lights, outlets, refrigerators, tables, sinks, other [INF]) | property_asset.asset_type TEXT (CHECK note pending) | Vocabulary OPEN (CV1-09, C07:237): PROP:47 proposal only, frozen at seed authoring, not a ruling; DBML is plain text, add the CHECK note or defer in writing. The OD-4 issue-category list lives on T18, not here. Source: C01:78, C01:745 FLAG-11. |
 
 ## 6. Key and relationship summary (constraint truth lives in constraints-index.md)
 
-- PKs: every base table carries a surrogate PK (bigint identity except app_user/sessions uuid and audit_log bigserial). Source: C01:306-681 DBML.
-- Human UQs: property_code, unit_code, room_code, space_code, tenant_code, tenancy_code, cycle_code, bill_number, charge_code, transaction_reference, run_idempotency_key, event_key, category_code, asset_code, inspection_code, report_code. Email citext UQ-when-present; contact_phone has no UQ. Source: same DBML.
+- PKs: every base table carries a surrogate PK (bigint identity except app_user/sessions uuid, audit_log bigserial, and user_property_access, whose PK is the composite (user_id, property_id) with no surrogate column). Source: C01:306-681 DBML.
+- Human UQs: property_code, unit_code, room_code, space_code, tenant_code, tenancy_code, cycle_code, bill_number, charge_code, transaction_reference, run_idempotency_key, event_key, category_code, asset_code, inspection_code, report_code. app_user.email citext UNIQUE NOT NULL; tenant.contact_email text, partial UQ when present; contact_phone has no UQ. Source: same DBML.
 - Composite UQs: (unit_id, room_label); (room_id, space_label); (property_id, period_start); (cycle_id, tenancy_id); (bill_id, item_key); (charge_id, tenancy_id); (inspection_id, tenancy_id); PK (user_id, property_id) on access. Source: same DBML.
 - One-level CHECK: tenancy num_nonnulls(unit_id, room_id, bed_space_id) = 1 (C02:205). Rate scope CHECK is CV1-08 OPEN (C07:236).
 - EXCLUDEs (migration 003, never 001): no_overlap_bed canonical text plus no_overlap_room and no_overlap_unit partial equivalents (default names [INF]); btree_gist in 001 ships first because the gist opclass for bigint = is required (C02:177-184, C02:308-315).
 - FK action policy: real BIGINT/uuid FKs throughout (fusion rule, C02:115); ON DELETE behavior and the OD-5 RESTRICT-vs-retired_at ruling go in constraints-index.md.
 - Relationship inventory: 30 relationships per C01:267-299 (also rendered abridged in erd-draft.md section 3.2). Weak-entity note: bed_space and bill_item stay tables because they carry the EXCLUDE key and the idempotency key respectively (C01:300).
+- Enforcement split (from constraints-index.md section 2.1 catalog and section 4 map over V2-09 section 3.2; 28 invariants per C08 Table A; catalog 168 rows + 7 mechanisms + 40 index rows):
+
+| Layer | Count | Rows |
+|---|---|---|
+| DB-enforced (CHECK, UQ, EXCLUDE, FK, trigger, view, extension) | 20 of 28 | OCC-001/002/003, TEN-001/002, HIST-001/002/003, MONEY-001, ALLOC-001/002/003, DERIV-001, IMMUT-001, IDEM-001, INT-003, DMG-001/002, TX-002, AUDIT-001 |
+| Service-enforced (booking/billing/ingest tx checks, gates, ordering) | 23 of 28 | OCC-001/003/004, TEN-002, HIST-001/002/003, MONEY-001/002, ALLOC-001/002/003/004, IMMUT-001, IDEM-001, INT-003/004/005, DMG-001/002, TX-001/002, AUDIT-001 |
+| Test/review-only (retired by fusion, no DB or service layer) | 2 of 28 | INT-001, INT-002 |
 
 ## 7. Seed and verify anchors (what proves the dictionary)
 
 - seed_unit1205: 1/1/3/6/6/6/6/1/5/3/23/6 rows with money 1100.00/1400.00/500.00/5550.00 and core allocation sum 6300.00 (C02:340-366; AC-5 at C02:716).
-- seed_demo_sec13: 4/6/14/14/14 plus stagger/carry/transfer beats and frozen care beats (1 inspection, 1 damage report, 1 repair, 1 verified charge + 1 damage bill_item, 3 settlement rows, restrict + clear pair); combined 5/9/20/20/20 with 20 bills (C02:373-393; AC-6 at C02:717).
-- Verify: Q1b/Q2/Q3/Q4b/Q7/Q8/Q9/Q11 zero rows where defined; Q1a/Q4a/Q5/Q6 exact; raw outputs saved; double-run inserts zero new rows (C02:418-554; AC-8/AC-9 at C02:719-720).
-- Golden payload contracts/examples/1205-split.json carries the five charges, 23 allocations, the three per-tenant totals, and the six-line 5550 statement (C02:395-405).
+- seed_demo_sec13: 4/6/14/14/14 plus stagger/carry/transfer beats and care beats (counts frozen at seed authoring: 1+ property_asset, 1 inspection, 2+ condition_record, 1 damage report, 1 repair, 1 verified charge + 1 damage bill_item, 3 settlement rows, restrict + clear pair); combined 5/9/20/20/20 with 20 bills (C02:373-393; AC-6 at C02:717).
+- Verify: Q1b/Q2/Q3/Q4b/Q7/Q8/Q9/Q10/Q11 zero rows where defined (Q10 informational: 0 rows, or exactly the seeded flagged asset); Q1a/Q4a/Q5/Q6 exact; raw outputs saved; double-run inserts zero new rows (C02:418-554; AC-8/AC-9 at C02:719-720).
+- Golden payload contracts/examples/1205-split.json is a planned fixture, not yet on file; it will carry the five charges, 23 allocations, the three per-tenant totals, and the 5550 statement as five stored lines plus a display-only derived zero prev-balance line (C02:395-405).
 
 ## 8. Sources cited per section
 
-- Sections 1-2 (counts, T01-T16): C01:47-70 (entity list), C01:306-505 (DBML T01-T16), C01:688-719 (counts), C01:730-744 (FLAG-01..12), C02:153-175 (migrations), C02:186-230 (002-004 detail), C02:612-637 (D-01..D-19), C08:78-147 (A1-A6, FR, INV map).
+- Sections 1-2 (counts, T01-T16): C01:47-70 (entity list), C01:306-505 (DBML T01-T16), C01:688-719 (counts), C01:735-746 (FLAG-01..12), C02:153-175 (migrations), C02:186-230 (002-004 detail), C02:612-637 (D-01..D-19), C08:78-147 (A1-A6, FR, INV map).
 - Section 3 (T17-T25): C01:72-86 (care tables), C01:507-611 (DBML T17-T25), C01:745 (FLAG-11), C02:93-124 (folding), C02:141-150 (care DDL guards), C02:249-279 (007-010), C08:320-336 (DORMCARE RTM rows).
 - Section 4 (views): C01:104-108 (views), C01:741 (FLAG-07 rewrite), C02:215/227 (004 views last + rewrite), C02:706 (V1-FIX-7).
-- Section 5 (lookups): C01:735-752 (FLAG-01..17 rulings), C01:764-780 (OD-2..OD-6, OD-12..OD-13), C02:706 (V1-FIX-3 stored-vs-display), C08:342-356 (open register).
+- Section 5 (lookups): C01:735-752 (FLAG-01..17 rulings), C01:764-780 (OD-2..OD-6, OD-12..OD-13), C02:702 (V1-FIX-3 stored-vs-display), C08:342-356 (open register).
 - Appendix A (infra): C01:96-102 (infra), C01:614-681 (DBML infra), C02:232-247 (005-006).
 - Group 11: C07:228-244 (all 10 OPEN rows with owners).
 
@@ -848,13 +855,13 @@ Purpose: single-app role and session identity for both modules. One row per user
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 | updated_at | timestamptz | NO | now() | - | Last write time. |
 
-Keys: PK (id); UQ (email). Canonical per R1 (C02:236). INV/BR: Table B candidates INV-AUTH-001..020 (C08:152-173); NFR-SEC deltas (C08:278-284).
+Keys: PK (id); UQ (email). Canonical per R1 (C02:236). INV/BR: Table B candidates INV-AUTH-001..020 (C08:154-174); NFR-SEC deltas (C08:278-284).
 
-Relationships: app_user 1:N charges/repairs/reports/inspections as created_by/reported_by/verified_by/performed_by (all partial, nullable); access via user_property_access; sessions parent. Source: C01:298.
+Relationships: app_user 1:N charges/repairs/reports/inspections as created_by/reported_by/verified_by/performed_by (all partial, nullable except verified_charge.verified_by, which is NOT NULL); access via user_property_access; sessions parent. Source: C01:298.
 
 ### I02 user_property_access - Property access grant
 
-Purpose: FR8 per-property RBAC scope predicate. One row per (user, property). Source: C01:98, C01:629-635; C02:236.
+Purpose: FR-008 per-property RBAC scope predicate. One row per (user, property). Source: C01:98, C01:629-635; C02:236.
 
 | field | type | nullable | default | constraints | description |
 |---|---|---|---|---|---|
@@ -887,7 +894,7 @@ Purpose: DB session lifecycle. Table name `sessions` ruled (08 app_session stale
 | user_agent | text | YES | - | - | Client agent string. |
 | ip_hash | text | YES | - | - | Hashed IP. |
 
-Keys: PK (id); UQ (token_hash). Max 5 live per user; rotation and cleanup by policy. INV/BR: Table B candidates INV-AUTH-011/012/013 (C08:163-165).
+Keys: PK (id); UQ (token_hash). Max 5 live per user; rotation and cleanup by policy. INV/BR: Table B candidates INV-AUTH-011/012/013 (C08:164-166).
 
 ### I04 outbox - Notification outbox (reminder only)
 
@@ -939,6 +946,6 @@ Keys: PK (id). Enforcement: app role INSERT + SELECT only; BEFORE UPDATE/DELETE 
 - Damage Classification -> damage_report.classification CHECK (V3-16 APPROVED). Source: C01:92, C01:206.
 - Restriction/Clearance -> restriction_state + occupancy_history events (V3-17 APPROVED). Source: C01:93, C01:207.
 - Repair History -> v_repair_history view (V3-18 APPROVED). Source: C01:94, C01:208.
-- Verified Charge kept as table with link (V3-19 APPROVED); 08-vs-09 rename pass (V3-20 APPROVED). Source: C01:210-211.
+- Other merge rulings (not absorbed-without-table): Verified Charge kept as table with link (V3-19 APPROVED); 08-vs-09 rename pass (V3-20 APPROVED). Source: C01:210-211.
 
 (End of file.)

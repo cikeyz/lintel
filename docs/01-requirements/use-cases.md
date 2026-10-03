@@ -13,6 +13,8 @@ Sources: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C05-workflows.md`
 `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/06-fused-product-brief.md`
 section 3 (role names). Rubric: `DBMS/Course-Materials/IM/MDs/08_Module-8_Use-Case-Diagram-in-DBMS.md`.
 Marking: `[INF]` = planning inference no source states; `[CANDIDATE]` = unfrozen.
+Modules: M1 = Lintel Ledger (rental/billing); M2 = Lintel Upkeep (property
+care); Cross = M-CORE shared core and seams (`prd.md:17`).
 ASCII only, hyphens only.
 
 Role names follow the product brief section 3.1: landlord / property
@@ -52,7 +54,7 @@ user role (`06BRIEF:180`).
 5. The tenancy row is inserted (`active` at move-in; tenancy.status CHECK in (active, ended, cancelled)). A `reserved` future booking is a phase label, not stored: no tenancy row exists before move-in, so it holds no bed and is excluded from capacity counts and billing denominators.
 6. An `assign` row is appended to occupancy history in the same transaction.
 7. Commit; the system emits `TenancyStarted`, which opens the move-in
-   baseline inspection on the care side (F8, `C05:869-909`).
+   baseline inspection in Lintel Upkeep (F8, `C05:869-909`).
 
 Transfer variant: close the old row by setting its stay end date, then open a
 new row for the new space, sequentially (close before insert), each leg
@@ -98,7 +100,7 @@ never by updating history in place (`C05:165-168`).
 
 ### Main flow (one transaction, fixed lock order) (`C05:360-392`)
 
-1. `BEGIN; SELECT cycle FOR UPDATE`. If the cycle is already billed, exit
+1. `BEGIN; SELECT cycle FOR UPDATE`. If the cycle is already `posted`, exit
    with zero writes and return the existing result.
 2. Generate rent per active tenancy.
 3. Add utility charges with scope and method (see UC-02A).
@@ -110,7 +112,7 @@ never by updating history in place (`C05:165-168`).
    dispatched post-commit.
 6. Zero-variance check per charge: `SUM(allocations) = charge` total, else
    `ROLLBACK` the whole batch.
-7. Mark the cycle billed and `COMMIT`. Cycle status vocabulary is open
+7. Mark the cycle `posted` and `COMMIT`. Cycle status vocabulary is open
    `[CANDIDATE]` (`C08:347`, open item C3: `billed` vs `open/posted`).
 8. A statement is produced per tenant per cycle (see UC-02B).
 9. Payments apply against bills (UC-03); unpaid balances carry to later
@@ -146,11 +148,13 @@ notifications run only after `COMMIT` (`C05:387-392`).
 ### Included fragments
 
 - UC-02A Allocate utility charge: scope (unit / room / individual) x method
-  (included / equal / room-based / occupancy-day / fixed) with the vacancy
+  (included / equal / room_based / occupancy_day / fixed) with the vacancy
   guard and scope-leak asserts (`C05:528-653`).
 - UC-02B Generate tenant statement: rent plus each utility line with its
   rule plus previous balance equals total due; balances derived by `SUM`,
-  never typed (reference shape 4000 + 500 + 600 + 200 + 250 + 0 = 5550)
+  never typed (reference shape five stored lines 4000 + 500 + 600 + 200 + 250
+  plus a display-only derived zero prev-balance line = 5550; the zero line is
+  never a stored bill_item row per ck_bill_item_amount <> 0)
   (`C05:377-383`).
 
 ---
@@ -254,9 +258,9 @@ notifications run only after `COMMIT` (`C05:387-392`).
 - Repeat verification: one open verification per inspection; a superseding
   verification writes a new row (append-only); `UNIQUE (inspection_id,
   tenancy_id)` blocks a second charge.
-- Replay: same idempotency key plus same body returns the original result
-  with zero new domain writes; same key with a different body is rejected
-  `KEY_REUSE`.
+- Replay: same idempotency key plus same body returns the original result as
+  200 with zero new domain writes; same key with a different body is rejected
+  422 `KEY_REUSE`.
 - Duplicate inspection request: returns the original inspection id.
 
 ### Postconditions (`C05:1006-1014`, `C05:1540-1550`)
@@ -276,7 +280,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 
 - Requirement: FR-010, FR-011, FR-015. Frozen workflow vocabulary:
   `REPORTED -> VERIFIED -> FOR REPAIR -> REPAIRED -> CLOSED`
-  (`C08:30`).
+  (`C08:30`). Stored value is `FOR_REPAIR`; prose reads FOR REPAIR.
 - Actors: reporter = tenant or landlord; verifier = landlord or authorized
   staff; repairer unnamed in all sources (gap); closer defaults to landlord
   or authorized staff `[INF]` (`C05:742-748`).
@@ -331,11 +335,11 @@ notifications run only after `COMMIT` (`C05:387-392`).
 
 ## UC-06 Restrict or clear a space
 
-- Requirement: FR-019, FR-022, FR-023 (A5, AC-D6).
+- Requirement: FR-019, FR-022, FR-023 (A5; AC-D6 in `rtm.md` section 4).
 - Actors: primary maintenance administrator (proposed role, RQ-06) records
   the serious unresolved issue; landlord as repair closer authorizes
-  clearance; admin/staff performs the manual override with reason plus
-  audit (`C05:1333-1343`).
+  clearance; admin/staff manual override with reason plus audit is pending
+  C07 B-01 OPEN, not settled (`C05:1333-1343`).
 
 ### Preconditions (`C05:1345-1355`)
 
@@ -355,7 +359,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 3. Assignment to the restricted space is rejected from then on.
 4. Repair completes; Maintenance raises `SpaceCleared`. Clearance requires
    current state RESTRICTED, else rejected with zero writes.
-5. Space returns to AVAILABLE with restriction fields nulled and the trail
+5. Space returns to `clear` (restriction fields nulled) with the trail
    retained; restrict and clear events both land in occupancy history.
 
 ### Alternate and error flows (`C05:1374-1413`)
@@ -367,8 +371,9 @@ notifications run only after `COMMIT` (`C05:387-392`).
 - Clearance while not restricted: rejected, zero writes.
 - Unknown space ref: rejected with no field values.
 - Caller without the restriction-write permission: denied.
-- Direct write to AVAILABLE while RESTRICTED: rejected; only the clearance
-  operation or the admin override with reason plus audit is a way back.
+- Direct write to `clear` while RESTRICTED: rejected; only the clearance
+  operation is a settled way back, and the admin override with reason plus
+  audit is pending C07 B-01 OPEN.
 - Restriction without clearance: stored state stays RESTRICTED until an
   explicit clearance; no catch-up job exists.
 
@@ -377,7 +382,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 - Restricted success: space in RESTRICTED with reason and timestamp,
   assignment blocked, restrict event in occupancy history, audit row
   written.
-- Cleared success: space in AVAILABLE with restriction fields nulled, trail
+- Cleared success: space in `clear` with restriction fields nulled, trail
   retained, clear event in occupancy history.
 - Restriction and clearance appear in order in the append-only audit log.
 
@@ -396,7 +401,7 @@ design. The rendered artifact is the separate planned
 | # | Actor | Kind | Side | Use cases |
 |---|---|---|---|---|
 | A1 | Landlord / Property Owner-Operator | primary, human | left | UC-01, UC-02, UC-03, UC-04, UC-05 (report), UC-06 (clear) |
-| A2 | Admin / Staff | primary, human | left | UC-01, UC-02, UC-03, UC-04, UC-06 (override) |
+| A2 | Admin / Staff | primary, human | left | UC-01, UC-02, UC-03, UC-04, UC-06 (override pending C07 B-01 OPEN) |
 | A3 | Tenant | primary, human | left | UC-05 (report) only; statements are a read view, not a use case here |
 | A4 | Maintenance administrator (proposed, RQ-06) | primary, human | left | UC-04 (inspect), UC-06 (restrict) |
 | A5 | System worker (in-process job runner) | secondary, system | right | UC-02 (billing batch), UC-04 (expected move-out scan) |

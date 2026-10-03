@@ -1,6 +1,6 @@
 # Lintel Normalization
 
-Status: DRAFT v0.1. Not frozen, not built. Presented 2026-10-03.
+Status: DRAFT v0.1. Not frozen, not built. For the 2026-10-10 presentation.
 Source: C01-fused-schema.md (fused schema, fix wave 2026-10-02, RV pass 2026-10-03) and
 C02-data-build.md (data-build spec); RENTRACK 03, 04, 08, 09, 11, 12, 15; DORMCARE PROP;
 JOINT concept. Reading key in section 0.
@@ -61,6 +61,8 @@ Functional dependencies:
   restriction_reason, timestamps.
 - Cross-relation chain: bed_space_id -> room_id -> unit_id -> property_id. The chain is resolved
   by join; a unit is never stored redundantly (03:7; 08:18).
+- Reverse keys: property_code -> property_id; (unit_id, room_label) -> room_id;
+  (room_id, space_label) -> bed_space_id. No schema change; makes the BCNF check self-contained.
 
 Walkthrough:
 - 1NF
@@ -104,6 +106,7 @@ Functional dependencies:
   tenancies keep the old row (09:17; C01 FLAG-03, C01:737).
 - Space leg: exactly one of unit_id, room_id, bed_space_id is set (one-level CHECK, 08:90;
   C02:205); the unit of a room or bed row is derived by join (03:7).
+- Reverse keys: tenant_code -> tenant_id; tenancy_code -> tenancy_id. No schema change.
 
 Walkthrough:
 - 1NF
@@ -139,7 +142,7 @@ Candidate keys (erd.dbml:109-148; 09:63-71):
 Functional dependencies:
 - cycle_id -> cycle_code, property_id, period_start, period_end, billing_date, due_date, status,
   run_idempotency_key, posted_at, created_at. (property_id, period_start) -> cycle_id;
-  cycle_code -> cycle_id; run_idempotency_key -> cycle_id.
+  cycle_code -> cycle_id; run_idempotency_key -> cycle_id on rows where set (when non-NULL).
 - bill_id -> bill_number, cycle_id, tenancy_id, kind, issue_date, due_date, created_at.
   (cycle_id, tenancy_id) -> bill_id; bill_number -> bill_id.
 - (bill_id, item_key) -> item_id, kind, description, amount, allocation_id, source_event_id,
@@ -148,6 +151,8 @@ Functional dependencies:
   C01:63).
 - The cycle and tenancy legs of a line are reachable through bill, never stored on the line; the
   transitive case is section 8.
+- Reverse keys: cycle_code -> cycle_id; bill_number -> bill_id; (cycle_id, tenancy_id) ->
+  bill_id; (bill_id, item_key) -> item_id. No schema change.
 
 Walkthrough:
 - 1NF
@@ -189,11 +194,13 @@ Functional dependencies:
   days_present, days_total, fixed_amount, fixed_pct, created_at.
 - Charge invariant, not an FD: for every charge, SUM(allocation.amount) = charge.amount, checked
   in the billing transaction or the whole batch ROLLBACKs (09:15; 08:55; PRD:53; C02:229).
-- Largest Remainder: shares are integer centavos. Floor each share, distribute leftover cents by
-  largest fractional remainder, break ties by tenancy_id ASC; the result guarantees
-  SUM(shares) = total and byte-identical reruns (04:24; 12:20-27). Method weights: equal and
+- Reverse key: (charge_id, tenancy_id) -> allocation_id. No schema change.
+- Largest Remainder: shares are integer centavos. Floor each share, distribute leftover centavos
+  by largest fractional remainder, break ties by tenancy_id ASC; the result guarantees
+  SUM(shares) = total and byte-identical reruns (04:24; 12:20-27). Method weights [INF,
+  pending check against source 12 before freeze]: equal and
   room-based use weight 1 over N or M; occupancy-day uses days_present/days_total; fixed pct
-  uses pct_bp/10000 (12:20-27; 04:15-19). Tiebreak example: 120500c / 6 = 20083c remainder 2;
+  uses pct_bp/10000 (12:20-27; 04:15-19 names the five methods only). Tiebreak example: 120500c / 6 = 20083c remainder 2;
   the two lowest tenancy_id rows get 20084c and four get 20083c (04:35; 09:15).
 
 Walkthrough:
@@ -203,10 +210,21 @@ Walkthrough:
     the allocation row is the fix [INF].
   - decomposes: utility_charge, allocation_rule, utility_allocation.
 - 2NF
-  - holds: amount and every snapshot column depend on the full (charge_id, tenancy_id) pair; a
-    share is meaningless under charge_id alone.
-  - violates: none.
-  - decomposes: none needed.
+  - holds conditionally on the rule-uniformity invariant below: amount and every snapshot
+    column depend on the full (charge_id, tenancy_id) pair; a share is meaningless under
+    charge_id alone.
+  - Rule uniformity [CANDIDATE, for the C07 register]: one rule is selected per charge
+    (fail-closed before any write, C01:66) and recorded identically on every share of that
+    charge as a frozen audit copy (C01:235; C01:465-478; C02:229). If ratified, charge_id ->
+    allocation_rule_id holds and the per-share copy is controlled snapshot redundancy, not a
+    2NF violation in the stored shape; the authoritative selection lives in the billing
+    transaction and the per-row FK is provenance. Verify query, expect 0 rows:
+    SELECT charge_id FROM utility_allocation GROUP BY charge_id
+    HAVING COUNT(DISTINCT allocation_rule_id) > 1. Until the freeze ratifies this invariant,
+    the 2NF holds claim is conditional.
+  - violates: none other than the uniformity point above.
+  - decomposes: none needed; the alternative (authoritative FK on utility_charge) is rejected
+    unless the freeze moves it.
 - 3NF
   - holds: each share is a fact with its own key, never a column on the space row; this is one of
     the two deliberate fixes (03:37; section 7). The snapshot columns record run-time inputs
@@ -285,6 +303,8 @@ Functional dependencies:
 - 1:1 link: verified_charge_id -> exactly one bill_item of kind damage; bill_item.verified_charge_id
   is UNIQUE when set (C01:84; C02:271; JOINT:191-192). The link replaces the wire's per-item
   inbox event id (C02:118; C01 V3-19, C01:210).
+- Reverse keys: inspection_code -> inspection_id; report_code -> report_id;
+  (inspection_id, tenancy_id) -> verified_charge_id. No schema change.
 - Baseline pointer: the move-in inspection_id for the tenancy IS the baseline; no flag column
   (C01 section 3.2, C01:163; PROP:109-111).
 
@@ -297,9 +317,21 @@ Walkthrough:
     classification to a CHECK column, restriction to state plus events, repair history to a view
     (C01 section 1.3).
 - 2NF
-  - holds: single-column keys; the composite verified-charge UQ determines amount and
-    classification on the full (inspection_id, tenancy_id) pair.
-  - violates: none.
+  - holds conditionally on the charge-tenancy equality invariant below: single-column keys;
+    the composite verified charge UQ determines amount and classification on the full
+    (inspection_id, tenancy_id) pair.
+  - Tenancy equality [CANDIDATE, for the C07 register]: inspection already carries one
+    tenancy (inspection.tenancy_id NOT NULL, C01:527-537), and verified_charge carries both
+    FKs NOT NULL with UQ (inspection_id, tenancy_id) (C01:578-591; C02:270). The sources do
+    not state whether verified_charge.tenancy_id must equal inspection.tenancy_id. Candidate
+    ruling (a): charge tenancy must equal inspection tenancy, checked in the transaction,
+    keeping the composite UQ as documented redundancy; UNIQUE(inspection_id) alone would then
+    suffice and the composite is kept for the explicit pair guard. If a legitimate differ
+    case exists, it must be given with an example before freeze. Verify query for ruling (a),
+    expect 0 mismatches: SELECT vc.verified_charge_id FROM verified_charge vc
+    JOIN inspection i ON i.inspection_id = vc.inspection_id
+    WHERE vc.tenancy_id <> i.tenancy_id. Until ratified, the 2NF holds claim is conditional.
+  - violates: none other than the equality point above.
   - decomposes: none needed.
 - 3NF
   - holds: occupancy_history is an append-only fact table with its own key instead of status
@@ -338,7 +370,8 @@ the space row. This avoids insertion/deletion/update anomalies per Lesson-02 Sli
 
 ## 8. The bill_item transitive-dependency case
 
-The case: a statement line's cycle and tenancy are facts about the line's bill.
+The case: a statement line's cycle and tenancy are facts about the line's bill. This is a 2NF
+partial dependency via bill_id (a subset of the candidate key), hence also a 3NF failure.
 
 FD chain:
 - (bill_id, item_key) -> item attributes (declared candidate key; erd.dbml:147; 09:71).
@@ -356,7 +389,11 @@ check groups bill_item by (bill_id, item_key) (C02:473; 15:19).
 Line-level FKs that stay carry facts, not transitive duplicates: allocation_id for utility lines
 only (kind=utility iff set, 09:71); verified_charge_id for exactly one damage line per verified
 charge (C01:84; C02:271); source_event_id as internal-only provenance with no wire producer
-(CV1-07, C01:64; C02:219).
+(CV1-07, C01:64).
+
+Freeze rationale: line amounts are frozen statement facts at insert, not live projections;
+equality with share or charge amounts holds only at insert, and corrections are new rows per
+04:26, so no persistent FD allocation_id -> bill_item.amount lives inside bill_item.
 
 ## 9. BCNF check summary
 
@@ -374,11 +411,13 @@ tables (25 domain plus 5 infra; erd-draft.md section 1):
 - bill_item: determinants are item_id and (bill_id, item_key). The cycle/tenancy chain of
   section 8 crosses tables, not an FD inside the relation. Holds.
 - utility_allocation: determinants are allocation_id and (charge_id, tenancy_id); amount and the
-  snapshot depend on the full pair. Holds.
+  snapshot depend on the full pair. Holds conditionally on the section 4 rule-uniformity
+  candidate ruling; the per-share rule copy is controlled redundancy only if ratified.
 - verified_charge: determinants are verified_charge_id and (inspection_id, tenancy_id);
-  bill_item_id is UNIQUE when set. Holds.
-- billing_cycle: cycle_id, cycle_code, (property_id, period_start), and run_idempotency_key are
-  all candidate keys. Holds.
+  bill_item_id is UNIQUE when set. Holds conditionally on the section 6 tenancy-equality
+  candidate ruling.
+- billing_cycle: cycle_id, cycle_code, (property_id, period_start), and run_idempotency_key
+  (on rows where set, when non-NULL) are all candidate keys. Holds.
 - Conditional UNIQUEs (tenant.contact_email when present, bill_item.verified_charge_id when set,
   verified_charge.bill_item_id when set) are candidate keys on non-NULL rows; NULL rows carry no
   value to determine, and a partial index creates no determinant over them [INF].
@@ -387,7 +426,9 @@ tables (25 domain plus 5 infra; erd-draft.md section 1):
   (09:71).
 
 Verdict: the declared model is in BCNF on its declared keys; the freeze ratifies the key list
-(C01 section 10 checklist; OD-1, C01:767). [INF: the BCNF verification itself is this document's
+(C01 section 10 checklist; OD-1, C01:767). The per-share rule copy and the composite charge
+UQ are treated as controlled redundancies only if the two candidate rulings are ratified;
+otherwise the verdict narrows to declared FDs only. [INF: the BCNF verification itself is this document's
 analysis; the sources declare the keys and constraints.]
 
 ## 10. Derived-data policy: views for balances and payment status, nothing stored
@@ -432,16 +473,17 @@ without AC; six beds; six active tenancies for the September cycle [2026-09-01, 
 
 FD trace through the clusters:
 1. utility_charge holds each total once: CHG-EL-COMMON 3000.00 unit scope; CHG-AC-BR1 2400.00
-   room BR1; CHG-AC-BR2 900.00 room BR2 (04:32; 08:82; 11:23).
+   room BR1; CHG-AC-BR2 900.00 room BR2; plus CHG-WA-UNIT 1200.00 and CHG-NET-UNIT 1500.00
+   in step 4 (all five, C02:352) (04:32; 08:82; 11:23).
 2. utility_allocation holds one share per (charge_id, tenancy_id): common 3000.00 / 6 = six rows
    of 500.00; master AC 2400.00 / 4 = four rows of 600.00; BR2 AC 900.00 / 1 = one row of 900.00
    (04:32; 11:23).
 3. Per-tenant sums: master tenant 500 + 600 = 1100.00; BR2 tenant 500 + 900 = 1400.00; BR3
-   tenant 500 + 0 = 500.00 (04:33; 08:82; PRD:48).
-4. Statement for TEN-1205-01 as bill_item rows: rent 4000.00 (pinned rate) + common 500.00 +
-   master AC 600.00 + water 200.00 + internet 250.00 + prev-balance 0.00 = 5550.00 (04:34;
+   tenant 500 alone = 500.00 with no AC share (the + 0 in the frozen A1/A2 text is display-only) (04:33; 08:82; PRD:48).
+4. Statement for TEN-1205-01 as five stored bill_item rows plus one display-only line: rent 4000.00 (pinned rate) + common 500.00 +
+   master AC 600.00 + water 200.00 + internet 250.00 plus a derived zero prev-balance line = 5550.00 (04:34;
    08:82; 09:71; water is CHG-WA-UNIT 1200.00 and internet is CHG-NET-UNIT 1500.00, both split
-   over six, 11:23; C02:352).
+   over six, 11:23; C02:352). The zero prev-balance line is display-only and is never stored (ck_bill_item_amount <> 0).
 5. Verification anchors: per charge, SUM(allocations) = charge amount, mismatch zero rows (Q2,
    C02:458-468; 09:15); money gates 1100.00, 1400.00, 500.00, and 5550.00 exact (C02:468;
    11:33; 15:11).
@@ -456,5 +498,15 @@ tenancy_id rows get 20084c (200.84) and four get 20083c (200.83), tiebreak tenan
 float shortcut 200.83 x 6 = 1204.98 fails reconciliation by 2c (04:35; 09:15; 12:55). No seeded
 charge equals 1205.00, so the split is exercised by unit test U-REM-2, not by the demo seed; the
 five golden charges are not altered for it (C02:368; C01 section 8.1, C01:759).
+
+## 12. UNF to 3NF exhibits (before/after)
+
+Exhibit A, tenancy stay history (clusters section 2).
+- Before (UNF): tenant_stay (tenant_id, tenant_code, full_name, stay1_space, stay1_period, stay2_space, stay2_period, ...). Repeating stay groups; a tenant with no stay needs NULLs; a transfer rewrites the tenant row and loses history.
+- After (3NF): tenant (tenant_id, tenant_code, contacts) + rental_rate (rate_id, scope legs, monthly_rent, is_active) + tenancy (tenancy_id, tenant_id, rate_id, one space leg, stay, status, deposit_amount) + deposit_settlement (settlement_id, tenancy_id, kind, status, amount). One row per stay; transfer is close-old plus open-new, never UPDATE (09:53; 09:17; C01 T07; C02:205).
+
+Exhibit B, bill statement lines (clusters sections 3 and 8).
+- Before (UNF): bill_flat (bill_id, cycle_id, tenancy_id, rent_amount, util1_amount, util2_amount, damage_amount, total_due). Repeating line groups plus a stored total_due that drifts from SUM(lines) after any correction.
+- After (3NF): billing_cycle (cycle_id, property_id, period_start) + bill (bill_id, cycle_id, tenancy_id, kind) + bill_item (item_id, bill_id, item_key, kind, amount) with UQ (bill_id, item_key); totals live only in v_bill_paid as SUM(item.amount) (09:67; 09:71; C01 FLAG-06/07). The 5550 statement is five stored lines plus a display-only derived zero prev-balance line; double runs group by (bill_id, item_key) for zero new rows (C02:473; 15:19).
 
 (End of file.)
