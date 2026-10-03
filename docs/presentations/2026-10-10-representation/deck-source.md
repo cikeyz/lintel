@@ -1,6 +1,6 @@
 # Lintel - October 3 Re-presentation Deck Source
 
-Status: DRAFT for team assembly on 2026-10-03.
+Status: DRAFT for team assembly on 2026-10-10 (rescheduled from Oct 3).
 Owner: deck owner (Carl + one Group 5 member; single writer rule).
 Plan of record: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C10-phase0.md` section 3.2: 10 slides (cap 12), two speakers, 10-12 minutes plus Q&A.
 
