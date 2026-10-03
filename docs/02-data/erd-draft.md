@@ -369,7 +369,7 @@ ratified finally at the schema freeze. Full rows live in C01 section 4.
 
 ### 4.1 Candidate cuts evaluated (REJECTED, rental side keeps all 16)
 
-- V3-01 Property into Unit (M01): REJECTED, breaks FR8 scope, cycle UQ, and
+- V3-01 Property into Unit (M01): REJECTED, breaks FR-008 scope, cycle UQ, and
   property-default rules.
 - V3-02 Room plus BedSpace into Space (M02): REJECTED, destroys the bed EXCLUDE
   key, the room scope guard, and restrict granularity.

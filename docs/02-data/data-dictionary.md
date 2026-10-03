@@ -242,7 +242,7 @@ Keys: PK (cycle_id); UQ (cycle_code); UQ (property_id, period_start) (V1-FIX-2; 
 
 Relationships: property 1:N billing_cycle; billing_cycle 1:N bill; billing_cycle 1:N utility_charge. Source: C01:276, C01:278, C01:282.
 
-Business rules and invariants: FR-003 runs + A3 zero-dupes (C01:225); INV-IDEM-001 (BR-BILL-03/04/05/08, C08:136); INV-TX-001 cycle FOR UPDATE boundary (C08:144); zero-occupant cycles record a vacancy-flag item with no allocation rows (C01:141). OQ7 closed as open/posted only (C01:739).
+Business rules and invariants: FR-003 runs + A3 zero-dupes (C01:225); INV-IDEM-001 (BR-BILL-03/04/05/08, C08:136); INV-TX-001 cycle FOR UPDATE boundary (C08:144); zero-occupant cycles record a vacancy-flag item with no allocation rows (C01:141). OQ7 closed as open/posted only (C01:739). The cycle-status question (C3) stays on the C08 open register until G1 even though C01 adopted open/posted; see rtm.md:188-190.
 
 ---
 
@@ -759,7 +759,7 @@ All enums are TEXT + CHECK by convention (08:5, 09:5), matching C02:119. Codes (
 | tenancy.status | active, ended, cancelled | tenancy.status CHECK, default active | 09 set wins; no `reserved`. Source: C01:738 FLAG-04; C02:202. |
 | space restriction_state | clear, restricted | room.restriction_state + bed_space.restriction_state CHECK, default clear | Stored triple with restricted_at + restriction_reason. Unit carries no state. Writer is the care module only. Vacant/occupied and 422-style availability are derived (active count vs capacity with restriction override), never typed. Source: C01:735 FLAG-01; C02:194. |
 | room.room_kind | studio, bedroom | room.room_kind CHECK | No `common`; common-area assets are property_asset rows with room_id NULL (V3-15). Source: C01:749 FLAG-15. |
-| billing_cycle.status | open, posted | billing_cycle.status CHECK, default open | No `locked` (OQ7 ruled). Serialization is SELECT cycle FOR UPDATE on the open row. Source: C01:739 FLAG-05. |
+| billing_cycle.status | open, posted | billing_cycle.status CHECK, default open | No `locked` (OQ7 ruled). Serialization is SELECT cycle FOR UPDATE on the open row. C3 (billed vs open/posted) stays on the C08 open register until G1 even though C01 adopted open/posted; see rtm.md:188-190. Source: C01:739 FLAG-05. |
 | bill.kind | regular, final | bill.kind CHECK, default regular | Damage line posts only to kind = final. Source: C01:64; C02:218. |
 | bill_item.kind | rent, utility, damage, adjustment | bill_item.kind CHECK | Amount rule: amount <> 0 AND (kind = adjustment OR amount > 0). Negatives only for adjustment. Source: C01:743 FLAG-09; C02:219. |
 | bill_item.item_key | rent, util:<charge_id>, damage:<inspectionId>, adj:<n>, prev-balance | bill_item.item_key with UQ (bill_id, item_key) | Prefix `damage:` ruled (09 wins over 08 `verified:`). Carry-over `prev-balance` restored from 08 (required by carry-over; 09 drops it); a stored `prev-balance` line maps to kind `adjustment` [INF]. Source: C01:740 FLAG-06. |

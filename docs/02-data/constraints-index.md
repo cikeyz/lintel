@@ -129,7 +129,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_billing_cycle_property | FK | billing_cycle | 004 | property_id | property.property_id | D | - | Child total participation (C01 6.1 rel 8). |
 | ck_billing_cycle_period | CHECK | billing_cycle | 004 | period_start, period_end | - | - | A3 | CHECK (period_start < period_end); end exclusive, the 08 `<=` form is loosened [INF] (C02 D-25, freeze cites C01 FLAG-05). |
 | ck_billing_cycle_due | CHECK | billing_cycle | 004 | due_date, billing_date | - | - | - | CHECK (due_date >= billing_date), 09:63. |
-| ck_billing_cycle_status | CHECK | billing_cycle | 004 | status | - | - | - | IN (open, posted); no `locked` state (C01 FLAG-05, OQ7 ruled). |
+| ck_billing_cycle_status | CHECK | billing_cycle | 004 | status | - | - | - | IN (open, posted); no `locked` state (C01 FLAG-05, OQ7 ruled). C3 (billed vs open/posted) stays on the C08 open register until G1 even though C01 adopted open/posted; see rtm.md:188-190. |
 | pk_bill | PK | bill | 004 | bill_id | - | - | - | bigint identity key (C01 T09). |
 | uq_bill_number | UNIQUE | bill | 004 | bill_number | - | - | - | Display number (09:67). |
 | uq_bill_cycle_tenancy | UNIQUE | bill | 004 | cycle_id, tenancy_id | - | - | INV-IDEM-001 (A3) | One bill per cycle per tenancy, 08:93 and 08:47. |

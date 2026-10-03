@@ -54,7 +54,7 @@ user role (`06BRIEF:180`).
 5. The tenancy row is inserted (`active` at move-in; tenancy.status CHECK in (active, ended, cancelled)). A `reserved` future booking is a phase label, not stored: no tenancy row exists before move-in, so it holds no bed and is excluded from capacity counts and billing denominators.
 6. An `assign` row is appended to occupancy history in the same transaction.
 7. Commit; the system emits `TenancyStarted`, which opens the move-in
-   baseline inspection in Lintel Upkeep (F8, `C05:869-909`).
+   baseline inspection in Lintel Upkeep `[INF]` (F8, `C05:869-909`).
 
 Transfer variant: close the old row by setting its stay end date, then open a
 new row for the new space, sequentially (close before insert), each leg
@@ -100,8 +100,9 @@ never by updating history in place (`C05:165-168`).
 
 ### Main flow (one transaction, fixed lock order) (`C05:360-392`)
 
-1. `BEGIN; SELECT cycle FOR UPDATE`. If the cycle is already `posted`, exit
-   with zero writes and return the existing result.
+1. `BEGIN; SELECT cycle FOR UPDATE`. If the cycle is already `posted`
+   (`C01 FLAG-05`), exit with zero writes and return the existing result
+   (`C05:362-363`).
 2. Generate rent per active tenancy.
 3. Add utility charges with scope and method (see UC-02A).
 4. Allocate each charge with Largest Remainder exactness, tiebreak
@@ -112,8 +113,9 @@ never by updating history in place (`C05:165-168`).
    dispatched post-commit.
 6. Zero-variance check per charge: `SUM(allocations) = charge` total, else
    `ROLLBACK` the whole batch.
-7. Mark the cycle `posted` and `COMMIT`. Cycle status vocabulary is open
-   `[CANDIDATE]` (`C08:347`, open item C3: `billed` vs `open/posted`).
+7. Mark the cycle `posted` (`C01 FLAG-05`) and `COMMIT`. Cycle status
+   vocabulary is open `[CANDIDATE]` (`C08:347`, open item C3: `billed` vs
+   `open/posted`).
 8. A statement is produced per tenant per cycle (see UC-02B).
 9. Payments apply against bills (UC-03); unpaid balances carry to later
    statements as the next `previous balance` line.
@@ -339,7 +341,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 - Actors: primary maintenance administrator (proposed role, RQ-06) records
   the serious unresolved issue; landlord as repair closer authorizes
   clearance; admin/staff manual override with reason plus audit is pending
-  C07 B-01 OPEN, not settled (`C05:1333-1343`).
+  C07 B-01 OPEN, not settled (`C05:1404-1413`).
 
 ### Preconditions (`C05:1345-1355`)
 

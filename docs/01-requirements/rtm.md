@@ -61,7 +61,7 @@ Labels and aliases:
 | FR-009 | Asset and condition records: register room-specific and shared assets with unit, bedroom, or common area; store current and historical condition; keep repair/maintenance history without deleting. | M2 | TBD (G1) | PropertyAsset, ConditionRecord, IssueCategory | BR-COND-01/02; INV-HIST-003 | AC-D3 | DC-UNIT-01 (proposed) | candidate | TBD (G1) |
 | FR-010 | Damage reporting workflow: structured report (unit, room/common area, asset, issue category, description, date, optional photo); progression REPORTED -> VERIFIED -> FOR_REPAIR -> REPAIRED -> CLOSED; closed only after repair or authorized resolution. | M2 | TBD (G1) | DamageReport | BR-DMG-01/02/03; INV-DMG-002 | AC-D1 | DC-UNIT-02/03 (proposed) | candidate | TBD (G1) |
 | FR-011 | Damage classification: four values (normal_wear, existing_damage, tenant_caused, undetermined); tenant-caused is chargeable only after landlord/authorized verification. | M2 | TBD (G1) | DamageReport, ConditionRecord | BR-DMG-04/05/06/07/08/09; INV-DMG-001/002 | AC-D2 | DC-UNIT-02 (proposed), UAT-11 (proposed) | candidate | TBD (G1) |
-| FR-012 | Move-in baseline and move-out comparison: checklist by room/space and assigned assets; baseline created at move-in; comparison at move-out; can identify which tenants occupied the space in the period. | M2 | TBD (G1) | ConditionRecord, Inspection, OccupancyHistory | BR-COND-03/04/05, BR-INSP-05; INV-DMG-001 | AC-D3 | DC-UNIT-04 (proposed), UAT-12 (proposed) | candidate | TBD (G1) |
+| FR-012 | Move-in baseline and move-out comparison: checklist by room/space and assigned assets; baseline created at move-in; comparison at move-out; can identify which tenants occupied the space in the period. | M2 | TBD (G1) | ConditionRecord, Inspection, OccupancyHistory | BR-COND-03/04/05, BR-INSP-05; INV-DMG-001 | A5, AC-D3 | DC-UNIT-04 (proposed), UAT-12 (proposed) | candidate | TBD (G1) |
 | FR-013 | Recurring maintenance detection: same asset + issue category reported 3 or more times within 6 months flags the asset for landlord review (simple DB rule, not AI). | M2 | TBD (G1) | DamageReport, PropertyAsset, IssueCategory | BR-DMG-13, BR-MNT-01; INV-MNT-001 [CANDIDATE] | AC-D4 | DC-UNIT-05 (proposed), UAT-13 (proposed) | candidate | TBD (G1) |
 | FR-014 | Preventive maintenance: recurring schedules per landlord-managed asset; auto-generated upcoming tasks; overdue surfaced as due_date < now AND status = pending, never stored; completed records with next-due dates. | M2 | TBD (G1) | MaintenanceSchedule, MaintenanceTask | BR-MNT-02 | AC-D5 | DC-UNIT-06 (proposed), UAT-14 (proposed) | candidate | TBD (G1) |
 | FR-015 | Repairs: repair action and cost recorded against the damage report; repair history retained per asset. | M2 | TBD (G1) | Repair, RepairHistory | BR-MNT-03, BR-DMG-03; INV-HIST-003 | AC-D1 | DC-UNIT-01 (proposed) | candidate | TBD (G1) |
@@ -185,6 +185,9 @@ rows they belong to at G1; all rows here are candidate.
    2.3; the fused NFR candidates `NFR-API-001`, `NFR-API-002`
    (`C08:288-291`), and `NFR-AVAIL-006` (`C08:276`); and the open register
    C1, C3, C4, C5, C6, OQ4, OQ5, OQ6, OQ8, RQ-06, RQ-07, RQ-12.
+- C3 cross-reference: C3 (billed vs open/posted) stays on the C08 open register
+  until G1 even though C01:739 adopted open/posted; the matching sentence is now
+  present at `data-dictionary.md:245`/`:762` and `constraints-index.md:132`.
 - A1-A6 numbers and test anchors are frozen assets; a change to them is a
   defect, not an edit.
 - `DC-*` tests are proposed only (no DORMCARE test plan exists); author or
