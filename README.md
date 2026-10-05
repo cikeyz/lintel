@@ -101,7 +101,8 @@ confirmed in Phase 1.
     │   ├── 00-pm/ ... 09-development/  <- layer folders with planned-document stubs
     │   ├── 06-brand/                <- Lintel brand guide (xlsx source + markdown extract)
     │   ├── decisions/               <- architecture decision records (ADRs)
-    │   └── presentations/           <- representation and defense materials
+    │   ├── presentations/           <- representation and defense materials
+    │   └── reference/               <- vendored evidence pack (IM, skills, history, plans)
     ├── contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
     └── db/                        <- placeholder: single-schema migrations, seeds, verify SQL
 ```
