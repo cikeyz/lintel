@@ -38,7 +38,7 @@
 - [Stack](#stack)
 - [Repository Layout](#repository-layout)
 - [Documentation Index](#documentation-index)
-- [Contributing (CONTRIBUTING.md)](CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md)
 - [Team](#team)
 - [Academic Context](#academic-context)
 
@@ -88,21 +88,22 @@ confirmed in Phase 1.
 ## Repository Layout
 
 ```text
-04-Joint-Project/            <- repository root (inside OneDrive; git-initialized)
-  README.md                  <- this file
-  LICENSE.md                 <- restricted academic license, all rights reserved
-  CONTRIBUTING.md            <- team SOP: branches, commits, reviews, line endings
-  AGENTS.md                  <- committed agent constitution
-  .gitignore  .gitattributes  .env.example
-  .github/                   <- PR template, issue forms, CODEOWNERS
-  docs/
-    README.md                <- documentation layer index
-    00-pm/ ... 09-development/  <- layer folders with planned-document stubs
-    06-brand/                <- Lintel brand guide (xlsx source + markdown extract)
-    decisions/               <- architecture decision records (ADRs)
-    presentations/           <- representation and defense materials
-  contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
-  db/                        <- placeholder: single-schema migrations, seeds, verify SQL
+.
+└── 04-Joint-Project/            <- repository root (inside OneDrive; git-initialized)/
+    ├── README.md                  <- this file
+    ├── LICENSE.md                 <- restricted academic license, all rights reserved
+    ├── CONTRIBUTING.md            <- team SOP: branches, commits, reviews, line endings
+    ├── AGENTS.md                  <- committed agent constitution
+    ├── .gitignore  .gitattributes  .env.example
+    ├── .github/                   <- PR template, issue forms, CODEOWNERS
+    ├── docs/
+    │   ├── README.md                <- documentation layer index
+    │   ├── 00-pm/ ... 09-development/  <- layer folders with planned-document stubs
+    │   ├── 06-brand/                <- Lintel brand guide (xlsx source + markdown extract)
+    │   ├── decisions/               <- architecture decision records (ADRs)
+    │   └── presentations/           <- representation and defense materials
+    ├── contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
+    └── db/                        <- placeholder: single-schema migrations, seeds, verify SQL
 ```
 
 Historical source folders (`docs/reference/historical/01-RENTRACK-Group4/`,
@@ -139,7 +140,7 @@ are frozen read-only snapshots in this repository; the authoritative live copies
 | Member | Former proposal group | GitHub |
 |---|---|---|
 | ALFEREZ, Rey Lawrence P. | 4 | @renceeyy |
-| ORTIZ, Carl Kristian R. | 4, repo admin | @cikeyz |
+| ORTIZ, Carl Kristian R. | 4 | @cikeyz |
 | PATANAO, Xian Zheniel Asha R. | 4 | @zeyniel |
 | PAULO, Alfonso Leon A. | 4 | @AlfonsoPaulo |
 | ESPINA, Ma. Kristina M. | 5 | @Martina22O |
