@@ -1,7 +1,7 @@
 # Change Log - Lintel
 
 Status: starter, 2026-10-03. Owner: Carl (PM administers; both subgroups submit requests). The log becomes mandatory at the G1 scope freeze; pre-freeze decisions can be recorded now.
-Source: `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT/03-wp-pm-foundation.md` section 10; swap rule from `MASTER-PLAN.md:79`.
+Source: `docs/reference/planning-snapshot/blueprint/03-wp-pm-foundation.md` section 10; swap rule from `docs/reference/planning-snapshot/DBMS-MERGED-PROJECT-MASTER-PLAN.md:79`.
 
 Purpose: the single record of scope, baseline, and schedule changes. One row per change, written before the baseline edit lands. Nothing changes quietly.
 

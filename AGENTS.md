@@ -37,7 +37,7 @@ two applications joined by REST are inputs, not the target. Anything marked
    dedicated PR plus a version bump. (Phase 1 file.)
 5. Applied DDL on a clean PostgreSQL 16 instance plus the golden fixture for
    data truth. The graded database and golden numbers outrank any diagram.
-6. `docs/02-data/data-dictionary.md` and `constraints-index.md` for column and
+6. `docs/02-data/data-dictionary.md` and `docs/02-data/constraints-index.md` for column and
    constraint truth. (Phase 1 files.)
 7. `docs/03-architecture/security-privacy.md` for auth, scope, audit, and
    secret rules. (Phase 1 file.)
@@ -50,7 +50,7 @@ two applications joined by REST are inputs, not the target. Anything marked
 
 Side conditions: the lower artifact is fixed in the same commit as the change;
 after the scope freeze, fixes are logged in `docs/00-pm/change-log.md`.
-Tie-breaks: the course IM decides course-content claims, never code disputes;
+Tie-breaks: the course IM decides course-content claims, never code disputes (exception: for cardinality modeling, the course lesson deck at `docs/reference/course-slides/Lesson-02.md` Slide 7 outranks the IM);
 no fabrication - every claim traces to a file or a cited source; counts are
 computed by script, never eyeballed.
 
@@ -96,9 +96,10 @@ computed by script, never eyeballed.
 7. No secrets anywhere: not in code, commits, logs, docs, PR text, issues, or
    memory files. `.env` stays untracked; `.env.example` carries placeholders
    only.
-8. No direct pushes to `main`, no self-merge. Every change lands through a PR
+8. No direct commits or pushes to `main`, no self-merge or self-approval. Every change lands through a PR
    with one approval from the CODEOWNERS path owner.
-9. Do not edit or commit the historical record. The source folders outside this
+9. Do not edit or commit the historical record. The frozen snapshots under
+   `docs/reference/historical/` and the live source folders outside this
    repository stay untouched.
 10. Do not commit forbidden files: `node_modules/`, build output, dumps, PG
     data directories, `.env`, `MEMORY.md`, `JOURNAL.md`, `.agents/`.
@@ -109,8 +110,7 @@ computed by script, never eyeballed.
     stated without probing it first.
 13. Do not violate the writing rules in repo docs: no em dashes, no emoji,
     present tense for current state, identifiers preserved exactly.
-14. Do not create `MEMORY.md` or `JOURNAL.md` anywhere in this repository.
-    Agent memory lives in the academic workspace, never in this repo.
+14. Do not commit MEMORY.md or JOURNAL.md to version control. Local on-disk memory files at the repository root are permitted for agent continuity, but must remain gitignored and never committed.
 
 ## Where to Look
 
@@ -119,8 +119,8 @@ computed by script, never eyeballed.
 | What must the system do? | `docs/01-requirements/prd.md` | exists (v0.1 draft) |
 | Which requirement does this code serve? | `docs/01-requirements/rtm.md` | exists (v0.1 draft) |
 | What flows must the system support? | `docs/01-requirements/use-cases.md` | exists (v0.1 draft) |
-| What does the data model look like? | `docs/02-data/erd-draft.md` (target `erd.md` at freeze) | exists (draft) |
-| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `constraints-index.md` | exists (v0.1 draft) |
+| What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
+| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | exists (v0.1 draft) |
 | What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | Phase 1 |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | Phase 1 |
@@ -140,10 +140,10 @@ artifact lands; the change log when scope moves; evidence under
 `docs/07-testing/evidence/`; an ADR when a decision is made; issue and board
 status; the contract version on a contract PR.
 
-This repository has no `MEMORY.md` and no `JOURNAL.md`, deliberately. Agents
-hosted in the academic workspace also update `DBMS/MEMORY.md`,
-`DBMS/JOURNAL.md`, and `KANBAN.html` in the same turn, per the workspace
-contract. Never carry secrets or private content into any memory file.
+Local on-disk `MEMORY.md` and `JOURNAL.md` at the repository root are
+permitted for agent continuity, but must remain gitignored and never
+committed (rule 14). Never carry secrets or private content into any
+memory file.
 
 ## Definition of Done
 
@@ -156,22 +156,49 @@ contract. Never carry secrets or private content into any memory file.
 4. Docs updated wherever behavior changed; a change-log entry when scope moved.
 5. One approval from the CODEOWNERS path owner; contract changes get a second
    reviewer; squash merge; branch deleted.
-6. Workspace duties done in the same turn for agents hosted in the workspace.
+6. Hygiene verified: local memory files and temporary caches remain untracked; zero forbidden files in git status.
+
+## Phase 1 Planned Deliverables
+
+Cited in layer READMEs as planned and intentionally not yet authored:
+
+- `docs/00-pm/charter.md`
+- `docs/00-pm/wbs-schedule.md`
+- `docs/00-pm/raci.md`
+- `docs/00-pm/risk-register.md`
+- `docs/00-pm/templates/`
+- `docs/00-pm/minutes/`
+- `docs/00-pm/status/`
+- `docs/01-requirements/use-case-diagram.drawio`
+- `docs/02-data/exports/`
+- `docs/02-data/merge-log.md`
+- `docs/02-data/damage-integration-flow.md`
+- `docs/03-architecture/c4-context.md`
+- `docs/03-architecture/c4-containers.md`
+- `docs/03-architecture/deployment.md`
+- `docs/04-ui/page-map.md`
+- `docs/04-ui/flow-specs.md`
+- `docs/04-ui/role-visibility.md`
+- `docs/06-brand/naming-conventions.md`
+- `docs/06-brand/logo-usage.md`
+- `docs/06-brand/brand-decision.md`
+- `docs/07-testing/test-plan.md`
+- `docs/07-testing/uat-scripts.md`
+- `docs/07-testing/evidence/`
+- `docs/08-operations/user-manual.md`
+- `docs/09-development/dev-standards.md`
+- `docs/presentations/final-defense/`
+- `contracts/zod/`
+- `contracts/examples/`
+- `docs/03-architecture/security-privacy.md`
+- `docs/08-operations/deployment-runbook.md`
+- `contracts/openapi.yaml`
 
 ## Harness Neutrality
 
 This file is plain markdown, self-sufficient, and carries no imports or
-harness-specific directives. Repo-relative paths are used throughout; the only
-workspace paths are in the block below. Agents whose harness does not load
+harness-specific directives. Repo-relative paths are used throughout, with
+repo-relative paths only. Agents whose harness does not load
 nested files should be pointed at this file manually. A rule whose violation is
 dangerous is stated here in full on purpose, because some harnesses never see
 the workspace contract.
-
-## Workspace-Side Pointers (academic workspace only)
-
-- Plan of record: `.commandcode/plans/DBMS-MERGED-PROJECT-MASTER-PLAN.md` and
-  the `DBMS-MERGED-PROJECT-BLUEPRINT` and `-V2` folders beside it.
-- Historical sources: `DBMS/Project/01-RENTRACK-Group4/`,
-  `02-DORMCARE-Group5/`, `03-Joint-Concept/` - read-only.
-- Course rules: `DBMS/Course-Materials/IM/` and the DBMS skills folder govern
-  graded course answers, not repo code.

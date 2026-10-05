@@ -1,0 +1,160 @@
+# DBMS Merged Project - V2 Documentation Gap Register
+
+Status: COMPLETE, 2026-10-02. Writer agent, BLUEPRINT-V2 pass.
+Scope: audit of every documentation item on the union list against the BLUEPRINT v1 record (reports 01-14 plus V1-V3), the master plan, and the live DBMS state, and assignment of each item to a V2 fill target or to no action.
+Rule of this file: no item is dropped silently. Every claim cites `file:line`; absences are stated as "not found" after a recorded probe, never guessed.
+
+Canonical inputs read for this audit:
+
+- `.commandcode/plans/DBMS-MERGED-PROJECT-MASTER-PLAN.md` (cited as `MASTER`; deliverable catalog, phases, standards, risks, blueprint layer at `:323-333`).
+- `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT/` reports 01-14 (full reads where needed, heading scans otherwise) and V1-V3 verification reports.
+- `DBMS/Project/README.md` (`:1-47`), `DBMS/MEMORY.md` (`:1-43`).
+- Union list as given in the V2 task (49 items, numbered G01-G49 below).
+
+Status vocabulary (applied to BLUEPRINT coverage, not artifact existence; nothing is built yet by design, `MASTER:4`):
+
+- COVERED - the v1 blueprint contains a complete, verified, executable spec for the item; authoring can start with no further discovery.
+- PARTIAL - the blueprint covers part of the item and names specific open gaps or TBDs.
+- MISSING - no blueprint coverage was found; grep or read evidence recorded.
+- SKIP - deliberately excluded, with a recorded rationale (`MASTER:150-155`).
+
+---
+
+## 1. Status summary
+
+Computed from the 49-row register in section 2 (counts re-verified by script at audit close):
+
+- COVERED: 32 (G01, G02, G03, G04, G05, G10, G12, G14, G15, G16, G17, G20, G21, G24, G25, G26, G29, G30, G31, G32, G33, G35, G36, G37, G40, G42, G43, G44, G45, G46, G48, G49).
+- PARTIAL: 13 (G06, G08, G09, G11, G18, G19, G22, G23, G27, G28, G34, G39, G41).
+- MISSING: 4 (G07, G13, G38, G47).
+- SKIP: 0 at item level; three deliberate skips are embedded inside COVERED items (full standalone SRS in G04, C4 L3 component diagram in G12, AI evals stance in G36) and are recorded so nobody re-litigates them.
+
+Agentic-first implication of the four MISSING items and the partials that matter most for autonomous execution:
+
+- No CI/CD spec (G39) means generated code has no automated verification loop; the drift check exists as a script spec (`07:243-250`) but nothing wires it to a runner.
+- No observability/SLO stance (G38) means no signal loop for an agent to act on after deploy.
+- No coding standards artifact (G41) means no machine-checkable style contract.
+- No backlog artifact (G34) means no task queue an agent can pull from; the WBS exists but is not a working queue.
+- No invariants catalog (G07) and no consolidated business rules catalog (G06) mean acceptance assertions must be re-derived per task instead of read from one contract.
+
+---
+
+## 2. The register (49 items)
+
+Columns: ID | Item | Status | Blueprint coverage (evidence file:line) | Gap or note | V2 disposition.
+
+| ID | Item | Status | Coverage evidence (v1 blueprint) | Gap or note | V2 disposition |
+|---|---|---|---|---|---|
+| G01 | Project charter / one-pager | COVERED | P1 spec `03-wp-pm-foundation.md:340-415`: section list `:351-378` (purpose, objectives, scope, deliverables, milestones, roles+authority, stakeholders, risks, sign-off), acceptance `:393-399`; catalog row `MASTER:75`; precedent format `ALERTO/ALERTO-PM/Project-Charter.md:44-53` per `03:372,378` | Standalone one-pager not found: grep "one-pager" returns only `10-wp-ops-presentations.md:289` (a panel appendix for the user manual). The R2 README overview (`03:153-155`) serves as the de facto one-pager | None. Author per P1. If Carl wants a distinct one-pager, it is a 1-file add-on, no V2 file needed. [COND-BRAND: charter title] |
+| G02 | Problem statement | COVERED | Q1 section 2, `04-wp-requirements.md:224`; merged narrative source map `04:193`; PRD placement `04:224` | RQ-17 open on single-vs-two-system framing (`04:474`) | None. Author inside Q1. |
+| G03 | PRD | COVERED | Q1 full spec `04-wp-requirements.md:215-294`; 13-section content list `:221-235`; placement map `:182-213`; acceptance `:269-281` | RQ-01/RQ-15 (wording depends on D5 and expected_move_out conflict) are owned and gated at G1 | None. Author per Q1. [COND-BRAND: title/document control] |
+| G04 | SRS | COVERED (lite) + SKIP (full) | Merged SRS-lite inside Q1 `04:219`; full standalone SRS deliberately skipped `MASTER:152` | Full IEEE 830 standalone is a recorded Won't; no gap to fill | None. Do not author a second document. |
+| G05 | User stories / use cases | COVERED | Q2 spec `04:295-370`: UC set `:301-314`, per-UC fields `:318-320`, diagram spec `:322-331`, rubric tie-in `:333-349` | Format chosen is Cockburn use cases `04:299`; no Cohn user-story artifact is planned and none is required by the sources. If the rubric later demands user stories, each UC (main + alternates + fields `04:318-320`) is the raw material | None. Author per Q2. |
+| G06 | Business rules catalog | PARTIAL | Constraint catalog D4 covers structural rules with a business rule ID column `05-wp-data-docs.md:378-453` (fixed columns `:380-384`, inventory `:400-412`); RTM carries a constraint/business rule column `04:390`; Q1 requires constraint-to-rule mapping `05:396` | No standalone policy/business-rules catalog. Policy rules currently live in open questions: active-rule uniqueness OQ2, tenant contact UQ OQ3, charge freeze OQ4, deposit lifecycle OQ5, booking race OQ8 (`05:398`, `13-defect-register.md:226-233`). Grep "business rule catalog": not found | Fill in `V2 02-requirements-completion.md` (one rule ID per policy rule, linked to D4 + FR IDs). |
+| G07 | Invariants catalog | MISSING | Grep "invariant catalog": not found. Scattered references only: A6 zero-variance named as "invariant" at `09-wp-qa.md:147`; append-only/derived-on-read policy inside D3 `05:277`; one bill per (cycle, tenancy) `05:404-405`; SUM(allocations)=charge `05:408` | No single list of invariants with IDs, statements, enforcement point, and test. Builders would re-derive them per task | Fill in `V2 02-requirements-completion.md` (INV-NNN catalog). |
+| G08 | Glossary | PARTIAL | Three planned glossaries: Q1 section 12 `04:234` (space hierarchy, tenancy, allocation, statuses, classifications); D8 section 8 `05:538` (Module 7 terms); user manual UM20 `10:285-287` | No standalone glossary file: master repo tree has no glossary path (`MASTER:163-184`, `05:18-25`). Three overlapping glossaries invite drift | Fill in `V2 02-requirements-completion.md` (single `glossary.md`; Q1/D8/UM20 link to it). |
+| G09 | Decision authority | PARTIAL | P1 roles+authority section `03:371-372`; P3 decision rule `03:529-531`; escalation ladder `03:541-543`; Phase 0 role gates `14-phase0-runbook.md:44`; ownership table still open `12-repo-setup-runbook.md:1163-1179` | No single decision-authority table (who decides what, at which gate). Owner names unresolved: Group 5 lead not on file `03:509`; doc-folder CODEOWNERS deferred to P3 `12:1178` | Fill in `V2 02-requirements-completion.md` (authority table fed into P1/P3), coordinated with P3 execution. |
+| G10 | Personas | COVERED | Q1 section 5 and 3.4 `04:227`, `04:243-251` (3-4 personas + external system actors) | RQ-06 (is Maintenance Staff a distinct persona?) and RQ-07 (tenant damage reporting scope) open, owned, due G1 `04:463-464` | None. Author inside Q1. |
+| G11 | Roles and permissions matrix | PARTIAL | UM4 summary `10:221-223`; A3 S7 requires "RBAC matrix" in the security doc `08:391` (source matrix at `13-Auth-Security-Audit.md:29-31` via `08:455`); DORMCARE account roles as FR-017 `04:109`; persona/role split `04:245-248` | No merged roles x permissions x scope matrix artifact. A3 S7 restates the RENTRACK-only source; DORMCARE-side RBAC is listed as an ask (`08:572`) | Fill in `V2 02-requirements-completion.md` (matrix with RENTRACK, DORMCARE, and service principals), consumed by A3 S7 and UM4. |
+| G12 | System architecture, C4 context/container/component | COVERED (L1/L2) + SKIP (L3) | A1 spec `08:23-238`: files `:29-37`, DG-1..DG-5 `:39-47` and `:51-198`, conventions `:206-212`, acceptance `:214-223`; L3 component internals deliberately skipped `08:200-204` (data flow text at `02-Architecture.md:26-30`) | No C4 L3 component diagram; deliberate per A1 scope. Flag if the rubric or the prof demands component-level internals: then it is new work, not a defect | None (deliberate skip). Revisit only on rubric answer OQ-A/RQ-14. |
+| G13 | Technical design document | MISSING | Grep "technical design": not found. Equivalent content is spread across A1 `08:23-238`, D5 `06-wp-data-build.md:81-214`, C1-C4 `07:45-341`, B1 build spec `11:25-190`, and source `01-RENTRACK-Group4/02-Architecture.md` | No single TDD artifact, and no recorded decision to skip one. This is the classic document a new builder or agent opens first | Fill in `V2 07-backlog-and-standards.md`: author a TDD index (or record a deliberate skip with rationale). |
+| G14 | ERD / data model | COVERED | D1 spec `05:54-159`: erd.md sections `:65-77`, merge-log columns `:79-102`, source entity tables `:104-131`, acceptance `:133-142`; RENTRACK map `01-erd-merge-map-rentrack.md` (full); DORMCARE map `02-erd-merge-map-dormcare-integration.md` (full) | V2 adversarial audit found 5 blockers + 12 majors (firm-keep contradiction F01, space-hierarchy grain F02/F12, cycle/charge/settlement folds F13/F14/F17, baseline-without-trigger F20) at `V2-erd-adversarial.md:9-36`; master flags the same at `MASTER:327`. DORMCARE field-level schema not on file `05:127`, `05:619` | None (execute D1), but gate the freeze on resolving the V2 blockers first. |
+| G15 | Relational schema | COVERED | D5 spec `06:81-214` per migration 001-006; stability register `06:216-245`; acceptance `06:481-496` | MUST-REVISE parts wait on the G1 lock session (F1-F19 `06:455-477`); DORMCARE migration set not found `06:518`; V1 must-fix: report 11 misplaces the EXCLUDE into 001 (`V1-source-fidelity.md:207`, `:217`) | None (execute D5 after the G1 lock session; apply V1 fixes when writing build tasks). |
+| G16 | Data dictionary | COVERED | D2 spec `05:161-262`: fixed 8-column format `:165-172`, 12 required sections `:174-193`, backfill checklist `:205-225`, lookups `:227-229`, acceptance `:239-247` | DORMCARE field-level schema pending Group 5 `05:201`; OQ1-OQ8 flagged per cell `05:260` | None (execute D2; DORMCARE section ships as a marked pending template). |
+| G17 | Normalization notes | COVERED | D3 spec `05:265-375`: sections `:269-280`, cluster FD sets `:282-346`, denormalization register `:347-349`, acceptance `:351-360` | DORMCARE FDs provisional pending Group 5 `05:374`; OQ1/OQ5 change FD statements `05:372` | None (execute D3). |
+| G18 | Temporal design decisions | PARTIAL | Locked conventions: timestamptz UTC store / Asia-Manila display, created_at everywhere, updated_at on mutable config only `06:67-72`; DATERANGE '[)' convention and stay bounds `06:268-276`; transfer close/open pattern `06:273`; rate versioning candidates `01:133-152`; seed stay ranges `06:274` | Rate time-range remains OQ1 (`is_active` bool vs effective daterange) `09-wp-data-docs.md:372`; cycle date semantics conflict (`[2026-09-01,2026-10-01)` vs "09-01/30") flagged MIG-03 per `V1:151`; no consolidated temporal-decisions document | Fill in `V2 03-data-policy-completion.md` (one temporal policy: time zones, range conventions, effective dating, versioning, retention of time-bound rows). |
+| G19 | Derived-data policy | PARTIAL | Derived balances and states on read `06:62`; D3 section 7 immutability and derived-on-read strategy `05:277`; views `v_bill_paid`/`v_tenant_balance` `05:186`; denormalization register requirements `05:347-349` | No standalone derived-data policy (what may be stored, what must be computed, cache invalidation, freshness). Cases spread across bill status, occupancy, restriction triple cache, recurring flag `05:344` | Fill in `V2 03-data-policy-completion.md`. |
+| G20 | Data ownership + shared identifiers | COVERED | Ownership key per flow step and system-of-record table `02:420-491`; never-shared-DB fence `02:51`, `MASTER:31`; authority split (condition truth vs money truth) `08:275`; replication mapping D8 `05:529`; scalar code refs `06:55` | Code-format drift across 08/09/11 (tenant code F12 `06:470`; charge count F13) must be locked at G1; DORMCARE-side owner names pending Group 5 | None. Carry into D2/D7/D8; lock code formats at G1. |
+| G21 | API contract (OpenAPI canonical) + error model + authz + event conventions | COVERED | C1 `07:45-213` (55 method+path pairs in 2.1 `:47-163`, 9 unresolved H-rows `:163`, security schemes `:185-189`); error model RFC 9457 decision `:194-213`; C2 Zod + drift check `:214-251`; C3 event catalog + stub `:252-317`; C4 integration rules `:319-341`; live-switch checklist `:323-331` | PD-1 (error envelope vs problem+json) and PD-2 (header set) open `07:438-439`; 17 header/naming conflicts H1-H17 must be adjudicated `:343-369`; info.title pending D2 `:181` | None (author C1-C4 after PD-1/PD-2 rulings; those rulings are a V2 gate, not a new doc). [COND-BRAND: info.title] |
+| G22 | UI/UX flows + wireframes + screen inventory + design rules | PARTIAL | Flows: UM6-UM19 `10:229-287` and B1-WEB 12 routes `11:162-180`; UX acceptance pairs `09:266-271`; source frontend plan (12 pages + validation + tokens) `DBMS/Project/README.md:30`; offline fixture UX `10:277-279` | Wireframes: not found (grep). Screen inventory: not found as a standalone artifact (a route list exists at `11:162-180`). Design rules/tokens: not found in the blueprint (only "tokens" mentioned secondhand in `README.md:30`) | Fill in `V2 04-ui-ux-design.md` (screen inventory, wireframes per screen, flow diagrams, design rules/tokens, empty/error/offline states). |
+| G23 | NFR spec | PARTIAL | Q1 section 8 `04:230`; NFR ID scheme `04:74`; baseline candidates NFR-COR/IDEM/SEC/INT/PRIV/USE `04:253-265`; Q1 acceptance block `04:269-281` | NFR-PERF-001 and NFR-AVAIL-001 are TBD [X], no numeric targets exist in any source `04:266-267`, `04:40`; RQ-08 owns the fill `04:465` | Fill in `V2 02-requirements-completion.md` (targets after the prof/team answer; keep TBD marked until then). |
+| G24 | Security and threat model | COVERED | A3 spec `08:374-563`: S0-S12 outline `:380-396`; trust boundaries B1-B7 + principals `:398-408`; STRIDE T-01..T-28 `:410-448`; OWASP A01-A10 `:449-465`; audit rules AR-1..AR-9 `:513-524`; secrets SP-1..SP-8 `:525-535`; acceptance `:536-547` | To-verify-at-build items listed `:447`, `:573`; DORMCARE internals uncovered `:572`; p=1 vs p=2/4 conflict must be closed `:568` | None (author A3). |
+| G25 | PH Data Privacy Act notes | COVERED | A3 section S5 `08:466-512`: personal data inventory `:470-481`, retention `:483-494`, breach basics `:496-500`, PIA-lite `:502-512`; statutory specifics flagged "to verify at build" `:468` | Retention schedule table, notification windows, breach register, incident owner still to author at build `:494-500` | None (author A3 S5 with the to-verify markers intact). |
+| G26 | Workflows per process | COVERED | D7 spec `05:457-514`: 13 required sections `:467-482`; sources absorbed `:484-489`; acceptance `:491-499`; end-to-end flow model `02:418-543`; UAT scenarios cover the processes `09:199-215` | Group 5 internal workflow model must be re-verified when their docs land `05:513` | None (author D7). |
+| G27 | State machines (tenancy, space, bill, damage, maintenance) | PARTIAL | D7 fixes the damage stages `05:475` and requires the space AVAILABLE<->RESTRICTED transition table `05:476`; tenancy narrative mapping (active/ending/settled vs stored enum) `05:477`; illegal-transition test DC-UNIT-02 `09:166`; bill states are derived, not a machine `06:62` | Full state machines for tenancy, bill, and maintenance are not specified anywhere; only damage and space have planned machines; maintenance has no state model at all | Fill in `V2 05-behavior-models.md` (per-entity state machine catalog: states, events, guards, illegal transitions, owner of each transition). |
+| G28 | Sequence diagrams | PARTIAL | Deliberately skipped from A1 and assigned to C3/D8 `08:200-204`; D8 acceptance requires one two-node/four-event diagram `05:551`; Phase 0 flow allows max one sequence or swimlane `14:64`; C3 event semantics are tabular `07:254-277` | No sequence-diagram spec for billing run, payment recording, transfer, or the full move-out E2E as a diagram set; only one cross-system diagram is planned | Fill in `V2 05-behavior-models.md` (sequence diagram list + sources; keep the 4-event diagram in D8). |
+| G29 | ADRs | COVERED | A2 spec `08:240-373`: file conventions `:244-250`, status legend `:252-255`, 9-file backlog `:257-269`, full details `:273-334`, candidate extras `:336-346`, acceptance `:348-357` | Three ADRs stay Proposed pending D1/D3/D5 (`08:354`): 0002 topology, 0008 baseline, 0009 location | None (author A2; Proposed states are honest, not gaps). |
+| G30 | Roadmap / milestones | COVERED | Master phases and gates P0-P5/G0-G5 `MASTER:227-262`; P2 milestone schedule with entry/exit per gate `03:446-453`; seed milestones `03:77-78`; gate mapping across workstreams `11:311-323`; Gantt-style prosaic plan not needed | Calendar anchoring pending D6 (deadline not on file) `03:48`, `MASTER:261`; every date-bearing artifact is provisional | None (author P2; re-anchor when D6 lands). |
+| G31 | WBS | COVERED | P2 spec `03:418-497`: 2-level WBS, 10 L1 and 37 L2 rows `03:433-444`, ownership+estimates `:456-457`, acceptance `:476-481`; build workstreams WBS `11:25-289` | V1 major finding: report 11 must be corrected before use (EXCLUDE in migration 001, cycle UQ, stored-status labels, argon2id p) `V1:207`, `:214-220`; master repeats this `MASTER:332` | None. Apply V1 corrections when executing; no V2 file. |
+| G32 | Risk register | COVERED | P4 spec `03:582-643`: columns `:600-601`, RK1-RK10 seed mapping `:600-603`, merge-in rows `:603`, review cadence `:605-608`; master seed table `MASTER:276-289`; Phase 0 risk contingency `14:170-183` | None | None. |
+| G33 | RACI | COVERED | P3 spec `03:499-579`: 8-12 rows `:513-528`, decision rule `:529-531`, cadence `:532-534`, DoD `:535-537`, review rules `:538-540` | Group 5 role names are placeholders ("not found - to be named") `03:509`; fill at team confirmation | None. |
+| G34 | Backlog | PARTIAL | Projects board columns Backlog > Ready > In Progress > In Review > Done `03:80`, `12:855-857`; board seeded from KANBAN state `03:81`; cut list priority `11:324-334`; WBS rows are the closest scope inventory `03:433-444` | No product backlog artifact (one row per scope item with story/acceptance/estimate/status). Grep "product backlog", "backlog item": not found. The board is a process view, the WBS is a planning view; neither is a working queue | Fill in `V2 07-backlog-and-standards.md` (backlog generated from WBS + MoSCoW; the file an agent reads to pull the next task). |
+| G35 | Implementation plan (task-grained) | COVERED | B1 package list `11:25-190` (DB `:29`, API `:62`, BILL `:116`, AUTH `:152`, WEB `:162`, SEED `:181`); B2 `:191-253`; B3 `:256-289`; dependency graph `:290-310`; cut list `:324-334`; acceptance per package `:354-370`; data-build prep packages `06:81-214` | B2 is inferred structure pending Group 5 `11:193`; report 11 must-revise items `V1:207`; estimates are session-based pending D6 `11:381` | None (apply V1 fixes; B2 starts when Group 5 docs land). |
+| G36 | Test strategy + acceptance tests + UAT + test data + evals stance | COVERED (evals SKIP) | T1 `09:35-84`; DB test matrix A1-A6 + DORMCARE `09:87-183`; T2 15 UAT scenarios `09:185-225`; T3 evidence convention `09:229-289`; severity/defect handling `09:293-306`; exit criteria `09:312-335`; Vitest + real-PG16 strategy `09:339-378`; test data / golden seeds `06:279-339` | Evals stance: not found, and correctly so, because AI is a deliberate non-goal ("unjustified AI" out of scope `04:278`; `08:510`); the stance should be recorded, not filled with tooling | Record the N/A stance in `V2 02-requirements-completion.md`; everything else: None (author T1-T3). |
+| G37 | Deployment / ops runbook | COVERED | O1 spec `10:58-195`: RS1-RS13 `:67-120`, exact env set `:122-145`, warm-compute `:146-152`, backup/restore `:154-160`, rollback L1-L5 `:162-169`, acceptance `:171-178`; dev-runbook commands `06:394-424` | Commands are planned, verified only at build `10:193`; V3 proof-layer fixes apply to the repo runbook (12), not O1 | None (author O1; see section 5 for V3 fixes). |
+| G38 | Observability / SLO stance | MISSING | Grep "observability": not found. A09 gap states "No alerting/monitoring story beyond the demo" `08:463`; uptime target does not exist `04:267`; only alert surface is the outbox dead-letter log `08:463`; SLO substring hits are noise ("slot") | No logging/metrics/tracing/alerting plan, no SLO/error-budget stance, no dashboards beyond the demo inbox. For an agentically built system this is the missing feedback loop | Fill in `V2 06-observability-and-cicd.md`. |
+| G39 | CI/CD | PARTIAL | No pipeline file or workflow spec: grep "github/workflows", "CI/CD": not found. CI exists as intended behavior only: drift check "wire it as one CI step" `07:250`; source docs say "CI fails on drift" and "CI bun test fixture-parity" per `V1:104`; merge-time gates are manual (`06:406`) | No workflow YAML, no job list, no artifact/evidence automation, no deployment pipeline (deploy is manual per O1). V1 corrects 08:462's overstatement: the fact is "no pipeline file; CI referenced as intended behavior" `V1:104` | Fill in `V2 06-observability-and-cicd.md`. |
+| G40 | README / dev setup | COVERED | R2 README spec `03:143-166` (six fixed sections); repo runbook README section `12:228-258`; creation steps `12:66-125`; onboarding drill in CONTRIBUTING `03:192`, `12:350-356`; environment probes `12:68-81` | Repo physical location still open (D3; `12:1167`); OneDrive mitigations apply either way | None. [COND-BRAND: title block / project name `03:148`] |
+| G41 | Coding standards | PARTIAL | Conventions only: no em dashes/emoji, kebab-case, prefixes `MASTER:219-221`; global constraints `03:26-28`; CONTRIBUTING sections `03:184-193`, `12:273-376` (branching, commits, PR flow, hygiene); dual-run rule `10:95-97` | No dedicated coding standards doc: grep "coding standard": not found. TypeScript/Bun style, lint/format tooling, import rules, error-handling patterns are not consolidated into a checkable contract | Fill in `V2 07-backlog-and-standards.md` (short standards doc + lint config decision; keep it enforceable, not aspirational). |
+| G42 | Development workflow | COVERED | CONTRIBUTING spec `03:180-193`; repo-runbook CONTRIBUTING `12:273-376`; PR flow and review rules `MASTER:222`, `03:188`; one-writer-per-folder `03:29`; evidence/DoD rule `03:190` | None | None. |
+| G43 | Environment | COVERED | `.env.example` spec `03:213-221`; repo-runbook env template `12:501-568`; exact env set `10:122-145`; command/env policy `06:394-406` (DATABASE_URL pooled, DIRECT for migrations/seeds, TEST_DATABASE_URL) | Two naming conflicts open: `DATABASE_URL_UNPOOLED` vs `DATABASE_URL_DIRECT` `12:1170`; DORMCARE-side env names not found `12:1172`; `TEST_DATABASE_URL` wiring `06:519` | None. Resolve conflicts at G1/G2 per the open-item rows. |
+| G44 | Commands | COVERED | RS6 command catalog and serve order `10:91-93`; Drizzle workflow policy (author SQL -> migrate DIRECT -> TS mirrors) `06:394-406`; runbook command blocks `12:84-125`; build/run commands `10:96` | Applied-file immutability and `drizzle-kit push` ban are recorded `06:404` | None. |
+| G45 | Definition of done | COVERED | Master section 9 `MASTER:293-299`; P3 working-agreement DoD `03:535-537`; T3 evidence rules `09:229-289`; repo verification checklist `12:1091-1159`; behavior smoke test `12:1153-1159` | None | None. |
+| G46 | RTM | COVERED | Q3 spec `04:371-445`: mandatory+recommended columns `:377-396`, population procedure `:406-413`, maintenance rules `:415-422`, checker `:424-427`, acceptance `:429-435`; QA-side linkage rules `09:382-389` | Rows can only populate after Q1/D2/D4 land `04:409`; checker is a new script, spec only | None (author Q3). |
+| G47 | Brand pack + naming | MISSING [COND-BRAND] | Grep "brand": not found. Only naming fragments: D2 proposal `RENTRACK-DORMCARE` and rename note `03:66`, `03:137`; repo name parameterized `12:1166`; title pending in OpenAPI `07:181`; X1 uses "merged project working name (pending D2/rename)" `10:331` | No brand pack (name, logo, palette, typography, voice, usage rules) and no single-brand decision record. The merge is course-confirmed (`MASTER:13-14`) but the merged product name is pending the Oct 3 rename decision `MASTER:49` | Fill in `V2 08-brand-and-fusion.md` (name decision record, brand pack, and the list of name-bearing surfaces to update). |
+| G48 | User manual | COVERED | O2 spec `10:198-317`: TOC UM1-UM20 `:207-290`, acceptance `:291-299`, effort `:301-308`; demo guide shares X2 script `10:270` | Screenshots depend on the built UI (P4) `10:312`; title/name follows D2 | None. [COND-BRAND: title] |
+| G49 | Defense materials | COVERED | X1 spec `10:318-427` (required-show ledger `:44-54`, 15-slide outline `:328-401`, dedupe fix `:402-407`); X2 spec `10:428-580` (22-slide outline `:437-460`, demo runs `:462-514`, Q&A incl. Module 7 `:523-553`); Phase 0 talk track `14:146-168` and presentation checklist `10:583-617` | Apply V3 realism fixes to report 14 (deadline contradiction P1, decision owners P2, sync-failure path P3, charter v0.5 owner P4) `V3:58-66`; apply V3 proof-layer fixes to report 12 `V3:28-38` | None. Apply the V3 fix list when executing; no V2 file. [COND-BRAND: deck titles] |
+
+---
+
+## 3. Items conditional on the fusion / brand decision
+
+The course-level fusion is confirmed (merge allowed, `MASTER:13-14`, `DBMS/Project/README.md:3`). The single-brand decision (one new product name and identity) is open: D2 in `MASTER:49` ("rename later if the merged product gets a name on Oct 3"), and every name-bearing artifact is intentionally parameterized.
+
+Flagged items:
+
+- G47 Brand pack + naming - the only wholly conditional item; MISSING and assigned to `V2 08-brand-and-fusion.md`.
+- G01 charter title, G03 PRD document control, G40 README title block, G48 user-manual title, G49 deck titles - content is covered; only the name string changes. The name-bearing surfaces to update once D2 lands: charter title `03:148`, README `12:228-230`, OpenAPI `info.title` `07:181`, X1 title slide `10:330-332`, X2 title `10:439`, repo name `12:1166`, CODEOWNERS header `12:745-750`, LICENSE author block `03:172`.
+- G21 OpenAPI `info.title` is explicitly pending D2 `07:181`; the contract can freeze with the parameterized name at G2 only if D2 is answered first (contract freeze gate G2, `MASTER:244-247`).
+- Not conditional: the two-system architecture, the fence, repo topology (unless D1 flips to Option B), and the product scope are all independent of naming.
+
+---
+
+## 4. Proposed V2 file plan (disposition targets)
+
+The disposition column above names V2 files. This is the register's proposed V2 set; numbering is a proposal for the V2 orchestrator to confirm, not a locked fact.
+
+| V2 file (proposed) | Fills | Contents required |
+|---|---|---|
+| `01-doc-gap-register.md` | this audit | 49-item register, conditional flags, verification debt |
+| `02-requirements-completion.md` | G06, G07, G08, G09, G11, G23, G36 (evals stance record) | business rules catalog (BR-NNN), invariants catalog (INV-NNN), standalone glossary, decision-authority table, merged roles/permissions matrix, NFR numeric targets or explicit TBD owners, evals N/A stance |
+| `03-data-policy-completion.md` | G18, G19 | temporal design decisions (time zone, range conventions, versioning, effective dating), derived-data policy (stored vs computed, cache invalidation, freshness) |
+| `04-ui-ux-design.md` | G22 | screen inventory, per-screen wireframes, flow diagrams, design rules/tokens, empty/error/offline states |
+| `05-behavior-models.md` | G27, G28 | state machine catalog (tenancy, space, bill, damage, maintenance), sequence diagram list + specs |
+| `06-observability-and-cicd.md` | G38, G39 | observability/SLO stance (logs, metrics, alerts, error budget), CI/CD workflow spec (jobs, gates, evidence artifacts, deploy path) |
+| `07-backlog-and-standards.md` | G13, G34, G41 | product backlog generated from WBS + MoSCoW, coding standards + lint config decision, TDD author-or-skip decision |
+| `08-brand-and-fusion.md` | G47 (+ name propagation list) | brand pack, single-brand decision record, name-bearing surface update list |
+
+Items not listed above are COVERED and need no V2 fill; they execute directly from their v1 blueprint file. Where a COVERED item carries a decision gate (PD-1/PD-2 in G21, the G1 lock session in G15, the V2 blockers in G14), the gate is named in its row; those gates are actions, not missing documents.
+
+---
+
+## 5. Verification debt inherited from BLUEPRINT V1-V3
+
+Fixes that must be applied to the v1 blueprint at execution time. None of these changes the coverage verdicts above; they change the instructions a builder follows.
+
+- Report 11 (build workstreams) major errors: EXCLUDE constraint mislocated into migration 001 (001 is extension-only; all three EXCLUDEs ship in 003) `V1:207`, `:217`; stale cycle UQ propagated `V1:218`; stored-status labels misused `V1:219`; stale argon2id params `V1:220`. Master records the same `MASTER:332`.
+- ERD merge maps (01-02) adversarial blockers: F01-F20, with the five riskiest folds (M02 Room+BedSpace, M04 BillingCycle, M06 Charge+Allocation, M01 Property, Reading A without a move-in trigger) requiring a prior design artifact `V2:59-65`; also the firm-keep vs UNDECIDED contradiction `V2:11`.
+- Repo runbook (12) proof-layer defects: V11, V21, V28 and the invite verification render false observations; dependabot `chore` label; wiki default; dangling references `V3:28-38`.
+- Phase 0 runbook (14) realism defects: contradictory deadlines P1, missing decision owners P2, no sync-failure path P3, unowned charter/PRD v0.5 P4, repo block scope P5 `V3:58-66`.
+- Data-build F17 is a phantom (the read-tool 2000-char cap, not file truncation); remove it per `V1:216`.
+- Minor citation corrections: 02 OQ-F anchor, 08 coverage enumeration, 10 IM7 anchor, 05 wording `V1:222-225`.
+
+---
+
+## 6. Method, probes, and limits
+
+Method:
+
+- Read in full: master plan, blueprints 03-10, 13, 14, V1, V2, V3; targeted reads in 01, 02, 05, 06, 08, 11, 12 with heading scans where line-level reading was unnecessary; `DBMS/Project/README.md` and `DBMS/MEMORY.md` in full.
+- Negative checks were run as substring greps over all 17 blueprint files for: wireframe, mockup, screen inventory, design rule, brand, technical design, component diagram, invariant catalog, business rule catalog, coding standard, product backlog, backlog item, observability, CI/CD, github/workflows, evaluation stance. All returned not found except substring noise recorded in the rows above ("slot" matching SLO, "evaluated/evaluators" matching eval).
+- All counts in section 1 were recomputed against the register table after writing (see closing verification line).
+
+Limits:
+
+- Blueprint coverage was audited, not artifact existence; nothing is built yet by design `MASTER:4`.
+- PDF/DOCX conversions were not read; claims resting on README's PDF verification statements are secondhand, as V1 already notes `V1:233`.
+- Time-sensitive facts (class block, deadlines) are open per OQ-A/EG-04 `13:209`, `13:219`; no date was assumed.
+- The V2 file set in section 4 is this register's proposal; confirm numbering with the V2 orchestrator before authoring.
+
+Closing verification: status counts computed from the 49 register rows: COVERED 32, PARTIAL 13, MISSING 4, SKIP 0 (embedded skips: full SRS, C4 L3, AI evals). No union-list item is unaccounted for.

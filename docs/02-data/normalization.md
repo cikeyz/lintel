@@ -26,18 +26,18 @@ source-of-truth item 5). Care-table column sets are [INF] proposals pending free
 
 | Key | File |
 |---|---|
-| 03 | DBMS/Project/01-RENTRACK-Group4/03-Data-Model.md |
-| 04 | DBMS/Project/01-RENTRACK-Group4/04-Billing-Math.md |
-| 08 | DBMS/Project/01-RENTRACK-Group4/08-ERD-and-DDL.md |
-| 09 | DBMS/Project/01-RENTRACK-Group4/09-Data-Dictionary.md |
-| 11 | DBMS/Project/01-RENTRACK-Group4/11-Migrations-and-Seeds.md |
-| 12 | DBMS/Project/01-RENTRACK-Group4/12-Billing-Engine.md |
-| 15 | DBMS/Project/01-RENTRACK-Group4/15-Testing-Plan.md |
-| PRD | DBMS/Project/01-RENTRACK-Group4/01-PRD.md |
-| PROP | DBMS/Project/02-DORMCARE-Group5/Group-5-DORMCARE-Proposal.md |
-| JOINT | DBMS/Project/03-Joint-Concept/RENTRACK_DORMCARE_Shared_Condo_Rental_Concept.md |
-| C01 | .commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C01-fused-schema.md |
-| C02 | .commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C02-data-build.md |
+| 03 | docs/reference/historical/01-RENTRACK-Group4/03-Data-Model.md |
+| 04 | docs/reference/historical/01-RENTRACK-Group4/04-Billing-Math.md |
+| 08 | docs/reference/historical/01-RENTRACK-Group4/08-ERD-and-DDL.md |
+| 09 | docs/reference/historical/01-RENTRACK-Group4/09-Data-Dictionary.md |
+| 11 | docs/reference/historical/01-RENTRACK-Group4/11-Migrations-and-Seeds.md |
+| 12 | docs/reference/historical/01-RENTRACK-Group4/12-Billing-Engine.md |
+| 15 | docs/reference/historical/01-RENTRACK-Group4/15-Testing-Plan.md |
+| PRD | docs/reference/historical/01-RENTRACK-Group4/01-PRD.md |
+| PROP | docs/reference/historical/02-DORMCARE-Group5/Group-5-DORMCARE-Proposal.md |
+| JOINT | docs/reference/historical/03-Joint-Concept/RENTRACK_DORMCARE_Shared_Condo_Rental_Concept.md |
+| C01 | docs/reference/planning-snapshot/consolidation/C01-fused-schema.md |
+| C02 | docs/reference/planning-snapshot/consolidation/C02-data-build.md |
 
 FD notation: X -> Y reads X functionally determines Y. Candidate keys are listed per cluster,
 primary key first. "In 3NF" means 1NF, 2NF, and 3NF all hold. BCNF is checked in section 9.

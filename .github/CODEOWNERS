@@ -28,7 +28,8 @@
 
 # --- Documentation layers (owners beyond these pending the Phase 1 RACI) ----
 /docs/              @cikeyz
-/docs/07-testing/   @AlfonsoPaulo    # QA lead (team precedent)
+# QA lead (team precedent)
+/docs/07-testing/   @AlfonsoPaulo
 /docs/decisions/    @cikeyz
 /docs/06-brand/     @cikeyz
 

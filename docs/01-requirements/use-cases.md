@@ -3,15 +3,17 @@
 Status: v0.1 draft, 2026-10-03. Rubric pending: the graded rubric for this
 deliverable is not yet confirmed, so nothing here is claimed as rubric-final.
 Scope: actor-facing use cases for the fused system (one app, one PostgreSQL
-database, one UI), plus a use case diagram specification tied to IM Module 8.
+database, one UI), plus a use case diagram specification tied to IM Module 8
+(`docs/reference/course-im/MDs/08_Module-8_Use-Case-Diagram-in-DBMS.md`).
 Requirement IDs are the candidate IDs in `rtm.md`; IDs are stable and never
 recycled.
 
-Sources: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C05-workflows.md`
-(flow detail), `C08-requirements.md` (requirement deltas, A1-A6 preservation),
-`C01-fused-schema.md` (entities), and
-`.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/06-fused-product-brief.md`
-section 3 (role names). Rubric: `DBMS/Course-Materials/IM/MDs/08_Module-8_Use-Case-Diagram-in-DBMS.md`.
+Sources: `docs/reference/planning-snapshot/consolidation/C05-workflows.md`
+(flow detail), `docs/reference/planning-snapshot/consolidation/C08-requirements.md`
+(requirement deltas, A1-A6 preservation),
+`docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` (entities), and
+`docs/reference/planning-snapshot/blueprint-v2/06-fused-product-brief.md`
+section 3 (role names). Rubric: `docs/reference/course-im/MDs/08_Module-8_Use-Case-Diagram-in-DBMS.md`.
 Marking: `[INF]` = planning inference no source states; `[CANDIDATE]` = unfrozen.
 Modules: M1 = Lintel Ledger (rental/billing); M2 = Lintel Upkeep (property
 care); Cross = M-CORE shared core and seams (`prd.md:17`).
@@ -395,7 +397,7 @@ notifications run only after `COMMIT` (`C05:387-392`).
 Tied to IM Module 8: identification of actors and use cases, relationships
 (`include`, `extend`, generalization), and application to the system under
 design. The rendered artifact is the separate planned
-`use-case-diagram.drawio` plus its committed `.svg`
+`use-case-diagram.drawio` (Phase 1 - planned) plus its committed `.svg`
 (`docs/01-requirements/README.md`).
 
 ### Actor list

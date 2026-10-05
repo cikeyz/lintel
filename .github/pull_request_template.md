@@ -10,7 +10,7 @@ What this PR changes, in one or two sentences.
 
 - Requirement ID: FR-NNN / NFR-XXX-NNN / UC-NN / TC-NNN (or `none` for chore)
 - RTM impact: new row / updated row / no change
-- Module: rental-billing / property-care / shared / contracts / docs
+- Module: Lintel Ledger / Lintel Upkeep / shared / contracts / docs
 - Contract impact: none / `contracts/openapi.yaml` touched (needs a second
   reviewer and a version bump)
 - Docs updated: yes / no (which file)
@@ -25,7 +25,7 @@ evidence.
 
 - [ ] Branch is fresh from `main` and named `feat/`, `fix/`, `docs/`, or `test/`
 - [ ] PR title follows conventional commits
-- [ ] One approval from the path owner in `CODEOWNERS` (no self-approval)
+- [ ] One approval from the path owner in `.github/CODEOWNERS` (no self-approval)
 - [ ] Contract PR: second reviewer plus version bump
 - [ ] No `.env`, `node_modules/`, dumps, or memory files in the diff
 - [ ] Ready for squash-merge, branch deleted after merge

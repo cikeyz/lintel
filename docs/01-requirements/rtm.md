@@ -3,10 +3,12 @@
 Status: v0.1 draft seed, 2026-10-03. Every row is `[CANDIDATE]` until the G1
 freeze; unfrozen IDs are marked candidate and IDs are stable and never
 recycled. Owners are TBD at G1. Statement text traces to
-`.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT/04-wp-requirements.md`
-(FR rows) and to the A1-A6 acceptance text of `01-PRD.md:48-53` as quoted in
-`.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C08-requirements.md`
-section 1.4. Entities and constraints follow `C01-fused-schema.md` and
+`docs/reference/planning-snapshot/blueprint/04-wp-requirements.md`
+(FR rows) and to the A1-A6 acceptance text of
+`docs/reference/historical/01-RENTRACK-Group4/01-PRD.md:48-53` as quoted in
+`docs/reference/planning-snapshot/consolidation/C08-requirements.md`
+section 1.4. Entities and constraints follow
+`docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` and
 `C08` sections 2 and 5. Entity names here are conceptual (PascalCase); table names (snake_case) live in data-dictionary.md. Test IDs are legacy aliases; new `TC-NNN-n` IDs embed
 the parent requirement at G2. If this file and the PRD diverge, the PRD wins
 and this file is fixed. Statement cells are summaries; the PRD text governs,
@@ -32,9 +34,11 @@ Labels and aliases:
 - Test IDs: `API-*` are legacy aliases whose flows are internal after fusion;
   bare CAP-1 = API-CAP-1, OVL-1 = API-OVL-1, MO-1/2 = API-MO-1/2,
   RES-1/2 = API-RES-1/2. The AC-A4 and AC-A5 cells keep the frozen shorthand.
-- BR links: where a row cites a BR that `08-business-rules.md` maps to a
+- BR links: where a row cites a BR that
+  `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md` maps to a
   different FR, the row is an umbrella or parent carrying the link for its
-  child rows; otherwise `08`'s Req IDs column governs. Explicit exceptions:
+  child rows; otherwise
+  `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md`'s Req IDs column governs. Explicit exceptions:
   FR-001 carries BR-RES-07 (denominator context for FR-022), FR-006 carries
   BR-AUTH-15/16 (append-only audit context for FR-008), FR-015 carries
   BR-DMG-03 (closure gate context for FR-010).
@@ -85,9 +89,12 @@ Labels and aliases:
 
 ### 4.1 A1-A6 anchors (frozen text)
 
-Statement text is the frozen `01-PRD.md:48-53` text; labels, numbers, and
+Statement text is the frozen
+`docs/reference/historical/01-RENTRACK-Group4/01-PRD.md:48-53` text; labels,
+numbers, and
 test anchors do not change (`C08:80`). The A5 statement cell byte-matches
-`01-PRD.md` exactly, as `prd.md` section 7.1 renders it; the C08:88 fused
+`docs/reference/historical/01-RENTRACK-Group4/01-PRD.md` exactly, as `prd.md`
+section 7.1 renders it; the C08:88 fused
 reading (`request sent` now means inspection row created in-app) sits in the
 PRD, not in the frozen statement. MoSCoW and Owner stay candidate until G1.
 
@@ -118,12 +125,14 @@ COR-08); author or waive before G3. All candidate.
 
 ## 5. Care-flow rows (DORMCARE must-survive flows)
 
-Alias rows for the care flows named in `C01-fused-schema.md` section 5.3.
+Alias rows for the care flows named in
+`docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` section 5.3.
 Each CF row is an alias for its AC-D and FR rows, not a replacement:
 CF-01 -> AC-D3/FR-009; CF-02 -> AC-D1/FR-010; CF-03 -> AC-D2/FR-011;
 CF-04 -> AC-D3/FR-012; CF-05 -> AC-D4/FR-013; CF-06 -> AC-D5/FR-014.
 AC-D6 (restriction and clearance) is covered by FR-019, FR-022, and FR-023.
-The other three `C01-fused-schema.md` section 5.3 flows live outside CF rows:
+The other three
+`docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` section 5.3 flows live outside CF rows:
 verified charge to final statement (FR-018, FR-021), restriction/clearance
 (FR-019, FR-022, FR-023 via AC-D6), repair + maintenance history (FR-009,
 FR-015).
@@ -140,13 +149,14 @@ FR-015).
 ## 6. Strict-BR coverage (candidate)
 
 28 strict live BRs carry no link in any constraint cell above. The FR column
-is `08-business-rules.md`'s own Req IDs column; the INV column is Table A's
+is `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md`'s own
+Req IDs column; the INV column is Table A's
 mapping or the `C08` Table B proposed ID `[CANDIDATE]`. Retired (Table C
 plus BR-AUTH-23, retired with the nonce store per `C08:201`) and policy
 (Table D) rules are excluded by design. Merge these links into the
 rows they belong to at G1; all rows here are candidate.
 
-| BR | FR per `08` Req IDs column | INV | Note |
+| BR | FR per `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md` Req IDs column | INV | Note |
 |---|---|---|---|
 | BR-AUTH-07 | FR-008 | INV-AUTH-007 [CANDIDATE] | Password parameters |
 | BR-AUTH-08 | FR-008 | INV-AUTH-008 [CANDIDATE] | Lockout |
@@ -187,7 +197,7 @@ rows they belong to at G1; all rows here are candidate.
    C1, C3, C4, C5, C6, OQ4, OQ5, OQ6, OQ8, RQ-06, RQ-07, RQ-12.
 - C3 cross-reference: C3 (billed vs open/posted) stays on the C08 open register
   until G1 even though C01:739 adopted open/posted; the matching sentence is now
-  present at `data-dictionary.md:245`/`:762` and `constraints-index.md:132`.
+  present at `../02-data/data-dictionary.md:245`/`:762` and `../02-data/constraints-index.md:132`.
 - A1-A6 numbers and test anchors are frozen assets; a change to them is a
   defect, not an edit.
 - `DC-*` tests are proposed only (no DORMCARE test plan exists); author or
