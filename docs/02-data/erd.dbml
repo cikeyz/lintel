@@ -1,6 +1,6 @@
 // Lintel fused logical ERD - DBML source of truth for dbdiagram.io
 // Status: DRAFT for the 2026-10-10 class presentation. Not frozen, not built.
-// Source: .commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C01-fused-schema.md section 6.2,
+// Source: docs/reference/planning-snapshot/consolidation/C01-fused-schema.md section 6.2,
 //   fixed versions post fix-wave 2026-10-02. This file copies the C01 DBML block verbatim.
 // Entity count, scripted: 25 domain tables T01-T25 + 5 infra tables = 30 Table blocks, 3 derived views.
 //   Count them with: Select-String -Path erd.dbml -Pattern '^Table ' | Measure-Object

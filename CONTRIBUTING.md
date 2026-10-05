@@ -14,7 +14,7 @@ once before your first edit, then use it as a checklist.
 | Document | Why |
 |---|---|
 | `README.md` | What the fused system is, the stack, and the layout |
-| `docs/01-requirements/rtm.md` | Your requirement IDs (to be created in Phase 1) |
+| `docs/01-requirements/rtm.md` | Your requirement IDs (exists (v0.1 draft)) |
 | `contracts/openapi.yaml` | The API contract (to be created in Phase 1) |
 | `docs/09-development/README.md` | Where the development standards will live |
 | `AGENTS.md` | The rules an agent must follow in this repo |
@@ -26,14 +26,14 @@ once before your first edit, then use it as a checklist.
 | Path | What it is | Rules |
 |---|---|---|
 | `README.md` `LICENSE.md` `CONTRIBUTING.md` `AGENTS.md` | Foundation files | Governance; changes need Carl's review |
-| `.github/` | PR template, issue forms, CODEOWNERS | Repo governance |
-| `docs/` | All project documentation, split by layer | One writer per folder; see CODEOWNERS |
+| `.github/` | PR template, issue forms, `.github/CODEOWNERS` | Repo governance |
+| `docs/` | All project documentation, split by layer | One writer per folder; see `.github/CODEOWNERS` |
 | `docs/00-pm/` ... `docs/09-development/` | PM, requirements, data, architecture, UI, API, brand, testing, operations, development | Authored layer by layer; stub READMEs list what is planned |
 | `docs/decisions/` | Architecture decision records | ADRs are immutable once accepted; supersede, never edit |
 | `docs/presentations/` | Representation and defense materials | Export PDFs alongside editable sources |
-| `contracts/` | The API contract: `openapi.yaml`, `zod/`, fixtures | Frozen per version; dedicated PRs only |
+| `contracts/` | The API contract: `contracts/openapi.yaml`, `contracts/zod/`, fixtures | Frozen per version; dedicated PRs only |
 | `db/` | Single-schema migrations, seeds, verify SQL | Migrations are ordered and immutable once applied |
-| Historical source folders (outside this repo) | `01-RENTRACK-Group4/`, `02-DORMCARE-Group5/`, `03-Joint-Concept/` | Read-only. Never edit, never commit |
+| Historical source folders (frozen snapshots under `docs/reference/historical/`) | `docs/reference/historical/01-RENTRACK-Group4/`, `docs/reference/historical/02-DORMCARE-Group5/`, `docs/reference/historical/03-Joint-Concept/` | Read-only. Never edit, never commit |
 
 ---
 
@@ -43,13 +43,13 @@ Each path has exactly one authoring owner, listed in `.github/CODEOWNERS`. You
 write in your folder; everyone else reviews it. A thing two people own is a
 thing nobody owns. Integration changes that span modules get one reviewer from
 each module. Owners for the docs layers beyond the catch-all land with the
-Phase 1 RACI; until then `CODEOWNERS` routes them to Carl.
+Phase 1 RACI; until then `.github/CODEOWNERS` routes them to Carl.
 
 ---
 
 ## 3. Branching
 
-Never commit directly to `main`. One branch per small task, merged within
+No direct commits or pushes to `main`, no self-merge or self-approval. One branch per small task, merged within
 3 days.
 
 | Prefix | Use for | Example |
@@ -79,8 +79,8 @@ is what survives.
 
 1. Branch off a fresh `main`, push, and open a PR against `main` with the
    template.
-2. Get one approval from the path owner in `CODEOWNERS`. No self-approval.
-3. Contract changes (`contracts/openapi.yaml`, `contracts/zod/`) are their own
+2. Get one approval from the path owner in `.github/CODEOWNERS`. No self-approval.
+3. Contract changes (`contracts/openapi.yaml`, `contracts/zod/` (Phase 1 - planned)) are their own
    dedicated PR with a second reviewer and a version bump. Never inside a
    feature PR.
 4. Carl merges, squash only; the branch is deleted after merge.
@@ -109,7 +109,7 @@ Exit code 0 is not evidence; the observed output is. Paste it in the PR.
 
 The behaviors that prevent disasters: always branch off fresh `main`; never
 work on `main`; never `push --force`; never commit `node_modules/`, `.env`,
-credentials, dumps, or large binaries; if conflicted or lost, stop and ask
+credentials, dumps, large binaries, `MEMORY.md`, or `JOURNAL.md`; if conflicted or lost, stop and ask
 instead of rewriting history. No `reset --hard`, no `clean -fd`, no history
 rewrites.
 

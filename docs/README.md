@@ -20,6 +20,7 @@ observed evidence.
 | [`09-development/`](09-development/README.md) | Development standards and definition of done |
 | [`decisions/`](decisions/README.md) | Architecture decision records |
 | [`presentations/`](presentations/README.md) | Representation and defense materials |
+| [`reference/`](reference/README.md) | Vendored source-of-truth evidence pack |
 
 The wire-level API authority lives in `contracts/`; the `05-api/` layer explains
 it for humans. The brand is Lintel (locked 2026-10-02): the source workbook and

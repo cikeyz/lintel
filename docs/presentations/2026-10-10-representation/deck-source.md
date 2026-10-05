@@ -2,7 +2,7 @@
 
 Status: DRAFT for team assembly on 2026-10-10 (rescheduled from Oct 3).
 Owner: deck owner (Carl + one Group 5 member; single writer rule).
-Plan of record: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C10-phase0.md` section 3.2: 10 slides (cap 12), two speakers, 10-12 minutes plus Q&A.
+Plan of record: `docs/reference/planning-snapshot/consolidation/C10-phase0.md` section 3.2: 10 slides (cap 12), two speakers, 10-12 minutes plus Q&A.
 
 How to use this file: each slide carries the title, the exact on-slide text (short), speaker notes (say aloud), and the talk track (who says what; names final at rehearsal). Keep slide 10 last. One deck file only. Nothing here is a live demo: this sprint is paper and diagrams (no code, DDL, or migrations).
 
@@ -18,7 +18,7 @@ The A1-12 demo-path review (2026-10-03) flags the demo charge set. Two findings 
 - Charge identity and amount (A1-12 F-03): C05 F14.4 still carries a TEN-1205-03 / 75000c / EV-STUB-01 sample while the seeds, C02, and this deck use TEN-1205-01 / 1500.00 with the 4000/1500/2500 settlement. One demo charge must be frozen before seed authoring.
 - Final-bill creator (A1-12 F-02): no fused workflow or requirement step yet says who creates the kind=final bill the move-out example depends on.
 
-If either comes up live, answer as an open review item, not a settled behavior. The full demo-path finding set (F-01..F-05) is registered in `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C07-fix-register.md` Group 12.
+If either comes up live, answer as an open review item, not a settled behavior. The full demo-path finding set (F-01..F-05) is registered in `docs/reference/planning-snapshot/consolidation/C07-fix-register.md` Group 12.
 
 ---
 
@@ -343,7 +343,7 @@ Backups if time remains:
 - Is there a target entity count for the trim, and is full trace on folded entities accepted?
 - Is the pre-move-in "contract" reading (baseline object keyed to the tenancy) the expected one?
 
-Answer capture: write the answers before leaving the room, then post them to the team channel and update `DBMS/MEMORY.md`, `DBMS/JOURNAL.md`, and the KANBAN cards the same evening.
+Answer capture: write the answers before leaving the room, then post them to the team channel and update the in-repo status records (`docs/00-pm/change-log.md`, the `docs/README.md` status index, `docs/01-requirements/rtm.md`) the same evening.
 
 ---
 
@@ -408,17 +408,17 @@ Freeze, devices, and venue (owner: deck owner, repo owner, all):
 
 After the session (same evening):
 - [ ] Answers to the three questions posted to the team channel.
-- [ ] `DBMS/MEMORY.md`, `DBMS/JOURNAL.md`, and the KANBAN cards (`dbms-erd-merged`, `dbms-oct3-present`, `dbms-repo`, `dbms-brand-poll`) updated to their true states.
+- [ ] In-repo status records (`docs/00-pm/change-log.md`, the `docs/README.md` status index, `docs/01-requirements/rtm.md`) updated to their true states.
 
 ---
 
 ## Sources
 
-- Plan and slide list: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C10-phase0.md` sections 3.1-3.6, 4, 6, 7, 8.
-- ERD story, counts, merge log, damage placement: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C01-fused-schema.md` sections 1, 3, 4 (V3-01 to V3-20), 5.1-5.2, 6.1, 7.1-7.2.
-- Module names and boundaries: `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C04-modules-ownership.md` sections 1, 2.1-2.6, 5.2, 5.4.
-- Brand: `DBMS/Project/04-Joint-Project/docs/06-brand/brand-guide.md` (status 3; defense statement 12; taglines 14-19; palette 21-30; typography 34-41; module pick 65; watch-outs 67-71).
-- Repo content and team: `DBMS/Project/04-Joint-Project/README.md` (formerly line 5, status 49-56, team 136-147).
+- Plan and slide list: `docs/reference/planning-snapshot/consolidation/C10-phase0.md` sections 3.1-3.6, 4, 6, 7, 8.
+- ERD story, counts, merge log, damage placement: `docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` sections 1, 3, 4 (V3-01 to V3-20), 5.1-5.2, 6.1, 7.1-7.2.
+- Module names and boundaries: `docs/reference/planning-snapshot/consolidation/C04-modules-ownership.md` sections 1, 2.1-2.6, 5.2, 5.4.
+- Brand: `docs/06-brand/brand-guide.md` (status 3; defense statement 12; taglines 14-19; palette 21-30; typography 34-41; module pick 65; watch-outs 67-71).
+- Repo content and team: `README.md` (formerly line 5, status 49-56, team 136-147).
 - Repo state before presenting (observed 2026-10-03): private at github.com:cikeyz/Lintel, origin main pushed; working tree expected clean after the docs commit; re-verify with git log -1 and git status.
 - Golden numbers: C01 section 5.1 (A1, A2); C02-data-build.md 5.2 (1100/1400/500, 5550, deposit 4000/1500/2500, verified charge 1500); C05-workflows.md lines 579-584 and 1598-1600. A2 zero addend display-only per data-dictionary.md:711.
 - Status: all schema, data, and demo material is planned for Phase 1; nothing is built yet.

@@ -2,7 +2,7 @@
 
 Status: v0.1 draft for team review; rubric and deadline pending Engr. Oquindo.
 
-Date: 2026-10-03. Repo: `DBMS/Project/04-Joint-Project` (branch `feat/phase-1-core-docs`).
+Date: 2026-10-03. Repo: Lintel (04-Joint-Project), branch `fix/repo-self-containment`.
 Writer: Phase 1 writer agent. Review gates: one Group 5 sign-off on the Lintel Upkeep block; one Group 4 sign-off on the seam block (`04SPEC:68-70`, `04SPEC:281`). Change log: `docs/00-pm/change-log.md` (starter landed 2026-10-03; `04SPEC:223`).
 
 Markers used in this file: `[S]` sourced; `[D]` drafted placeholder authored in this document, not yet reviewed; `[CANDIDATE]` unfrozen, freeze at G1; `[REMAP]` and `[RETIRED]` are the C08 fusion dispositions (`C08:28`); `[REWRITE]` follows `C08:335`. All requirement statements below are `[D]` wording over `[S]` intent and are `[CANDIDATE]` until G1. IDs are stable and are never renumbered (`C08:93`, `04SPEC:76`).
@@ -95,7 +95,7 @@ Grouping follows C08's module ownership (`C08:91-105`) on the C04 module map M1/
 
 ## 6. Non-functional requirements (summary)
 
-- The full NFR spec lives at `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/14-nfr-spec.md` (`14NFR:1`); apply the fused deltas in C08 section 4 (`C08:248-296`) before this PRD's NFR block is expanded. The register covers families COR, IDEM, TX, CONC, AVAIL, PERF, SEC, PRIV, MAIN, USE, A11Y, COMP (`14NFR:32`). NFR-INT retires as a cross-system family; replacements NFR-API-001, NFR-API-002, and NFR-AVAIL-006 are `[CANDIDATE]` (`C08:288-291`, `C08:276`).
+- The full NFR spec lives at `docs/reference/planning-snapshot/blueprint-v2/14-nfr-spec.md` (`14NFR:1`); apply the fused deltas in C08 section 4 (`C08:248-296`) before this PRD's NFR block is expanded. The register covers families COR, IDEM, TX, CONC, AVAIL, PERF, SEC, PRIV, MAIN, USE, A11Y, COMP (`14NFR:32`). NFR-INT retires as a cross-system family; replacements NFR-API-001, NFR-API-002, and NFR-AVAIL-006 are `[CANDIDATE]` (`C08:288-291`, `C08:276`).
 - Non-negotiables preserved: correctness over speed with the billing run as one ACID unit (`14NFR:57`); integer-centavo money, NUMERIC(12,2), Largest Remainder with tenancy_id ASC tiebreak, zero-variance SUM check (`C08:295`); idempotent reruns (INV-IDEM-001); user-route rate limits, minus the retired service rows (`C08:281`); argon2id `m=65536 KiB, t=3, p=1` per the applied correction (`C08:235`).
 - Single-database continuity: no peer availability question remains; demo continuity, the offline fixture, and local PostgreSQL 16 fallback survive; before defense, `pg_dump -Fc` within 1 hour, and the restore drill must re-verify the money gate (Q1a/Q2/Q3) in under 2 minutes (`C08:272-276`).
 
@@ -125,8 +125,8 @@ Note [D]: the former integration acceptance AC-I1..I4 (`04SPEC:174`) retire with
 
 ## 8. Business rules and invariants (summary and pointers)
 
-- Business rules: 143 rules, 108 strict invariant candidates, 13 conflict or open entries, in `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/08-business-rules.md` (`08BR:31`).
-- Invariants: 28 invariants in `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/09-invariants.md` (`09INV:17-46`).
+- Business rules: 143 rules, 108 strict invariant candidates, 13 conflict or open entries, in `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md` (`08BR:31`).
+- Invariants: 28 invariants in `docs/reference/planning-snapshot/blueprint-v2/09-invariants.md` (`09INV:17-46`).
 - Mapping: C08 section 2 maps all 28 invariants to their enforcing BRs (Table A), lists 27 strict BRs with no INV row as `[CANDIDATE]` new invariants (Table B: 27 gap BRs yielding 25 proposed IDs - INV-AUTH-001..020 plus INV-RATE-001, INV-DEP-001, INV-ALLOC-005, INV-MNT-001, INV-INSP-001; INV-AUTH-003 and INV-MNT-001 each reused once), lists retired or remapped BRs (Table C), and policy rules with no invariant (Table D); coverage is 28/28 and 143/143, script-checked (`C08:113-227`).
 - RTM seed: C08 section 5 fixes the row shape and adds the mandatory INV column (`C08:299-305`); the RTM file itself is Phase 1 (`docs/01-requirements/rtm.md`).
 
@@ -157,23 +157,27 @@ Requirement-level opens carried from C08 section 6 (`C08:344-356`):
 
 ## 10. Source map
 
-Short keys used in this file (paths relative to the workspace root `D:\OneDrive\Documents\University\4th-Year\1st-Sem`):
+Short keys used in this file (paths are repo-relative, rooted at the Lintel repo `04-Joint-Project`):
 
-- `01PRD` = `DBMS/Project/01-RENTRACK-Group4/01-PRD.md`
-- `PROP` = `DBMS/Project/02-DORMCARE-Group5/Group-5-DORMCARE-Proposal.md`
-- `JOINT` = `DBMS/Project/03-Joint-Concept/RENTRACK_DORMCARE_Shared_Condo_Rental_Concept.md`
-- `C01` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C01-fused-schema.md`
-- `C03` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C03-contracts.md`
-- `C04` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C04-modules-ownership.md`
-- `C08` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C08-requirements.md`
-- `C10` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/C10-phase0.md`
-- `CV1` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/CV1-schema-adversarial.md`
-- `RV1` = `.commandcode/plans/DBMS-MERGED-PROJECT-CONSOLIDATION/RV1-fix-verification.md`
-- `06BRIEF` = `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/06-fused-product-brief.md`
-- `08BR` = `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/08-business-rules.md`
-- `09INV` = `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/09-invariants.md`
-- `14NFR` = `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT-V2/14-nfr-spec.md`
-- `04SPEC` = `.commandcode/plans/DBMS-MERGED-PROJECT-BLUEPRINT/04-wp-requirements.md`
+- `01PRD` = `docs/reference/historical/01-RENTRACK-Group4/01-PRD.md`
+- `PROP` = `docs/reference/historical/02-DORMCARE-Group5/Group-5-DORMCARE-Proposal.md`
+- `JOINT` = `docs/reference/historical/03-Joint-Concept/RENTRACK_DORMCARE_Shared_Condo_Rental_Concept.md`
+- `C01` = `docs/reference/planning-snapshot/consolidation/C01-fused-schema.md`
+- `C02` = `docs/reference/planning-snapshot/consolidation/C02-data-build.md`
+- `C03` = `docs/reference/planning-snapshot/consolidation/C03-contracts.md`
+- `C04` = `docs/reference/planning-snapshot/consolidation/C04-modules-ownership.md`
+- `C05` = `docs/reference/planning-snapshot/consolidation/C05-workflows.md`
+- `C07` = `docs/reference/planning-snapshot/consolidation/C07-fix-register.md`
+- `C08` = `docs/reference/planning-snapshot/consolidation/C08-requirements.md`
+- `C09` = `docs/reference/planning-snapshot/consolidation/C09-implementation.md`
+- `C10` = `docs/reference/planning-snapshot/consolidation/C10-phase0.md`
+- `CV1` = `docs/reference/planning-snapshot/consolidation/CV1-schema-adversarial.md`
+- `RV1` = `docs/reference/planning-snapshot/consolidation/RV1-fix-verification.md`
+- `06BRIEF` = `docs/reference/planning-snapshot/blueprint-v2/06-fused-product-brief.md`
+- `08BR` = `docs/reference/planning-snapshot/blueprint-v2/08-business-rules.md`
+- `09INV` = `docs/reference/planning-snapshot/blueprint-v2/09-invariants.md`
+- `14NFR` = `docs/reference/planning-snapshot/blueprint-v2/14-nfr-spec.md`
+- `04SPEC` = `docs/reference/planning-snapshot/blueprint/04-wp-requirements.md`
 
 Trace rows live in `docs/01-requirements/rtm.md` (Phase 1). Requirement text lives here; if the two diverge, this PRD wins and the RTM is fixed.
 

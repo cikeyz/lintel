@@ -105,8 +105,9 @@ confirmed in Phase 1.
   db/                        <- placeholder: single-schema migrations, seeds, verify SQL
 ```
 
-Historical source folders (`01-RENTRACK-Group4/`, `02-DORMCARE-Group5/`,
-`03-Joint-Concept/`) stay outside this repository and are never edited by it.
+Historical source folders (`docs/reference/historical/01-RENTRACK-Group4/`,
+`docs/reference/historical/02-DORMCARE-Group5/`, `docs/reference/historical/03-Joint-Concept/`)
+are frozen read-only snapshots in this repository; the authoritative live copies stay outside it and are never edited.
 
 ## Documentation Index
 
