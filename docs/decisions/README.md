@@ -1,8 +1,22 @@
-# Decisions - Architecture Decision Records
+# Lintel Decision Log
 
-Immutable records of the decisions that bind this project. Planned documents:
-a `README.md` log table (number, title, status, date) and numbered records
-starting at `0001`, one decision each. An accepted ADR is never edited; a
-changed decision is a new superseding ADR. Proposed ADRs outrank nothing until
-accepted. Every decision that changes scope, schema, contract, or topology gets
-a record here before the change lands.
+Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; internal authoring choices are delegated by CONT-03. Accepted records are immutable; a future change uses a superseding ADR. Acceptance of a technical choice is not PR self-approval, instructor sign-off or a G1/G2 execution claim.
+
+| Number | Title | Status | Record |
+|---|---|---|---|
+| 0001 | Adopt the project stack | Accepted, inherited | [0001-adopt-rentrack-stack.md](0001-adopt-rentrack-stack.md) |
+| 0002 | One repository for the earlier merged ecosystem | Superseded by 0012 and 0010 | [0002-single-merged-repository.md](0002-single-merged-repository.md) |
+| 0003 | Earlier REST-only integration | Superseded by 0010 | [0003-rest-only-integration.md](0003-rest-only-integration.md) |
+| 0004 | Database sessions and argon2id | Accepted, inherited user half | [0004-db-sessions-argon2id.md](0004-db-sessions-argon2id.md) |
+| 0005 | Drizzle and ordered SQL migrations | Accepted, inherited | [0005-drizzle-orm.md](0005-drizzle-orm.md) |
+| 0006 | Local PostgreSQL truth and Neon demo face | Accepted, inherited | [0006-local-truth-neon-demo.md](0006-local-truth-neon-demo.md) |
+| 0007 | Exact integer-centavo billing | Accepted, inherited | [0007-integer-centavo-billing.md](0007-integer-centavo-billing.md) |
+| 0008 | Care baseline linked to tenancy | Accepted for internal authoring under CONT-03 | [0008-pre-move-in-damage-baseline.md](0008-pre-move-in-damage-baseline.md) |
+| 0009 | Earlier workspace repository location | Absorbed by 0012 | [0009-repo-workspace-location.md](0009-repo-workspace-location.md) |
+| 0010 | One application, database and UI | Accepted, inherited 2026-10-02 | [0010-fused-single-product.md](0010-fused-single-product.md) |
+| 0011 | Lintel product and module names | Accepted, inherited 2026-10-02 | [0011-brand-lintel-lock.md](0011-brand-lintel-lock.md) |
+| 0012 | One repository and current documentation layers | Accepted, inherited | [0012-repo-topology-fused.md](0012-repo-topology-fused.md) |
+| 0013 | Internal ownership and transaction seams | Accepted for internal authoring under CONT-03 | [0013-module-boundaries.md](0013-module-boundaries.md) |
+| 0014 | Resolve Phase 1 schema and requirement conflicts | Accepted for internal authoring, 2026-10-13 under CONT-03 | [0014-phase1-schema-rulings.md](0014-phase1-schema-rulings.md) |
+| 0015 | Persist individual-charge recipient | Accepted for internal authoring | [0015-individual-charge-recipient.md](0015-individual-charge-recipient.md) |
+| 0016 | Scope tenant registration before assignment | Accepted for internal authoring | [0016-tenant-registration-scope.md](0016-tenant-registration-scope.md) |

@@ -1,0 +1,7 @@
+digraph C4 {
+rankdir=LR;
+node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];
+edge [fontname="DejaVu Sans"];
+graph [label="Lintel target architecture | 2026-10-13 | not deployed", labelloc=t, bgcolor=white];
+landlord [label="Landlord"]; admin [label="Admin / staff"]; tenant [label="Tenant"]; app [label="Lintel: one product"]; db [label="One PostgreSQL 16 schema"]; landlord -> app; admin -> app; tenant -> app; app -> db;
+}

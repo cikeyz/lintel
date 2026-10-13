@@ -1,0 +1,48 @@
+digraph UseCases {
+rankdir=LR;
+graph [fontname="DejaVu Sans", label="Lintel use cases | 2026-10-13 | Authored; not executed", labelloc=t, bgcolor=white];
+node [fontname="DejaVu Sans"];
+edge [fontname="DejaVu Sans", fontsize=10];
+landlord [shape=plaintext, label="Landlord"];
+admin [shape=plaintext, label="Admin / staff"];
+tenant [shape=plaintext, label="Tenant"];
+worker [shape=plaintext, label="Internal worker"];
+subgraph cluster_lintel { label="One Lintel application"; color="#00599C";
+"UC-01" [shape=ellipse, label="UC-01\nAssign / transfer occupancy"];
+"UC-02" [shape=ellipse, label="UC-02\nRun billing"];
+"UC-03" [shape=ellipse, label="UC-03\nRecord payment"];
+"UC-04" [shape=ellipse, label="UC-04\nMove out / compare condition"];
+"UC-05" [shape=ellipse, label="UC-05\nReport / resolve damage"];
+"UC-06" [shape=ellipse, label="UC-06\nRestrict / clear space"];
+"UC-07" [shape=ellipse, label="UC-07\nManage maintenance / history"];
+"UC-08" [shape=ellipse, label="UC-08\nRead scoped statement / dashboard"];
+"UC-02A" [shape=ellipse, label="UC-02A\nAllocate utility charge"];
+"UC-02B" [shape=ellipse, label="UC-02B\nGenerate statement"];
+"UC-04A" [shape=ellipse, label="UC-04A\nCompare baseline"];
+"UC-04B" [shape=ellipse, label="UC-04B\nPost verified charge"];
+}
+landlord -> "UC-01" [arrowhead=none];
+landlord -> "UC-02" [arrowhead=none];
+landlord -> "UC-03" [arrowhead=none];
+landlord -> "UC-04" [arrowhead=none];
+landlord -> "UC-05" [arrowhead=none];
+landlord -> "UC-06" [arrowhead=none];
+landlord -> "UC-07" [arrowhead=none];
+landlord -> "UC-08" [arrowhead=none];
+admin -> "UC-01" [arrowhead=none];
+admin -> "UC-02" [arrowhead=none];
+admin -> "UC-03" [arrowhead=none];
+admin -> "UC-04" [arrowhead=none];
+admin -> "UC-05" [arrowhead=none];
+admin -> "UC-06" [arrowhead=none];
+admin -> "UC-07" [arrowhead=none];
+admin -> "UC-08" [arrowhead=none];
+tenant -> "UC-05" [arrowhead=none, label="file own report only"];
+tenant -> "UC-08" [arrowhead=none];
+worker -> "UC-02" [arrowhead=none];
+worker -> "UC-07" [arrowhead=none];
+"UC-02" -> "UC-02A" [style=dashed, label="<<include>>"];
+"UC-02" -> "UC-02B" [style=dashed, label="<<include>>"];
+"UC-04" -> "UC-04A" [style=dashed, label="<<include>>"];
+"UC-04B" -> "UC-04" [style=dashed, label="<<extend>>"];
+}

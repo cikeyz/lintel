@@ -2,10 +2,24 @@
 
 Index of the documentation tree for the fused project. Current records are
 the [PM baseline](00-pm/README.md) and [2026-10-13 status](00-pm/status/2026-10-13.md).
-Requirements and data documents exist as v0.1 drafts. The PM foundation is
+Requirements and data documents are v0.2 authored internal choices, review pending. The PM foundation is
 authored for review. The October 10 presentation is postponed with authority
 to continue; G0 is deferred and G1 is not passed. Rubric and deadline remain
 unconfirmed. Nothing is marked verified without observed evidence.
+
+## Current authoring index
+
+| Artifact group | State | Evidence / next gate |
+|---|---|---|
+| PM P1-P6 | Authored | PM validation; independent review pending |
+| PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
+| Schema/dictionary/catalog | Internally resolved | SR-01..SR-33; model consistency checks; not applied DDL |
+| ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
+| ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
+| Security/UI/QA/runbook/dev standards | Authored | Control and test specs; application/SQL execution pending |
+| API YAML/Zod and prose | Separate dedicated change next | Two-reviewer contract gate before code |
+| G1 | Review pending | Authoring consistency does not imply freeze |
+| G2-G5 | Not executed | Migrate/seed/verify, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
 |---|---|

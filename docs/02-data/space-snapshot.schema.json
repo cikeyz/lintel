@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lintel:space-snapshot:v1",
+  "title": "InternalSpaceSnapshot",
+  "description": "Server-authored immutable event context; validate ancestry and restriction triple in scoped transaction. Private IDs do not enter the public history DTO.",
+  "type": "object",
+  "properties": {
+    "propertyId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "unitId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "roomId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bedSpaceId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "propertyCode": {
+      "type": "string"
+    },
+    "unitCode": {
+      "type": "string"
+    },
+    "roomCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "spaceCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "restrictionState": {
+      "type": "string",
+      "enum": [
+        "clear",
+        "restricted"
+      ]
+    },
+    "restrictedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "restrictionReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "propertyId",
+    "unitId",
+    "roomId",
+    "bedSpaceId",
+    "propertyCode",
+    "unitCode",
+    "roomCode",
+    "spaceCode",
+    "restrictionState",
+    "restrictedAt",
+    "restrictionReason"
+  ],
+  "additionalProperties": false
+}
