@@ -1,10 +1,11 @@
 # Documentation
 
-Index of the documentation tree for the fused project. Each layer folder
-carries its own README stub listing the documents planned there. Status and
-deliverable records are seeded in Phase 1, once the deliverable catalog is
-re-scoped to the fused topology. Nothing in this tree is marked done without
-observed evidence.
+Index of the documentation tree for the fused project. Current records are
+the [PM baseline](00-pm/README.md) and [2026-10-13 status](00-pm/status/2026-10-13.md).
+Requirements and data documents exist as v0.1 drafts. The PM foundation is
+authored for review. The October 10 presentation is postponed with authority
+to continue; G0 is deferred and G1 is not passed. Rubric and deadline remain
+unconfirmed. Nothing is marked verified without observed evidence.
 
 | Layer | Purpose |
 |---|---|

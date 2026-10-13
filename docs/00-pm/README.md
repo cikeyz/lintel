@@ -1,11 +1,17 @@
 # 00-pm - Project Management
 
-Project management records for the fused team. Planned documents:
-`charter.md` (Phase 1 - planned) (purpose, measurable success criteria, in and out of scope,
-deliverables, milestones, roles, sign-off), `wbs-schedule.md` (Phase 1 - planned) (two-level work
-breakdown with gate criteria and a backward plan), `raci.md` (Phase 1 - planned) (one accountable
-person per row, plus the decision rule, cadence, and escalation path),
-`risk-register.md` (Phase 1 - planned) (scored risks with named owners, mitigations, and
-contingencies), and `change-log.md` (scope changes with the rule that nothing
-enters scope without a swap). Subfolders `templates/` (Phase 1 - planned), `minutes/` (Phase 1 - planned), and
-`status/` (Phase 1 - planned) hold the standing meeting and reporting records.
+Status: authored baseline for review, 2026-10-13. The October 10 presentation
+is postponed; the user reports instruction to continue. Rubric and deadline
+remain unconfirmed.
+
+| Artifact | Purpose | State |
+|---|---|---|
+| [charter.md](charter.md) | Purpose, success criteria, scope, authority and sign-off | Authored; no sign-off claimed |
+| [wbs-schedule.md](wbs-schedule.md) | Two-level catalog, effort, gate and dependency plan | Provisional; deadline unknown |
+| [raci.md](raci.md) | One accountable person per activity and current path routing | Authored; care staffing remains explicit |
+| [risk-register.md](risk-register.md) | Scored risks, owners, triggers and contingencies | Current planning assessment |
+| [change-log.md](change-log.md) | Append-only scope/baseline/schedule record and parking lot | Current |
+| [continuation record](minutes/2026-10-13-continuation.md) | Facts and authority from the user instruction | Recorded; not presentation minutes |
+| [current status](status/2026-10-13.md) | Evidence and next actions by gate | Amber; G1 not passed |
+| [minutes template](templates/minutes-template.md) | Decisions, actions, risks and next | Present |
+| [status template](templates/status-template.md) | Evidence-based status and gate reporting | Present |

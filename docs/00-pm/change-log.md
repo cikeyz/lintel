@@ -14,3 +14,14 @@ Rules:
 |---|---|---|---|---|---|
 | 2026-10-03 | Phase 1 core docs PR: PRD, use cases, RTM, data dictionary, normalization, constraints index (commit `fb0db09`, 13 files, branch `feat/phase-1-core-docs`) | Baseline | Adds the Phase 1 requirements and data baseline; every item stays `[CANDIDATE]` until the G1 freeze | pending review | Carl |
 | 2026-10-03 | Presentation moved: the Oct 3 showing rescheduled to Sat Oct 10, 4:30 PM | Schedule | Deck assembly, the G0 gate, and presentation status lines move to the Oct 10 showing | rescheduled | Carl |
+| 2026-10-13 | Continuation: October 10 presentation does not occur because of a schedule conflict; user reports instruction to continue | Schedule | G0 stays deferred; independent Phase 1 authoring proceeds; rubric, deadline, reschedule and access preference remain unconfirmed | authorized by user; see minutes/2026-10-13-continuation.md | Carl |
+| 2026-10-13 | PM foundation: charter, WBS/schedule, RACI, risks, templates and current status | Baseline | Names current accountability without inventing care assignments; publishes provisional effort and dependency plan; no business feature added | authored for review | Carl |
+| 2026-10-13 | Design resolution: reconcile existing open requirements/schema questions and complete the G1 authoring pack | Baseline | Dedicated design change publishes rulings and paired PRD/RTM/model/catalog updates before any migrations; API authoring uses its own contract change | autonomous resolution authorized by user; review gates retained | Carl |
+
+## Parking lot
+
+| Item | Disposition | Owner / next dependency |
+|---|---|---|
+| Instructor rubric, deadline, reschedule, repository access and entity-trim target | Await actual answers; do not substitute planning assumptions. | Carl, normal course coordination |
+| Group 5 internal writers and availability | Keep Carl accountable; name one writer/reviewer per task before Ready. | Carl with Group 5 |
+| Deferred product features | Retain PRD section 4.3; any addition needs equal-work swap and stable trace IDs. | Carl, change request |
