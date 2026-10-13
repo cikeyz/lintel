@@ -1,0 +1,28 @@
+{
+  "python": "3.12.14",
+  "node": "v22.21.1",
+  "docker_server": "28.4.0",
+  "container": "lintel-g2-pg16",
+  "label": "g2-foundation",
+  "network": "none",
+  "published_ports": {},
+  "image": "postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d",
+  "postgres": {
+    "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "version_num": "160015",
+    "timezone": "Etc/UTC",
+    "clock": "2026-10-13 08:25:51.469623+00",
+    "current_date": "2026-10-13",
+    "role_nologin": true,
+    "extensions": {
+      "plpgsql": "1.0",
+      "btree_gist": "1.7",
+      "citext": "1.6"
+    },
+    "unvalidated_fks": 0,
+    "bill_lock_key_privilege": true,
+    "bill_other_column_update_denied": true
+  },
+  "database": "lintel_test_review",
+  "initial_001_010_hashes_unchanged": true
+}

@@ -42,3 +42,17 @@ S1: wrong money, data loss, scope leak, missing auth. S2: acceptance failure, co
 G2 requires clean apply/seed/verify plus reverse-chain rehearsal and contract freeze; G3 requires actual route/flow coverage and triage; G4 requires two consecutive complete clean rehearsals, exact A1-A6/care behavior and network-off/local-restore proof. No gate is waived because a document or tool test passes.
 
 Sources: [PRD](../01-requirements/prd.md), [RTM](../01-requirements/rtm.md), [NFR](../01-requirements/nfr.md), [rulings](../02-data/schema-rulings.md), frozen 15-Testing-Plan.md and C02 section6. See [UAT scripts](uat-scripts.md), [case-ID mapping](test-cases.md) and [evidence convention](evidence/README.md).
+
+## Observed database subset
+
+The proposed PG16 foundation supplies 28 native tests and read-only fixture
+assertions in db/verify. Their IDs and limits are in test-cases.md, with raw
+[evidence](evidence/2026-10-13-pg16-foundation/README.md). Q5 and the last-room-slot
+race observe real blocking sessions. Q4a retains two stays, one open. Q11 checks
+care FK integrity; FR-014 task uniqueness/overdue has a separate assertion.
+All 30 table-row fingerprints remain unchanged on seed replay after transfer.
+
+These observations do not execute the existing API/UAT cases. The integer
+allocation engine (all methods, remainder/vacancy/mid-cycle), Hono scope/auth,
+HTTP-key replay, scheduler, outbox worker and full audit redaction remain G3
+work. Formal G1/G2 freeze is not substituted by scratch SQL results.

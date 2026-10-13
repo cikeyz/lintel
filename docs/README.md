@@ -12,13 +12,14 @@ unconfirmed. Nothing is marked verified without observed evidence.
 |---|---|---|
 | PM P1-P6 | Technically reviewed; PR3 merged | PM validation; one-turn admin exception; no team sign-off claimed |
 | PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
-| Schema/dictionary/catalog | Technically reviewed; PR4 merged | SR-01..SR-34; model consistency checks; not applied DDL or G1 freeze |
+| Schema/dictionary/catalog | Reviewed PR4 model; isolated PG16 foundation proposed | SR-01..SR-34; 30 tables/293 columns/68 FKs match native SQL; formal freeze pending |
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
-| Security/UI/QA/runbook/dev standards | Authored | Control and test specs; application/SQL execution pending |
+| Security/UI/QA/runbook/dev standards | Authored; DB commands/probes exercised | Native evidence is linked; application controls, UI and UAT remain pending |
 | API YAML/Zod and prose | Initial1.0.0 technically reviewed in dedicated change |146 schemas/17 contract regressions pass; G2 freeze/module review remain separate |
 | G1 | Technical review complete; freeze unrecorded | No independent human/module or instructor sign-off is fabricated |
-| G2-G5 | Not executed | Migrate/seed/verify, flows, rehearsals and submission follow their gates |
+| G2 database portion | Proposed candidate exercised on isolated PG16 | 28 native tests, fixture SQL/replay and Drizzle parity; formal gate/contract freeze remain pending |
+| G3-G5 | Not executed | Routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
 |---|---|
@@ -39,3 +40,5 @@ unconfirmed. Nothing is marked verified without observed evidence.
 The wire-level API authority lives in `contracts/`; the `05-api/` layer explains
 it for humans. The brand is Lintel (locked 2026-10-02): the source workbook and
 its markdown extract live in `06-brand/`.
+
+Current implementation: [database commands](../db/README.md), [ADR0019](decisions/0019-pg16-foundation.md), [PG16 evidence](07-testing/evidence/2026-10-13-pg16-foundation/README.md). The one-turn admin exception for PR3-PR5 does not self-approve this new candidate.

@@ -1,0 +1,40 @@
+{
+  "source_commit": "bad75b65805c258825c6462209d759affd0ad03c",
+  "pm": {
+    "groups": 10,
+    "leaves": 37,
+    "effort_half_days": 64.5,
+    "raci_rows": 12,
+    "one_named_accountable_per_row": true,
+    "risk_scores": {
+      "RK1": 12,
+      "RK2": 15,
+      "RK3": 12,
+      "RK4": 6,
+      "RK5": 8,
+      "RK6": 16,
+      "RK7": 12,
+      "RK8": 12,
+      "RK9": 16,
+      "RK10": 20,
+      "RK11": 8,
+      "RK12": 15,
+      "RK13": 15
+    }
+  },
+  "diagrams": {
+    "parsed_xml_artifacts": 7,
+    "errors": []
+  },
+  "source_routes": {
+    "baseline_pairs": 50,
+    "current_pairs": 106,
+    "missing": []
+  },
+  "hygiene": {
+    "forbidden_changes": [],
+    "frozen_reference_changes": [],
+    "full_base_diff_check": "PASS"
+  },
+  "passed": true
+}

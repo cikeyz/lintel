@@ -22,3 +22,4 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0016 | Scope tenant registration before assignment | Accepted for internal authoring | [0016-tenant-registration-scope.md](0016-tenant-registration-scope.md) |
 | 0017 | Canonical statement-line provenance | Accepted for internal authoring | [0017-statement-line-provenance.md](0017-statement-line-provenance.md) |
 | 0018 | Fused internal HTTP contract | Accepted for internal authoring; G2 review pending | [0018-internal-http-contract.md](0018-internal-http-contract.md) |
+| 0019 | PG16 foundation and evidence boundaries | Accepted for internal implementation; formal gates pending | [0019-pg16-foundation.md](0019-pg16-foundation.md) |

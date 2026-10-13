@@ -1,8 +1,10 @@
 # 07-testing - Lintel
 
-Status: authored baseline, 2026-10-13; independent review pending. Application/database acceptance execution is not claimed.
+Status: native PG16 foundation execution captured, 2026-10-13; formal gates and application acceptance remain pending.
 
 - [test-plan.md](test-plan.md)
 - [test-cases.md](test-cases.md)
 - [uat-scripts.md](uat-scripts.md)
 - [evidence/README.md](evidence/README.md)
+
+- [PG16 foundation evidence](evidence/2026-10-13-pg16-foundation/README.md)

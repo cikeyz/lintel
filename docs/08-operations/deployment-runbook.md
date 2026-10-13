@@ -1,6 +1,6 @@
 # Lintel Deployment and Recovery Runbook
 
-Date: 2026-10-13. Status: authored runbook; application/migrations/seeds are not built and no deployment is ready. Source: ADR0006, NFR-AVAIL, SR-24/30 and frozen C06 section5.
+Date: 2026-10-13. Status: database commands exercised on isolated PG16; application deployment and formal gates pending. Source: ADR0006/0019, NFR-AVAIL, SR-24/30 and frozen C06 section5.
 
 ## Environments and variable truth
 
@@ -20,7 +20,11 @@ PG 5432, API 3000 and preview 4173 stay fixed on defense day. The Node22 defense
 
 Current verified authoring commands: `python scripts/check_baseline.py`, `python -m unittest discover -s scripts -p 'test_check_baseline.py' -v`, and `python scripts/render_models.py` when Graphviz dot is installed. The dedicated contract folder supplies npm --prefix contracts run check and npm --prefix contracts test for authored wire shapes/drift; no server starts.
 
-G2 data build publishes real migrate/seed/verify commands and SQL Scripts. Required order: btree_gist001, hierarchy002, tenancy003, billing/views004, citext+identity/session/outbox005 and deferred created_by FK, audit006, care007-010 and late verified-charge link. Load core1205 then extra demo; verify counts/money/duplicates; capture the full reverse-chain exercise on a disposable scratch database. Never execute stale C02 inline forward-FKs or run migrations over a pooled connection.
+The proposed G2 foundation supplies [verified database commands](../../db/README.md) and SQL Scripts. Required order: btree_gist001, hierarchy002, tenancy003, billing/views004, citext+identity/session/outbox005 and deferred created_by FK, audit006, care007-010 and late verified-charge link, then corrective011-014. The initial command is python db/cli.py migrate on an empty public schema only. It refuses existing tables and never resets or resumes; record the applied position and migration hashes outside the domain schema. An established database receives only its reviewed next forward file through direct psql.
+
+Load 001_core1205, run the native suite against that isolated template, then load 002_extra_demo and run python db/cli.py verify --stage core. Load 003_move_out and 004_transfer, then verify --stage care. Counts/fingerprints before and after replay prove fixture stability. Q5 and last-slot tests capture actual session blocking; the reverse test runs only on an owned clone. Migration013 repairs012 reverse metadata without editing the applied checkpoint. See [captured execution](../07-testing/evidence/2026-10-13-pg16-foundation/README.md). Never execute stale C02 inline forward-FKs or run migrations over a pooled connection.
+
+The Docker rehearsal has no network or published ports and uses synthetic non-login accounts. This does not configure the application DATABASE_URL, prove login, or deploy to the graded/demo database. Trusted server services still bind identity/property scope and prelock SR-10 rows; full audit redaction and worker execution remain to be implemented.
 
 Application build/start, worker cleanup/once mode and UI launch commands are pending their implementation cards. They are not shell commands supplied by this pre-build repo. The developer must update this catalog with their actual paths and observed output in the same change.
 

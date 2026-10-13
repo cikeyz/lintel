@@ -1,0 +1,14 @@
+{
+  "name": "lintel-database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reviewed SQL migrations and a read-only Drizzle schema mirror; no API scaffold",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "tsx scripts/check-schema.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "drizzle-orm": "0.45.4" },
+  "devDependencies": { "@types/node": "22.18.6", "tsx": "4.20.5", "typescript": "5.9.3" }
+}

@@ -40,3 +40,11 @@ Rules:
 | Date | Change | Type | Impact | Approval | Owner |
 |---|---|---|---|---|---|
 | 2026-10-13 | Review and admin merge of PR3-PR5 authorized for this turn | Governance exception / authoring corrections | Agent records technical review, fixes restriction/checklist/dashboard/drift and case-ID issues in dedicated API scope, and preserves reviewed trees while integrating squashed prerequisites; standing review rules remain unchanged | User explicitly authorizes admin merge after successful checks; no independent human approval or gate sign-off claimed | Carl |
+
+
+## Database continuation record
+
+| Date | Change | Type | Impact | Decision | Owner |
+|---|---|---|---|---|---|
+| 2026-10-13 | Proposed PG16 foundation and ADR0019 after merged technical review | Implementation of existing D5/D6/T3 scope | 001-014, unchanged 30-table model, Drizzle mirror, four deterministic seed scenarios and observed SQL/race/reverse evidence; finite-money/posted-source/current-capacity corrections use new forward files | User instructs continuation; formal G1/G2 sign-off and new PR review remain required; prior admin exception is not extended | Carl |
+| 2026-10-13 | Deterministic seed selector correction after transfer | Fixture correctness | Targets only the original named tenancies; rerunning all scenarios preserves 30 table-row fingerprints and adds no duplicate billing facts | Existing FR-002/003 fixture scope; no new requirement or product capability | Carl |

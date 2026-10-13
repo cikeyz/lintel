@@ -1,0 +1,303 @@
+"""Requirement-qualified tests on an isolated, real PostgreSQL 16 instance."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+import unittest
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pg
+sys.path.insert(0, str(pg.ROOT / 'scripts'))
+from check_baseline import parse_dbml
+
+
+class DatabaseContractTests(unittest.TestCase):
+    def test_FR_001_PG16_01_declared_tables_columns_and_fks_exist(self):
+        expected = parse_dbml((pg.ROOT / 'docs/02-data/erd.dbml').read_text())
+        found = json.loads(pg.sql("""SELECT coalesce(json_agg(row_to_json(x)), '[]') FROM (
+          SELECT c.relname AS table_name, a.attname AS column_name,
+                 format_type(a.atttypid,a.atttypmod) AS type, NOT a.attnotnull AS nullable
+          FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+          JOIN pg_attribute a ON a.attrelid=c.oid
+          WHERE n.nspname='public' AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped
+          ORDER BY c.relname,a.attnum) x;"""))
+        tables = {}
+        for field in found:
+            tables.setdefault(field['table_name'], {})[field['column_name']] = field
+        self.assertEqual(set(tables), set(expected))
+        normalize = {'int': 'integer', 'bool': 'boolean', 'timestamptz': 'timestamp with time zone', 'bigserial': 'bigint'}
+        for name, fields in expected.items():
+            self.assertEqual(set(tables[name]), set(fields), name)
+            for column, spec in fields.items():
+                self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
+                self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 68)
+
+    def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
+        actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
+          UNION SELECT indexname FROM pg_indexes WHERE schemaname='public';""").splitlines())
+        names = set(re.findall(r'^\| ((?:pk_|fk_|uq_|ck_|ex_)\w+) \|', (pg.ROOT / 'docs/02-data/constraints-index.md').read_text(), re.M))
+        self.assertEqual(names - actual, set())
+        self.assertEqual(pg.sql("""SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
+          WHERE n.nspname='public' AND c.contype='f' AND (c.confupdtype<>'c' OR c.confdeltype<>CASE WHEN c.conname='fk_sessions_user' THEN 'c' ELSE 'r' END);"""), '0')
+
+
+class DatabaseBehaviorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not os.environ.get('LINTEL_TEST_CONTAINER'):
+            raise RuntimeError('Behavior tests require the isolated test container; no shared database is reset')
+        cls.template = os.environ['LINTEL_TEST_DATABASE']
+        if not re.fullmatch(r'lintel_test_[a-z0-9_]+', cls.template):
+            raise ValueError('The template must be an explicitly named scratch database')
+        pg.scratch_container()
+
+    def setUp(self):
+        self.database = 'lintel_test_' + uuid.uuid4().hex[:12]
+        pg.sql(f'CREATE DATABASE {self.database} TEMPLATE {self.template};', 'postgres')
+
+    def tearDown(self):
+        pg.sql(f'DROP DATABASE {self.database};', 'postgres')
+
+    def sql(self, text):
+        return pg.sql(text, self.database)
+
+    def rejected(self, statement, state):
+        result = pg.execute('BEGIN;\n' + statement + '\nROLLBACK;', self.database)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(state, result.stderr)
+
+    def test_FR_003_PG16_03_app_role_can_lock_and_pay_but_never_change_bill(self):
+        paid = self.sql("""BEGIN; SET LOCAL ROLE lintel_app;
+          INSERT INTO payment(bill_id,amount,transaction_reference)
+          SELECT bill_id,1,'APP-ROLE-PAY' FROM bill b JOIN tenancy t USING(tenancy_id)
+          WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';
+          SELECT paid::text FROM v_bill_paid v JOIN tenancy t USING(tenancy_id)
+          WHERE t.tenancy_code='TEN-1205-01' AND v.kind='regular'; COMMIT;""")
+        self.assertEqual(paid, '1.00')
+        self.rejected('SET LOCAL ROLE lintel_app; UPDATE bill SET bill_id=bill_id;', '55000')
+        self.rejected('SET LOCAL ROLE lintel_app; UPDATE bill SET due_date=due_date;', '42501')
+
+    def test_FR_004_PG16_01_golden_allocation_and_statement(self):
+        self.assertEqual(self.sql("SELECT a.amount::text FROM utility_allocation a JOIN utility_charge c USING(charge_id) JOIN tenancy t ON t.tenancy_id=a.tenancy_id WHERE t.tenancy_code='TEN-1205-01' AND c.charge_code='CHG-EL-COMMON';"), '500.00')
+        self.assertEqual(self.sql("SELECT sum(a.amount)::text FROM utility_allocation a JOIN utility_charge c USING(charge_id) WHERE c.utility_type IN ('electricity','aircon');"), '6300.00')
+        self.assertEqual(self.sql("SELECT billed::text FROM v_bill_paid v JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND v.kind='regular';"), '5550.00')
+        self.assertEqual(self.sql('SELECT count(*) FROM utility_allocation;'), '23')
+        self.assertEqual(self.sql("SELECT count(*) FROM bill_item i JOIN bill b USING(bill_id) JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';"), '5')
+        self.assertEqual(self.sql("""SELECT string_agg(x.total::text,',' ORDER BY x.tenancy_code) FROM (
+          SELECT t.tenancy_code,sum(a.amount) AS total FROM utility_allocation a JOIN utility_charge c USING(charge_id)
+          JOIN tenancy t ON t.tenancy_id=a.tenancy_id WHERE c.utility_type IN ('electricity','aircon')
+          AND t.tenancy_code IN ('TEN-1205-01','TEN-1205-05','TEN-1205-06') GROUP BY t.tenancy_code) x;"""), '1100.00,1400.00,500.00')
+
+    def test_FR_003_PG16_01_seed_replay_changes_no_domain_rows(self):
+        before = self.sql("SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM utility_allocation UNION ALL SELECT count(*) FROM bill UNION ALL SELECT count(*) FROM outbox;")
+        pg.seed(database=self.database)
+        self.assertEqual(self.sql("SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM utility_allocation UNION ALL SELECT count(*) FROM bill UNION ALL SELECT count(*) FROM outbox;"), before)
+
+    def test_FR_001_PG16_02_bad_capacity_and_restriction_triples_fail(self):
+        self.rejected("INSERT INTO room(unit_id,room_code,room_label,room_kind,capacity) SELECT unit_id,'BAD-ROOM','bad','bedroom',0 FROM rental_unit LIMIT 1;", '23514')
+        self.rejected("UPDATE bed_space SET restriction_state='restricted',restriction_reason=NULL WHERE space_code='U-1205-BR1-B1';", '23514')
+
+    def test_FR_002_PG16_01_overlap_and_cross_level_assignment_fail(self):
+        self.rejected("INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,bed_space_id,stay) SELECT 'BAD-STAY',tenant_id,rate_id,bed_space_id,daterange('2026-09-10',NULL,'[)') FROM tenancy WHERE tenancy_code='TEN-1205-01';", '23P01')
+        self.rejected("INSERT INTO rental_rate(rate_code,property_id,unit_id,room_id,monthly_rent) SELECT 'BAD-RATE',u.property_id,u.unit_id,r.room_id,4000 FROM rental_unit u JOIN room r USING(unit_id) LIMIT 1;", '23514')
+
+    def test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout(self):
+        self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,3000,'PAY-A' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,2550,'PAY-B' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self.assertEqual(self.sql("SELECT billed::text||'/'||paid::text||'/'||balance::text||'/'||v.status FROM v_bill_paid v JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND v.kind='regular';"), '5550.00/5550.00/0.00/paid')
+        self.rejected("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'PAY-OVER' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';", '23514')
+
+    def test_FR_006_PG16_02_money_and_history_are_append_only(self):
+        self.rejected("UPDATE bill_item SET amount=amount+1;", '55000')
+        self.rejected("DELETE FROM utility_allocation;", '55000')
+        self.rejected("UPDATE occupancy_history SET event='clear';", '55000')
+        self.rejected("UPDATE audit_log SET action='FORGED';", '55000')
+        self.rejected('TRUNCATE audit_log;', '55000')
+        self.rejected('SET ROLE lintel_app; DELETE FROM audit_log;', '42501')
+
+    def test_FR_008_PG16_01_three_roles_and_real_scope_links_only(self):
+        self.rejected("INSERT INTO app_user(id,email,password_hash,role) VALUES('00000000-0000-4000-8000-000000000099','synthetic-bad@example.invalid','not-a-login','maintenance');", '23514')
+        self.rejected("INSERT INTO app_user(id,email,password_hash,role) VALUES('00000000-0000-4000-8000-000000000099','synthetic-bad@example.invalid','not-a-login','tenant');", '23514')
+
+    def test_FR_012_PG16_01_baseline_and_inspection_consistency(self):
+        self.rejected("UPDATE inspection SET status='performed',performed_at=NULL,performed_by=NULL WHERE kind='move_in';", '55000')
+        self.rejected("INSERT INTO inspection(inspection_code,tenancy_id,kind,status) SELECT 'BAD-INSP',tenancy_id,'move_out','performed' FROM tenancy LIMIT 1;", '23514')
+        self.rejected("INSERT INTO condition_record(condition_code,asset_id,inspection_id,condition_state) SELECT 'BAD-COND',a.asset_id,i.inspection_id,'good' FROM property_asset a CROSS JOIN inspection i LIMIT 1;", '23514')
+
+    def test_FR_012_PG16_02_incomplete_move_out_checklist_stays_pending(self):
+        self.sql("""BEGIN; SELECT set_config('lintel.billing_cycle_id',(SELECT cycle_id::text FROM billing_cycle WHERE cycle_code='CYC-2026-09'),true);
+          UPDATE tenancy SET status='ended',stay=daterange(lower(stay),'2026-09-30','[)'),closed_at=now() WHERE tenancy_code='TEN-1205-02'; COMMIT;""")
+        self.rejected("UPDATE inspection SET status='performed',performed_at=now(),performed_by='00000000-0000-4000-8000-000000000001' WHERE tenancy_id=(SELECT tenancy_id FROM tenancy WHERE tenancy_code='TEN-1205-02') AND kind='move_out';", '23514')
+        self.assertEqual(self.sql("SELECT status FROM inspection WHERE tenancy_id=(SELECT tenancy_id FROM tenancy WHERE tenancy_code='TEN-1205-02') AND kind='move_out';"), 'pending')
+
+    def test_FR_008_PG16_02_current_staff_grant_is_required(self):
+        self.sql("INSERT INTO property(property_code,property_name,address_line,city) VALUES('PROP-OTHER','Synthetic other property','Fixture address','Fixture city');")
+        self.rejected("SELECT lintel_require_staff('00000000-0000-4000-8000-000000000002',(SELECT property_id FROM property WHERE property_code='PROP-OTHER'));", '42501')
+        self.rejected("SELECT lintel_require_staff('00000000-0000-4000-8000-000000000003',(SELECT property_id FROM property WHERE property_code='PROP-001'));", '42501')
+        self.sql("SELECT lintel_require_staff('00000000-0000-4000-8000-000000000001',(SELECT property_id FROM property WHERE property_code='PROP-OTHER'));")
+        self.sql("DELETE FROM user_property_access WHERE user_id='00000000-0000-4000-8000-000000000002';")
+        self.rejected("SELECT lintel_require_staff('00000000-0000-4000-8000-000000000002',(SELECT property_id FROM property WHERE property_code='PROP-001'));", '42501')
+
+    def test_FR_007_PG16_02_restriction_blocks_assignment_until_audited_clear(self):
+        story = (pg.ROOT / 'db/seeds/003_move_out.sql').read_text()
+        clear = "UPDATE room SET restriction_state='clear',restricted_at=NULL,restriction_reason=NULL WHERE room_id=a.room_id;"
+        self.assertEqual(story.count(clear), 1)
+        self.sql(story.replace(clear, 'NULL; -- Keep the repaired room restricted for this test.'))
+        assign = "INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,bed_space_id,stay) SELECT 'TEN-RESTORED',tenant_id,rate_id,bed_space_id,daterange('2026-10-01',NULL,'[)') FROM tenancy WHERE tenancy_code='TEN-1205-01';"
+        self.rejected(assign, '23514')
+        self.assertEqual(self.sql("SELECT count(*) FROM tenancy WHERE tenancy_code='TEN-RESTORED';"), '0')
+        self.sql("""BEGIN;
+          SELECT set_config('lintel.actor_id','00000000-0000-4000-8000-000000000001',true);
+          SELECT set_config('lintel.care_report_id',(SELECT report_id::text FROM damage_report WHERE report_code='REPORT-MOVEOUT-01'),true);
+          UPDATE room SET restriction_state='clear',restricted_at=NULL,restriction_reason=NULL WHERE room_code='U-1205-BR1';""" + assign + 'COMMIT;')
+        self.assertEqual(self.sql("SELECT count(*) FROM tenancy WHERE tenancy_code='TEN-RESTORED';"), '1')
+        self.assertEqual(self.sql("SELECT string_agg(action,',' ORDER BY id) FROM audit_log WHERE target_type='room' AND target_id=(SELECT room_id::text FROM room WHERE room_code='U-1205-BR1') AND action IN('RESTRICT','CLEAR');"), 'RESTRICT,CLEAR')
+
+    def test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit(self):
+        self.sql('SET ROLE lintel_app;\n' + (pg.ROOT / 'db/seeds/003_move_out.sql').read_text())
+        self.assertEqual(self.sql("SELECT kind||'/'||billed::text||'/'||deposit_applied::text||'/'||balance::text FROM v_bill_paid v JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' ORDER BY kind;"), 'final/1500.00/1500.00/0.00\nregular/5550.00/0/5550.00')
+        self.assertEqual(self.sql("SELECT sum(amount)::text FROM deposit_settlement d JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND d.kind='refund';"), '2500.00')
+        before = self.sql('SELECT count(*) FROM verified_charge UNION ALL SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM payment;')
+        pg.seed('003_move_out', self.database)
+        self.assertEqual(self.sql('SELECT count(*) FROM verified_charge UNION ALL SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM payment;'), before)
+
+    def test_FR_021_PG16_01_unverified_damage_and_duplicate_share_fail(self):
+        self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'FORGED','damage','Synthetic forged charge',1500 FROM bill LIMIT 1;", '23514')
+        self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount,allocation_id) SELECT bill_id,'COPIED','utility',description,amount,allocation_id FROM bill_item WHERE kind='utility' LIMIT 1;", '23505')
+
+    def test_FR_014_PG16_01_task_rerun_key_and_derived_overdue(self):
+        pg.seed('002_extra_demo', self.database)
+        self.rejected("INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date) SELECT 'COPIED-TASK',schedule_id,asset_id,due_date FROM maintenance_task LIMIT 1;", '23505')
+        self.rejected("UPDATE maintenance_task SET status='overdue';", '23514')
+
+    def test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts(self):
+        statement = "INSERT INTO audit_log(actor_type,actor_id,action,meta) VALUES('user','00000000-0000-4000-8000-000000000001','TEST','{\"idempotency\":{\"route\":\"POST /v1/payments\",\"key_hash\":\"fixture-key-hash\",\"request_digest\":\"fixture-request-digest\",\"result\":{\"resource\":\"fixture\"}}}');"
+        self.sql(statement)
+        self.rejected(statement, '23505')
+        self.assertEqual(self.sql("SELECT count(*) FROM audit_log WHERE action='TEST';"), '1')
+
+    def test_FR_004_PG16_02_transaction_failure_leaves_no_partial_money(self):
+        before = self.sql('SELECT count(*) FROM payment;')
+        self.rejected("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'ROLLBACK-A' FROM bill LIMIT 1; INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'ROLLBACK-B','rent','invalid',0 FROM bill LIMIT 1;", '23514')
+        self.assertEqual(self.sql('SELECT count(*) FROM payment;'), before)
+
+    def test_FR_004_PG16_03_nan_is_not_money(self):
+        self.rejected("INSERT INTO rental_rate(rate_code,property_id,bed_space_id,monthly_rent) SELECT 'NAN-RATE',property_id,bed_space_id,'NaN'::numeric FROM rental_rate LIMIT 1;", '23514')
+
+    def test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge(self):
+        self.rejected("INSERT INTO utility_charge(charge_code,cycle_id,unit_id,scope,utility_type,description,amount) SELECT 'POSTED-NEW',cycle_id,unit_id,'unit','water','Synthetic invalid new charge',1 FROM utility_charge LIMIT 1;", '55000')
+
+    def test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle(self):
+        self.sql("INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date) SELECT property_id,'CYC-OPEN','2026-10-01','2026-11-01','2026-11-01','2026-11-05' FROM property;")
+        self.rejected("UPDATE utility_charge SET cycle_id=(SELECT cycle_id FROM billing_cycle WHERE cycle_code='CYC-OPEN') WHERE charge_code='CHG-EL-COMMON';", '55000')
+
+    def test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays(self):
+        pg.seed('003_move_out', self.database)
+        pg.seed('004_transfer', self.database)
+        self.assertEqual(self.sql("SELECT count(*)||'/'||count(*) FILTER (WHERE status='active' AND upper(stay) IS NULL) FROM tenancy t JOIN tenant n USING(tenant_id) WHERE n.tenant_code='T-0002';"), '2/1')
+        self.assertEqual(self.sql("SELECT count(*) FROM tenancy a JOIN tenancy b ON a.tenant_id=b.tenant_id AND a.tenancy_id<b.tenancy_id AND a.stay&&b.stay;"), '0')
+        before = self.sql('SELECT count(*) FROM tenancy UNION ALL SELECT count(*) FROM inspection UNION ALL SELECT count(*) FROM occupancy_history;')
+        pg.seed('004_transfer', self.database)
+        pg.seed('001_core1205', self.database)
+        self.assertEqual(self.sql('SELECT count(*) FROM tenancy UNION ALL SELECT count(*) FROM inspection UNION ALL SELECT count(*) FROM occupancy_history;'), before)
+
+    def test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line(self):
+        self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'MORE-RENT','rent','Synthetic invalid extra rent',1 FROM bill WHERE kind='regular' LIMIT 1;", '55000')
+
+    def test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave(self):
+        result = self.sql("""BEGIN;
+          SELECT set_config('lintel.billing_cycle_id',(SELECT cycle_id::text FROM billing_cycle WHERE cycle_code='CYC-2026-09'),true);
+          UPDATE tenancy SET status='ended',stay=daterange(lower(stay),'2026-09-30','[)'),closed_at=now()
+            WHERE tenancy_code IN ('TEN-1205-01','TEN-1205-02','TEN-1205-03','TEN-1205-04');
+          UPDATE room SET capacity=2 WHERE room_code='U-1205-BR1';
+          SELECT capacity FROM room WHERE room_code='U-1205-BR1'; COMMIT;""")
+        self.assertEqual(result.splitlines()[-1], '2')
+
+    def test_FR_001_PG16_04_last_room_slot_serializes_two_bed_writers(self):
+        pg.seed('003_move_out', self.database)
+        self.sql("""INSERT INTO bed_space(room_id,space_code,space_label)
+          SELECT room_id,'U-1205-BR1-B5','B5' FROM room WHERE room_code='U-1205-BR1';
+          INSERT INTO rental_rate(rate_code,property_id,bed_space_id,monthly_rent)
+          SELECT 'RATE-LAST-B',u.property_id,b.bed_space_id,4000 FROM bed_space b JOIN room r USING(room_id)
+          JOIN rental_unit u USING(unit_id) WHERE space_code='U-1205-BR1-B5';
+          INSERT INTO tenant(registration_property_id,tenant_code,full_name)
+          SELECT property_id,x.code,'Synthetic race tenant' FROM property CROSS JOIN (VALUES('T-RACE-A'),('T-RACE-B')) x(code);""")
+        def insert(code, bed, tenancy):
+            return f"INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,bed_space_id,stay) SELECT '{tenancy}',n.tenant_id,r.rate_id,b.bed_space_id,daterange('2026-10-01',NULL,'[)') FROM tenant n CROSS JOIN rental_rate r JOIN bed_space b USING(bed_space_id) WHERE n.tenant_code='{code}' AND b.space_code='{bed}';"
+        def start(text, name):
+            args, env = pg.command(self.database, name)
+            process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+            process.stdin.write(text); process.stdin.close(); process.stdin = None
+            return process
+        first = start("BEGIN; SELECT tenant_id FROM tenant WHERE tenant_code='T-RACE-A' FOR UPDATE; SELECT unit_id FROM rental_unit WHERE unit_code='U-1205' FOR UPDATE; SELECT pg_sleep(2);" + insert('T-RACE-A','U-1205-BR1-B1','TEN-RACE-A') + 'COMMIT;', 'lintel-slot-a')
+        second = None
+        try:
+            deadline = time.monotonic()+5
+            while time.monotonic()<deadline:
+                if self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-slot-a' AND wait_event='PgSleep';") == '1':
+                    break
+                time.sleep(.02)
+            second = start('BEGIN;' + insert('T-RACE-B','U-1205-BR1-B5','TEN-RACE-B') + 'COMMIT;', 'lintel-slot-b')
+            blocked = False
+            while time.monotonic()<deadline:
+                if self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-slot-b' AND wait_event_type='Lock' AND cardinality(pg_blocking_pids(pid))>0;") == '1':
+                    blocked = True
+                    print('\nLast-slot lock observation:', self.sql("""SELECT json_agg(row_to_json(x)) FROM (
+                      SELECT application_name,pid,state,wait_event_type,wait_event,pg_blocking_pids(pid) AS blocking_pids
+                      FROM pg_stat_activity WHERE datname=current_database() AND application_name IN('lintel-slot-a','lintel-slot-b')
+                      ORDER BY application_name) x;"""))
+                    break
+                time.sleep(.02)
+            first.communicate(timeout=10)
+            _, error = second.communicate(timeout=10)
+            self.assertTrue(blocked, 'the competing bed writer must wait on the shared unit lock')
+            print('\nLast-slot result:', json.dumps({'shared_unit_lock_observed': blocked,
+                'first_exit': first.returncode, 'second_exit': second.returncode,
+                'second_sqlstate': '23514' if '23514' in error else None}))
+            self.assertEqual(first.returncode, 0)
+            self.assertNotEqual(second.returncode, 0)
+            self.assertIn('23514', error)
+            self.assertEqual(self.sql("SELECT count(*) FROM tenancy WHERE tenancy_code LIKE 'TEN-RACE-%';"), '1')
+            self.assertEqual(self.sql("SELECT count(*) FROM tenancy t JOIN bed_space b USING(bed_space_id) JOIN room r ON r.room_id=b.room_id WHERE room_code='U-1205-BR1' AND t.stay@>'2026-10-01'::date AND t.status='active';"), '4')
+        finally:
+            for process in [first, second]:
+                if process is not None and process.poll() is None:
+                    process.kill(); process.communicate()
+
+    def test_FR_003_PG16_02_real_bill_lock_blocks_second_payment_writer(self):
+        bill = self.sql("SELECT bill_id FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND kind='regular';")
+        def start(text, name):
+            args, env = pg.command(self.database, name)
+            process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+            process.stdin.write(text); process.stdin.close(); process.stdin = None
+            return process
+        first = start(f"BEGIN; SELECT bill_id FROM bill WHERE bill_id={bill} FOR UPDATE; SELECT pg_sleep(2); INSERT INTO payment(bill_id,amount,transaction_reference) VALUES({bill},3000,'CONCURRENT-A'); COMMIT;", 'lintel-payment-a')
+        deadline = time.monotonic()+5
+        while time.monotonic()<deadline and self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-payment-a' AND state='active' AND query LIKE '%pg_sleep%';") != '1':
+            time.sleep(.02)
+        second = start(f"BEGIN; INSERT INTO payment(bill_id,amount,transaction_reference) VALUES({bill},2550,'CONCURRENT-B'); COMMIT;", 'lintel-payment-b')
+        blocked = False
+        while time.monotonic()<deadline:
+            if self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-payment-b' AND wait_event_type='Lock' AND cardinality(pg_blocking_pids(pid))>0;") == '1':
+                blocked = True
+                print('\nQ5 lock observation:', self.sql("""SELECT json_agg(row_to_json(x)) FROM (
+                  SELECT application_name,pid,state,wait_event_type,wait_event,pg_blocking_pids(pid) AS blocking_pids
+                  FROM pg_stat_activity WHERE datname=current_database() AND application_name IN('lintel-payment-a','lintel-payment-b')
+                  ORDER BY application_name) x;"""))
+                break
+            time.sleep(.02)
+        first.communicate(timeout=10); second.communicate(timeout=10)
+        self.assertTrue(blocked, 'second writer must demonstrably wait on the real PostgreSQL lock')
+        self.assertEqual((first.returncode,second.returncode),(0,0))
+        self.assertEqual(self.sql(f'SELECT balance::text FROM v_bill_paid WHERE bill_id={bill};'), '0.00')
+
+    def test_FR_006_PG16_03_explicit_reverse_chain_on_scratch_only(self):
+        pg.reverse(self.database)
+        self.assertEqual(self.sql("SELECT count(*) FROM pg_tables WHERE schemaname='public';"),'0')
+        with self.assertRaises(ValueError):
+            pg.reverse('shared_database')

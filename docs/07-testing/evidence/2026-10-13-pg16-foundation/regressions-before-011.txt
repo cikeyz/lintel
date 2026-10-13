@@ -1,0 +1,53 @@
+test_FR_004_PG16_03_nan_is_not_money (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_03_nan_is_not_money) ... FAIL
+test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge) ... FAIL
+test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line (db.tests.test_database.DatabaseBehaviorTests.test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line) ... FAIL
+test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave (db.tests.test_database.DatabaseBehaviorTests.test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave) ... ERROR
+
+======================================================================
+ERROR: test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave (db.tests.test_database.DatabaseBehaviorTests.test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 151, in test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave
+    result = self.sql("""BEGIN;
+             ^^^^^^^^^^^^^^^^^^
+  File "/workspace/Lintel/db/tests/test_database.py", line 64, in sql
+    return pg.sql(text, self.database)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Lintel/db/pg.py", line 47, in sql
+    raise RuntimeError('PostgreSQL command failed' + (f' (SQLSTATE {codes[-1]})' if codes else ''))
+RuntimeError: PostgreSQL command failed (SQLSTATE 23514)
+
+======================================================================
+FAIL: test_FR_004_PG16_03_nan_is_not_money (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_03_nan_is_not_money)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 142, in test_FR_004_PG16_03_nan_is_not_money
+    self.rejected("INSERT INTO rental_rate(rate_code,property_id,bed_space_id,monthly_rent) SELECT 'NAN-RATE',property_id,bed_space_id,'NaN'::numeric FROM rental_rate LIMIT 1;", '23514')
+  File "/workspace/Lintel/db/tests/test_database.py", line 68, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 145, in test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge
+    self.rejected("INSERT INTO utility_charge(charge_code,cycle_id,unit_id,scope,utility_type,description,amount) SELECT 'POSTED-NEW',cycle_id,unit_id,'unit','water','Synthetic invalid new charge',1 FROM utility_charge LIMIT 1;", '55000')
+  File "/workspace/Lintel/db/tests/test_database.py", line 68, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line (db.tests.test_database.DatabaseBehaviorTests.test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 148, in test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line
+    self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'MORE-RENT','rent','Synthetic invalid extra rent',1 FROM bill WHERE kind='regular' LIMIT 1;", '55000')
+  File "/workspace/Lintel/db/tests/test_database.py", line 68, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.723s
+
+FAILED (failures=3, errors=1)

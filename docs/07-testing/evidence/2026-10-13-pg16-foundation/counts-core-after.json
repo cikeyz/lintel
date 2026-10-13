@@ -1,0 +1,122 @@
+{
+  "allocation_rule": {
+    "rows": 3,
+    "fingerprint": "2a696510a274404d9d602cf3e32067e2"
+  },
+  "app_user": {
+    "rows": 3,
+    "fingerprint": "72647b3735468e4d041c29cdaa2a920c"
+  },
+  "audit_log": {
+    "rows": 20,
+    "fingerprint": "c64d6180ae73b84ffd36802ce39312d3"
+  },
+  "bed_space": {
+    "rows": 20,
+    "fingerprint": "8c82573aa1c649f628133ce3a1901d47"
+  },
+  "bill": {
+    "rows": 6,
+    "fingerprint": "5b9a2c503bf230b58d64eface39a570c"
+  },
+  "bill_item": {
+    "rows": 29,
+    "fingerprint": "00b6817f7caac671d88428293ac3dff9"
+  },
+  "billing_cycle": {
+    "rows": 1,
+    "fingerprint": "6a28e0bd9be51db486c3fd93a6e106dc"
+  },
+  "condition_record": {
+    "rows": 20,
+    "fingerprint": "5bce96f70c90528250201ecb062f58f6"
+  },
+  "damage_report": {
+    "rows": 3,
+    "fingerprint": "764906e9884f08cfc8057004b42566f3"
+  },
+  "deposit_settlement": {
+    "rows": 20,
+    "fingerprint": "006b177f41d49c6e63f5eb042dbdb359"
+  },
+  "inspection": {
+    "rows": 20,
+    "fingerprint": "3a8843e34a9af4d667ad7399281b9421"
+  },
+  "issue_category": {
+    "rows": 7,
+    "fingerprint": "1e319b12ae20fab85ccf7c8fd15e9ab1"
+  },
+  "maintenance_schedule": {
+    "rows": 1,
+    "fingerprint": "751ac853e7ee51ee2a95d9ef5d0eb338"
+  },
+  "maintenance_task": {
+    "rows": 1,
+    "fingerprint": "e01f0301828fc36b5213f28136c5d677"
+  },
+  "occupancy_history": {
+    "rows": 20,
+    "fingerprint": "f00ab3f6ec9206ebfa6693b3d6e25aa6"
+  },
+  "outbox": {
+    "rows": 6,
+    "fingerprint": "70cf86cef2551c6575d941388cf75043"
+  },
+  "payment": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "property": {
+    "rows": 1,
+    "fingerprint": "7d85d6b013cbc0e63e575ebe4bea7fbf"
+  },
+  "property_asset": {
+    "rows": 20,
+    "fingerprint": "607bb2c428072a42d9e6f020fd4014ff"
+  },
+  "rental_rate": {
+    "rows": 20,
+    "fingerprint": "3d70e20a59b0564a3780f634cbf254a9"
+  },
+  "rental_unit": {
+    "rows": 5,
+    "fingerprint": "a4cea93e13e8ccbc6ebdef4d0b441648"
+  },
+  "repair": {
+    "rows": 1,
+    "fingerprint": "65ad9f562fc106dc1ef83a4b3ca9427e"
+  },
+  "room": {
+    "rows": 9,
+    "fingerprint": "1133e1d199231b9d3682298227f74ed0"
+  },
+  "sessions": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "tenancy": {
+    "rows": 20,
+    "fingerprint": "9b86b3209cfa046df53e8ace7f66a7ad"
+  },
+  "tenant": {
+    "rows": 20,
+    "fingerprint": "1cc7e1b21e8b216b969ad12be7b9a9c6"
+  },
+  "user_property_access": {
+    "rows": 1,
+    "fingerprint": "aad990481508bed12f1e20f9eece79e8"
+  },
+  "utility_allocation": {
+    "rows": 23,
+    "fingerprint": "213c26a4f77afb8a6005e471f0315441"
+  },
+  "utility_charge": {
+    "rows": 5,
+    "fingerprint": "d560d0997ce132366d7cb610a245b73d"
+  },
+  "verified_charge": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  }
+}

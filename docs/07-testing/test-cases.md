@@ -55,3 +55,49 @@ The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs 
 | TC-NFR-API-001-CONTRACT-04 | TC-NFR-API-001-04 in the contract source only | detects changed query and required path parameters | Authoring regression only |
 
 Observed results are in [PR review evidence](evidence/2026-10-13-pr-review/README.md). Application and database cases above remain specified and unexecuted.
+
+## Native PostgreSQL 16 foundation regressions
+
+The cases below execute against real cloned PostgreSQL 16 databases in
+db/tests/test_database.py. They are separate from the unexecuted application
+cases above. Every case passes in the captured clean-build run. The primary
+parent names the test; supporting care effects and SQL aliases are described
+in the [execution record](evidence/2026-10-13-pg16-foundation/README.md).
+Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-001-PG16-01 | FR-001 | declared tables columns and fks exist | Executed on isolated PG16; passes |
+| TC-FR-001-PG16-02 | FR-001 | bad capacity and restriction triples fail | Executed on isolated PG16; passes |
+| TC-FR-001-PG16-03 | FR-001 | capacity can shrink after occupants leave | Executed on isolated PG16; passes |
+| TC-FR-001-PG16-04 | FR-001 | last room slot serializes two bed writers | Executed on isolated PG16; passes |
+| TC-FR-002-PG16-01 | FR-002 | overlap and cross level assignment fail | Executed on isolated PG16; passes |
+| TC-FR-002-PG16-02 | FR-002 | transfer retains two nonoverlapping stays | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-01 | FR-003 | seed replay changes no domain rows | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-02 | FR-003 | real bill lock blocks second payment writer | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-03 | FR-003 | app role can lock and pay but never change bill | Executed on isolated PG16; passes |
+| TC-FR-004-PG16-01 | FR-004 | golden allocation and statement | Executed on isolated PG16; passes |
+| TC-FR-004-PG16-02 | FR-004 | transaction failure leaves no partial money | Executed on isolated PG16; passes |
+| TC-FR-004-PG16-03 | FR-004 | nan is not money | Executed on isolated PG16; passes |
+| TC-FR-004-PG16-04 | FR-004 | posted cycle accepts no new unallocated charge | Executed on isolated PG16; passes |
+| TC-FR-004-PG16-05 | FR-004 | posted charge cannot move to open cycle | Executed on isolated PG16; passes |
+| TC-FR-005-PG16-01 | FR-005 | payment view avoids joined sum fanout | Executed on isolated PG16; passes |
+| TC-FR-005-PG16-02 | FR-005 | posted regular rent accepts no new line | Executed on isolated PG16; passes |
+| TC-FR-006-PG16-01 | FR-006 | named catalog and foreign key actions match | Executed on isolated PG16; passes |
+| TC-FR-006-PG16-02 | FR-006 | money and history are append only | Executed on isolated PG16; passes |
+| TC-FR-006-PG16-03 | FR-006 | explicit reverse chain on scratch only | Executed on isolated PG16; passes |
+| TC-FR-007-PG16-01 | FR-007 | move out seed preserves regular and deposit credit | Executed on isolated PG16; passes |
+| TC-FR-007-PG16-02 | FR-007 | restriction blocks assignment until audited clear | Executed on isolated PG16; passes |
+| TC-FR-008-PG16-01 | FR-008 | three roles and real scope links only | Executed on isolated PG16; passes |
+| TC-FR-008-PG16-02 | FR-008 | current staff grant is required | Executed on isolated PG16; passes |
+| TC-FR-012-PG16-01 | FR-012 | baseline and inspection consistency | Executed on isolated PG16; passes |
+| TC-FR-012-PG16-02 | FR-012 | incomplete move out checklist stays pending | Executed on isolated PG16; passes |
+| TC-FR-014-PG16-01 | FR-014 | task rerun key and derived overdue | Executed on isolated PG16; passes |
+| TC-FR-021-PG16-01 | FR-021 | unverified damage and duplicate share fail | Executed on isolated PG16; passes |
+| TC-FR-024-PG16-01 | FR-024 | durable audit key arbitrates body facts | Executed on isolated PG16; passes |
+
+The read-only verification set separately records Q1a/Q1b, A1/A2/A6, Q2/Q3/Q4b,
+Q10 and task/count assertions, then Q4a/Q6-Q9/Q11 and deposit/current-occupancy
+facts. Q5's blocking observation is native TC-FR-003-PG16-02. SQL results and
+seed replay do not execute U-DUP-1/2, every billing method, API-AUTH-3,
+HTTP-key replay, the scheduler, reminder delivery or any browser UAT case.

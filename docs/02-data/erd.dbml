@@ -1,8 +1,9 @@
 // Lintel fused logical ERD - DBML source of truth for dbdiagram.io
-// Status: v0.2 internal rulings authored 2026-10-13; G1 review pending; not built.
+// Status: v0.2 internal rulings authored 2026-10-13; formal G1/G2 sign-off pending; SQL applied on isolated PG16.
 // Source: docs/reference/planning-snapshot/consolidation/C01-fused-schema.md section 6.2,
 //   inherited base; live changes follow schema-rulings.md (SR-01..SR-34). The frozen snapshot stays untouched.
 // Entity count, scripted: 25 domain tables T01-T25 + 5 infra tables = 30 Table blocks, 3 derived views.
+// Money remains numeric(12,2); migration 011 rejects NaN without changing columns.
 //   Count them with: Select-String -Path erd.dbml -Pattern '^Table ' | Measure-Object
 // Product: Lintel, one app, one PostgreSQL 16 database, one UI.
 //   Modules: Lintel Ledger (rental and billing) + Lintel Upkeep (condition and maintenance),
