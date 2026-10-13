@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /workspace/Lintel/contracts
+
+ ✓ tests/contract.test.ts (17 tests) 7476ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-01 checks authored schemas/routes/headers/golden fixture  1515ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-02 detects an independently edited YAML schema  905ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-03 detects missing route and CSRF/idempotency headers  1851ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-01 requires the property for a single-property dashboard  467ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-02 detects removal of session authentication  1336ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-03 detects changes to required authentication header definitions  558ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-04 detects changed query and required path parameters  789ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  04:37:25
+   Duration  9.88s (transform 697ms, setup 0ms, collect 1.26s, tests 7.48s, environment 0ms, prepare 504ms)

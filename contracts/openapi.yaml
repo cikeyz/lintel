@@ -2299,7 +2299,7 @@ paths:
             type: string
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
-          description: Occupancy requires unitCode or roomCode; both supplied refs must agree.
+          description: Public code or typed filter; final predicate is scoped.
         - name: tenantId
           in: query
           required: false
@@ -6158,27 +6158,9 @@ paths:
         - SessionCookie: []
         - DevelopmentSessionCookie: []
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            default: 1
-            type: integer
-            minimum: 1
-            maximum: 9007199254740991
-          description: Public code or typed filter; final predicate is scoped.
-        - name: limit
-          in: query
-          required: false
-          schema:
-            default: 20
-            type: integer
-            minimum: 1
-            maximum: 100
-          description: Public code or typed filter; final predicate is scoped.
         - name: propertyCode
           in: query
-          required: false
+          required: true
           schema:
             type: string
             minLength: 1
@@ -6231,7 +6213,7 @@ paths:
       x-idempotency: auth-lifecycle-or-read
       x-origin-required: false
       x-query-schema:
-        $ref: "#/components/schemas/ScopedQuery"
+        $ref: "#/components/schemas/DashboardQuery"
   /v1/assets:
     get:
       operationId: get_v1_assets
@@ -6269,7 +6251,7 @@ paths:
             type: string
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
-          description: Occupancy requires unitCode or roomCode; both supplied refs must agree.
+          description: Public code or typed filter; final predicate is scoped.
         - name: roomCode
           in: query
           required: false
@@ -6277,7 +6259,7 @@ paths:
             type: string
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
-          description: Occupancy requires unitCode or roomCode; both supplied refs must agree.
+          description: Public code or typed filter; final predicate is scoped.
       responses:
         "200":
           description: Authorized success; business/SQL guards in the live requirement and schema design.
@@ -9597,6 +9579,34 @@ components:
             - kind
             - spaceCode
           additionalProperties: false
+    RestrictionTarget:
+      anyOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: room
+            roomCode:
+              type: string
+              minLength: 1
+              pattern: ^[A-Z][A-Z0-9-]*$
+          required:
+            - kind
+            - roomCode
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: bed
+            spaceCode:
+              type: string
+              minLength: 1
+              pattern: ^[A-Z][A-Z0-9-]*$
+          required:
+            - kind
+            - spaceCode
+          additionalProperties: false
     ChargeTarget:
       anyOf:
         - type: object
@@ -12827,7 +12837,6 @@ components:
       type: object
       properties:
         conditionCodes:
-          minItems: 1
           type: array
           items:
             type: string
@@ -13385,19 +13394,6 @@ components:
               properties:
                 kind:
                   type: string
-                  const: unit
-                unitCode:
-                  type: string
-                  minLength: 1
-                  pattern: ^[A-Z][A-Z0-9-]*$
-              required:
-                - kind
-                - unitCode
-              additionalProperties: false
-            - type: object
-              properties:
-                kind:
-                  type: string
                   const: room
                 roomCode:
                   type: string
@@ -13437,19 +13433,6 @@ components:
       properties:
         space:
           anyOf:
-            - type: object
-              properties:
-                kind:
-                  type: string
-                  const: unit
-                unitCode:
-                  type: string
-                  minLength: 1
-                  pattern: ^[A-Z][A-Z0-9-]*$
-              required:
-                - kind
-                - unitCode
-              additionalProperties: false
             - type: object
               properties:
                 kind:
@@ -13830,6 +13813,16 @@ components:
         - pendingInspections
         - pendingMaintenanceTasks
         - restrictedSpaces
+      additionalProperties: false
+    DashboardQuery:
+      type: object
+      properties:
+        propertyCode:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9-]*$
+      required:
+        - propertyCode
       additionalProperties: false
     ScopedQuery:
       type: object

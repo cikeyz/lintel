@@ -35,7 +35,8 @@ for (const route of manifest.routes) {
     const query: any = components[route.query];
     const shapes = query.anyOf || [query];
     const properties = Object.assign({}, ...shapes.map((s: any) => s.properties || {}));
-    for (const [name, schema] of Object.entries(properties)) parameters.push({ name, in: 'query', required: false, schema, description: name === 'unitCode' || name === 'roomCode' ? 'Occupancy requires unitCode or roomCode; both supplied refs must agree.' : 'Public code or typed filter; final predicate is scoped.' });
+    const required = new Set<string>((shapes[0].required || []).filter((name: string) => shapes.every((s: any) => s.required?.includes(name))));
+    for (const [name, schema] of Object.entries(properties)) parameters.push({ name, in: 'query', required: required.has(name), schema, description: route.query === 'OccupancyQuery' && (name === 'unitCode' || name === 'roomCode') ? 'Occupancy requires unitCode or roomCode; both supplied refs must agree.' : 'Public code or typed filter; final predicate is scoped.' });
   }
   if (route.origin) parameters.push(header('Origin'));
   if (route.csrf) parameters.push(header('CsrfToken'));

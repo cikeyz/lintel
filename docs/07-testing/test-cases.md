@@ -29,3 +29,29 @@ Date: 2026-10-13. Status: test specifications, not executable application tests.
 | TC-FR-022-01 | FR-022 | API-RES-1 | Functional, DB/API as applicable | UC-06 | Specified; not executed |
 | TC-FR-023-01 | FR-023 | API-RES-2 | Functional, DB/API as applicable | UC-06 | Specified; not executed |
 | TC-FR-024-01 | FR-024 | API-IDEM-KEY-1, API-IDEM-KEY-2, API-IDEM-KEY-RACE | Functional, DB/API as applicable | UC-04 | Specified; not executed |
+
+## Contract authoring regressions
+
+The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs distinguish wire/tool checks from the application/PG16 cases above. Earlier source-local names remain aliases within that contract file and its historical evidence; they never mark the application cases Executed or Verified. The review regression output records the transition. No requirement or application-case ID is reassigned.
+
+| Contract case ID | Earlier source-local alias | Assertion | Scope |
+|---|---|---|---|
+| TC-FR-004-CONTRACT-01 | TC-FR-004-01 in the contract source only | rejects fractional and overflowing centavos | Authoring regression only |
+| TC-FR-008-CONTRACT-01 | TC-FR-008-01 in the contract source only | rejects the retired maintenance/service roles | Authoring regression only |
+| TC-FR-010-CONTRACT-01 | TC-FR-010-01 in the contract source only | prevents reporter-supplied verification fields | Authoring regression only |
+| TC-FR-002-CONTRACT-01 | TC-FR-002-01 in the contract source only | encodes exactly one requested space grain | Authoring regression only |
+| TC-FR-014-CONTRACT-01 | TC-FR-014-01 in the contract source only | cannot store overdue as a task status | Authoring regression only |
+| TC-FR-012-CONTRACT-01 | TC-FR-012-01 in the contract source only | accepts opaque evidence refs and rejects URLs/paths | Authoring regression only |
+| TC-NFR-API-002-CONTRACT-01 | TC-NFR-API-002-01 in the contract source only | requires the violated rule on a 422 problem | Authoring regression only |
+| TC-FR-004-CONTRACT-02 | TC-FR-004-02 in the contract source only | preserves individual-scope recipient shape | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-01 | TC-NFR-API-001-01 in the contract source only | checks authored schemas/routes/headers/golden fixture | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-02 | TC-NFR-API-001-02 in the contract source only | detects an independently edited YAML schema | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-03 | TC-NFR-API-001-03 in the contract source only | detects missing route and CSRF/idempotency headers | Authoring regression only |
+| TC-FR-019-CONTRACT-01 | TC-FR-019-01 in the contract source only | restricts and clears only persisted room or bed targets | Authoring regression only |
+| TC-FR-012-CONTRACT-02 | TC-FR-012-02 in the contract source only | allows the empty checklist when no registered assets apply | Authoring regression only |
+| TC-FR-016-CONTRACT-01 | TC-FR-016-01 in the contract source only | requires the property for a single-property dashboard | Authoring regression only |
+| TC-FR-008-CONTRACT-02 | TC-FR-008-02 in the contract source only | detects removal of session authentication | Authoring regression only |
+| TC-FR-008-CONTRACT-03 | TC-FR-008-03 in the contract source only | detects changes to required authentication header definitions | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-04 | TC-NFR-API-001-04 in the contract source only | detects changed query and required path parameters | Authoring regression only |
+
+Observed results are in [PR review evidence](evidence/2026-10-13-pr-review/README.md). Application and database cases above remain specified and unexecuted.

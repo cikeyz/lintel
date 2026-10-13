@@ -26,6 +26,7 @@ const assetType = z.enum(['bed', 'cabinet', 'door', 'window', 'aircon', 'light',
 const utilityType = z.enum(['electricity', 'water', 'internet', 'aircon', 'other']);
 const jsonObject = z.record(z.string(), z.unknown()); // Redacted read-only audit data.
 const space = z.discriminatedUnion('kind', [O({ kind: z.literal('unit'), unitCode: C }), O({ kind: z.literal('room'), roomCode: C }), O({ kind: z.literal('bed'), spaceCode: C })]);
+const restrictionTarget = z.discriminatedUnion('kind', [O({ kind: z.literal('room'), roomCode: C }), O({ kind: z.literal('bed'), spaceCode: C })]);
 const target = z.discriminatedUnion('scope', [O({ scope: z.literal('unit'), unitCode: C }), O({ scope: z.literal('room'), unitCode: C, roomCode: C }), O({ scope: z.literal('individual'), unitCode: C, tenancyCode: C })]);
 const params = O({ fixedShares: z.array(z.union([O({ tenancyCode: C, amountCentavos: money }), O({ tenancyCode: C, pctBasisPoints: z.int().min(0).max(10000) })])).optional() });
 const ruleInputs = O({ occupantCount: z.int().positive().nullable(), daysPresent: z.int().nonnegative().nullable(), daysTotal: z.int().positive().nullable(), fixedAmountCentavos: money.nullable(), fixedPctBasisPoints: z.int().min(0).max(10000).nullable() });
@@ -55,7 +56,7 @@ const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128)
 
 export const schemas: Record<string, z.ZodType> = {
   PublicCode: C, MoneyCentavos: money, PositiveMoneyCentavos: positive, SignedMoneyCentavos: signed, Role: role, EvidenceRef: evidence,
-  Date: D, DateTime: DT, SpaceRef: space, ChargeTarget: target, TaskStatus: taskStatus, DamageStatus: damageStatus, DamageClassification: damageClass,
+  Date: D, DateTime: DT, SpaceRef: space, RestrictionTarget: restrictionTarget, ChargeTarget: target, TaskStatus: taskStatus, DamageStatus: damageStatus, DamageClassification: damageClass,
   PageQuery: page, PropertyScope: propertyScope, User: user, MutationResult: result, Problem: problem,
   Login: O({ email: z.email(), password: T }), LoginResult: O({ user, propertyScope, csrfToken: T }), Me: O({ user, propertyScope, csrfToken: T }),
   CreateUser: z.discriminatedUnion('role', [O({ ...baseCreateUser, role: z.literal('admin') }), O({ ...baseCreateUser, role: z.literal('landlord') }), O({ ...baseCreateUser, role: z.literal('tenant'), tenantCode: C })]),
@@ -101,7 +102,7 @@ export const schemas: Record<string, z.ZodType> = {
   PatchAsset: O({ description: T.optional(), retiredAt: DT.nullable().optional() }),
   IssueCategory: O({ categoryCode: C, name: T, description: z.string().nullable(), createdAt: DT }), CreateIssueCategory: O({ categoryCode: C, name: T, description: z.string().optional() }),
   Inspection: O({ inspectionCode: C, tenancyCode: C, kind: z.enum(['move_in', 'move_out']), status: z.enum(['pending', 'performed']), requestedAt: DT, performedAt: DT.nullable(), performedBy: actor, createdAt: DT }),
-  CreateInspection: O({ inspectionCode: C, tenancyCode: C, kind: z.enum(['move_in', 'move_out']) }), CompleteInspection: O({ conditionCodes: z.array(C).min(1) }),
+  CreateInspection: O({ inspectionCode: C, tenancyCode: C, kind: z.enum(['move_in', 'move_out']) }), CompleteInspection: O({ conditionCodes: z.array(C) }),
   ConditionRecord: O({ conditionCode: C, assetCode: C, inspectionCode: C.nullable(), tenancyCode: C.nullable(), conditionState: T, notes: z.string().nullable(), attachmentRefs: refs, recordedBy: actor, recordedAt: DT }),
   CreateConditionRecord: O({ conditionCode: C, assetCode: C, inspectionCode: C.nullable().optional(), tenancyCode: C.nullable().optional(), conditionState: T, notes: z.string().optional(), attachmentRefs: refs.optional() }),
   DamageReport: O({ reportCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), tenancyCode: C.nullable(), assetCode: C.nullable(), inspectionCode: C.nullable(), issueCategoryCode: C, baselineConditionCode: C.nullable(), description: T, classification: damageClass, status: damageStatus, attachmentRefs: refs, reportedBy: actor, reportedAt: DT, verifiedBy: actor, verifiedAt: DT.nullable(), resolutionNote: z.string().nullable(), resolvedBy: actor, resolvedAt: DT.nullable(), createdAt: DT }),
@@ -111,7 +112,7 @@ export const schemas: Record<string, z.ZodType> = {
   Repair: O({ reportCode: C, action: T, costCentavos: money, currency, repairedAt: DT.nullable(), recordedBy: actor, createdAt: DT }), CreateRepair: O({ action: T, costCentavos: money, currency, repairedAt: DT.nullable().optional() }),
   VerifiedCharge: O({ inspectionCode: C, tenancyCode: C, reportCodes: z.array(C), amountCentavos: positive, currency, classificationSnapshot: z.literal('tenant_caused'), verifiedBy: U, verifiedAt: DT, evidenceRefs: refs, state: z.enum(['ready', 'billed']), billNumber: C, createdAt: DT }),
   PostVerifiedCharge: O({ tenancyCode: C, amountCentavos: positive, currency, evidenceRefs: refs, reportCodes: z.array(C).min(1) }),
-  RestrictSpace: O({ space, reportCode: C, reason: T }), ClearSpace: O({ space, reportCode: C, reason: T }),
+  RestrictSpace: O({ space: restrictionTarget, reportCode: C, reason: T }), ClearSpace: O({ space: restrictionTarget, reportCode: C, reason: T }),
   MaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D, isActive: z.boolean(), createdAt: DT }),
   CreateMaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D }), PatchMaintenanceSchedule: O({ intervalDays: z.int().min(1).max(2147483647).optional(), nextDueDate: D.optional(), isActive: z.boolean().optional() }),
   MaintenanceTask: O({ taskCode: C, scheduleCode: C.nullable(), assetCode: C, dueDate: D, status: taskStatus, completedAt: DT.nullable(), overdue: z.boolean(), createdAt: DT }),
@@ -122,6 +123,7 @@ export const schemas: Record<string, z.ZodType> = {
   EvidenceObject: O({ evidenceRef: evidence, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T }),
   Health: O({ status: z.literal('ok'), database: z.literal('ready') }),
   Dashboard: O({ propertyCode: C, occupancy: z.array(O({ unitCode: C, capacity: z.int().nonnegative(), occupants: z.int().nonnegative() })), pendingInspections: z.int().nonnegative(), pendingMaintenanceTasks: z.int().nonnegative(), restrictedSpaces: z.int().nonnegative() }),
+  DashboardQuery: O({ propertyCode: C }),
 };
 
 const filters: Record<string, Record<string, z.ZodType>> = {

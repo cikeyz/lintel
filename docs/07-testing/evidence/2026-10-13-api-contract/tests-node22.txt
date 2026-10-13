@@ -12,5 +12,3 @@ Runtime: Node v22.21.1
       Tests  11 passed (11)
    Start at  04:05:48
    Duration  6.00s (transform 397ms, setup 0ms, collect 1.11s, tests 3.88s, environment 0ms, prepare 397ms)
-
-

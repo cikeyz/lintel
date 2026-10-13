@@ -16,8 +16,18 @@ export function checkContract(document: any) {
   const errors: string[] = [];
   const expected = jsonSchemas();
   const resolve = (value: any): any => value?.$ref?.startsWith('#/') ? value.$ref.slice(2).split('/').reduce((o: any, key: string) => o?.[key], document) : value;
+  const wireParameter = (value: any) => {
+    const { description, ...wire } = value || {};
+    return wire;
+  };
+  const parameterSet = (values: any[]) => values.map(wireParameter).sort((a, b) => `${a.in}:${a.name}`.localeCompare(`${b.in}:${b.name}`));
   if (document.openapi !== '3.1.0') errors.push('OpenAPI version drift');
   if (document.info?.version !== manifest.version) errors.push('contract version drift');
+  if (document['x-max-json-request-bytes'] !== 262144) errors.push('JSON body limit drift');
+  for (const [key, name] of Object.entries({ Origin: 'Origin', CsrfToken: 'X-CSRF-Token', IdempotencyKey: 'Idempotency-Key' })) {
+    const wanted = { name, in: 'header', required: true, schema: { type: 'string', minLength: 1 } };
+    if (!isDeepStrictEqual(canonical(wireParameter(document.components?.parameters?.[key])), canonical(wanted))) errors.push(`header definition drift ${key}`);
+  }
   for (const name of new Set([...Object.keys(expected), ...Object.keys(document.components?.schemas || {})])) {
     if (!isDeepStrictEqual(canonical(expected[name]), canonical(document.components?.schemas?.[name]))) errors.push(`schema drift ${name}`);
   }
@@ -28,6 +38,26 @@ export function checkContract(document: any) {
   for (const route of manifest.routes) {
     const op = document.paths?.[route.path]?.[route.method.toLowerCase()];
     if (!op) continue;
+    const operation = `${route.method} ${route.path}`;
+    const security = route.roles.length ? [{ SessionCookie: [] }, { DevelopmentSessionCookie: [] }] : [];
+    if (!isDeepStrictEqual(op.security, security)) errors.push(`security drift ${operation}`);
+    if (op.operationId !== route.operationId) errors.push(`operation ID drift ${operation}`);
+    if (op['x-origin-required'] !== route.origin || op['x-idempotency'] !== (route.idempotent ? 'committed-domain-key' : 'auth-lifecycle-or-read')) errors.push(`mutation metadata drift ${operation}`);
+    const pathParameters = [...route.path.matchAll(/\{([^}]+)\}/g)].map((match: any) => {
+      const name = match[1];
+      const schema = name === 'evidenceRef' ? { $ref: '#/components/schemas/EvidenceRef' }
+        : route.path.startsWith('/v1/auth/users/') && name === 'id' ? { type: 'string', format: 'uuid' }
+        : { $ref: '#/components/schemas/PublicCode' };
+      return { name, in: 'path', required: true, schema };
+    });
+    if (!isDeepStrictEqual(canonical(parameterSet((op.parameters || []).filter((p: any) => p.in === 'path'))), canonical(parameterSet(pathParameters)))) errors.push(`path parameter drift ${operation}`);
+    if (!isDeepStrictEqual(op['x-query-schema'], route.query ? { $ref: `#/components/schemas/${route.query}` } : undefined)) errors.push(`query schema drift ${operation}`);
+    const query: any = route.query ? expected[route.query] : undefined;
+    const alternatives: any[] = query ? query.anyOf || [query] : [];
+    const properties = Object.assign({}, ...alternatives.map(s => s.properties || {}));
+    const required = new Set<string>((alternatives[0]?.required || []).filter((name: string) => alternatives.every(s => s.required?.includes(name))));
+    const queryParameters = Object.entries(properties).map(([name, schema]) => ({ name, in: 'query', required: required.has(name), schema }));
+    if (!isDeepStrictEqual(canonical(parameterSet((op.parameters || []).filter((p: any) => p.in === 'query'))), canonical(parameterSet(queryParameters)))) errors.push(`query parameter drift ${operation}`);
     const refNames = (op.parameters || []).filter((p: any) => p.$ref).map((p: any) => p.$ref);
     const needed = [route.origin ? 'Origin' : null, route.csrf ? 'CsrfToken' : null, route.idempotent ? 'IdempotencyKey' : null].filter(Boolean).map(n => `#/components/parameters/${n}`);
     if (!isDeepStrictEqual(refNames.sort(), needed.sort())) errors.push(`header drift ${route.method} ${route.path}`);
@@ -35,6 +65,7 @@ export function checkContract(document: any) {
     if (!isDeepStrictEqual(op['x-requirements'], route.requirements)) errors.push(`requirement drift ${route.method} ${route.path}`);
     const body = op.requestBody?.content?.['application/json']?.schema?.$ref;
     if (body !== (route.body ? `#/components/schemas/${route.body}` : undefined)) errors.push(`request drift ${route.method} ${route.path}`);
+    if (route.body && op.requestBody?.required !== true) errors.push(`required request body drift ${operation}`);
     const response = op.responses?.[String(route.success)]?.content?.['application/json']?.schema?.$ref;
     if (response !== (route.response ? `#/components/schemas/${route.response}` : undefined)) errors.push(`response drift ${route.method} ${route.path}`);
     if (route.roles.some((role: string) => !['admin', 'landlord', 'tenant'].includes(role))) errors.push(`unknown role ${route.path}`);
@@ -48,7 +79,10 @@ export function checkContract(document: any) {
     }
     if (route.response?.endsWith('Page') && (!op.responses?.[String(route.success)]?.headers?.Link || !op.responses?.[String(route.success)]?.headers?.['X-Total-Count'])) errors.push(`pagination header drift ${route.path}`);
   }
-  if (document.components?.securitySchemes?.SessionCookie?.name !== '__Host-rt_session' || document.components?.securitySchemes?.DevelopmentSessionCookie?.name !== 'rt_session_dev') errors.push('cookie header lock drift');
+  for (const [key, name] of Object.entries({ SessionCookie: '__Host-rt_session', DevelopmentSessionCookie: 'rt_session_dev' })) {
+    const scheme = document.components?.securitySchemes?.[key];
+    if (scheme?.name !== name || scheme?.type !== 'apiKey' || scheme?.in !== 'cookie') errors.push(`cookie header lock drift ${key}`);
+  }
   const serialized = JSON.stringify(document);
   if (/X-Service|X-Signature|X-Nonce|DORMCARE_HMAC|__stub/.test(serialized)) errors.push('retired service/stub surface present');
   function refs(value: any) {

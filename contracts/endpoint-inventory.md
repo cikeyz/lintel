@@ -111,6 +111,6 @@ Version:1.0.0. Date:2026-10-13. Status: authored review surface; no backend rout
 | POST | /v1/evidence | EvidenceUpload | MutationResult | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 | GET | /v1/evidence/{evidenceRef} | - | EvidenceObject | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 
-Script-counted pairs: 106; source baseline pairs: 50; JSON schemas: 144. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
+Script-counted pairs: 106; source baseline pairs: 50; JSON schemas: 146. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
 
 Source: [wire rules](wire-rules.md), [YAML](openapi.yaml), [Zod](zod/index.ts), PRD/use-cases and current schema/ADR design.

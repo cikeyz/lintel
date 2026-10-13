@@ -1478,7 +1478,7 @@
         "landlord"
       ],
       "scope": "property",
-      "query": "ScopedQuery",
+      "query": "DashboardQuery",
       "success": 200,
       "idempotent": false,
       "csrf": false,

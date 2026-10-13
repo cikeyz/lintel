@@ -11,4 +11,3 @@
   },
   "limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
 }
-
