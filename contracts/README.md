@@ -1,9 +1,18 @@
-# Contracts
+# Lintel Internal API Contract
 
-Placeholder for the API contract of the fused application. Planned contents:
-`openapi.yaml` (the human authority for paths, fields, codes, and scopes),
-`contracts/zod/` (Phase 1 - planned) (runtime validation schemas mirroring the YAML), and `contracts/examples/` (Phase 1 - planned) (golden
-fixtures used by tests and the defense). Under the fused topology this contract
-describes the internal HTTP API of the single application rather than an
-inter-system boundary. Nothing here is authored yet; the contract is created,
-reviewed, and frozen in Phase 1.
+Version:1.0.0. Status: authored review contract, 2026-10-13; G2 freeze and route implementation pending. One app/database/UI; no peer integration contract.
+
+| Artifact | Purpose |
+|---|---|
+| [openapi.yaml](openapi.yaml) | Human-reviewed wire authority |
+| [zod/index.ts](zod/index.ts) | Matching strict runtime shapes, integer money, roles and public codes |
+| [routes.json](routes.json) | Authored method/path/role/requirement inventory, not backend routes |
+| [endpoint-inventory.md](endpoint-inventory.md) | Readable inventory and source/addition counts |
+| [wire-rules.md](wire-rules.md) | Session, scope, error, header, replay and domain rules |
+| [golden fixture](examples/1205-split.json) | Five charges/23 allocations; A1/A2 and deposit values |
+| [checker](scripts/check-contract.ts) | Schema, route/header/role/ref and golden checks; never rewrites YAML |
+| [tests](tests/contract.test.ts) | Requirement-qualified shape and drift regression cases |
+
+Tooling is pinned in package-lock.json. From the repo root: npm ci --prefix contracts --ignore-scripts, npm --prefix contracts run check, npm --prefix contracts test, and npm --prefix contracts run typecheck. This is a standalone authoring/validation package, not the missing application scaffold. Node22.21.1 check/test execution is captured in the [dated evidence folder](../docs/07-testing/evidence/2026-10-13-api-contract/README.md).
+
+Generate only for intentional contract authoring: npm --prefix contracts run generate. API changes are dedicated PRs with YAML/Zod/doc/version changes together and a second reviewer. A checked authoring tree is not frozen or implemented. The PG16/Hono suites in test-plan.md remain future gates.

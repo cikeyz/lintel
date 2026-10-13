@@ -17,7 +17,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored | Control and test specs; application/SQL execution pending |
-| API YAML/Zod and prose | Separate dedicated change next | Two-reviewer contract gate before code |
+| API YAML/Zod and prose | Initial1.0.0 authored in dedicated change | Shape/drift/golden checks; second/module reviews and G2 freeze pending |
 | G1 | Review pending | Authoring consistency does not imply freeze |
 | G2-G5 | Not executed | Migrate/seed/verify, flows, rehearsals and submission follow their gates |
 

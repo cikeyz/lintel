@@ -50,8 +50,8 @@ The repository is in Phase 1 before the application build. Governance, the
 brand guide, the vendored reference pack, and v0.2 requirements/data documents
 exist. Internal schema choices and G1 supporting documents are authored;
 independent review remains pending. The PM foundation (charter, schedule, RACI, risks and status) is authored
-for review. Application code, migrations, seeds and the OpenAPI contract do not
-exist yet. Grading compliance is not claimed while the rubric is unconfirmed.
+for review. The initial OpenAPI/Zod contract is authored as a separate review change.
+Application code, migrations and seeds do not exist yet. Grading compliance is not claimed while the rubric is unconfirmed.
 
 The October 10 presentation does not occur because of a schedule conflict. The
 user reports instruction to continue; G0 remains deferred, and independent
