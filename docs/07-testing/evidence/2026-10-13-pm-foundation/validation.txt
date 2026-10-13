@@ -1,0 +1,9 @@
+Base: 230d76c961470abde7ecadd31944acf5f9a9611f
+WBS: 10 groups, 37 leaves, 64.5 proposed half-day effort
+RACI: 12 activities, one named accountable owner each
+Risks: RK1=12, RK2=15, RK3=12, RK4=6, RK5=8, RK6=16, RK7=12, RK8=12, RK9=16, RK10=20, RK11=8, RK12=15, RK13=15
+Changed Markdown: 13
+Local Markdown links and ASCII conventions checked
+G0 deferred with continuation authority; G1 not passed
+No application or PostgreSQL acceptance test claimed
+Result: PASS; failures=0

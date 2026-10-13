@@ -46,14 +46,17 @@
 
 ## Status
 
-Repository initialized before the build phase. What exists today: this README, the
-license, the contributing guide, the committed agent constitution, the ignore and
-attribute files, the environment template, the `.github/` collaboration kit, the
-`docs/` layer skeleton with stub READMEs, the locked brand guide under
-`docs/06-brand/`, and placeholder READMEs for `contracts/` and `db/`. What does
-not exist yet: application code, database migrations, seeds, the OpenAPI contract,
-and the graded documents. Phase 1 fills the docs layers and scaffolds the single
-fused application.
+The repository is in Phase 1 before the application build. Governance, the
+brand guide, the vendored reference pack, and draft requirements/data documents
+exist. The PM foundation (charter, schedule, RACI, risks and status) is authored
+for review. Application code, migrations, seeds and the OpenAPI contract do not
+exist yet. Grading compliance is not claimed while the rubric is unconfirmed.
+
+The October 10 presentation does not occur because of a schedule conflict. The
+user reports instruction to continue; G0 remains deferred, and independent
+Phase 1 work proceeds. Rubric, submission deadline and presentation reschedule
+remain unconfirmed. See the [continuation record](docs/00-pm/minutes/2026-10-13-continuation.md)
+and [current project status](docs/00-pm/status/2026-10-13.md).
 
 The product name is **Lintel**, locked 2026-10-02. A lintel is the horizontal beam
 above a doorway that carries the weight of the wall above it; the system carries
@@ -89,22 +92,25 @@ confirmed in Phase 1.
 
 ```text
 .
-└── 04-Joint-Project/            <- repository root (inside OneDrive; git-initialized)/
-    ├── README.md                  <- this file
-    ├── LICENSE.md                 <- restricted academic license, all rights reserved
-    ├── CONTRIBUTING.md            <- team SOP: branches, commits, reviews, line endings
-    ├── AGENTS.md                  <- committed agent constitution
-    ├── .gitignore  .gitattributes  .env.example
-    ├── .github/                   <- PR template, issue forms, CODEOWNERS
-    ├── docs/
-    │   ├── README.md                <- documentation layer index
-    │   ├── 00-pm/ ... 09-development/  <- layer folders with planned-document stubs
-    │   ├── 06-brand/                <- Lintel brand guide (xlsx source + markdown extract)
-    │   ├── decisions/               <- architecture decision records (ADRs)
-    │   ├── presentations/           <- representation and defense materials
-    │   └── reference/               <- vendored evidence pack (IM, skills, history, plans)
-    ├── contracts/                 <- placeholder: API contract (openapi.yaml, zod/)
-    └── db/                        <- placeholder: single-schema migrations, seeds, verify SQL
+Lintel/                            <- repository root
+|-- README.md
+|-- LICENSE.md                     <- restricted academic license
+|-- CONTRIBUTING.md                <- branches, commits, review and evidence
+|-- AGENTS.md                      <- committed agent constitution
+|-- .gitignore  .gitattributes  .env.example
+|-- .github/                       <- PR template, issue forms, CODEOWNERS
+|-- docs/
+|   |-- README.md                  <- documentation status index
+|   |-- 00-pm/                     <- authored PM baseline and continuation record
+|   |-- 01-requirements/            <- draft PRD, use cases and RTM
+|   |-- 02-data/                    <- draft model, dictionary and constraints
+|   |-- 03-architecture/ ... 09-development/
+|   |-- 06-brand/                  <- locked Lintel brand guide
+|   |-- decisions/                 <- ADR home
+|   |-- presentations/             <- presentation drafts and defense materials
+|   `-- reference/                 <- frozen evidence pack
+|-- contracts/                     <- API-contract authoring home
+`-- db/                            <- migrations, seeds and verify home (not built)
 ```
 
 Historical source folders (`docs/reference/historical/01-RENTRACK-Group4/`,
