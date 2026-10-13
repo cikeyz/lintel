@@ -1,3 +1,27 @@
-
-> lintel-contracts@1.0.0 typecheck
-> tsc --noEmit
+Files:                         419
+Lines of Library:            51126
+Lines of Definitions:        85582
+Lines of TypeScript:           485
+Lines of JavaScript:             0
+Lines of JSON:                   0
+Lines of Other:                  0
+Identifiers:                133676
+Symbols:                    151473
+Types:                       34243
+Instantiations:             124669
+Memory used:               192435K
+Assignability cache size:    12710
+Identity cache size:           128
+Subtype cache size:            208
+Strict subtype cache size:      15
+I/O Read time:               0.07s
+Parse time:                  2.27s
+ResolveModule time:          0.17s
+ResolveTypeReference time:   0.01s
+ResolveLibrary time:         0.05s
+Program time:                2.86s
+Bind time:                   1.01s
+Check time:                  2.65s
+printTime time:              0.00s
+Emit time:                   0.00s
+Total time:                  6.52s

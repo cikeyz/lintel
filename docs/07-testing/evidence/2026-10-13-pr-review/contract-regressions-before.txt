@@ -69,10 +69,10 @@ AssertionError: expected false to be true // Object.is equality
  FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-016-01 requires the property for a single-property dashboard
 AssertionError: expected undefined to be true // Object.is equality
 
-- Expected: 
+- Expected:
 true
 
-+ Received: 
++ Received:
 undefined
 
  ❯ tests/contract.test.ts:74:85

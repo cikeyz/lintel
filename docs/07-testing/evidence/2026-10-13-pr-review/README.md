@@ -1,6 +1,6 @@
 # Lintel PR3-PR5 Review Evidence
 
-Date: 2026-10-13. Reviewer: repository agent acting on the user's instruction. Status: review findings corrected; final committed-tree verification and merge results follow in this folder and the linked PRs. This is a technical authoring review, not an independent human/module approval or a PostgreSQL/application acceptance run.
+Date: 2026-10-13. Reviewer: repository agent acting on the user's instruction. Status: review findings corrected and technical checks pass; merge results are recorded in the linked PRs. This is a technical authoring review, not an independent human/module approval or a PostgreSQL/application acceptance run.
 
 ## Authority and scope
 
@@ -32,7 +32,8 @@ Initial1.0.0 is corrected in its dedicated PR before its first merge, with match
 - [Contract check](contract-check.json):146 schemas compile,106 pairs,5 charges/23 allocations/5 stored statement lines; errors empty.
 - [Node22 tests](contract-tests-node22.txt): all17 pass. Final committed-tree output uses CONTRACT-qualified IDs.
 - [TypeScript](typecheck.txt): strict noEmit succeeds; final recorded command runs the compiler under Node22.21.1.
+- [PM/source-route/diagram/hygiene result](pm-diagram-hygiene.json):10 WBS groups/37 leaves/64.5 effort,12 single-accountable RACI rows,13 scored risks,7 parsed XML artifacts, all50 original method/path pairs preserved, and full-base whitespace/frozen/forbidden checks pass. The [review check](review-check.py) reproduces these dated authoring observations.
 
-Final manifest records source commit, exact commands, versions, PM/diagram/hygiene checks and exit results. GitHub has no workflow runs or existing reviews for these heads at review start; local checks are the observed evidence. No CI success is invented.
+The [manifest](manifest.json) records source commit, exact commands, versions, code/input hashes and exit results. Contract code at `62ca0b6` passes the final Node22 check,17 tests and TypeScript compiler. Subsequent evidence/status and stack-integration commits do not alter those checked inputs. Captured text removes trailing whitespace and excess final blank lines for repository hygiene; assertion content and timing are preserved. GitHub has no workflow runs or existing reviews for these heads at review start; local checks are the observed evidence. No CI success is invented.
 
 G1 freeze/sign-off, instructor rubric/deadline/reschedule, member acceptance, G2 clean-PG16 migrate/seed/verify, Hono/role/transaction behavior, actual uploads/notifications, and rehearsal remain separate pending work. A merged authoring PR does not mark RTM application cases Verified.

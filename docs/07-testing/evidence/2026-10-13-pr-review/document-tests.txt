@@ -7,6 +7,6 @@ test_FR_012_nullable_baseline_link_drift_is_reported (test_check_baseline.Docume
 test_FR_021_catalog_cannot_reference_removed_backlink (test_check_baseline.DocumentValidatorTests.test_FR_021_catalog_cannot_reference_removed_backlink) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.003s
+Ran 7 tests in 0.007s
 
 OK
