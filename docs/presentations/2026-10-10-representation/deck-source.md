@@ -1,5 +1,7 @@
 # Lintel - October 10 Re-presentation Deck Source
 
+Current status (2026-10-13): the showing does not take place due to a schedule conflict. This is the prepared draft content, not delivery or professor-answer evidence. Refresh schema/statement/repository claims from the live v0.2 baseline before reusing the deck. Continuation is recorded in docs/00-pm/minutes/2026-10-13-continuation.md.
+
 Status: DRAFT for team assembly on 2026-10-10 (rescheduled from Oct 3).
 Owner: deck owner (Carl + one Group 5 member; single writer rule).
 Plan of record: `docs/reference/planning-snapshot/consolidation/C10-phase0.md` section 3.2: 10 slides (cap 12), two speakers, 10-12 minutes plus Q&A.

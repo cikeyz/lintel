@@ -1,0 +1,7 @@
+digraph C4 {
+rankdir=LR;
+node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];
+edge [fontname="DejaVu Sans"];
+graph [label="Lintel target architecture | 2026-10-13 | not deployed", labelloc=t, bgcolor=white];
+spa [label="React browser SPA"]; api [label="Hono API: Ledger, Upkeep, shared core"]; worker [label="Internal worker"]; db [label="Single PostgreSQL 16"]; evidence [label="Private evidence root"]; spa -> api [label="same-origin session HTTP"]; api -> db [label="scoped transaction"]; worker -> db; api -> evidence [label="scoped opaque refs"];
+}

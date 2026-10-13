@@ -513,3 +513,19 @@ Exhibit B, bill statement lines (clusters sections 3 and 8).
 - After (3NF): billing_cycle (cycle_id, property_id, period_start) + bill (bill_id, cycle_id, tenancy_id, kind) + bill_item (item_id, bill_id, item_key, kind, amount) with UQ (bill_id, item_key); totals live only in v_bill_paid as SUM(item.amount) (09:67; 09:71; C01 FLAG-06/07). The 5550 statement is five stored lines plus a display-only derived zero prev-balance line; double runs group by (bill_id, item_key) for zero new rows (C02:473; 15:19).
 
 (End of file.)
+
+## Live v0.2 normalization amendment (2026-10-13)
+
+SR-17 changes the bill candidate key to (cycle_id, tenancy_id, kind); the surrogate bill_id and public bill_number remain candidate keys. This represents existing regular/final kinds without mutating the regular ledger. The final bill contains new closing amounts only; previous balance is a display aggregate, so tenant debt is counted once.
+
+New public rate/rule/condition/schedule/task codes are alternate unique keys, not permission fields. Baseline_condition_id is a real nullable provenance FK; inspection-linked condition rows require their tenancy. Optional report/asset bed legs are deliberate location context, guarded against inconsistent ancestry inside scoped SQL. This redundancy is not silently treated as independent truth.
+
+Evidence reference arrays store opaque scalar observations rather than a new business entity. The prototype stores no per-file business attributes that require an attachment relation; if ownership, MIME, retention or independent file lifecycle becomes a relational requirement, add a dedicated normalized relation through a new schema decision. No URL/path is accepted as an authorization key.
+
+Drop the charge-side bill_item_id backlink; bill_item.verified_charge_id is the sole canonical one-to-one link. Billed state and posting use one transaction, avoiding a circular dual-write dependency. Asset retirement preserves history rather than deleting source rows. Audit replay metadata is a bounded procedural snapshot with hashes/minimal IDs, not a second domain ledger.
+
+The underlying keys/FD analyses remain inherited evidence. Current field/type/nullability and exact constraints are the live DBML/dictionary/catalog; no earlier OPEN statement overrides schema-rulings.md. G1 review and clean-PG16 proofs remain pending.
+
+SR-32/33 amendment: utility_charge.tenancy_id is the conditional individual-recipient FK; tenant.registration_property_id is the registration scope before a stay exists. Both use existing entities and their primary keys, with no new table; current scoped SQL checks their ancestry.
+
+SR-34: allocation_id is a nullable alternate key on the utility subset of bill_item; it prevents the same share appearing on a regular and final bill. Damage-kind rows require the unique canonical verified_charge link.

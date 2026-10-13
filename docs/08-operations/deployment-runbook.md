@@ -1,0 +1,39 @@
+# Lintel Deployment and Recovery Runbook
+
+Date: 2026-10-13. Status: authored runbook; application/migrations/seeds are not built and no deployment is ready. Source: ADR0006, NFR-AVAIL, SR-24/30 and frozen C06 section5.
+
+## Environments and variable truth
+
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | Local or pooled demo application DML |
+| DATABASE_URL_UNPOOLED | Direct migrations, seeds, verification and dump/restore; canonical name |
+| TEST_DATABASE_URL | Separate disposable PG16 tests |
+| APP_PORT | Planned API port 3000; canonical name |
+| NODE_ENV | Production enables Secure cookie/browser policy |
+| SESSION_SECRET / IP_HASH_SALT | Env-only secret inputs; placeholders in template |
+| EVIDENCE_ROOT | Private local blob root; never served as an open static directory |
+
+PG 5432, API 3000 and preview 4173 stay fixed on defense day. The Node22 defense/runtime and Bun development choices are targets; current executor Node is not proof of Node22 compatibility. No runtime command is asserted available until its script exists and is probed.
+
+## Command catalog and first build
+
+Current verified authoring commands: `python scripts/check_baseline.py`, `python -m unittest discover -s scripts -p 'test_check_baseline.py' -v`, and `python scripts/render_models.py` when Graphviz dot is installed. The dedicated contract folder has its own reproducible checks when it lands.
+
+G2 data build publishes real migrate/seed/verify commands and SQL Scripts. Required order: btree_gist001, hierarchy002, tenancy003, billing/views004, citext+identity/session/outbox005 and deferred created_by FK, audit006, care007-010 and late verified-charge link. Load core1205 then extra demo; verify counts/money/duplicates; capture the full reverse-chain exercise on a disposable scratch database. Never execute stale C02 inline forward-FKs or run migrations over a pooled connection.
+
+Application build/start, worker cleanup/once mode and UI launch commands are pending their implementation cards. They are not shell commands supplied by this pre-build repo. The developer must update this catalog with their actual paths and observed output in the same change.
+
+## Backup, restore and rollback
+
+Before defense, capture a direct-connection PostgreSQL custom-format dump within one hour. Keep at most three synthetic demo backups in ignored storage. The G4 rehearsal restores to a disposable local PG16 target and reruns Q1a/Q2/Q3 with exact golden values and zero mismatches; inherited recovery target is under two minutes. Save timing and output, not credentials or dumps in git.
+
+Rollback levels: L1 stop/restart a verified process; L2 revert the reviewed application release; L3 restore a verified synthetic demo snapshot on a scratch/demo copy; L4 apply a corrective forward migration after review; L5 switch the demo to the identical local PG16 fallback and correct public UI base URL. Never down-migrate the graded local truth or Neon main to improvise recovery; no destructive command targets an existing database in this document.
+
+## Defense and project-close checklist
+
+Confirm course instructions and date first. Warm demo compute five minutes before defense; check health plus occupancy. Run the verified seed/SQL set, verify no pending/dead reminder state is hidden, and rehearse one full network-off run. Show the labeled read-only offline fixture only when appropriate; it is not a live SQL run. Two consecutive clean rehearsals and zero S1/S2 remain required.
+
+After grade/project closure, record the closure decision, preserve the required sanitized evidence package, then remove synthetic private blob and backup copies from their untracked roots. No assumed statutory retention period or deletion of append-only application history is introduced.
+
+See [deployment design](../03-architecture/deployment.md), [seed catalog](../02-data/seed-catalog.md), and [test plan](../07-testing/test-plan.md).

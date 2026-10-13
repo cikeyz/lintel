@@ -65,3 +65,6 @@ JOURNAL.md
 
 # Obsidian workspace config
 .obsidian/
+
+# Private property evidence (never commit user files)
+.evidence/

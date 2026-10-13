@@ -1,7 +1,7 @@
 // Lintel fused logical ERD - DBML source of truth for dbdiagram.io
-// Status: DRAFT for the 2026-10-10 class presentation. Not frozen, not built.
+// Status: v0.2 internal rulings authored 2026-10-13; G1 review pending; not built.
 // Source: docs/reference/planning-snapshot/consolidation/C01-fused-schema.md section 6.2,
-//   fixed versions post fix-wave 2026-10-02. This file copies the C01 DBML block verbatim.
+//   inherited base; live changes follow schema-rulings.md (SR-01..SR-34). The frozen snapshot stays untouched.
 // Entity count, scripted: 25 domain tables T01-T25 + 5 infra tables = 30 Table blocks, 3 derived views.
 //   Count them with: Select-String -Path erd.dbml -Pattern '^Table ' | Measure-Object
 // Product: Lintel, one app, one PostgreSQL 16 database, one UI.
@@ -14,10 +14,10 @@
 //   (verified_charge 1:1 bill_item). Cardinality detail lives in erd-draft.md.
 // GROUP domain feeds the conceptual ERD; GROUP infra is DDL-only and excluded
 //   from the conceptual ERD per C01 section 1.4. Views are derived on read, never stored.
-// Care-table columns are [INF] proposals per C01/C02, anchored to the DORMCARE proposal text.
+// Care-table columns are authored choices under CONT-03; independent schema review is pending.
 // ASCII only, hyphens only, no em dash by design.
 
-// Lintel fused logical model v1.0 -- 2026-10-03 -- source of truth for section 7 count
+// Lintel fused logical model v0.2 -- 2026-10-13 -- counts computed by scripts/check_baseline.py
 // GROUP: domain (25 tables)
 
 // T01
@@ -48,6 +48,7 @@ Table room {
   capacity smallint [not null, note: 'CHECK >= 1']
   has_ac bool [not null, default: false]
   restriction_state text [not null, default: 'clear', note: 'CHECK clear/restricted']
+  // restriction triple: clear => timestamp/reason NULL; restricted => both present
   restricted_at timestamptz
   restriction_reason text
   created_at timestamptz [not null, default: `now()`]
@@ -61,6 +62,7 @@ Table bed_space {
   space_code text [unique, not null]
   space_label text [not null]
   restriction_state text [not null, default: 'clear', note: 'CHECK clear/restricted']
+  // restriction triple: clear => timestamp/reason NULL; restricted => both present
   restricted_at timestamptz
   restriction_reason text
   created_at timestamptz [not null, default: `now()`]
@@ -70,6 +72,7 @@ Table bed_space {
 // T05
 Table tenant {
   tenant_id bigint [pk, increment]
+  registration_property_id bigint [not null, ref: > property.property_id, note: 'initial registration scope; stable person can later have tenancies in permitted properties']
   tenant_code text [unique, not null, note: 'format T-0001']
   full_name text [not null]
   contact_phone text
@@ -80,10 +83,12 @@ Table tenant {
 // T06
 Table rental_rate {
   rate_id bigint [pk, increment]
+  rate_code text [unique, not null, note: 'public code; example RATE-1205-01; never an authorization grant']
   property_id bigint [not null, ref: > property.property_id]
   unit_id bigint [ref: > rental_unit.unit_id]
   room_id bigint [ref: > room.room_id]
   bed_space_id bigint [ref: > bed_space.bed_space_id]
+  // ck_rental_rate_one_level: num_nonnulls(unit_id, room_id, bed_space_id) = 1
   monthly_rent numeric(12,2) [not null, note: 'CHECK >= 0']
   is_active bool [not null, default: true]
   created_at timestamptz [not null, default: `now()`]
@@ -130,19 +135,18 @@ Table bill {
   issue_date date [not null]
   due_date date [not null]
   created_at timestamptz [not null, default: `now()`]
-  indexes { (cycle_id, tenancy_id) [unique] }
+  indexes { (cycle_id, tenancy_id, kind) [unique] }
 }
 // T10
 Table bill_item {
   item_id bigint [pk, increment]
   bill_id bigint [not null, ref: > bill.bill_id]
-  item_key text [not null, note: 'rent | util:<charge_id> | damage:<inspectionId> | adj:<n> | prev-balance']
+  item_key text [not null, note: 'rent | util:<charge_id> | damage:<inspectionId> | adj:<n>']
   kind text [not null, note: 'CHECK rent/utility/damage/adjustment']
   description text [not null]
   amount numeric(12,2) [not null, note: 'CHECK <> 0 AND (adjustment OR > 0)']
-  allocation_id bigint [ref: > utility_allocation.allocation_id, note: 'CK kind=utility iff set']
-  source_event_id text [note: 'internal provenance only; no wire or inbox producer']
-  verified_charge_id bigint [unique, ref: > verified_charge.verified_charge_id, note: 'added by migration 009']
+  allocation_id bigint [unique, ref: > utility_allocation.allocation_id, note: 'CK kind=utility iff set; a share is billed once']
+  verified_charge_id bigint [unique, ref: > verified_charge.verified_charge_id, note: 'added by migration 009; CK kind=damage iff set']
   created_at timestamptz [not null, default: `now()`]
   indexes { (bill_id, item_key) [unique] }
 }
@@ -153,8 +157,9 @@ Table utility_charge {
   cycle_id bigint [not null, ref: > billing_cycle.cycle_id]
   unit_id bigint [not null, ref: > rental_unit.unit_id]
   room_id bigint [ref: > room.room_id, note: 'CK scope=room iff set']
+  tenancy_id bigint [ref: > tenancy.tenancy_id, note: 'CK scope=individual iff set; same unit and eligible billing period']
   scope text [not null, note: 'CHECK unit/room/individual']
-  utility_type text [not null, note: 'CHECK electricity/water/internet/aircon/damage/other']
+  utility_type text [not null, note: 'CHECK electricity/water/internet/aircon/other']
   description text [not null]
   amount numeric(12,2) [not null, note: 'CHECK > 0']
   created_by uuid [ref: > app_user.id]
@@ -163,6 +168,7 @@ Table utility_charge {
 // T12
 Table allocation_rule {
   rule_id bigint [pk, increment]
+  rule_code text [unique, not null, note: 'public code; example RULE-EQUAL-UNIT; never an authorization grant']
   rule_name text [not null]
   property_id bigint [not null, ref: > property.property_id]
   unit_id bigint [ref: > rental_unit.unit_id, note: 'NULL = property default']
@@ -203,7 +209,7 @@ Table deposit_settlement {
   settlement_id bigint [pk, increment]
   tenancy_id bigint [not null, ref: > tenancy.tenancy_id]
   bill_id bigint [ref: > bill.bill_id]
-  amount numeric(12,2) [not null, note: 'sign by kind']
+  amount numeric(12,2) [not null, note: 'CHECK >= 0; kind gives direction; settlement is 0; apply credits linked final bill']
   kind text [not null, note: 'CHECK deposit_hold/deposit_apply/settlement/refund']
   status text [not null, default: 'open', note: 'CHECK open/settled']
   created_at timestamptz [not null, default: `now()`]
@@ -222,7 +228,9 @@ Table property_asset {
   asset_code text [unique, not null]
   unit_id bigint [not null, ref: > rental_unit.unit_id]
   room_id bigint [ref: > room.room_id, note: 'NULL = unit-level or common-area asset']
-  asset_type text [not null]
+  bed_space_id bigint [ref: > bed_space.bed_space_id, note: 'optional physical-bed attribution; requires same room/unit']
+  retired_at timestamptz
+  asset_type text [not null, note: 'CHECK bed/cabinet/door/window/aircon/light/outlet/refrigerator/table/sink/other']
   description text [not null]
   installed_at date
   created_at timestamptz [not null, default: `now()`]
@@ -247,15 +255,18 @@ Table inspection {
   performed_at timestamptz
   performed_by uuid [ref: > app_user.id]
   created_at timestamptz [not null, default: `now()`]
+  indexes { (tenancy_id, kind) [unique] }
 }
 // T20
 Table condition_record {
   condition_id bigint [pk, increment]
+  condition_code text [unique, not null, note: 'public code; example COND-0001; never an authorization grant']
   asset_id bigint [not null, ref: > property_asset.asset_id]
   inspection_id bigint [ref: > inspection.inspection_id]
-  tenancy_id bigint [not null, ref: > tenancy.tenancy_id, note: 'baseline linkage, Reading A']
+  tenancy_id bigint [ref: > tenancy.tenancy_id, note: 'NOT NULL when inspection_id set; NULL allowed for vacant ad-hoc observation']
   condition_state text [not null]
   notes text
+  attachment_refs text[] [not null, default: '{}', note: 'private opaque EV-UUID evidence refs; photos optional']
   recorded_by uuid [ref: > app_user.id]
   recorded_at timestamptz [not null, default: `now()`]
 }
@@ -265,6 +276,11 @@ Table damage_report {
   report_code text [unique, not null]
   unit_id bigint [not null, ref: > rental_unit.unit_id]
   room_id bigint [ref: > room.room_id]
+  bed_space_id bigint [ref: > bed_space.bed_space_id]
+  tenancy_id bigint [ref: > tenancy.tenancy_id, note: 'occupant-period attribution; optional for vacant-space report']
+  inspection_id bigint [ref: > inspection.inspection_id, note: 'move-out comparison groups reports for one charge']
+  baseline_condition_id bigint [ref: > condition_record.condition_id, note: 'required for existing_damage; same asset/tenancy/scope']
+  attachment_refs text[] [not null, default: '{}']
   asset_id bigint [ref: > property_asset.asset_id]
   issue_category_id bigint [not null, ref: > issue_category.issue_category_id]
   classification text [not null, default: 'undetermined', note: 'CHECK normal_wear/existing_damage/tenant_caused/undetermined']
@@ -274,6 +290,9 @@ Table damage_report {
   reported_at timestamptz [not null, default: `now()`]
   verified_by uuid [ref: > app_user.id]
   verified_at timestamptz
+  resolution_note text
+  resolved_by uuid [ref: > app_user.id]
+  resolved_at timestamptz
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
 }
@@ -298,13 +317,14 @@ Table verified_charge {
   verified_by uuid [not null, ref: > app_user.id]
   verified_at timestamptz [not null]
   state text [not null, default: 'ready', note: 'CHECK ready/billed']
-  bill_item_id bigint [unique, ref: > bill_item.item_id]
+  evidence_refs text[] [not null, default: '{}', note: 'snapshot of private evidence refs at verification']
   created_at timestamptz [not null, default: `now()`]
   indexes { (inspection_id, tenancy_id) [unique] }
 }
 // T24
 Table maintenance_schedule {
   schedule_id bigint [pk, increment]
+  schedule_code text [unique, not null, note: 'public code; example MSCH-0001; never an authorization grant']
   asset_id bigint [not null, ref: > property_asset.asset_id]
   interval_days int [not null, note: 'CHECK > 0']
   next_due_date date [not null]
@@ -315,12 +335,14 @@ Table maintenance_schedule {
 // T25
 Table maintenance_task {
   task_id bigint [pk, increment]
+  task_code text [unique, not null, note: 'public code; example MTASK-0001; never an authorization grant']
   schedule_id bigint [ref: > maintenance_schedule.schedule_id]
   asset_id bigint [not null, ref: > property_asset.asset_id]
   due_date date [not null]
   status text [not null, default: 'pending', note: 'CHECK pending/done; overdue derived']
   completed_at timestamptz
   created_at timestamptz [not null, default: `now()`]
+  indexes { (schedule_id, due_date) [unique] }
 }
 
 // GROUP: infra (5 tables, DDL-only, excluded from conceptual ERD)
@@ -330,7 +352,7 @@ Table app_user {
   password_hash text [not null]
   role text [not null, note: 'CHECK landlord/admin/tenant']
   tenant_id bigint [ref: > tenant.tenant_id, note: 'CHECK role=tenant iff set']
-  status text [not null, default: 'active']
+  status text [not null, default: 'active', note: 'CHECK active/disabled']
   failed_login_count int [not null, default: 0]
   locked_until timestamptz
   last_login_at timestamptz
@@ -382,7 +404,6 @@ Table audit_log {
   actor_id text
   actor_role text
   session_id uuid
-  kid text
   action text [not null]
   target_type text
   target_id text
@@ -390,7 +411,7 @@ Table audit_log {
   before_row jsonb [note: 'redacted']
   after_row jsonb [note: 'redacted']
   ip_hash text
-  meta jsonb [not null, default: '{}']
+  meta jsonb [not null, default: '{}', note: 'redacted metadata; successful domain-key replay facts under idempotency; no passwords/tokens/PII response']
 }
 
 // VIEWS (derived, not tables): v_bill_paid, v_tenant_balance (08:67-76), v_repair_history (per asset ordered by time)

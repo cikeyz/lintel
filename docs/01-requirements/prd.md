@@ -1,8 +1,8 @@
-# Lintel - Fused Product Requirements Document (PRD) v0.1
+# Lintel - Fused Product Requirements Document (PRD) v0.2
 
-Status: v0.1 draft for team review; rubric and deadline pending Engr. Oquindo.
+Status: v0.2 authored baseline, 2026-10-13; internal choices resolved under CONT-03; G1 review pending. Rubric and deadline remain unconfirmed. The October 10 presentation is postponed with authority to continue.
 
-Date: 2026-10-03. Repo: Lintel (04-Joint-Project), branch `fix/repo-self-containment`.
+Origin: v0.1 baseline 2026-10-03. Current authority: `docs/02-data/schema-rulings.md` and `docs/00-pm/minutes/2026-10-13-continuation.md`.
 Writer: Phase 1 writer agent. Review gates: one Group 5 sign-off on the Lintel Upkeep block; one Group 4 sign-off on the seam block (`04SPEC:68-70`, `04SPEC:281`). Change log: `docs/00-pm/change-log.md` (starter landed 2026-10-03; `04SPEC:223`).
 
 Markers used in this file: `[S]` sourced; `[D]` drafted placeholder authored in this document, not yet reviewed; `[CANDIDATE]` unfrozen, freeze at G1; `[REMAP]` and `[RETIRED]` are the C08 fusion dispositions (`C08:28`); `[REWRITE]` follows `C08:335`. All requirement statements below are `[D]` wording over `[S]` intent and are `[CANDIDATE]` until G1. IDs are stable and are never renumbered (`C08:93`, `04SPEC:76`).
@@ -26,8 +26,8 @@ Non-normative defense answer: the project manages who occupies each rental space
 
 1. Landlord / Property Owner-Operator (primary). Goals: configure spaces, rates, and allocation rules; assign and transfer tenants; run billing; read statements and history (`01PRD:11`); verify damage and authorize repair or resolution; review recurring-maintenance flags; configure preventive schedules (`06BRIEF:175`). Scope comes from the property grant table, never from request input (`06BRIEF:175`).
 2. Admin / Staff (one role). Goals: landlord capabilities on any property plus overrides, audit view, and user management (`01PRD:12`); grant and revoke property access; LAST_ADMIN guard on the last active admin (`06BRIEF:235`; `08BR:222`).
-3. Tenant (secondary) [CANDIDATE pending RQ-07]. Goals: read own statement and balance only (`01PRD:13`); submit a structured damage or issue report (`06BRIEF:177`); receive the final statement with any verified charge and deposit settlement (`06BRIEF:177`). No separate care-module tenant account until the account model lands (`06BRIEF:285`; `C08:352`).
-4. Maintenance administrator / staff (proposed). Goals: verify an issue; record repair action and cost; execute preventive tasks and mark overdue items (`04SPEC:248`; `06BRIEF:178`). Whether this is a distinct account role is open (RQ-06, `04SPEC:463`).
+3. Tenant (secondary). Goals: read own statement and balance only (`01PRD:13`); submit a structured damage or issue report (`06BRIEF:177`); receive the final statement with any verified charge and deposit settlement (`06BRIEF:177`). Uses the same tenant account; reports are self-scoped and verification remains landlord/admin only (SR-12).
+4. Maintenance responsibility (landlord/admin). Goals: verify an issue; record repair action and cost; execute preventive tasks and mark overdue items (`04SPEC:248`; `06BRIEF:178`). This is a work responsibility within the landlord/admin roles, not a fourth account role (SR-11).
 
 Role model: single-app session auth with role enum `landlord | admin | tenant` (`C03:335`). The former DORMCARE service principal retires with the wire (`C08:56`); the in-process system worker stays as a non-user actor for notifications and cleanup (`C04:133`, `C08:56`).
 
@@ -35,7 +35,7 @@ Role model: single-app session auth with role enum `landlord | admin | tenant` (
 
 ### 4.1 In scope (prototype)
 
-Union of `JOINT:238-252` and `PROP:173-182` (per `04SPEC:226`), mapped to the fused modules: landlord/admin accounts and role-based access; configurable unit, room, and bed-space structure; rental-rate versioning (rate pinned per tenancy) and deposit hold/apply/settlement (FR-002; `08BR:57-58`); tenant occupancy and tenancy history; recurring rent generation; shared and room-specific utility allocation; payments, balances, and statements; property asset and condition records; damage reporting and inspection; repair and preventive-maintenance records; verified damage charge posting; maintenance-based restriction and clearance; basic dashboards and historical reports; and the internal seam flows in section 5.3 (formerly the REST integration). Overdue reminders (FR-025) are [CANDIDATE]; in-or-out decided at G1 per RQ-12 (`04SPEC:117`; `C08:105`, `C08:353`).
+Union of `JOINT:238-252` and `PROP:173-182` (per `04SPEC:226`), mapped to the fused modules: landlord/admin accounts and role-based access; configurable unit, room, and bed-space structure; rental-rate versioning (rate pinned per tenancy) and deposit hold/apply/settlement (FR-002; `08BR:57-58`); tenant occupancy and tenancy history; recurring rent generation; shared and room-specific utility allocation; payments, balances, and statements; property asset and condition records; damage reporting and inspection; repair and preventive-maintenance records; verified damage charge posting; maintenance-based restriction and clearance; basic dashboards and historical reports; and the internal seam flows in section 5.3 (formerly the REST integration). Overdue reminders (FR-025) use the retained internal notification outbox (SR-13).
 
 ### 4.2 Non-goals (original out-of-scope list kept)
 
@@ -58,12 +58,12 @@ Grouping follows C08's module ownership (`C08:91-105`) on the C04 module map M1/
 ### 5.1 M1 Lintel Ledger (rental and billing)
 
 - **FR-001 Spaces** [Kept]. CRUD Property, Unit, Room, and BedSpace with capacity per room and bed space; unit capacity is derived, not stored; each tenancy sets exactly one space level. Source: `04SPEC:86`; `C08:97`.
-- **FR-002 Tenancy** [Kept]. Assign a tenant to a unit, room, or bed space with move-in date, rate, deposit, and status; transfer closes the old row and opens a new one, never updates history in place. `expected_move_out` stays open as C1. Source: `04SPEC:87`; `C08:97`, `C08:346`.
+- **FR-002 Tenancy** [Kept]. Assign a tenant to a unit, room, or bed space with move-in date, rate, deposit, and status; transfer closes the old row and opens a new one, never updates history in place. `expected_move_out` is optional planning data; actual authorized close creates the move-out inspection (SR-02). Source: `04SPEC:87`; `C08:97`, `C08:346`.
 - **FR-003 Rent** [Kept]. Generate rent per active tenancy on the configured billing date; multiple payments per bill; carried balances; transaction reference unique; a rerun writes zero duplicate rows. Source: `04SPEC:88`; `C08:313`.
 - **FR-004 Allocation** [Kept]. 3 scopes (unit-shared, room-shared, individual) x 5 methods (included, equal, room_based, occupancy_day, fixed; hyphens in prose read underscores in storage); store the rule name plus inputs per allocation row; per-charge `SUM(allocation) = charge total` or the batch rolls back. Source: `04SPEC:89`; `C08:314`.
-- **FR-005 Statements** [Kept]. One statement per tenant per cycle: rent plus each utility line with its rule and inputs, previous balance, total due; balances and statuses derived by SUM on read, never typed. Source: `04SPEC:90`; `C08:315`.
+- **FR-005 Statements** [Kept]. One regular statement and, when a tenancy closes, one final statement per tenancy per cycle (SR-17): rent plus each utility line with its rule and inputs, previous balance and total due; previous balance is display-only, and balance subtracts payments and deposit_apply independently (SR-26). Totals/statuses are derived on read. Source: `04SPEC:90`; `C08:315`.
 - **FR-006 History** [Kept]. Occupancy, billing, and payment ledgers are append-only; corrections are reversals or new rows; the audit log is append-only enforced by REVOKE plus trigger, admin-read-only. Source: `04SPEC:91`; `C08:316`; `08BR:231`.
-- **FR-025 Overdue reminders** [CANDIDATE]. Exactly-once per (cycle, tenancy, date) through the retained outbox worker; in or out of scope is open (RQ-12). Source: `04SPEC:117`; `C08:105`, `C08:353`; `08BR:81`.
+- **FR-025 Overdue reminders** [CANDIDATE]. Deduplicated queue creation per (cycle, tenancy, date) through the retained reminder-only worker; retry/dead-letter handling is internal (SR-13). Source: `04SPEC:117`; `C08:105`, `C08:353`; `08BR:81`.
 
 ### 5.2 M2 Lintel Upkeep (property care)
 
@@ -74,15 +74,15 @@ Grouping follows C08's module ownership (`C08:91-105`) on the C04 module map M1/
 - **FR-013 Recurring detection** [Kept]. Same asset plus issue category reported 3 or more times within 6 months flags the asset for landlord review; plain database rule, no AI. Source: `04SPEC:105`; `C08:326`.
 - **FR-014 Preventive maintenance** [Kept]. Configurable schedules per landlord-managed asset; auto-generated upcoming tasks; overdue surfaced as due_date < now AND status = pending, never stored; completed records with next-due dates. Source: `04SPEC:106`; `C08:327`.
 - **FR-015 Repairs** [Kept]. Repair action and cost recorded against the damage report; repair history retained per asset. Source: `04SPEC:107`; `C08:328`.
-- **FR-016 History and reporting** [Kept]. Condition, damage, and repair history readable; minimum dashboards [D]: occupancy snapshot, billing-run result, condition/damage/repair history; dashboard list freezes at G1. Source: `04SPEC:108`; `C08:338`.
+- **FR-016 History and reporting** [Kept]. Condition, damage, and repair history readable; minimum dashboards: occupancy snapshot, billing-run result, condition/damage/repair history (internal authoring choice; G1 review pending). Source: `04SPEC:108`; `C08:338`.
 - **FR-017 Accounts** [Kept]. No separate care account store; M2 permissions ride on the single-app RBAC matrix (FR-008); covers care capabilities C-M2-01 to C-M2-14 (`06BRIEF:206-219`). Source: `04SPEC:109`; `C08:100`.
-- **FR-018 Verified charge production** [Kept, now internal]. Authorization-gated verified charge carries inspection FK, tenancy FK, amount in centavos with currency PHP (integer centavos in code, NUMERIC(12,2) at the DB boundary), classification tenant-caused, verified_by, verified_at, and evidenceIds; eventId/seq retired with the wire; rent appends exactly one bill item in the same transaction. Source: `04SPEC:110`; `C08:71`, `C08:329`, `C08:139`; `08BR:174`.
+- **FR-018 Verified charge production** [Kept, now internal]. Authorization-gated verified charge carries inspection FK, tenancy FK, amount in centavos with currency PHP (integer centavos in code, NUMERIC(12,2) at the DB boundary), classification tenant-caused, verified_by, verified_at, and private evidence_refs; eventId/seq retired with the wire; rent appends exactly one bill item in the same transaction. Source: `04SPEC:110`; `C08:71`, `C08:329`, `C08:139`; `08BR:174`.
 - **FR-019 Restriction and clearance** [Kept, now internal]. An issue the landlord or authorized staff marks unfit for occupancy at verification restricts the space and blocks assignment; after repair and clearance the restriction lifts; each flip writes history and audit in one transaction. Source: `04SPEC:111`; `C08:330`.
 
 ### 5.3 Internal seam (former integration)
 
 - **FR-007 Move-out flow umbrella** [REMAP, Cross/M1+M2]. Umbrella, no standalone test; tested via A5 leaves FR-012/FR-018/FR-019/FR-020..FR-023. Tenancy close creates the inspection in-app; comparison against the move-in baseline; the landlord-verified charge posts exactly one item to the final statement; restriction blocks re-assignment; clearance restores it. Same observable outcomes as A5, no cross-system request. Source: `C08:76`, `C08:98`; `04SPEC:92`.
-- **FR-020 Inspection on tenancy end** [REMAP]. Tenancy close inserts an Inspection row `pending` in the same transaction; the expectedMoveOut payload field is handled per C1. Source: `04SPEC:112`; `C08:70`, `C08:331`.
+- **FR-020 Inspection on tenancy end** [REMAP]. Tenancy close inserts an Inspection row `pending` in the same transaction; the planning date remains on the tenancy; close also creates the final bill header if absent (SR-02/17). Source: `04SPEC:112`; `C08:70`, `C08:331`.
 - **FR-021 Verified charge posting** [REMAP]. Internal verification writes one VerifiedCharge row and exactly one BillItem (`damage:<inspectionId>`) in the same transaction; the tenant-caused gate is kept. Source: `04SPEC:113`; `C08:71`, `C08:332`.
 - **FR-022 Restriction blocks assignment** [REMAP]. The maintenance action updates the restriction state in the same transaction as history and audit; assignment joins the state and returns 409. Source: `04SPEC:114`; `C08:72`, `C08:333`.
 - **FR-023 Clearance restores availability** [REMAP]. Clearance clears the restriction state with history and audit; assignment becomes possible again. Source: `04SPEC:115`; `C08:72`, `C08:334`.
@@ -91,11 +91,11 @@ Grouping follows C08's module ownership (`C08:91-105`) on the C04 module map M1/
 ### 5.4 M-CORE shared core
 
 - **FR-008 Auth and access** [Kept minus service auth]. Single-app session auth with the landlord, admin, and tenant roles; per-property scope predicate in the same SQL as the read or write. Source: `C08:99`; `C03:286`, `C03:326`, `C03:332-336`.
-  - **FR-008-CAND Maintenance actor** [CANDIDATE]. Whether a distinct maintenance role exists is open (S2); freezes at G1. Source: `C03:335`; `C08:352`.
+  - **FR-008-CAND Maintenance actor** [RESOLVED]. Maintenance actions use scoped landlord/admin capabilities; no separate role (SR-11). This retired candidate label is not a new requirement ID. Source: `C03:335`; `C08:352`.
 
 ## 6. Non-functional requirements (summary)
 
-- The full NFR spec lives at `docs/reference/planning-snapshot/blueprint-v2/14-nfr-spec.md` (`14NFR:1`); apply the fused deltas in C08 section 4 (`C08:248-296`) before this PRD's NFR block is expanded. The register covers families COR, IDEM, TX, CONC, AVAIL, PERF, SEC, PRIV, MAIN, USE, A11Y, COMP (`14NFR:32`). NFR-INT retires as a cross-system family; replacements NFR-API-001, NFR-API-002, and NFR-AVAIL-006 are `[CANDIDATE]` (`C08:288-291`, `C08:276`).
+- The original NFR spec lives at `docs/reference/planning-snapshot/blueprint-v2/14-nfr-spec.md` (`14NFR:1`); apply the fused deltas in C08 section 4 (`C08:248-296`) as adopted in the live nfr.md register. The register covers families COR, IDEM, TX, CONC, AVAIL, PERF, SEC, PRIV, MAIN, USE, A11Y, COMP (`14NFR:32`). NFR-INT retires as a cross-system family; replacements NFR-API-001, NFR-API-002, and NFR-AVAIL-006 are `[CANDIDATE]` (`C08:288-291`, `C08:276`).
 - Non-negotiables preserved: correctness over speed with the billing run as one ACID unit (`14NFR:57`); integer-centavo money, NUMERIC(12,2), Largest Remainder with tenancy_id ASC tiebreak, zero-variance SUM check (`C08:295`); idempotent reruns (INV-IDEM-001); user-route rate limits, minus the retired service rows (`C08:281`); argon2id `m=65536 KiB, t=3, p=1` per the applied correction (`C08:235`).
 - Single-database continuity: no peer availability question remains; demo continuity, the offline fixture, and local PostgreSQL 16 fallback survive; before defense, `pg_dump -Fc` within 1 hour, and the restore drill must re-verify the money gate (Q1a/Q2/Q3) in under 2 minutes (`C08:272-276`).
 
@@ -130,30 +130,11 @@ Note [D]: the former integration acceptance AC-I1..I4 (`04SPEC:174`) retire with
 - Mapping: C08 section 2 maps all 28 invariants to their enforcing BRs (Table A), lists 27 strict BRs with no INV row as `[CANDIDATE]` new invariants (Table B: 27 gap BRs yielding 25 proposed IDs - INV-AUTH-001..020 plus INV-RATE-001, INV-DEP-001, INV-ALLOC-005, INV-MNT-001, INV-INSP-001; INV-AUTH-003 and INV-MNT-001 each reused once), lists retired or remapped BRs (Table C), and policy rules with no invariant (Table D); coverage is 28/28 and 143/143, script-checked (`C08:113-227`).
 - RTM seed: C08 section 5 fixes the row shape and adds the mandatory INV column (`C08:299-305`); the RTM file itself is Phase 1 (`docs/01-requirements/rtm.md`).
 
-## 9. Open items
+## 9. Current decisions and remaining external questions
 
-Awaiting Engr. Oquindo:
+The live [schema-rulings.md](../02-data/schema-rulings.md) resolves C1, C3-C6, OQ3-OQ8, RQ-06/07/12, OD-1..OD-13, the relevant CV1/XC findings and the PA freeze blockers for authoring. It records the chosen forms, requirement anchors, and why a competing recommendation is rejected. The historical register is unchanged.
 
-- Rubric and deadline: no formal project spec or rubric is on file beyond the IM module; the rubric application question is RQ-14; the deadline is set by the instructor (`04SPEC:41-42`, `04SPEC:471`). The status line repeats this.
-- Trim framing: the instruction to trim RENTRACK's 16 entities carries no target count (`C10:31`; `CV1:40`). No requirement-preserving RENTRACK-side cut survives (`CV1:65-67`); the trim is answered on the DORMCARE side (30 named entities to 25 domain base tables, 5 folds, plus column trims) (`CV1:67`, `CV1:146`). Confirm the principle-not-count reading in writing before freeze; the CV1-15 defense pack and its two conditional redesign candidates are not shipped yet (`CV1:225`; `RV1:28`).
-
-Schema review leftovers (CV1 findings; they block the named artifacts, not this PRD):
-
-- CV1-01 (major, most dangerous): `occupancy_history.tenancy_id NOT NULL` cannot represent space-scoped restrict or clear events on vacant spaces; needs nullable-with-CHECK, a `space_event` table, or restriction-triple-only history. Affects FR-019, FR-022, FR-023 (`CV1:167`, `CV1:220`, `CV1:240`).
-- CV1-02 (major): actor FK type conflict, uuid vs BIGINT, on care tables before migrations 007-010 (`CV1:221`).
-- CV1-03 (major): `condition_record.tenancy_id` missing from the C02 column list; baseline linkage for FR-012 (`CV1:222`).
-- CV1-04 (major): views still reference the removed stored `total_due`; contradicts FR-005 derived balances (`CV1:223`).
-- CV1-05 (major): C02 seeds carry pre-ruling codes and shapes; one revision pass before seed authoring (`CV1:224`).
-- CV1-14: `verified_charge.inspection_id NOT NULL` forbids mid-tenancy verified damage charges; requirement ruling needed (`CV1:234`).
-- CV1-06..CV1-13 (minor): citation, wording, and link fixes in the next accuracy pass (`CV1:226-233`).
-
-Requirement-level opens carried from C08 section 6 (`C08:344-356`):
-
-- C1 expected_move_out in the fused inspection row (affects FR-002, FR-020) (`C08:346`).
-- C3 cycle status vocabulary (billed vs open/posted); C4 zero-occupant charges vs strict zero-variance; C5 AVAILABLE wording vs derived vacant/occupied; C6 rule-selection fail-closed vs priority (`C08:347-350`).
-- OQ4, OQ5, OQ6, OQ8: charge freeze, deposit lifecycle, damage path, booking race (`C08:351`).
-- RQ-06 maintenance role; RQ-07 tenant damage reporting; FR-025 reminder scope; the 27 gap BRs (25 proposed IDs) and the fused NFR-API/AVAIL rows freeze at G1 (`C08:352-355`).
-- Tracked in the consolidation fix register, including RV-D1 for the unshipped CV1-15 pack (`RV1:28`).
+The only instructor questions remain rubric/deadline, rescheduled presentation, repository access and trim framing. No target entity count or grading weight is invented. The user reports instruction to continue, so those unanswered course questions do not stop independent authoring. G1 review/sign-off, G2 SQL execution, and G3-G4 test/rehearsal evidence are not claimed complete.
 
 ## 10. Source map
 
@@ -181,4 +162,38 @@ Short keys used in this file (paths are repo-relative, rooted at the Lintel repo
 
 Trace rows live in `docs/01-requirements/rtm.md` (Phase 1). Requirement text lives here; if the two diverge, this PRD wins and the RTM is fixed.
 
-Glossary: the fused term glossary lives under C09 TASK-007 scope (parallel fixer); this PRD defers term definitions there until G1.
+Glossary: [glossary.md](glossary.md). Current NFR wording: [nfr.md](nfr.md), which applies the fused deltas and live rulings before implementation.
+
+## 11. Authoring priorities and effort
+
+Estimates are proposed half-day effort for functional capability slices, not calendar promises. Umbrella/remapped/account aliases have zero additional effort to avoid double counting. Infrastructure/review overhead in the WBS is separate from the functional MoSCoW ratio. Should features remain in the target baseline and their specified acceptance checks still apply when implemented; this is not authority to waive a defense criterion. Any later cut requires a logged swap and the applicable course decision.
+
+| Requirement | Priority | Half-day effort | Scope / dependency |
+|---|---|---|---|
+| FR-001 | Must | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-002 | Must | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-003 | Must | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-004 | Must | 3 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-005 | Must | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-006 | Must | 0.5 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-007 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-008 | Must | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-009 | Should | 3 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-010 | Should | 3 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-011 | Should | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-012 | Must | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-013 | Should | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-014 | Should | 3 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-015 | Should | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-016 | Should | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-017 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-018 | Must | 0.5 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-019 | Must | 0.5 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-020 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-021 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-022 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-023 | Must | 0 | Alias/dependency already estimated on its parent capability. |
+| FR-024 | Must | 1 | Existing FR scope; see section 5 and schema-rulings.md. |
+| FR-025 | Should | 2 | Existing FR scope; see section 5 and schema-rulings.md. |
+
+Script-computed planning ratio: Must 14.5 / total 31.5 = 46.03 percent, below the 60 percent ceiling. Independent estimate/priority review remains part of G1. The Won't list stays section 4; this calculation adds no scope.

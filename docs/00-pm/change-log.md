@@ -18,6 +18,12 @@ Rules:
 | 2026-10-13 | PM foundation: charter, WBS/schedule, RACI, risks, templates and current status | Baseline | Names current accountability without inventing care assignments; publishes provisional effort and dependency plan; no business feature added | authored for review | Carl |
 | 2026-10-13 | Design resolution: reconcile existing open requirements/schema questions and complete the G1 authoring pack | Baseline | Dedicated design change publishes rulings and paired PRD/RTM/model/catalog updates before any migrations; API authoring uses its own contract change | autonomous resolution authorized by user; review gates retained | Carl |
 
+| 2026-10-13 | Live schema and G1 authoring rulings SR-01..SR-32; current model, FR/NFR/BR trace, ADRs, diagrams, security/UI/QA/runbook | Baseline | Represents existing final-statement/individual-charge requirements; adds missing provenance/public-code fields and durable replay design; no table-count increase, business threshold, fourth role or applied migration | resolved for authoring under CONT-03; independent review and G2 execution pending | Carl |
+
+| 2026-10-13 | Schema scope refinement SR-33 and ADR0016: tenant registration property anchor | Baseline | Scopes the existing registry before its first tenancy; adds one FK/column without a new table or behavior; paired artifacts and render inventory updated | autonomous internal resolution; independent review pending | Carl |
+
+| 2026-10-13 | SR-34 and ADR0017: damage-source CHECK, once-billed allocation UQ, and no legacy damage utility type | Baseline | Strengthens the already-selected verified-damage/no-duplicated-money rules without a new table or feature; schema review scope remains separate from API authoring | autonomous internal resolution; G2 enforcement proof pending | Carl |
+
 ## Parking lot
 
 | Item | Disposition | Owner / next dependency |

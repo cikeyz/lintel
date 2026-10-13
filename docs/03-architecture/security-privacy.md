@@ -1,0 +1,61 @@
+# Lintel Security and Privacy
+
+Date: 2026-10-13. Status: authored controls; no penetration, runtime or database proof claimed. Authority: FR-008/FR-024, NFR-SEC/NFR-PRIV, ADR0004/0014 and SR-10/11/12/14/16/27/29.
+
+## Identity and sessions
+
+Keep landlord/admin/tenant only. Maintenance is work performed by landlord/admin. Argon2id PHC v19 uses m=65536 KiB, t=3, p=1, random 16-byte salt, 32-byte tag and at most two in-flight hashes. Password policy is 12-128 characters with the source offline breached-list/email-equality checks. Benchmark without lowering locked parameters.
+
+Store only SHA256 of a 256-bit session token and hashed CSRF counterpart. Production cookie __Host-rt_session is HttpOnly/Secure/SameSite=Strict; local rt_session_dev omits Secure. Idle expiry 30 minutes, absolute 8 hours, maximum five live sessions and 60-second rotation grace follow C03. Role/scope/password changes revoke or rotate sessions. Every invalid session returns 401 SESSION_INVALID; login lockout and Retry-After use the source granular limits.
+
+## Capability and scope matrix
+
+| Operation | Admin | Landlord | Tenant |
+|---|---|---|---|
+| Read statements/balance | All properties | Granted properties | Own tenancy only |
+| Configure spaces/rates/rules; tenancy/billing/payment | All properties | Granted properties | Denied |
+| Register assets/conditions; inspect/verify/repair | All properties | Granted properties | Denied |
+| File a damage report | In scope | Granted property | Own active tenancy/space; reporter and attribution server-derived |
+| Read reports | In scope | Granted property | Own submissions only |
+| Restrict/clear; maintenance configuration | All properties, same guards | Granted properties, same guards | Denied |
+| Users/property grants; audit | Admin only, LAST_ADMIN guard | Denied | Denied |
+| Own profile/password/session lifecycle | Own account | Own account | Own account |
+
+Authorize capability before object lookup; an allowed capability performs property/self predicates in the same SQL as its read/write. An out-of-scope object is 404 without fields, before any restriction/capacity response. Scope also covers every secondary body ID, baseline and evidence ref. Session snapshots are not authority to bypass current grants. A generic PATCH cannot clear care state; admin uses the audited canonical clearance operation and the same evidence/repair-or-resolution guard.
+
+## Browser, replay, and audit controls
+
+Unsafe session requests require exact Origin and X-CSRF-Token; login has exact Origin without a pre-existing token. No wildcard CORS. JSON request bodies are strict and capped at 256 KiB; file refs do not allow remote URL fetching. Offset page/limit (maximum 100), stable ordering and response headers follow the contract. CSP restricts resources to the approved origin with no unsafe-inline; nosniff, no-referrer, same-origin COOP, X-Frame-Options DENY, no-store on /v1 and HSTS at TLS follow C03.
+
+Audit app privileges are INSERT/SELECT only, with UPDATE/DELETE trigger and TRUNCATE revoked. Redact passwords, credential hashes, raw session/CSRF tokens, cookies and full personal-data bodies. Domain replay facts contain route/key/request fingerprints and original minimal result IDs only; auth/session/password bodies do not use that store. Its unique index conflict rolls back all business writes. Replays run current authorization first, and failed auth/validation is not a successful cached mutation.
+
+## Threat and verification map
+
+| Threat / OWASP area | Control | Required evidence |
+|---|---|---|
+| Spoofing / A07 identity | Fixed password/session lifecycle, dummy unknown-user hash and limits | Policy, lockout, cookie/session tests |
+| Tampering / A01 access | Scope in SQL, strict secondary-ID/evidence checks | Four cases per role plus SQL zero-change probe |
+| Repudiation / A09 logging | Atomic append-only redacted audit | Trigger/privilege and rollback outputs |
+| Information disclosure / A01/A02 | Out-of-scope404, private refs, no-store/TLS, secret containment | Cross-scope HTTP/SQL/blob tests and bundle/log inspection |
+| Denial / A04/A05 | Source rate buckets and capped hashes/body size | RATE_LIMITED plus Retry-After; no writes on429 |
+| Elevation / A01 | Tenant filing allowlist, admin-only user/audit, LAST_ADMIN | Escalation matrix and last-admin 409 |
+| Injection / A03 | Parameterized Drizzle/SQL; escaped React output; no HTML injection | Binding review and malicious input/output cases |
+| Dependencies / A06/A08 | Pinned tooling, reviewed updates and reproducible lockfiles | Install/check evidence; no bumps48h before defense |
+| Forged remote fetch / A10 | Opaque locally resolved evidence refs, no arbitrary URL fetch | URL/path traversal rejected with no private data |
+
+## Personal data and retention
+
+| Element | Storage / purpose | Prototype handling |
+|---|---|---|
+| Tenant name/contact | tenant, occupancy and billing identity | Synthetic fixtures; optional contacts; scoped DTOs |
+| User email/credential | app_user, login and role | Synthetic accounts; password hash never in DTO/audit |
+| Session and IP fingerprint | sessions/audit, auth and abuse controls | Token hashes only; IP_HASH_SALT in ignored env |
+| Money tied to tenant | immutable bill/payment/deposit history | Scoped statements; synthetic values |
+| Condition/photo evidence | care rows and private EVIDENCE_ROOT | Optional synthetic refs; current scope on reads/attachments |
+| Audit and replay metadata | audit_log, transaction accountability | Redacted snapshots and minimal replay facts |
+
+Course/prototype purpose is the basis for synthetic fixture processing; no claim of consent or legal basis for actual rental data is invented. Retain grading evidence/history through grade and project closure, then remove synthetic private blobs/backups through the close procedure. A real deployment's retention and lawful-basis policy is a separate decision. RA10173 notes are a course security/privacy mapping, not a claim of legal certification.
+
+Leak procedure: stop the affected access path, revoke impacted sessions/credentials as applicable, preserve the redacted evidence, record scope and timeline with Carl, and follow actual instructor/institution directions. No peer-switch/HMAC rotation exists. Secrets remain env-only; .env.example has placeholders. Planned controls are verified in G2-G4; this document alone proves none of them.
+
+Sources: frozen C03 section4.2 and C06 section7; live [NFR register](../01-requirements/nfr.md), [rulings](../02-data/schema-rulings.md), [RACI](../00-pm/raci.md), and [test plan](../07-testing/test-plan.md).

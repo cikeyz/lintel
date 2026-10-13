@@ -1,87 +1,19 @@
 # Lintel Constraint and Index Catalog
 
-Status: v0.1 draft, 2026-10-03. Planning artifact; nothing is built or applied.
-Scope: the constraint catalog, index plan, enforcement map, and verification
-checklist for the fused Lintel schema (one app, one PostgreSQL 16 database, one UI).
-Source key (cited per section):
+Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: authored schema-design contract, not applied DDL; G1 review pending.
 
-| Key | File |
-|---|---|
-| 03 | `docs/reference/historical/01-RENTRACK-Group4/03-Data-Model.md` |
-| 04 | `docs/reference/historical/01-RENTRACK-Group4/04-Billing-Math.md` |
-| 08 | `docs/reference/historical/01-RENTRACK-Group4/08-ERD-and-DDL.md` |
-| 09 | `docs/reference/historical/01-RENTRACK-Group4/09-Data-Dictionary.md` |
-| 11 | `docs/reference/historical/01-RENTRACK-Group4/11-Migrations-and-Seeds.md` |
-| 12 | `docs/reference/historical/01-RENTRACK-Group4/12-Billing-Engine.md` |
-| 15 | `docs/reference/historical/01-RENTRACK-Group4/15-Testing-Plan.md` |
-| PRD | `docs/reference/historical/01-RENTRACK-Group4/01-PRD.md` |
-| PROP | `docs/reference/historical/02-DORMCARE-Group5/Group-5-DORMCARE-Proposal.md` |
-| JOINT | `docs/reference/historical/03-Joint-Concept/RENTRACK_DORMCARE_Shared_Condo_Rental_Concept.md` |
-| C01 | `docs/reference/planning-snapshot/consolidation/C01-fused-schema.md` |
-| C02 | `docs/reference/planning-snapshot/consolidation/C02-data-build.md` |
-| C08 | `docs/reference/planning-snapshot/consolidation/C08-requirements.md` |
-| V2-09 | `docs/reference/planning-snapshot/blueprint-v2/09-invariants.md` |
+Sources: [rulings](schema-rulings.md), [PRD](../01-requirements/prd.md), [DBML](erd.dbml), and frozen C01/C02/C08 and the historical 08/09 data documents. Counts are produced by scripts/check_baseline.py. Migration numbers are the planned ordered chain, not existing files.
 
-Conventions: ASCII only, hyphens only, no em dash. `[INF]` marks content this
-writer designed; no source line states it. `[CANDIDATE]` marks an entry that is
-not frozen (C08 section 6). `[GAP]` marks a sourced requirement with no migration
-or DDL on file (open blocker until closed). Line numbers refer to the four files as read on
-2026-10-03. Counts in this file are computed by script, never eyeballed
-(section 6).
+## 1. Policy and placement
 
----
+D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-user CASCADE is the sole parent-delete exception. Soft asset retirement and account disable preserve history. Cross-row capacity, ancestry, authorization and verification predicates run inside scoped transactions, not a fake aggregate CHECK.
 
-## 1. Scope, naming, and the default FK policy
+001 installs btree_gist only. 004 creates all billing tables before adding the allocation FK and creates views last. 005 installs citext before app_user and adds fk_utility_charge_created_by after its UUID target exists. 009 adds the verified-charge link on bill_item. Down drops late FKs before their target tables. No applied migration is edited; the first build follows this live catalog rather than the frozen snapshot.
 
-Sources: C01 section 6.2 (DBML is the countable shape of record), C01 FLAG-19
-(the catalog freezes exact names), C02 section 3 (migration placement), V2-09
-section 3.1 (placement rule).
-
-- Every constraint below ships in migrations 001-010 as ordered at C02 section
-  3.1. Per-row placement is in the Mig column of 2.1 (001-010 per row, per C02
-  3.1-3.11). Two cross-migration exceptions: fk_utility_charge_created_by ships
-  as a 005 ALTER (004 cannot reference the 005 app_user table inline), and
-  fk_bill_item_verified_charge plus uq_bill_item_verified_charge ship as 009
-  ALTERs (004 cannot reference the 009 verified_charge table inline). Intra-file
-  rule for 004: create cycle, bill, bill_item, charge, rule, and allocation
-  tables first, then ADD the bill_item to allocation FK constraint. Name freeze:
-  C01 FLAG-19 assigns the final naming pass to this catalog,
-  so the names here are the proposed freeze set.
-- Naming pattern: `pk_*` primary key, `fk_*` foreign key, `uq_*` unique,
-  `ck_*` check, `ex_*` exclude. Of the three EXCLUDE names, `no_overlap_bed`
-  is sourced (08:91); `no_overlap_room` and `no_overlap_unit` are default
-  names [INF] per C02:207. Per C01 FLAG-19 this catalog owns the freeze set,
-  so C02 bare texts (tenancy_one_level, no_overlap_bed, no_overlap_room,
-  no_overlap_unit) and the C02:271 name `uq_billitem_verified_charge` are superseded
-  by the ck_/ex_/uq_ forms here (`uq_bill_item_verified_charge`); DDL copied from
-  C02 must use the catalog names.
-- Default FK policy `D` = `ON DELETE RESTRICT, ON UPDATE CASCADE` [INF], proposed
-  as the freeze default pending OD-5 ratification. C01
-  and C02 state no action for domain FKs. RESTRICT
-  protects history (append-only ledgers, care records, money rows) and matches
-  the delete/retire recommendation at C01 OD-5. The freeze ratifies D in C01
-  (closing OD-5) with an ADR, or replaces D with per-row sourced actions.
-  Only three rows override `D`
-  (two on user_property_access, one on sessions); all are stated inline.
-- Ordinary `NOT NULL` on identity codes, descriptions, and timestamps is
-  implied by the C01 DBML and is not row-listed. A NOT NULL appears as its own
-  row only when it carries an invariant (for example `verified_by` on
-  `verified_charge`).
-- `CHECK` on a column set means the closed value set is stored, not displayed:
-  display labels never enter the database (V1-FIX-3 at C02:702).
-
----
-
-## 2. Constraint catalog
-
-Sources: C01 section 6.2 (columns, keys, notes) and section 8 (C02 flag
-rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
-(BR-to-INV map), V2-09 section 3.2 (which layer owns each rule).
-
-### 2.1 Catalog
+## 2. Named catalog
 
 | Name | Type | Table | Mig | Columns | Ref target | ON DELETE / UPDATE | Inv / BR ref | Description |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|
 | pk_property | PK | property | 002 | property_id | - | - | - | bigint identity key (C01 T01). |
 | uq_property_code | UNIQUE | property | 002 | property_code | - | - | - | Display code, one frozen format `PROP-001` (C01 FLAG-16). |
 | pk_rental_unit | PK | rental_unit | 002 | unit_id | - | - | - | bigint identity key (C01 T02). |
@@ -129,10 +61,10 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_billing_cycle_property | FK | billing_cycle | 004 | property_id | property.property_id | D | - | Child total participation (C01 6.1 rel 8). |
 | ck_billing_cycle_period | CHECK | billing_cycle | 004 | period_start, period_end | - | - | A3 | CHECK (period_start < period_end); end exclusive, the 08 `<=` form is loosened [INF] (C02 D-25, freeze cites C01 FLAG-05). |
 | ck_billing_cycle_due | CHECK | billing_cycle | 004 | due_date, billing_date | - | - | - | CHECK (due_date >= billing_date), 09:63. |
-| ck_billing_cycle_status | CHECK | billing_cycle | 004 | status | - | - | - | IN (open, posted); no `locked` state (C01 FLAG-05, OQ7 ruled). C3 (billed vs open/posted) stays on the C08 open register until G1 even though C01 adopted open/posted; see rtm.md:188-190. |
+| ck_billing_cycle_status | CHECK | billing_cycle | 004 | status | - | - | - | IN (open, posted); lock is FOR UPDATE, not a stored status (SR-03). |
 | pk_bill | PK | bill | 004 | bill_id | - | - | - | bigint identity key (C01 T09). |
 | uq_bill_number | UNIQUE | bill | 004 | bill_number | - | - | - | Display number (09:67). |
-| uq_bill_cycle_tenancy | UNIQUE | bill | 004 | cycle_id, tenancy_id | - | - | INV-IDEM-001 (A3) | One bill per cycle per tenancy, 08:93 and 08:47. |
+| uq_bill_cycle_tenancy_kind | UNIQUE | bill | 004 | cycle_id, tenancy_id, kind | - | - | INV-IDEM-001 (A3) | One regular and one final bill per cycle/tenancy; required by UC-04; reruns remain unique (SR-17). |
 | fk_bill_cycle | FK | bill | 004 | cycle_id | billing_cycle.cycle_id | D | - | Child total participation (C01 6.1 rel 10). |
 | fk_bill_tenancy | FK | bill | 004 | tenancy_id | tenancy.tenancy_id | D | - | Child total participation (C01 6.1 rel 11). |
 | ck_bill_kind | CHECK | bill | 004 | kind | - | - | A5 | IN (regular, final); the verified charge lands on a `final` bill (09:114). |
@@ -153,7 +85,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_utility_charge_created_by | FK | utility_charge | 005 | created_by | app_user.id | D | - | Nullable actor, uuid per C01 CV1-02. Ships as a 005 ALTER TABLE ADD CONSTRAINT, not inline in 004 (C02:159-170 runs 004 before the 005 app_user table). |
 | ck_utility_charge_scope | CHECK | utility_charge | 004 | scope | - | - | INV-ALLOC-003 | IN (unit, room, individual), 08:51. |
 | ck_utility_charge_room_iff | CHECK | utility_charge | 004 | scope, room_id | - | - | INV-ALLOC-003 (BR-UTIL-02/03) | CHECK ((room_id IS NOT NULL) = (scope = 'room')), agreed on both sides (C02:220). |
-| ck_utility_charge_type | CHECK | utility_charge | 004 | utility_type | - | - | - | IN (electricity, water, internet, aircon, damage, other), 09:75. |
+| ck_utility_charge_type | CHECK | utility_charge | 004 | utility_type | - | - | - | IN (electricity, water, internet, aircon, other), 09:75. |
 | ck_utility_charge_amount | CHECK | utility_charge | 004 | amount | - | - | INV-MONEY-001, A6 | amount > 0; the stored amount is the zero-variance anchor (C01 2.5). |
 | pk_allocation_rule | PK | allocation_rule | 004 | rule_id | - | - | - | bigint identity key (C01 T12). |
 | fk_allocation_rule_property | FK | allocation_rule | 004 | property_id | property.property_id | D | - | Rule scope anchor (09:79). |
@@ -177,7 +109,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_deposit_settlement_bill | FK | deposit_settlement | 004 | bill_id | bill.bill_id | D | - | Nullable link to the bill the settlement applies to (09:102-116). |
 | ck_deposit_settlement_kind | CHECK | deposit_settlement | 004 | kind | - | - | - | IN (deposit_hold, deposit_apply, settlement, refund), 09:104-114. |
 | ck_deposit_settlement_status | CHECK | deposit_settlement | 004 | status | - | - | INV-DEP-001 [CANDIDATE] | IN (open, settled), 09:102-116; INV-DEP-001 is a C08 Table B candidate. |
-| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | INV-DEP-001 [CANDIDATE] (BR-TEN-05) | OPEN at freeze: amount >= 0 per BR-TEN-05 (C08:176) vs C01 T15 sign-by-kind note. Close the deposit-lifecycle question (C08 Table B INV-DEP-001 candidate) then write one CHECK text; register row pending in C07. |
+| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | INV-DEP-001 [CANDIDATE] (BR-TEN-05) | amount >= 0; kind encodes direction; settlement = 0, other money kinds > 0; no duplicate payment for deposit_apply (SR-08). |
 | pk_occupancy_history | PK | occupancy_history | 004 | history_id | - | - | - | bigint identity key (C01 T16). |
 | fk_occupancy_history_tenancy | FK | occupancy_history | 004 | tenancy_id | tenancy.tenancy_id | D | INV-HIST-002 | Nullable under ruling CV1-01 (C01 T16). |
 | ck_occupancy_history_event | CHECK | occupancy_history | 004 | event | - | - | INV-HIST-002 (BR-OCC-11) | IN (assign, transfer_out, transfer_in, move_out, restrict, clear), 08:61 and 09:118-130. |
@@ -186,7 +118,7 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | uq_property_asset_code | UNIQUE | property_asset | 007 | asset_code | - | - | - | Display code for a registered asset. |
 | fk_property_asset_unit | FK | property_asset | 007 | unit_id | rental_unit.unit_id | D | - | Child total participation; a real FK replaces the old scalar ref (C01 V3-15). |
 | fk_property_asset_room | FK | property_asset | 007 | room_id | room.room_id | D | INV-HIST-003 | Nullable; NULL means a unit-level or common-area asset (C01 V3-15, FLAG-15). |
-| ck_property_asset_type | CHECK | property_asset | 007 | asset_type | - | - | [CANDIDATE] | TEXT CHECK against the seed list frozen at seed authoring, not a second lookup; seed-list source file named at freeze (C01 FLAG-11, gate C01 OD-4). |
+| ck_property_asset_type | CHECK | property_asset | 007 | asset_type | - | - | FR-009 | IN (bed, cabinet, door, window, aircon, light, outlet, refrigerator, table, sink, other), closed source-derived prototype list (SR-15). |
 | pk_issue_category | PK | issue_category | 007 | issue_category_id | - | - | - | bigint identity key, lookup table (C01 T18). |
 | uq_issue_category_code | UNIQUE | issue_category | 007 | category_code | - | - | INV-MNT-001 | Keeps the recurring rule keyed on a stable category, not free text (C01 OD-4). |
 | pk_inspection | PK | inspection | 008 | inspection_id | - | - | - | bigint identity key (C01 T19). |
@@ -194,11 +126,11 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | fk_inspection_tenancy | FK | inspection | 008 | tenancy_id | tenancy.tenancy_id | D | INV-DMG-001 | Real FK under fusion, not a scalar payload (C08 1.3). |
 | fk_inspection_performed_by | FK | inspection | 008 | performed_by | app_user.id | D | INV-DMG-002 | Nullable actor, uuid per C01 CV1-02. |
 | ck_inspection_kind | CHECK | inspection | 008 | kind | - | - | - | IN (move_in, move_out), PROP:161 and JOINT:156-164. |
-| ck_inspection_status | CHECK | inspection | 008 | status | - | - | - | IN (pending, performed), the minimal set; extended states are an open question (C02:261, V2 Q8). |
+| ck_inspection_status | CHECK | inspection | 008 | status | - | - | - | IN (pending, performed); extended workflow states are not adopted (SR-28). |
 | pk_condition_record | PK | condition_record | 008 | condition_id | - | - | - | bigint identity key (C01 T20). |
 | fk_condition_record_asset | FK | condition_record | 008 | asset_id | property_asset.asset_id | D | INV-HIST-003 | Child total participation (C01 6.1 rel 25). |
 | fk_condition_record_inspection | FK | condition_record | 008 | inspection_id | inspection.inspection_id | D | INV-DMG-001 | Nullable; the move-in inspection for the tenancy IS the baseline pointer (C01 3.2). |
-| fk_condition_record_tenancy | FK | condition_record | 008 | tenancy_id | tenancy.tenancy_id | D | INV-DMG-001 | NOT NULL baseline linkage, Reading A (C01 T20, C02:262). |
+| fk_condition_record_tenancy | FK | condition_record | 008 | tenancy_id | tenancy.tenancy_id | D | INV-DMG-001 | Optional only for ad-hoc vacant observations; inspection-linked rows require matching tenancy (SR-14). |
 | fk_condition_record_recorded_by | FK | condition_record | 008 | recorded_by | app_user.id | D | - | Nullable actor. |
 | pk_damage_report | PK | damage_report | 009 | report_id | - | - | - | bigint identity key (C01 T21). |
 | uq_damage_report_code | UNIQUE | damage_report | 009 | report_code | - | - | - | Display code for the report. |
@@ -216,12 +148,10 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | ck_repair_cost | CHECK | repair | 009 | cost | - | - | INV-MONEY-001 | cost >= 0, NUMERIC(12,2) (C02:269). |
 | pk_verified_charge | PK | verified_charge | 009 | verified_charge_id | - | - | - | bigint identity key (C01 T23). |
 | uq_verified_charge_inspection_tenancy | UNIQUE | verified_charge | 009 | inspection_id, tenancy_id | - | - | INV-DMG-002 | One charge per inspection per tenancy [INF] (C02:270); replaces the deleted inbox dedup. |
-| uq_verified_charge_bill_item | UNIQUE | verified_charge | 009 | bill_item_id | - | - | INV-DMG-002 | Makes the charge-to-line relation 1:1 (C01 6.1 rel 28). |
 | fk_verified_charge_inspection | FK | verified_charge | 009 | inspection_id | inspection.inspection_id | D | INV-DMG-002 | Child total participation; provenance is a real FK (C08 1.3). |
 | fk_verified_charge_report | FK | verified_charge | 009 | report_id | damage_report.report_id | D | INV-DMG-002 | Nullable link to the report that was verified. |
 | fk_verified_charge_tenancy | FK | verified_charge | 009 | tenancy_id | tenancy.tenancy_id | D | INV-DMG-002 | Child total participation (C01 6.1 rel 27). |
 | fk_verified_charge_verified_by | FK | verified_charge | 009 | verified_by | app_user.id | D | INV-DMG-002 | NOT NULL; the DB half of the authorized-verification gate (V2-09:243). |
-| fk_verified_charge_bill_item | FK | verified_charge | 009 | bill_item_id | bill_item.item_id | D | INV-DMG-002 | Nullable; set after the damage line is appended, circular with fk_bill_item_verified_charge (C02:271). Staged insert order: insert verified_charge with bill_item_id NULL, append bill_item, then back-link. |
 | ck_verified_charge_amount | CHECK | verified_charge | 009 | amount | - | - | INV-MONEY-001 | amount > 0, NUMERIC(12,2). |
 | ck_verified_charge_classification | CHECK | verified_charge | 009 | classification_snapshot | - | - | INV-DMG-002 (fused INV-INT-003) | CHECK (= 'tenant_caused'); only tenant-caused charges are insertable (V2-09:235, PROP:83). |
 | ck_verified_charge_state | CHECK | verified_charge | 009 | state | - | - | INV-DMG-002 | IN (ready, billed), minimal set [INF] (C02:270). |
@@ -238,8 +168,8 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | ck_app_user_role | CHECK | app_user | 005 | role | - | - | INV-AUTH-006 [CANDIDATE] | IN (landlord, admin, tenant), 09:136; only the INV-AUTH mapping is candidate. |
 | ck_app_user_tenant_scope | CHECK | app_user | 005 | role, tenant_id | - | - | INV-AUTH-002 [CANDIDATE] | CHECK ((tenant_id IS NOT NULL) = (role = 'tenant')), 09:136; only the INV-AUTH mapping is candidate. |
 | pk_user_property_access | PK | user_property_access | 005 | user_id, property_id | - | - | INV-AUTH-002 [CANDIDATE] | Composite primary key (09:138). |
-| fk_user_property_access_user | FK | user_property_access | 005 | user_id | app_user.id | CASCADE / CASCADE | INV-AUTH-002 [CANDIDATE] | Proposed override of D: grants die with the account [INF], pending the OD-5 grant-delete ruling; revert to D if the freeze rules otherwise. |
-| fk_user_property_access_property | FK | user_property_access | 005 | property_id | property.property_id | CASCADE / CASCADE | FR-008 | Proposed override of D: grants die with the property [INF], pending the OD-5 grant-delete ruling; revert to D if the freeze rules otherwise. |
+| fk_user_property_access_user | FK | user_property_access | 005 | user_id | app_user.id | D | INV-AUTH-002 [CANDIDATE] | RESTRICT preserves explicit grant lifecycle; revocation is an audited action, not a cascading parent delete (SR-16). |
+| fk_user_property_access_property | FK | user_property_access | 005 | property_id | property.property_id | D | FR-008 | RESTRICT preserves explicit grant lifecycle; revocation is an audited action, not a cascading parent delete (SR-16). |
 | fk_user_property_access_granted_by | FK | user_property_access | 005 | granted_by | app_user.id | D | - | Nullable actor of the grant. |
 | pk_sessions | PK | sessions | 005 | id | - | - | - | uuid PK (09:140). |
 | uq_sessions_token_hash | UNIQUE | sessions | 005 | token_hash | - | - | INV-AUTH-011 [CANDIDATE] | Only the hash is stored; unique per live token (09:142); only the INV-AUTH mapping is candidate. |
@@ -250,45 +180,52 @@ rulings), C02 sections 3.2-3.11 (placement and DDL specifics), C08 section 2
 | ck_outbox_status | CHECK | outbox | 005 | status | - | - | INV-TX-002 | IN (pending, sent, failed, dead); APPLIED / DUPLICATE_IGNORED / STALE_REJECTED are display labels only (C02 V1-FIX-3). |
 | pk_audit_log | PK | audit_log | 006 | id | - | - | INV-AUDIT-001 | bigserial key (09:144). |
 | fk_audit_log_property | FK | audit_log | 006 | property_id | property.property_id | D | INV-AUDIT-001, FR-008 | Nullable property scope on the audit row (09:146). |
+| ck_rental_rate_one_level | CHECK | rental_rate | 003 | unit_id, room_id, bed_space_id | - | - | FR-002 | num_nonnulls(unit_id, room_id, bed_space_id) = 1; ancestry and property checked in scoped SQL (SR-06). |
+| ck_room_restriction_triple | CHECK | room | 002 | restriction_state, restricted_at, restriction_reason | - | - | FR-019 | clear requires timestamp/reason NULL; restricted requires timestamp and nonempty reason (SR-05). |
+| ck_bed_space_restriction_triple | CHECK | bed_space | 002 | restriction_state, restricted_at, restriction_reason | - | - | FR-019 | clear requires timestamp/reason NULL; restricted requires timestamp and nonempty reason (SR-05). |
+| fk_property_asset_bed_space | FK | property_asset | 007 | bed_space_id | bed_space.bed_space_id | D | FR-009 | Optional physical-bed attribution; same room/unit ancestry validated in transaction (SR-22). |
+| ck_property_asset_bed_scope | CHECK | property_asset | 007 | bed_space_id, room_id | - | - | FR-009 | bed_space_id IS NULL OR room_id IS NOT NULL (SR-22). |
+| uq_inspection_tenancy_kind | UNIQUE | inspection | 008 | tenancy_id, kind | - | - | FR-012, FR-020 | Exactly one move-in and one move-out inspection header per tenancy; retry returns existing ID (SR-28). |
+| ck_inspection_performed | CHECK | inspection | 008 | status, performed_at, performed_by | - | - | FR-012 | performed requires time and performer; pending has neither; checklist completeness is a scoped transaction gate (SR-14/28). |
+| ck_condition_record_inspection_tenancy | CHECK | condition_record | 008 | inspection_id, tenancy_id | - | - | FR-012 | inspection_id IS NULL OR tenancy_id IS NOT NULL; matching inspection tenancy is checked in scoped SQL (SR-14). |
+| fk_damage_report_bed_space | FK | damage_report | 009 | bed_space_id | bed_space.bed_space_id | D | FR-010, FR-012 | Explicit scope/provenance/actor link; cross-row ancestry checked inside the transaction (SR-14/22/28). |
+| fk_damage_report_tenancy | FK | damage_report | 009 | tenancy_id | tenancy.tenancy_id | D | FR-010, FR-012 | Explicit scope/provenance/actor link; cross-row ancestry checked inside the transaction (SR-14/22/28). |
+| fk_damage_report_inspection | FK | damage_report | 009 | inspection_id | inspection.inspection_id | D | FR-010, FR-012 | Explicit scope/provenance/actor link; cross-row ancestry checked inside the transaction (SR-14/22/28). |
+| fk_damage_report_baseline_condition | FK | damage_report | 009 | baseline_condition_id | condition_record.condition_id | D | FR-010, FR-012 | Explicit scope/provenance/actor link; cross-row ancestry checked inside the transaction (SR-14/22/28). |
+| fk_damage_report_resolved_by | FK | damage_report | 009 | resolved_by | app_user.id | D | FR-010, FR-012 | Explicit scope/provenance/actor link; cross-row ancestry checked inside the transaction (SR-14/22/28). |
+| ck_damage_report_baseline | CHECK | damage_report | 009 | classification, baseline_condition_id | - | - | INV-DMG-001 | classification <> existing_damage OR baseline_condition_id IS NOT NULL; baseline must match tenancy/asset/space (SR-14). |
+| ck_damage_report_tenant_cause | CHECK | damage_report | 009 | classification, tenancy_id | - | - | INV-DMG-002 | classification <> tenant_caused OR tenancy_id IS NOT NULL; only authorized verification can set tenant_caused (SR-12). |
+| ck_damage_report_resolution | CHECK | damage_report | 009 | resolution_note, resolved_by, resolved_at | - | - | FR-010 | All three resolution fields absent or all present with nonempty note. Closure also requires a completed repair or authorized resolution transaction (SR-28). |
+| ck_app_user_status | CHECK | app_user | 005 | status | - | - | FR-008 | IN (active, disabled), default active (SR-11/16). |
+| uq_maintenance_task_schedule_due | UNIQUE | maintenance_task | 010 | schedule_id, due_date | - | - | FR-014 | One generated task per schedule due date; nullable schedule keeps ad-hoc tasks separate (SR-28). |
+| uq_audit_domain_idempotency | UNIQUE INDEX (partial expression) | audit_log | 006 | actor_id, meta | - | - | FR-024 | UNIQUE (actor_id, (meta->idempotency->>route), (meta->idempotency->>key_hash)) WHERE meta has idempotency; records request_digest and non-PII original result. A conflict rolls back domain writes (SR-27). |
+| uq_rental_rate_code | UNIQUE | rental_rate | 003 | rate_code | - | - | FR-002, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
+| uq_allocation_rule_code | UNIQUE | allocation_rule | 004 | rule_code | - | - | FR-004, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
+| uq_condition_record_code | UNIQUE | condition_record | 008 | condition_code | - | - | FR-012, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
+| uq_maintenance_schedule_code | UNIQUE | maintenance_schedule | 010 | schedule_code | - | - | FR-014, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
+| uq_maintenance_task_code | UNIQUE | maintenance_task | 010 | task_code | - | - | FR-014, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
+| fk_utility_charge_tenancy | FK | utility_charge | 004 | tenancy_id | tenancy.tenancy_id | D | FR-004 | Persisted individual recipient; scoped unit/period eligibility (SR-32). |
+| ck_utility_charge_individual_target | CHECK | utility_charge | 004 | scope, tenancy_id | - | - | INV-ALLOC-003 | CHECK ((scope = individual) = (tenancy_id IS NOT NULL)); room scope retains its separate iff room FK (SR-32). |
+| fk_tenant_registration_property | FK | tenant | 003 | registration_property_id | property.property_id | D | FR-002, FR-008 | Registration has a real property scope before its first tenancy; subsequent property/self predicates remain in SQL (SR-33). |
+| ck_bill_item_damage_source | CHECK | bill_item | 009 | kind, verified_charge_id | - | - | INV-DMG-002 | CHECK ((kind = damage) = (verified_charge_id IS NOT NULL)); no unverified damage-kind line can bypass the canonical charge FK. |
+| uq_bill_item_allocation | UNIQUE | bill_item | 004 | allocation_id | - | - | FR-005 | A share is billed once; NULL non-utility rows remain allowed. Final-kind identity cannot copy a posted utility share. |
 
-### 2.2 Trigger, privilege, and structural enforcement
+### Structural mechanisms
 
-These cannot be a plain PK/FK/UNIQUE/CHECK/EXCLUDE, so they are listed apart.
-Each is a `Design assignment:` in V2-09 and must be recorded here when built.
-
-| Mechanism | Object | What it enforces | Inv ref | Sources |
-|---|---|---|---|---|
-| BEFORE UPDATE/DELETE trigger that RAISEs, plus REVOKE UPDATE/DELETE and TRUNCATE | audit_log | audit_log accepts INSERT and SELECT only | INV-AUDIT-001 | V2-09:266-271; C02:245 (ships in migration 006) |
-| INSERT-only policy (same trigger/REVOKE pattern as audit_log) | occupancy_history | history rows are never updated or deleted; corrections are new rows | INV-HIST-002 | V2-09:111; C08 Table A |
-| BEFORE UPDATE guard on closed rows (or column-level privileges) | tenancy | a closed tenancy changes only its closing bound | INV-HIST-001 | V2-09:104 (no trigger named in the sources; by design) |
-| REVOKE UPDATE/DELETE, or a BEFORE trigger, over posted money | bill, bill_item, utility_allocation, payment | posted rows are INSERT-only; corrections are reversal rows | INV-IMMUT-001 | V2-09:182 (by design) |
-| No delete path in the app plus ON DELETE RESTRICT (policy D) | condition_record, repair, maintenance_task | condition and repair history is never deleted | INV-HIST-003 | V2-09:118; C01 OD-5 |
-| Derived views with no stored balance or status column | v_bill_paid, v_tenant_balance, v_repair_history | statuses and balances are computed on read | INV-DERIV-001 | V2-09:173; C01 1.5, CV1-04 |
-| Extension creation, migration 001 | btree_gist | the gist opclass for bigint equality used by the three EXCLUDEs | INV-OCC-002 | C02 section 4.1; without it migration 003 fails at CREATE |
-
-### 2.3 Open and not-adopted entries
-
-| Entry | Status | Why it is not in 2.1 | Sources |
+| Mechanism | Migration | Invariant | Evidence required |
 |---|---|---|---|
-| `uq_allocation_rule_name_method` UNIQUE (rule_name, method) | OPEN | The 08 form (08:52) is not carried into the C01 DBML shape; rule-selection uniqueness is a runtime fail-closed check today (INV-ALLOC-005 candidate) | C02 D-17, C01 FLAG-10, C08 Table B BR-UTIL-15 |
-| `CREATE EXTENSION citext` for app_user.email | [GAP - OPEN BLOCKER] | Blocks a clean migrate (AC-1): migration 005 creating app_user.email citext fails on a clean PG16 without the extension. Fix: add `CREATE EXTENSION IF NOT EXISTS citext;` to 001 (making 001 two statements, updating C02 3.2/4.1) or to 005 before the app_user DDL. Register row to be added in C07 by the parallel fixer; this catalog closes the GAP row in the same edit once the migration lands. Migration 001 today carries exactly one statement, btree_gist. | C01 DBML T-app_user, C02 3.2 |
-| Capacity count check on room / bed | NOT A CONSTRAINT, by rule | Cross-row aggregate; a capacity CHECK is explicitly ruled out, so the count lives in the booking transaction | V2-09:58, V2-09:320 |
-| Cross-level overlap (room and unit counts) | NOT A CONSTRAINT, by rule | Only per-level EXCLUDE ships; capacity counts, restriction blocks, and cross-level overlap are booking-tx checks | C02:209, C02:313 |
-| Inbox, space_seq, services, service_nonce, HMAC columns | RETIRED | Deleted with the wire; no inbox.event_id PK remains, idempotency is the billing UNIQUEs | C01 1.4, C08 Table C |
-| `bill_item.item_key` format CHECK | NOT A CONSTRAINT, by design | The ruled 5-key vocabulary (rent, util:, damage:, adj:, prev-balance) uses prefix patterns that are awkward in CHECK; vocabulary is enforced by service/Zod plus the UQ row | C01 FLAG-06 |
-| `sessions.revoke_reason` CHECK named in C02 005 | OPEN | C02 005 names a revoke_reason CHECK on sessions; no catalog CHECK row ships in this cut; add the row with its value list or record it as dropped at freeze | C02:237 |
-
----
+| audit_log append-only trigger and REVOKE UPDATE/DELETE/TRUNCATE | 006 | INV-AUDIT-001 | INSERT/SELECT only; privilege and trigger probes at G2. |
+| occupancy_history INSERT-only trigger/privileges | 004 | INV-HIST-002 | Corrections append; nullable tenancy permitted only for restrict/clear with a valid snapshot. |
+| tenancy close guard | 003 | INV-HIST-001 | An active row closes once; later mutations cannot overwrite closed facts. |
+| posted bill/item/allocation/payment immutability | 004 | INV-IMMUT-001 | No money update/delete; regular and final headers are separate kinds. |
+| condition/repair/history preservation | 008-010 | INV-HIST-003 | No DELETE route; FK RESTRICT; asset retirement keeps history. |
+| derived views, each detail source pre-aggregated | 004/009 | INV-DERIV-001 | Totals/paid/credit/balance are SUM-based; deposit_apply credited exactly once. |
+| CREATE EXTENSION IF NOT EXISTS btree_gist | 001 | INV-OCC-002 | Install before tenancy EXCLUDE statements. |
+| CREATE EXTENSION IF NOT EXISTS citext | 005 before app_user | FR-008 | Resolves PA-01 without changing 001; drop after app_user in the scratch down-chain. |
 
 ## 3. Index plan
 
-Sources: C01 FLAG-19 (the catalog owns the final index list, union of the 08 and
-09 families per C02 D-31), C02 sections 3.3-3.4 and 3.7 (per-table index notes),
-C02 section 6 (the query each index must serve).
-
-Rows marked `constraint` are backed by a unique constraint from section 2.1, so
-the index exists automatically; rows marked `authored` need an explicit statement.
-Both are listed because their query purpose is load-bearing.
+Constraint-backed indexes are not authored twice. Expression/partial indexes need explicit statements.
 
 | Table | Columns | Type | Purpose | Query supported |
 |---|---|---|---|---|
@@ -304,7 +241,7 @@ Both are listed because their query purpose is load-bearing.
 | bed_space | (room_id, space_label) | unique btree (constraint) | Natural key inside a room | space CRUD |
 | rental_unit | (property_id) | btree | Property to units walk | FR-008 property scope, seed load |
 | billing_cycle | (property_id, period_start) | unique btree (constraint) | One cycle per property per period | A3 double-run guard |
-| bill | (cycle_id, tenancy_id) | unique btree (constraint) | One bill per cycle per tenancy | Q3, A3 |
+| bill | (cycle_id, tenancy_id, kind) | unique btree (constraint) | One bill per cycle per tenancy | Q3, A3 |
 | bill | (tenancy_id) | btree | Statements for one tenancy | v_tenant_balance, statement screen |
 | bill_item | (bill_id, item_key) | unique btree (constraint) | One line per key on a bill | Q3, A3 |
 | bill_item | (allocation_id) WHERE allocation_id IS NOT NULL | btree partial | Trace a statement line back to its share | U-A2, A2 rule-per-line |
@@ -332,150 +269,25 @@ Both are listed because their query purpose is load-bearing.
 | maintenance_task | (due_date) WHERE status = 'pending' | btree partial | Overdue is derived, so only pending rows matter | overdue probe, PROP:147 |
 | tenant | (contact_email) WHERE contact_email IS NOT NULL | unique btree partial (authored, not auto-created) | UQ when present; ships as CREATE UNIQUE INDEX ... WHERE | OD-12 contact rule |
 | app_user | (email) | unique citext btree (constraint) | Login identifier lookup | auth |
+| damage_report | (baseline_condition_id) WHERE baseline_condition_id IS NOT NULL | btree partial | Baseline provenance lookup | FR-011/FR-012 |
+| damage_report | (inspection_id, tenancy_id) | btree | Aggregate eligible reports for one move-out charge | FR-018/FR-021 |
+| inspection | (tenancy_id, kind) | unique btree (constraint) | Idempotent inspection headers | FR-012/FR-020 |
+| maintenance_task | (schedule_id, due_date) | unique btree (constraint) | Scheduler reruns | FR-014 |
+| audit_log | actor_id, meta.idempotency.route, meta.idempotency.key_hash WHERE idempotency present | unique expression btree (authored) | Durable domain mutation replay | FR-024 |
 
-Intentionally unindexed in this cut (no separate row; add a row at freeze if
-queries need it): tenancy.unit_id (whole-unit path), condition_record.tenancy_id
-(baseline-per-tenancy queries), maintenance_task.asset_id (tasks per asset),
-utility_charge.unit_id/room_id (charges per space), rental_rate scope FKs,
-app_user.tenant_id. C02 is equally silent on most of these; the first three are
-the strongest candidates for a freeze addition.
+## 4. Transaction gates
 
----
+- Scope predicates and secondary-ID ancestry are in the read/write SQL. Out-of-scope is 404 before any capacity/restriction response.
+- Lock only applicable rows in the global SR-10 order. Booking and restriction writers acquire the same unit lock; different-room/whole-unit races cannot bypass capacity or state. Transfers close then open atomically.
+- Billing uses the cycle lock, integer centavos, deterministic Largest Remainder and per-charge SUM equality before commit. Positive charges with zero eligible recipients fail closed; zero/included display lines are never stored bill items.
+- Performed move-in inspections cover the applicable assets at request time. Existing-damage baseline and charged tenancy/inspection/report must agree. No baseline means undetermined and no tenant-caused charge.
+- Verification inserts one charge and one damage line atomically; the reverse link is derived. Closing without repair requires an authorized resolution.
+- A final bill is unique by cycle/tenancy/kind and excludes already-posted regular amounts. Paid and deposit-applied aggregates are independent; carry-over is a display total. Deposit outflows cannot exceed held funds.
+- Successful domain-key facts are appended to audit in the same transaction. The expression unique index arbitrates concurrent replays; retry performs current auth/scope checks before returning the original minimal result.
+- Schedule-generated task uniqueness survives reruns. Overdue is due_date < now and status pending, derived on read.
 
-## 4. Enforcement map: DB-enforced vs service-enforced vs test-only
+## 5. Deliberate non-constraints and deferred execution
 
-Sources: V2-09 section 3.1 (the three layers and the placement rule), V2-09
-section 3.2 (per-invariant map), V2-09 section 3.3 (what cannot be
-DB-enforced), C08 section 2.2 (fused status per invariant).
+Allocation-rule matching remains fail-closed instead of a global rule_name/method UNIQUE. Session revoke_reason is free descriptive text; a sourced closed vocabulary is unavailable, so no invented CHECK is added. Field formats are validated at the HTTP boundary; the catalog never claims unsupported cross-row PostgreSQL CHECK behavior.
 
-Placement rule, quoted in substance from V2-09:283: if a rule can be expressed
-as a constraint, it lives in the DB even when the service also checks it, and
-every invariant keeps at least one executable test regardless of layer.
-
-| Invariant | DB-enforced (this catalog) | Service-enforced | Test evidence | Fused status (C08) |
-|---|---|---|---|---|
-| INV-OCC-001 | vocabulary CHECK ck_room_capacity only; no count CHECK (rule itself is service) | Booking tx counts active stays vs capacity | API-CAP-1/2/3, Q1b | Kept |
-| INV-OCC-002 | ex_no_overlap_bed, ex_no_overlap_room, ex_no_overlap_unit, btree_gist in 001 | none needed | API-OVL-1/2, Q4b | Kept unchanged |
-| INV-OCC-003 | vocabulary CHECKs ck_room_restriction_state, ck_bed_space_restriction_state only; the restriction rule itself is service | Ingest tx flips the state; booking tx joins it | API-RES-1/2/3, U-VAC-2 | Kept; BR-INT-05 internal, BR-RES-04 stale rule becomes row locks |
-| INV-OCC-004 | none | Booking tx check plus lock; lock order still open (OQ8) | API-CAP-3 | Kept; OQ8 open |
-| INV-TEN-001 | ck_tenancy_one_level | none | constraint probe (AC-2) | Kept |
-| INV-TEN-002 | the three EXCLUDEs catch same-level overlap only; cross-level stays service per 2.3 | Transfer tx closes old then opens new | API-TRF-1/2 | Kept |
-| INV-HIST-001 | BEFORE UPDATE guard on closed rows (design, 2.2) | Close-then-open discipline | API-TRF-1 byte-identical assert | Kept; guard added by design |
-| INV-HIST-002 | ck_occupancy_history_event, ck_occupancy_history_tenancy_scope, INSERT-only trigger (2.2) | Append one row per state change | Q4a, Q4b, Q6 | Kept |
-| INV-HIST-003 | ON DELETE RESTRICT policy D, no delete path | Append-only writes in Lintel Upkeep | Lintel Upkeep suite, still to author | Kept; DC test gap carries over (C08 COR-08) |
-| INV-MONEY-001 | NUMERIC(12,2) columns plus every ck_*_amount | Integer centavos in code, conversion only at the DB boundary | U-A1, U-A2, A2-SQL-01 | Kept |
-| INV-MONEY-002 | none; the DB holds output only | Billing-core Largest Remainder function with a postcondition | U-REM-1/2/3, U-TIE | Kept |
-| INV-ALLOC-001 | ck_utility_charge_amount as the anchor; group-sum is not declarative | Billing tx asserts SUM(allocations) = charge or ROLLBACK | U-ZVAR-1, Q2 | Kept; C4 open (C08 COR-03) |
-| INV-ALLOC-002 | fk_utility_allocation_rule NOT NULL, ck_utility_allocation_occupants, ck_utility_allocation_fixed_pct | Store rule and snapshot on every row | U-A2 rule-per-line | Kept |
-| INV-ALLOC-003 | ck_utility_charge_scope, ck_utility_charge_room_iff, ck_allocation_rule_room_based | Scope-parameterized denominators, pre-insert asserts | U-SCOPE-1 | Kept |
-| INV-ALLOC-004 | none | Zero guard in the billing engine; never divides | U-VAC-1/2 | Kept but C4 open |
-| INV-DERIV-001 | Views and the absence of a stored balance or total column | none on the read path | U-STATE-1, Q5 | Kept |
-| INV-IMMUT-001 | REVOKE/trigger over posted rows (2.2), ck_bill_item_amount | Service never updates posted rows | reversal test plus a direct UPDATE probe | Kept |
-| INV-IDEM-001 | uq_bill_cycle_tenancy, uq_bill_item_key, uq_utility_allocation_charge_tenancy, uq_payment_transaction_reference, uq_billing_cycle_run_key, uq_billing_cycle_property_period | Cycle FOR UPDATE plus API Idempotency-Key exit | U-DUP-1/2, Q3 | Kept; now the sole dedup layer (inbox retired) |
-| INV-INT-001 | none | none | review plus contract tests | RETIRED by fusion (C08 Table A) |
-| INV-INT-002 | none | none | review and scan | RETIRED; the single schema is the design |
-| INV-INT-003 | uq_verified_charge_inspection_tenancy, ck_verified_charge_classification, uq_bill_item_verified_charge, fk_* provenance columns | Verification gate and evidence check in Lintel Upkeep | API-MO-2/3, Q7, Q8 | REMAP to internal FK provenance; folded into INV-DMG-002 |
-| INV-INT-004 | none; the inbox PK is deleted | Same-key idempotent re-handle with zero new writes | Q3, U-DUP-1/2 | RETIRED; replaced by INV-IDEM-001 |
-| INV-INT-005 | none; space_seq is deleted | SELECT ... FOR UPDATE on the space row serializes writes | API-RES-1/2 | RETIRED; clearance rule folded into INV-OCC-003 |
-| INV-DMG-001 | vocabulary CHECK ck_damage_report_classification plus fk_condition_record_tenancy (rule itself is service) | Baseline comparison at move-out; a report that cannot point at a baseline stays undetermined | UAT-12, DC-UNIT-04 (proposed) | Kept; baseline becomes FK columns |
-| INV-DMG-002 | ck_damage_report_status, ck_damage_report_classification, ck_verified_charge_classification, fk_verified_charge_verified_by NOT NULL | Damage state machine: legal transitions only, verification before charge | DC-UNIT-02/03 (proposed), UAT-11 | Kept; primary charge gate |
-| INV-TX-001 | none | Explicit transaction boundaries; never hold a tx across HTTP | U-ZVAR-1, U-FIX-2, Q5 | Kept |
-| INV-TX-002 | uq_outbox_event_key, ck_outbox_topic, ck_outbox_status | Worker sends only after COMMIT | UAT-09 | Kept for notifications only |
-| INV-AUDIT-001 | BEFORE UPDATE/DELETE trigger plus REVOKE (2.2) | Audit row commits in the same tx as the mutation | Q6, UAT-08 | Kept |
-
-What cannot be DB-enforced, and why (V2-09 section 3.3):
-
-- Cross-row aggregates: capacity counts, zero-variance group sums, derived
-  balances as writes. A Postgres CHECK cannot reference other rows.
-- Concurrency and transaction scope: the last-slot race, the ACID billing
-  batch, post-commit delivery. These are proven by two-session tests.
-- Determinism: the Largest Remainder tiebreak is a code ordering property.
-- Cross-system topology: INV-INT-001 and INV-INT-002 are retired by fusion
-  (C08 Table A); nothing DB-provable replaces them.
-- Historical semantics: pre-existing damage exclusion depends on condition
-  history meaning across tenancies, not on a relational predicate.
-- Process timing: outbox-only HTTP is a call-graph property.
-
----
-
-## 5. Verification checklist
-
-Sources: C02 section 6 (verify SQL and expected results), C02 section 12
-(build acceptance), C08 section 1.4 (A1-A6 anchors unchanged), V2-09 section 4
-(merge-gate evidence rule).
-
-Evidence rule: the observed output is the evidence, not an exit code (V2-09:331).
-Runner is `db:verify` on the direct, unpooled connection (C02 6.0). Raw output
-is saved before every rehearsal.
-
-- [ ] `btree_gist` present: `\dx` shows btree_gist after migration 001 (C02 AC-2).
-- [ ] Constraint probe after 003, expected four CHECK rows (ck_tenancy_one_level,
-      ck_tenancy_stay_bounds, ck_tenancy_status, ck_tenancy_deposit) plus three
-      EXCLUDE rows (C02 AC-2, C02 3.4):
-
-```sql
-SELECT conname, contype
-FROM pg_constraint
-WHERE conrelid = 'tenancy'::regclass AND contype IN ('c','x')
-ORDER BY contype, conname;
-```
-
-- [ ] Q1a exact: three rows for U-1205, 4/4, 1/1, 1/1, unit total 6.
-- [ ] Q1b zero rows: no room over capacity.
-- [ ] Q2 zero rows: every charge sums exactly to its allocations.
-- [ ] Q3 zero rows: no duplicate (bill_id, item_key) and no duplicate
-      (charge_id, tenancy_id).
-- [ ] Q4a exact: 2 or more rows for the moved tenant, exactly one open.
-- [ ] Q4b zero rows: no same-tenant overlap.
-- [ ] Q5 exact: both payments recorded, bill paid 5550.00, balance 0.00, the
-      second session demonstrably waited; rollback variant leaves one payment.
-- [ ] Q6 exact: exactly one damage item on the final statement; audit order
-      RESTRICT then CLEAR; UPDATE or DELETE on audit_log raises; TRUNCATE is
-      revoked.
-- [ ] Q7 zero rows: every verified charge is tenant-caused, performed, with
-      verifier and timestamp.
-- [ ] Q8 zero rows: one charge per inspection per tenancy, one line per charge.
-- [ ] Q9 zero rows: every restricted space has an open restrict audit row with
-      no later clear.
-- [ ] Q10 informational: recurring assets flagged, or zero rows if the demo
-      seeds no recurring scenario.
-- [ ] Q11 zero rows: no orphan FKs across the care tables and
-      bill_item.verified_charge_id.
-- [ ] Money gates exact: 1100.00 / 1400.00 / 500.00 and statement 5550.00
-      (C02 5.2; A1 and A2 anchors unchanged per C08 1.4).
-- [ ] Unit companions green: U-A1, U-A2, U-REM-1/2/3, U-TIE, U-VAC-1/2,
-      U-MID-1/2, U-FIX-1/2/3, U-DUP-1/2, U-ZVAR-1, U-SCOPE-1, U-STATE-1.
-- [ ] A1-A6 exit map intact: A1 = U-A1 + Q1a; A2 = U-A2; A3 = U-DUP-1 + Q3;
-      A4 = CAP-1 + OVL-1 + Q1b; A5 = MO-1/2 + RES-1/2 + Q6; A6 = U-ZVAR-1 + Q2.
-- [ ] Design-trigger probes: direct UPDATE on a posted bill row fails; UPDATE
-      or DELETE on occupancy_history raises (these ship with 2.2, so they are
-      asserted only after the triggers exist).
-- [ ] This file's own count script prints the expected line (section 6).
-
----
-
-## 6. Count script
-
-Counts are computed by script, never eyeballed. Run against this file:
-
-```powershell
-$m = Get-Content -Raw .\constraints-index.md
-$sec = ($m -split '## 2\. Constraint catalog')[1] -split '## 3\. Index plan'
-$catalog = ([regex]::Matches($sec[0], '(?m)^\| (pk|fk|uq|ck|ex)_')).Count
-$mech = ([regex]::Matches($sec[0], '(?m)^\| (BEFORE|INSERT-only|REVOKE|No delete|Derived|Extension)')).Count
-$idx = ([regex]::Matches($m, '(?m)^\| \w+ \| \([^)]*\)')).Count
-"catalog=$catalog mechanisms=$mech index_rows=$idx"
-```
-
-Expected output for v0.1: `catalog=168 mechanisms=7 index_rows=40` (38 at freeze start plus the two deposit_settlement rows). The catalog
-count is the number reported in the pull request description. Non-ASCII
-characters plus em dashes must both count 0:
-
-```powershell
-$m = Get-Content -Raw .\constraints-index.md
-($m.ToCharArray() | Where-Object { [int]$_ -gt 127 }).Count   # expect 0
-([regex]::Matches($m, [char]0x2014)).Count                    # expect 0
-```
-
-Any edit that adds or removes a catalog row, a mechanism row, or an index row
-must update the reported count in the same edit.
+G2 must apply this design on a real clean PG16, run Q1-Q11 plus race/rollback/privilege probes and save the observed output. SQL Scripts (PA-09) belong to that data-build change. This document check does not satisfy a database acceptance gate.

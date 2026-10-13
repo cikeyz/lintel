@@ -1,11 +1,12 @@
-# 01-requirements - Requirements and Domain
+# 01-requirements - Lintel
 
-Requirements for the fused system, covering both the rental and billing module
-and the property care module. Planned documents: `prd.md` (problem, goals,
-scope, personas, functional requirements, non-functional requirements, and
-acceptance criteria), `use-cases.md` (actor-facing flows including billing run,
-payment recording, move-out inspection, damage charge, and restriction and
-clearance), `use-case-diagram.drawio` (Phase 1 - planned) with its committed `.svg` render
-(every diagram carries title, date, legend, and source link), and `rtm.md` (one
-row per requirement: ID, priority, entities, use case, acceptance, tests,
-status, owner). Requirement IDs are stable and never recycled.
+Status: authored baseline, 2026-10-13; independent review pending. Application/database acceptance execution is not claimed.
+
+- [prd.md](prd.md)
+- [rtm.md](rtm.md)
+- [use-cases.md](use-cases.md)
+- [glossary.md](glossary.md)
+- [nfr.md](nfr.md)
+- [business-rules.md](business-rules.md)
+- [use-case-diagram.drawio](use-case-diagram.drawio)
+- [use-case-diagram.svg](use-case-diagram.svg)

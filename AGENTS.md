@@ -7,8 +7,9 @@ a defect and is reported to Carl.
 
 Topology note: this repository follows the fused decision - one application,
 one PostgreSQL database, one user interface. Planning documents that describe
-two applications joined by REST are inputs, not the target. Anything marked
-"Phase 1" below does not exist yet; it is planned, not present.
+two applications joined by REST are inputs, not the target. Current authoring
+status lives in docs/README.md; authored documents do not imply a passed gate
+or existing application/database implementation.
 
 ## Read These First
 
@@ -16,12 +17,12 @@ two applications joined by REST are inputs, not the target. Anything marked
 |---|---|---|
 | `README.md` | What the system is, the stack, the layout | exists |
 | `CONTRIBUTING.md` | Branching, commits, PR flow, evidence rule | exists |
-| `docs/01-requirements/prd.md` | Requirement text, scope, personas | exists (v0.1 draft) |
-| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | exists (v0.1 draft) |
-| `docs/01-requirements/use-cases.md` | Flows the system must support | exists (v0.1 draft) |
+| `docs/01-requirements/prd.md` | Requirement text, scope, personas | authored (v0.2; G1 review pending) |
+| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | authored (v0.2; G1 review pending) |
+| `docs/01-requirements/use-cases.md` | Flows the system must support | authored (v0.2; G1 review pending) |
 | `contracts/openapi.yaml` | The API contract | Phase 1 |
-| `docs/decisions/` | Accepted decisions that bind changes | Phase 1 |
-| `docs/02-data/data-dictionary.md` | Column and constraint truth | exists (v0.1 draft) |
+| `docs/decisions/` | Accepted decisions that bind changes | authored; independent review pending |
+| `docs/02-data/data-dictionary.md` | Column and constraint truth | authored (v0.2; not applied DDL) |
 
 ## Source of Truth (highest wins)
 
@@ -31,18 +32,18 @@ two applications joined by REST are inputs, not the target. Anything marked
    one it supersedes. Proposed ADRs outrank nothing.
 3. `docs/01-requirements/prd.md` for requirement text and
    `docs/01-requirements/rtm.md` for trace rows. If they diverge, the PRD wins
-   and the RTM is fixed. (Phase 1 files.)
+   and the RTM is fixed. (Authored live files; G1 review pending.)
 4. `contracts/openapi.yaml`, once frozen, for wire behavior: paths, fields,
    codes, scopes. Code bows to the frozen contract; it changes only through a
    dedicated PR plus a version bump. (Phase 1 file.)
 5. Applied DDL on a clean PostgreSQL 16 instance plus the golden fixture for
    data truth. The graded database and golden numbers outrank any diagram.
 6. `docs/02-data/data-dictionary.md` and `docs/02-data/constraints-index.md` for column and
-   constraint truth. (Phase 1 files.)
+   constraint truth. (Authored live files; not applied DDL.)
 7. `docs/03-architecture/security-privacy.md` for auth, scope, audit, and
-   secret rules. (Phase 1 file.)
+   secret rules. (Authored control plan; execution pending.)
 8. `docs/08-operations/deployment-runbook.md` for environment, port, command,
-   and rollback truth on defense day. (Phase 1 file.)
+   and rollback truth on defense day. (Authored; implementation commands pending.)
 9. Application code and seeds. Code never silently redefines a doc above it; a
    code change that contradicts a higher document is a defect, not a decision.
 10. Presentations, the user manual, and brand docs. They explain the truth;
@@ -56,7 +57,7 @@ computed by script, never eyeballed.
 
 ## Before You Implement
 
-1. Identify the requirement IDs in `docs/01-requirements/rtm.md` (Phase 1). No
+1. Identify the requirement IDs in `docs/01-requirements/rtm.md`. No
    row for the behavior? Stop: new behavior enters through the change log
    first, then gets an ID. IDs are stable and never recycled.
 2. Read the use case you touch, including its alternate flows.
@@ -116,16 +117,16 @@ computed by script, never eyeballed.
 
 | Question | Read | Status |
 |---|---|---|
-| What must the system do? | `docs/01-requirements/prd.md` | exists (v0.1 draft) |
-| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | exists (v0.1 draft) |
-| What flows must the system support? | `docs/01-requirements/use-cases.md` | exists (v0.1 draft) |
+| What must the system do? | `docs/01-requirements/prd.md` | authored (v0.2; G1 review pending) |
+| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | authored (v0.2; G1 review pending) |
+| What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
-| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | exists (v0.1 draft) |
+| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | authored (v0.2; not applied DDL) |
 | What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | Phase 1 |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
-| How is the system structured? | `docs/03-architecture/` | Phase 1 |
-| How do we test, and what is evidence? | `docs/07-testing/` | Phase 1 |
-| How do we run, deploy, roll back? | `docs/08-operations/` | Phase 1 |
+| How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
+| How do we test, and what is evidence? | `docs/07-testing/` | authored specs; application/SQL execution pending |
+| How do we run, deploy, roll back? | `docs/08-operations/` | authored runbook; no built app |
 | What is the brand treatment and naming rule? | `docs/06-brand/brand-guide.md` | exists (locked 2026-10-02) |
 | Where do scope-change fixes get logged? | `docs/00-pm/change-log.md` | exists (starter) |
 | Who owns what path? | `.github/CODEOWNERS` | exists |
@@ -158,9 +159,16 @@ memory file.
    reviewer; squash merge; branch deleted.
 6. Hygiene verified: local memory files and temporary caches remain untracked; zero forbidden files in git status.
 
-## Phase 1 Planned Deliverables
+## Phase 1 Deliverables
 
-Cited in layer READMEs as planned and intentionally not yet authored:
+Current state is in the layer READMEs and docs/README.md. The PM, requirement,
+data, architecture, UI, QA plan, runbook and development artifacts are authored.
+The existing draft ERD/damage names remain until an actual G1 freeze. The
+dedicated API contract change is separate. G1 reviews, G2 database execution,
+the user manual and defense/submission work remain pending.
+
+The catalog below lists target artifacts, not a claim that every target path
+exists or that a gate is passed:
 
 - `docs/00-pm/charter.md`
 - `docs/00-pm/wbs-schedule.md`
