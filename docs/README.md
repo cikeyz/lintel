@@ -2,8 +2,7 @@
 
 Index of the documentation tree for the fused project. Current records are
 the [PM baseline](00-pm/README.md) and [2026-10-13 status](00-pm/status/2026-10-13.md).
-Requirements and data documents are v0.2 authored internal choices, review pending. The PM foundation is
-authored for review. The October 10 presentation is postponed with authority
+Requirements and data documents are v0.2 authored internal choices. PM/schema PRs receive technical review and merge under the user's one-turn admin authorization; the dedicated API review also passes. See the status record for live PR links and [review evidence](07-testing/evidence/2026-10-13-pr-review/README.md). The October 10 presentation is postponed with authority
 to continue; G0 is deferred and G1 is not passed. Rubric and deadline remain
 unconfirmed. Nothing is marked verified without observed evidence.
 
@@ -11,14 +10,14 @@ unconfirmed. Nothing is marked verified without observed evidence.
 
 | Artifact group | State | Evidence / next gate |
 |---|---|---|
-| PM P1-P6 | Authored | PM validation; independent review pending |
+| PM P1-P6 | Technically reviewed; PR3 merged | PM validation; one-turn admin exception; no team sign-off claimed |
 | PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
-| Schema/dictionary/catalog | Internally resolved | SR-01..SR-34; model consistency checks; not applied DDL |
+| Schema/dictionary/catalog | Technically reviewed; PR4 merged | SR-01..SR-34; model consistency checks; not applied DDL or G1 freeze |
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored | Control and test specs; application/SQL execution pending |
-| API YAML/Zod and prose | Initial1.0.0 authored in dedicated change | Shape/drift/golden checks; second/module reviews and G2 freeze pending |
-| G1 | Review pending | Authoring consistency does not imply freeze |
+| API YAML/Zod and prose | Initial1.0.0 technically reviewed in dedicated change |146 schemas/17 contract regressions pass; G2 freeze/module review remain separate |
+| G1 | Technical review complete; freeze unrecorded | No independent human/module or instructor sign-off is fabricated |
 | G2-G5 | Not executed | Migrate/seed/verify, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
