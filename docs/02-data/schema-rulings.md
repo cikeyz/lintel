@@ -53,4 +53,3 @@ A1-A6 text and numbers remain unchanged. No migration is authored or claimed app
 The rubric, deadline, rescheduled presentation, access preference and numerical trim target have no supplied answer. They remain external questions, not implementation guesses. Member acceptance of assignments and independent path/module review are not recorded. SQL scripts, migrations, seeds, transaction/concurrency proofs and defense rehearsal execute at G2-G4; their ownership and tests are explicit in the PM and QA documents.
 
 Sources: [PRD](../01-requirements/prd.md); [RTM](../01-requirements/rtm.md); [continuation authority](../00-pm/minutes/2026-10-13-continuation.md); frozen C01, C02, C03, C07 and C08 under docs/reference/planning-snapshot/consolidation/; [source testing plan](../reference/historical/01-RENTRACK-Group4/15-Testing-Plan.md).
-

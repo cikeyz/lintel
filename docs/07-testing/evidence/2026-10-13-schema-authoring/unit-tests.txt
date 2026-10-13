@@ -10,4 +10,3 @@ test_FR_021_catalog_cannot_reference_removed_backlink (test_check_baseline.Docum
 Ran 7 tests in 0.002s
 
 OK
-

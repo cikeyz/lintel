@@ -17,12 +17,12 @@ or existing application/database implementation.
 |---|---|---|
 | `README.md` | What the system is, the stack, the layout | exists |
 | `CONTRIBUTING.md` | Branching, commits, PR flow, evidence rule | exists |
-| `docs/01-requirements/prd.md` | Requirement text, scope, personas | exists (v0.1 draft) |
-| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | exists (v0.1 draft) |
-| `docs/01-requirements/use-cases.md` | Flows the system must support | exists (v0.1 draft) |
+| `docs/01-requirements/prd.md` | Requirement text, scope, personas | authored (v0.2; G1 review pending) |
+| `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | authored (v0.2; G1 review pending) |
+| `docs/01-requirements/use-cases.md` | Flows the system must support | authored (v0.2; G1 review pending) |
 | `contracts/openapi.yaml` | The API contract | authored1.0.0; independent review/G2 freeze pending |
 | `docs/decisions/` | Accepted decisions that bind changes | authored; independent review pending |
-| `docs/02-data/data-dictionary.md` | Column and constraint truth | exists (v0.1 draft) |
+| `docs/02-data/data-dictionary.md` | Column and constraint truth | authored (v0.2; not applied DDL) |
 
 ## Source of Truth (highest wins)
 
@@ -117,11 +117,11 @@ computed by script, never eyeballed.
 
 | Question | Read | Status |
 |---|---|---|
-| What must the system do? | `docs/01-requirements/prd.md` | exists (v0.1 draft) |
-| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | exists (v0.1 draft) |
-| What flows must the system support? | `docs/01-requirements/use-cases.md` | exists (v0.1 draft) |
+| What must the system do? | `docs/01-requirements/prd.md` | authored (v0.2; G1 review pending) |
+| Which requirement does this code serve? | `docs/01-requirements/rtm.md` | authored (v0.2; G1 review pending) |
+| What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
-| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | exists (v0.1 draft) |
+| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | authored (v0.2; not applied DDL) |
 | What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored1.0.0; no route implementation |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
