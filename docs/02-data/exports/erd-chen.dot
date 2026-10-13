@@ -108,7 +108,7 @@ bill -- rel_17 [label="1"];
 rel_17 -- bill_item [label="N", color="#00599C:#00599C"];
 rel_18 [shape=diamond, color="#CA8A04", label="allocation_id"];
 utility_allocation -- rel_18 [label="1"];
-rel_18 -- bill_item [label="N"];
+rel_18 -- bill_item [label="0..1"];
 rel_19 [shape=diamond, color="#CA8A04", label="verified_charge_id"];
 verified_charge -- rel_19 [label="1"];
 rel_19 -- bill_item [label="0..1"];

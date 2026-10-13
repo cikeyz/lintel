@@ -85,7 +85,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | fk_utility_charge_created_by | FK | utility_charge | 005 | created_by | app_user.id | D | - | Nullable actor, uuid per C01 CV1-02. Ships as a 005 ALTER TABLE ADD CONSTRAINT, not inline in 004 (C02:159-170 runs 004 before the 005 app_user table). |
 | ck_utility_charge_scope | CHECK | utility_charge | 004 | scope | - | - | INV-ALLOC-003 | IN (unit, room, individual), 08:51. |
 | ck_utility_charge_room_iff | CHECK | utility_charge | 004 | scope, room_id | - | - | INV-ALLOC-003 (BR-UTIL-02/03) | CHECK ((room_id IS NOT NULL) = (scope = 'room')), agreed on both sides (C02:220). |
-| ck_utility_charge_type | CHECK | utility_charge | 004 | utility_type | - | - | - | IN (electricity, water, internet, aircon, damage, other), 09:75. |
+| ck_utility_charge_type | CHECK | utility_charge | 004 | utility_type | - | - | - | IN (electricity, water, internet, aircon, other), 09:75. |
 | ck_utility_charge_amount | CHECK | utility_charge | 004 | amount | - | - | INV-MONEY-001, A6 | amount > 0; the stored amount is the zero-variance anchor (C01 2.5). |
 | pk_allocation_rule | PK | allocation_rule | 004 | rule_id | - | - | - | bigint identity key (C01 T12). |
 | fk_allocation_rule_property | FK | allocation_rule | 004 | property_id | property.property_id | D | - | Rule scope anchor (09:79). |
@@ -207,6 +207,8 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | fk_utility_charge_tenancy | FK | utility_charge | 004 | tenancy_id | tenancy.tenancy_id | D | FR-004 | Persisted individual recipient; scoped unit/period eligibility (SR-32). |
 | ck_utility_charge_individual_target | CHECK | utility_charge | 004 | scope, tenancy_id | - | - | INV-ALLOC-003 | CHECK ((scope = individual) = (tenancy_id IS NOT NULL)); room scope retains its separate iff room FK (SR-32). |
 | fk_tenant_registration_property | FK | tenant | 003 | registration_property_id | property.property_id | D | FR-002, FR-008 | Registration has a real property scope before its first tenancy; subsequent property/self predicates remain in SQL (SR-33). |
+| ck_bill_item_damage_source | CHECK | bill_item | 009 | kind, verified_charge_id | - | - | INV-DMG-002 | CHECK ((kind = damage) = (verified_charge_id IS NOT NULL)); no unverified damage-kind line can bypass the canonical charge FK. |
+| uq_bill_item_allocation | UNIQUE | bill_item | 004 | allocation_id | - | - | FR-005 | A share is billed once; NULL non-utility rows remain allowed. Final-kind identity cannot copy a posted utility share. |
 
 ### Structural mechanisms
 

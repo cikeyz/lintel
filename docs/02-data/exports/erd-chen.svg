@@ -1224,7 +1224,7 @@
 <g id="edge61" class="edge">
 <title>rel_18&#45;&#45;bill_item</title>
 <path fill="none" stroke="#607080" d="M5510.31,-347.34C5601.03,-367.2 5836.83,-418.81 6033.76,-462 6043.07,-464.04 6052.95,-466.21 6062.57,-468.32"/>
-<text text-anchor="middle" x="5742.47" y="-403.8" font-family="DejaVu Sans" font-size="9.00">N</text>
+<text text-anchor="middle" x="5742.47" y="-403.8" font-family="DejaVu Sans" font-size="9.00">0..1</text>
 </g>
 <!-- rel_19&#45;&#45;bill_item -->
 <g id="edge63" class="edge">

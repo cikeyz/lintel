@@ -1183,12 +1183,13 @@
 <!-- utility_allocation&#45;&gt;bill_item -->
 <g id="edge18" class="edge">
 <title>utility_allocation&#45;&gt;bill_item</title>
-<path fill="none" stroke="#607080" d="M2488.58,-523.15C2699.31,-567.93 3127.25,-658.86 3342.19,-704.52"/>
+<path fill="none" stroke="#607080" d="M2488.58,-523.15C2700.9,-568.26 3133.71,-660.23 3347.01,-705.55"/>
 <polygon fill="#607080" stroke="#607080" points="2475.53,-525.49 2477.61,-515.71 2479.56,-516.12 2477.49,-525.91 2475.53,-525.49"/>
 <polyline fill="none" stroke="#607080" points="2475.59,-520.39 2480.48,-521.43 "/>
 <ellipse fill="none" stroke="#607080" cx="2484.39" cy="-522.26" rx="4" ry="4"/>
-<polygon fill="#607080" stroke="#607080" points="3350.02,-706.19 3358.87,-712.67 3354.91,-707.23 3359.8,-708.27 3359.8,-708.27 3359.8,-708.27 3354.91,-707.23 3360.74,-703.86 3350.02,-706.19 3350.02,-706.19"/>
-<ellipse fill="none" stroke="#607080" cx="3346.11" cy="-705.36" rx="4" ry="4"/>
+<polygon fill="#607080" stroke="#607080" points="3359.86,-703.17 3357.78,-712.95 3355.83,-712.53 3357.91,-702.75 3359.86,-703.17"/>
+<polyline fill="none" stroke="#607080" points="3359.8,-708.27 3354.91,-707.23 "/>
+<ellipse fill="none" stroke="#607080" cx="3351" cy="-706.4" rx="4" ry="4"/>
 <text text-anchor="middle" x="2927" y="-621.8" font-family="DejaVu Sans" font-size="9.00">allocation_id</text>
 </g>
 <!-- property_asset&#45;&gt;condition_record -->

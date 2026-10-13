@@ -52,7 +52,7 @@ property -> billing_cycle [dir=both, arrowtail="teetee", arrowhead="crowodot", l
 billing_cycle -> bill [dir=both, arrowtail="teetee", arrowhead="crowodot", label="cycle_id"];
 tenancy -> bill [dir=both, arrowtail="teetee", arrowhead="crowodot", label="tenancy_id"];
 bill -> bill_item [dir=both, arrowtail="teetee", arrowhead="crowodot", label="bill_id"];
-utility_allocation -> bill_item [dir=both, arrowtail="teeodot", arrowhead="crowodot", label="allocation_id"];
+utility_allocation -> bill_item [dir=both, arrowtail="teeodot", arrowhead="teeodot", label="allocation_id"];
 verified_charge -> bill_item [dir=both, arrowtail="teeodot", arrowhead="teeodot", label="verified_charge_id"];
 billing_cycle -> utility_charge [dir=both, arrowtail="teetee", arrowhead="crowodot", label="cycle_id"];
 rental_unit -> utility_charge [dir=both, arrowtail="teetee", arrowhead="crowodot", label="unit_id"];

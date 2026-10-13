@@ -22,6 +22,8 @@ Rules:
 
 | 2026-10-13 | Schema scope refinement SR-33 and ADR0016: tenant registration property anchor | Baseline | Scopes the existing registry before its first tenancy; adds one FK/column without a new table or behavior; paired artifacts and render inventory updated | autonomous internal resolution; independent review pending | Carl |
 
+| 2026-10-13 | SR-34 and ADR0017: damage-source CHECK, once-billed allocation UQ, and no legacy damage utility type | Baseline | Strengthens the already-selected verified-damage/no-duplicated-money rules without a new table or feature; schema review scope remains separate from API authoring | autonomous internal resolution; G2 enforcement proof pending | Carl |
+
 ## Parking lot
 
 | Item | Disposition | Owner / next dependency |

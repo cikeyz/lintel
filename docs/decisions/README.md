@@ -20,3 +20,4 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0014 | Resolve Phase 1 schema and requirement conflicts | Accepted for internal authoring, 2026-10-13 under CONT-03 | [0014-phase1-schema-rulings.md](0014-phase1-schema-rulings.md) |
 | 0015 | Persist individual-charge recipient | Accepted for internal authoring | [0015-individual-charge-recipient.md](0015-individual-charge-recipient.md) |
 | 0016 | Scope tenant registration before assignment | Accepted for internal authoring | [0016-tenant-registration-scope.md](0016-tenant-registration-scope.md) |
+| 0017 | Canonical statement-line provenance | Accepted for internal authoring | [0017-statement-line-provenance.md](0017-statement-line-provenance.md) |

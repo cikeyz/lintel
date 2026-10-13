@@ -6,14 +6,14 @@
     "infra_tables": 5,
     "columns": 293,
     "foreign_keys": 68,
-    "catalog_rows": 193,
+    "catalog_rows": 195,
     "functional_requirements": 25,
     "live_business_rules": 129,
     "linked_business_rules": 128,
     "functional_must_effort": 14.5,
     "functional_total_effort": 31.5,
     "must_percent": 46.03,
-    "live_markdown_files": 71
+    "live_markdown_files": 73
   },
   "errors": [],
   "passed": true,

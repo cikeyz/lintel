@@ -202,7 +202,7 @@ Granularity: one row per line per bill.
 | kind | text | NO | - | CHECK rent/utility/damage/adjustment | Line kind. |
 | description | text | NO | - | - | Human line description. |
 | amount | numeric(12,2) | NO | - | CHECK <> 0 AND (adjustment OR > 0) | Line amount. Negatives only for adjustment. |
-| allocation_id | bigint | YES | - | FK -> utility_allocation.allocation_id; CK kind=utility iff set | Share source; set exactly for utility lines. |
+| allocation_id | bigint | YES | - | UNIQUE; FK -> utility_allocation.allocation_id; CK kind=utility iff set; a share is billed once | Share source; set exactly for utility lines. |
 | verified_charge_id | bigint | YES | - | UNIQUE; FK -> verified_charge.verified_charge_id; added by migration 009 | Damage-line link; set exactly for damage lines from a verified charge. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
@@ -223,7 +223,7 @@ Granularity: one row per charge per cycle per scope.
 | room_id | bigint | YES | - | FK -> room.room_id; CK scope=room iff set | Target room; set exactly when scope is room. |
 | tenancy_id | bigint | YES | - | FK -> tenancy.tenancy_id; scope = individual iff set | The single recipient, scoped to the charge unit and billing period (SR-32). |
 | scope | text | NO | - | CHECK unit/room/individual | Allocation scope. |
-| utility_type | text | NO | - | CHECK electricity/water/internet/aircon/damage/other | Utility type. 09 column. |
+| utility_type | text | NO | - | CHECK electricity/water/internet/aircon/other | Utility type. 09 column. |
 | description | text | NO | - | - | Human description. |
 | amount | numeric(12,2) | NO | - | CHECK > 0 | Stored charge total; the zero-variance anchor. |
 | created_by | uuid | YES | - | FK -> app_user.id | Author; nullable. |

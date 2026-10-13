@@ -13,7 +13,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 |---|---|---|
 | PM P1-P6 | Authored | PM validation; independent review pending |
 | PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
-| Schema/dictionary/catalog | Internally resolved | SR-01..SR-33; model consistency checks; not applied DDL |
+| Schema/dictionary/catalog | Internally resolved | SR-01..SR-34; model consistency checks; not applied DDL |
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored | Control and test specs; application/SQL execution pending |

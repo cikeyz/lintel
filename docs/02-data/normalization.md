@@ -527,3 +527,5 @@ Drop the charge-side bill_item_id backlink; bill_item.verified_charge_id is the 
 The underlying keys/FD analyses remain inherited evidence. Current field/type/nullability and exact constraints are the live DBML/dictionary/catalog; no earlier OPEN statement overrides schema-rulings.md. G1 review and clean-PG16 proofs remain pending.
 
 SR-32/33 amendment: utility_charge.tenancy_id is the conditional individual-recipient FK; tenant.registration_property_id is the registration scope before a stay exists. Both use existing entities and their primary keys, with no new table; current scoped SQL checks their ancestry.
+
+SR-34: allocation_id is a nullable alternate key on the utility subset of bill_item; it prevents the same share appearing on a regular and final bill. Damage-kind rows require the unique canonical verified_charge link.

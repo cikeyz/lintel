@@ -145,8 +145,8 @@ Table bill_item {
   kind text [not null, note: 'CHECK rent/utility/damage/adjustment']
   description text [not null]
   amount numeric(12,2) [not null, note: 'CHECK <> 0 AND (adjustment OR > 0)']
-  allocation_id bigint [ref: > utility_allocation.allocation_id, note: 'CK kind=utility iff set']
-  verified_charge_id bigint [unique, ref: > verified_charge.verified_charge_id, note: 'added by migration 009']
+  allocation_id bigint [unique, ref: > utility_allocation.allocation_id, note: 'CK kind=utility iff set; a share is billed once']
+  verified_charge_id bigint [unique, ref: > verified_charge.verified_charge_id, note: 'added by migration 009; CK kind=damage iff set']
   created_at timestamptz [not null, default: `now()`]
   indexes { (bill_id, item_key) [unique] }
 }
@@ -159,7 +159,7 @@ Table utility_charge {
   room_id bigint [ref: > room.room_id, note: 'CK scope=room iff set']
   tenancy_id bigint [ref: > tenancy.tenancy_id, note: 'CK scope=individual iff set; same unit and eligible billing period']
   scope text [not null, note: 'CHECK unit/room/individual']
-  utility_type text [not null, note: 'CHECK electricity/water/internet/aircon/damage/other']
+  utility_type text [not null, note: 'CHECK electricity/water/internet/aircon/other']
   description text [not null]
   amount numeric(12,2) [not null, note: 'CHECK > 0']
   created_by uuid [ref: > app_user.id]
