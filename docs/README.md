@@ -42,3 +42,5 @@ it for humans. The brand is Lintel (locked 2026-10-02): the source workbook and
 its markdown extract live in `06-brand/`.
 
 Current implementation: [database commands](../db/README.md), [ADR0019](decisions/0019-pg16-foundation.md), [PG16 evidence](07-testing/evidence/2026-10-13-pg16-foundation/README.md). The one-turn admin exception for PR3-PR5 does not self-approve this new candidate.
+
+Published candidate: [draft PR6](https://github.com/cikeyz/Lintel/pull/6), based on reviewed main bad75b6. Database source and observed runs are captured in the PG16 evidence package; formal review/freeze remains pending.

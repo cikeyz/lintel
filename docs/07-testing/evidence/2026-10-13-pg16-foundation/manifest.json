@@ -175,7 +175,7 @@
     "scripts/test_check_baseline.py": "4daa6fbeeca05fb44b153655a3944aa52c5475b4573b6dac4fd5e7fb66eac46b",
     "README.md": "0efbe284c4da8d4ee7cc80f99491862f193ccf78d0b7ae6f38f581baa7a82d91",
     "docs/00-pm/change-log.md": "f37113bbcb2c0e4b1e82715eac19d98958b955b8321367ea2b7151e70bb4d86b",
-    "docs/00-pm/status/2026-10-13.md": "ff8898593da626d2edcf1cba72d8561dab828bb962a4a6a7f5b768566795970d",
+    "docs/00-pm/status/2026-10-13.md": "6fa7e2cbd1180c685dae9af719c0088e0f7b26afd354c72c0641e52c3564314e",
     "docs/00-pm/wbs-schedule.md": "671d188866d0eb8824ada1b5ec8bd67141d30864c272a4abd1ceb2f61e1507c6",
     "docs/02-data/README.md": "55131409c9903c51c1ee69a2d5e3e69712a05dbe44ffb594d218405dee44504e",
     "docs/02-data/normalization.md": "083fb57a9be008684c515723b29c918065a53e23da47998477f3e4bd89c694da",
@@ -183,7 +183,7 @@
     "docs/07-testing/evidence/README.md": "39ff10733060e8de7e77d935f106f2ccaf0f111d453dda8a8b26319cb304c6d1",
     "docs/08-operations/README.md": "7d6526ae49f36952c96658e46568a40a495cb86c595f787a60ae9ef20772ab82",
     "docs/08-operations/deployment-runbook.md": "d7130dcd3d3b75a070eac3aee26ee5ce4c4b44168bdd04dac3651e86a05bacb7",
-    "docs/README.md": "c67b7baab0d594b1f715a66bfb0287d7676e7a2152d1ba93fea1dd4e16869088",
+    "docs/README.md": "702a58758766fcaedc8c009d425b01461538478dffacb855b44511f8651a2714",
     "docs/decisions/README.md": "3ba305bda6d067e798db0e7b20af4d35b0ee0ae7f1c0ab127f48a6e7aae0fd77",
     "docs/01-requirements/nfr.md": "0038fe336a98cb0f33e223c4133682333d07e564d7b1dba2ca75b984234490dc",
     "db/migrations/014_bill_lock_privilege.sql": "231b16d40b3566a9d6894901d12be3696e15316d99fd95981df55a489bb918b5"
@@ -229,5 +229,11 @@
     "No UI/UAT, defense rehearsal, backup/restore or network-off app proof",
     "Drizzle checks inventory/types/keys/default presence, not exhaustive SQL-expression equivalence"
   ],
-  "artifact_normalization": "Only terminal blank lines in contract-tests-node22.txt are trimmed for repository whitespace hygiene; all observed log text remains."
+  "artifact_normalization": "Only terminal blank lines in contract-tests-node22.txt are trimmed for repository whitespace hygiene; all observed log text remains.",
+  "publication": {
+    "pr": "https://github.com/cikeyz/Lintel/pull/6",
+    "state": "draft",
+    "implementation_commit": "e1d7b264d16692a33939a71da917351bb1d4c6ae",
+    "note": "Subsequent publication-only commit updates status links and these doc hashes; database/test sources remain identical to the observed implementation."
+  }
 }
