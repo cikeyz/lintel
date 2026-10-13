@@ -20,7 +20,7 @@ or existing application/database implementation.
 | `docs/01-requirements/prd.md` | Requirement text, scope, personas | authored (v0.2; G1 review pending) |
 | `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | authored (v0.2; G1 review pending) |
 | `docs/01-requirements/use-cases.md` | Flows the system must support | authored (v0.2; G1 review pending) |
-| `contracts/openapi.yaml` | The API contract | Phase 1 |
+| `contracts/openapi.yaml` | The API contract | authored1.0.0; independent review/G2 freeze pending |
 | `docs/decisions/` | Accepted decisions that bind changes | authored; independent review pending |
 | `docs/02-data/data-dictionary.md` | Column and constraint truth | authored (v0.2; not applied DDL) |
 
@@ -122,7 +122,7 @@ computed by script, never eyeballed.
 | What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
 | What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | authored (v0.2; not applied DDL) |
-| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | Phase 1 |
+| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored1.0.0; no route implementation |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
 | How do we test, and what is evidence? | `docs/07-testing/` | authored specs; application/SQL execution pending |
@@ -164,7 +164,7 @@ memory file.
 Current state is in the layer READMEs and docs/README.md. The PM, requirement,
 data, architecture, UI, QA plan, runbook and development artifacts are authored.
 The existing draft ERD/damage names remain until an actual G1 freeze. The
-dedicated API contract change is separate. G1 reviews, G2 database execution,
+dedicated API contract change is authored separately; freeze remains at G2. G1 reviews, G2 database execution,
 the user manual and defense/submission work remain pending.
 
 The catalog below lists target artifacts, not a claim that every target path

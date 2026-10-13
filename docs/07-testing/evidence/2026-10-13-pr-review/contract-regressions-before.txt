@@ -1,0 +1,149 @@
+
+ RUN  v3.2.4 /workspace/Lintel/contracts
+
+ ❯ tests/contract.test.ts (17 tests | 6 failed) 5749ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-01 rejects fractional and overflowing centavos 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-01 rejects the retired maintenance/service roles 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-010-01 prevents reporter-supplied verification fields 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-01 encodes exactly one requested space grain 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-01 cannot store overdue as a task status 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-01 accepts opaque evidence refs and rejects URLs/paths 0ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-002-01 requires the violated rule on a 422 problem 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-02 preserves individual-scope recipient shape 1ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-01 checks authored schemas/routes/headers/golden fixture  1322ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-02 detects an independently edited YAML schema  847ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-03 detects missing route and CSRF/idempotency headers  1200ms
+   × requirement-backed contract regression checks > TC-FR-019-01 restricts and clears only persisted room or bed targets 14ms
+     → expected true to be false // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-012-02 allows the empty checklist when no registered assets apply 2ms
+     → expected false to be true // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-016-01 requires the property for a single-property dashboard 1ms
+     → expected undefined to be true // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-008-02 detects removal of session authentication 861ms
+     → expected false to be true // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-008-03 detects changes to required authentication header definitions 766ms
+     → expected false to be true // Object.is equality
+   × requirement-backed contract regression checks > TC-NFR-API-001-04 detects changed query and required path parameters 724ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-019-01 restricts and clears only persisted room or bed targets
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/contract.test.ts:65:108
+     63|       expect(schemas[name].safeParse({ ...request, space: { kind: 'roo…
+     64|       expect(schemas[name].safeParse({ ...request, space: { kind: 'bed…
+     65|       expect(schemas[name].safeParse({ ...request, space: { kind: 'uni…
+       |                                                                                                            ^
+     66|     }
+     67|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-012-02 allows the empty checklist when no registered assets apply
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/contract.test.ts:69:82
+     67|   });
+     68|   it('TC-FR-012-02 allows the empty checklist when no registered asset…
+     69|     expect(schemas.CompleteInspection.safeParse({ conditionCodes: [] }…
+       |                                                                                  ^
+     70|     expect(schemas.CompleteInspection.safeParse({ conditionCodes: ['CO…
+     71|     expect(schemas.CompleteInspection.safeParse({}).success).toBe(fals…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-016-01 requires the property for a single-property dashboard
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/contract.test.ts:74:85
+     72|   });
+     73|   it('TC-FR-016-01 requires the property for a single-property dashboa…
+     74|     expect(schemas.DashboardQuery?.safeParse({ propertyCode: 'PROP-001…
+       |                                                                                     ^
+     75|     expect(schemas.DashboardQuery?.safeParse({}).success).toBe(false);
+     76|     const parameters = loadContract().paths['/v1/dashboard/summary'].g…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-008-02 detects removal of session authentication
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/contract.test.ts:82:112
+     80|     const document = structuredClone(loadContract());
+     81|     document.paths['/v1/payments'].post.security = [];
+     82|     expect(checkContract(document).errors.some((s: string) => s.includ…
+       |                                                                                                                ^
+     83|   });
+     84|   it('TC-FR-008-03 detects changes to required authentication header d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-008-03 detects changes to required authentication header definitions
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/contract.test.ts:88:113
+     86|     document.components.parameters.CsrfToken.name = 'X-Unchecked-Token…
+     87|     document.components.parameters.IdempotencyKey.required = false;
+     88|     expect(checkContract(document).errors.some((s: string) => s.includ…
+       |                                                                                                                 ^
+     89|     expect(checkContract(document).errors.some((s: string) => s.includ…
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-04 detects changed query and required path parameters
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/contract.test.ts:97:91
+     95|     document.paths['/v1/dashboard/summary'].get['x-query-schema'] = { …
+     96|     const errors = checkContract(document).errors;
+     97|     expect(errors.some((s: string) => s.includes('query parameter drif…
+       |                                                                                           ^
+     98|     expect(errors.some((s: string) => s.includes('path parameter drift…
+     99|     expect(errors.some((s: string) => s.includes('query schema drift G…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 11 passed (17)
+   Start at  04:33:52
+   Duration  6.34s (transform 139ms, setup 0ms, collect 305ms, tests 5.75s, environment 0ms, prepare 87ms)

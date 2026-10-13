@@ -1,0 +1,2268 @@
+{
+  "version": "1.0.0",
+  "status": "authored-review-pending",
+  "baselinePairs": 50,
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/v1/auth/login",
+      "operationId": "post_v1_auth_login",
+      "response": "LoginResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "Login",
+      "roles": [],
+      "scope": "none",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout",
+      "operationId": "post_v1_auth_logout",
+      "response": null,
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "self",
+      "query": null,
+      "success": 204,
+      "idempotent": false,
+      "csrf": true,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/me",
+      "operationId": "get_v1_auth_me",
+      "response": "Me",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "self",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/users",
+      "operationId": "post_v1_auth_users",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "CreateUser",
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 201,
+      "idempotent": false,
+      "csrf": true,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/users",
+      "operationId": "get_v1_auth_users",
+      "response": "UserPage",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/properties",
+      "operationId": "post_v1_properties",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "CreateProperty",
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/properties",
+      "operationId": "get_v1_properties",
+      "response": "PropertyPage",
+      "requirements": [
+        "FR-001",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "ScopedQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/properties/{id}",
+      "operationId": "get_v1_properties_id",
+      "response": "Property",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/properties/{id}",
+      "operationId": "patch_v1_properties_id",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "PatchProperty",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/properties/{id}/units",
+      "operationId": "post_v1_properties_id_units",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "CreateUnit",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/properties/{id}/units",
+      "operationId": "get_v1_properties_id_units",
+      "response": "UnitPage",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/units/{unitCode}",
+      "operationId": "get_v1_units_unitCode",
+      "response": "UnitDetail",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/units/{unitCode}",
+      "operationId": "patch_v1_units_unitCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "PatchUnit",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/units/{unitCode}/rooms",
+      "operationId": "post_v1_units_unitCode_rooms",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "CreateRoom",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/units/{unitCode}/rooms",
+      "operationId": "get_v1_units_unitCode_rooms",
+      "response": "RoomPage",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/rooms/{roomCode}",
+      "operationId": "get_v1_rooms_roomCode",
+      "response": "RoomDetail",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/rooms/{roomCode}",
+      "operationId": "patch_v1_rooms_roomCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "PatchRoom",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/rooms/{roomCode}/bed-spaces",
+      "operationId": "post_v1_rooms_roomCode_bed_spaces",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "CreateBedSpace",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/rooms/{roomCode}/bed-spaces",
+      "operationId": "get_v1_rooms_roomCode_bed_spaces",
+      "response": "BedSpacePage",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/bed-spaces/{spaceCode}",
+      "operationId": "get_v1_bed_spaces_spaceCode",
+      "response": "BedSpace",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/bed-spaces/{spaceCode}",
+      "operationId": "patch_v1_bed_spaces_spaceCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-001"
+      ],
+      "body": "PatchBedSpace",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/occupancy",
+      "operationId": "get_v1_occupancy",
+      "response": "OccupancyPage",
+      "requirements": [
+        "FR-001",
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "OccupancyQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tenants",
+      "operationId": "post_v1_tenants",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": "CreateTenant",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenants",
+      "operationId": "get_v1_tenants",
+      "response": "TenantPage",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "ScopedQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenants/{id}",
+      "operationId": "get_v1_tenants_id",
+      "response": "Tenant",
+      "requirements": [
+        "FR-002",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "property_or_self",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tenancies",
+      "operationId": "post_v1_tenancies",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002",
+        "FR-012",
+        "FR-024"
+      ],
+      "body": "CreateTenancy",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenancies",
+      "operationId": "get_v1_tenancies",
+      "response": "TenancyPage",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "TenancyQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenancies/{id}",
+      "operationId": "get_v1_tenancies_id",
+      "response": "Tenancy",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tenancies/{id}/transfer",
+      "operationId": "post_v1_tenancies_id_transfer",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002",
+        "FR-006",
+        "FR-024"
+      ],
+      "body": "TransferTenancy",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tenancies/{id}/close",
+      "operationId": "post_v1_tenancies_id_close",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-007",
+        "FR-020",
+        "FR-024"
+      ],
+      "body": "CloseTenancy",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenancies/{id}/history",
+      "operationId": "get_v1_tenancies_id_history",
+      "response": "OccupancyHistoryPage",
+      "requirements": [
+        "FR-006"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/billing/runs",
+      "operationId": "post_v1_billing_runs",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-025",
+        "FR-024"
+      ],
+      "body": "BillingRun",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/runs",
+      "operationId": "get_v1_billing_runs",
+      "response": "BillingCyclePage",
+      "requirements": [
+        "FR-003"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CycleQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/runs/{id}",
+      "operationId": "get_v1_billing_runs_id",
+      "response": "BillingCycle",
+      "requirements": [
+        "FR-003"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/billing/cycles",
+      "operationId": "post_v1_billing_cycles",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-003"
+      ],
+      "body": "CreateBillingCycle",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/billing/cycles",
+      "operationId": "get_v1_billing_cycles",
+      "response": "BillingCyclePage",
+      "requirements": [
+        "FR-003"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CycleQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/utility-charges",
+      "operationId": "post_v1_utility_charges",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": "CreateUtilityCharge",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/utility-charges",
+      "operationId": "get_v1_utility_charges",
+      "response": "UtilityChargePage",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "ChargeQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/utility-charges/{id}/allocations",
+      "operationId": "get_v1_utility_charges_id_allocations",
+      "response": "AllocationPage",
+      "requirements": [
+        "FR-004",
+        "FR-005"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/statements",
+      "operationId": "get_v1_statements",
+      "response": "StatementPage",
+      "requirements": [
+        "FR-005",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "property_or_self",
+      "query": "StatementQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/statements/{id}",
+      "operationId": "get_v1_statements_id",
+      "response": "Statement",
+      "requirements": [
+        "FR-005",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "property_or_self",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenants/{id}/statements",
+      "operationId": "get_v1_tenants_id_statements",
+      "response": "StatementPage",
+      "requirements": [
+        "FR-005",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "property_or_self",
+      "query": "StatementQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payments",
+      "operationId": "post_v1_payments",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-003",
+        "FR-024"
+      ],
+      "body": "CreatePayment",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments",
+      "operationId": "get_v1_payments",
+      "response": "PaymentPage",
+      "requirements": [
+        "FR-003"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PaymentQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/bills/{id}",
+      "operationId": "get_v1_bills_id",
+      "response": "Statement",
+      "requirements": [
+        "FR-005",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "property_or_self",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/bills",
+      "operationId": "get_v1_bills",
+      "response": "StatementPage",
+      "requirements": [
+        "FR-005"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "BillQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/history/occupancy",
+      "operationId": "get_v1_history_occupancy",
+      "response": "OccupancyHistoryPage",
+      "requirements": [
+        "FR-006"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "HistoryQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/history/billing",
+      "operationId": "get_v1_history_billing",
+      "response": "StatementPage",
+      "requirements": [
+        "FR-006"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "HistoryQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/history/payments",
+      "operationId": "get_v1_history_payments",
+      "response": "PaymentPage",
+      "requirements": [
+        "FR-006"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "HistoryQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/audit-log",
+      "operationId": "get_v1_audit_log",
+      "response": "AuditEntryPage",
+      "requirements": [
+        "FR-006",
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": "AuditQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health",
+      "operationId": "get_v1_health",
+      "response": "Health",
+      "requirements": [
+        "NFR-AVAIL-003"
+      ],
+      "body": null,
+      "roles": [],
+      "scope": "none",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/auth/me",
+      "operationId": "patch_v1_auth_me",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "PatchMe",
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "self",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": true,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/password-reset",
+      "operationId": "post_v1_auth_password_reset",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "PasswordReset",
+      "roles": [],
+      "scope": "none",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/auth/users/{id}",
+      "operationId": "patch_v1_auth_users_id",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "PatchUser",
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/users/{id}/password-reset",
+      "operationId": "post_v1_auth_users_id_password_reset",
+      "response": "PasswordResetResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": true,
+      "origin": true,
+      "credential": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/users/{id}/property-grants",
+      "operationId": "get_v1_auth_users_id_property_grants",
+      "response": "PropertyGrantPage",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/users/{id}/property-grants",
+      "operationId": "post_v1_auth_users_id_property_grants",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": "CreatePropertyGrant",
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/auth/users/{id}/property-grants/{propertyCode}",
+      "operationId": "delete_v1_auth_users_id_property_grants_propertyCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008"
+      ],
+      "body": null,
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/rental-rates",
+      "operationId": "get_v1_rental_rates",
+      "response": "RatePage",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "ScopedQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/rental-rates",
+      "operationId": "post_v1_rental_rates",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": "CreateRate",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/rental-rates/{rateCode}",
+      "operationId": "get_v1_rental_rates_rateCode",
+      "response": "Rate",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/rental-rates/{rateCode}",
+      "operationId": "patch_v1_rental_rates_rateCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002"
+      ],
+      "body": "PatchRate",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/allocation-rules",
+      "operationId": "get_v1_allocation_rules",
+      "response": "AllocationRulePage",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "ScopedQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/allocation-rules",
+      "operationId": "post_v1_allocation_rules",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": "CreateAllocationRule",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/allocation-rules/{ruleCode}",
+      "operationId": "get_v1_allocation_rules_ruleCode",
+      "response": "AllocationRule",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/allocation-rules/{ruleCode}",
+      "operationId": "patch_v1_allocation_rules_ruleCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-004"
+      ],
+      "body": "PatchAllocationRule",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenancies/{id}/deposit-settlements",
+      "operationId": "get_v1_tenancies_id_deposit_settlements",
+      "response": "DepositSettlementPage",
+      "requirements": [
+        "FR-002",
+        "FR-007"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tenancies/{id}/deposit-settlements",
+      "operationId": "post_v1_tenancies_id_deposit_settlements",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-002",
+        "FR-007"
+      ],
+      "body": "CreateDepositSettlement",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/bills/{id}/adjustments",
+      "operationId": "post_v1_bills_id_adjustments",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-006"
+      ],
+      "body": "Adjustment",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/dashboard/summary",
+      "operationId": "get_v1_dashboard_summary",
+      "response": "Dashboard",
+      "requirements": [
+        "FR-016"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "DashboardQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets",
+      "operationId": "get_v1_assets",
+      "response": "AssetPage",
+      "requirements": [
+        "FR-009"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "AssetQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/assets",
+      "operationId": "post_v1_assets",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-009"
+      ],
+      "body": "CreateAsset",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{assetCode}",
+      "operationId": "get_v1_assets_assetCode",
+      "response": "Asset",
+      "requirements": [
+        "FR-009"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/assets/{assetCode}",
+      "operationId": "patch_v1_assets_assetCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-009"
+      ],
+      "body": "PatchAsset",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/issue-categories",
+      "operationId": "get_v1_issue_categories",
+      "response": "IssueCategoryPage",
+      "requirements": [
+        "FR-010"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "lookup",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/issue-categories",
+      "operationId": "post_v1_issue_categories",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-010"
+      ],
+      "body": "CreateIssueCategory",
+      "roles": [
+        "admin"
+      ],
+      "scope": "admin",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/inspections",
+      "operationId": "get_v1_inspections",
+      "response": "InspectionPage",
+      "requirements": [
+        "FR-012"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/inspections",
+      "operationId": "post_v1_inspections",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-012",
+        "FR-020"
+      ],
+      "body": "CreateInspection",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/inspections/{inspectionCode}",
+      "operationId": "get_v1_inspections_inspectionCode",
+      "response": "Inspection",
+      "requirements": [
+        "FR-012"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/inspections/{inspectionCode}/complete",
+      "operationId": "post_v1_inspections_inspectionCode_complete",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-012"
+      ],
+      "body": "CompleteInspection",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/condition-records",
+      "operationId": "get_v1_condition_records",
+      "response": "ConditionRecordPage",
+      "requirements": [
+        "FR-009",
+        "FR-012"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/condition-records",
+      "operationId": "post_v1_condition_records",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-009",
+        "FR-012"
+      ],
+      "body": "CreateConditionRecord",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/condition-records/{conditionCode}",
+      "operationId": "get_v1_condition_records_conditionCode",
+      "response": "ConditionRecord",
+      "requirements": [
+        "FR-012"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/damage-reports",
+      "operationId": "get_v1_damage_reports",
+      "response": "DamageReportPage",
+      "requirements": [
+        "FR-010",
+        "FR-017"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "own_report_or_property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/damage-reports",
+      "operationId": "post_v1_damage_reports",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-010",
+        "FR-017"
+      ],
+      "body": "CreateDamageReport",
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "own_report_or_property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/damage-reports/{reportCode}",
+      "operationId": "get_v1_damage_reports_reportCode",
+      "response": "DamageReport",
+      "requirements": [
+        "FR-010"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "own_report_or_property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/damage-reports/{reportCode}/verify",
+      "operationId": "post_v1_damage_reports_reportCode_verify",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-011"
+      ],
+      "body": "VerifyDamage",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/damage-reports/{reportCode}/transition",
+      "operationId": "post_v1_damage_reports_reportCode_transition",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-010",
+        "FR-015"
+      ],
+      "body": "TransitionDamage",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/damage-reports/{reportCode}/repairs",
+      "operationId": "get_v1_damage_reports_reportCode_repairs",
+      "response": "RepairPage",
+      "requirements": [
+        "FR-015"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/damage-reports/{reportCode}/repairs",
+      "operationId": "post_v1_damage_reports_reportCode_repairs",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-015"
+      ],
+      "body": "CreateRepair",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/inspections/{inspectionCode}/verified-charge",
+      "operationId": "get_v1_inspections_inspectionCode_verified_charge",
+      "response": "VerifiedCharge",
+      "requirements": [
+        "FR-018",
+        "FR-021"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/inspections/{inspectionCode}/verified-charge",
+      "operationId": "post_v1_inspections_inspectionCode_verified_charge",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-018",
+        "FR-021",
+        "FR-024"
+      ],
+      "body": "PostVerifiedCharge",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/care/restrictions",
+      "operationId": "post_v1_care_restrictions",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-019",
+        "FR-022"
+      ],
+      "body": "RestrictSpace",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/care/clearances",
+      "operationId": "post_v1_care_clearances",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-019",
+        "FR-023"
+      ],
+      "body": "ClearSpace",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/maintenance-schedules",
+      "operationId": "get_v1_maintenance_schedules",
+      "response": "MaintenanceSchedulePage",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-schedules",
+      "operationId": "post_v1_maintenance_schedules",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "CreateMaintenanceSchedule",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/maintenance-schedules/{scheduleCode}",
+      "operationId": "patch_v1_maintenance_schedules_scheduleCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "PatchMaintenanceSchedule",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-schedules/{scheduleCode}/generate",
+      "operationId": "post_v1_maintenance_schedules_scheduleCode_generate",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/maintenance-tasks",
+      "operationId": "get_v1_maintenance_tasks",
+      "response": "MaintenanceTaskPage",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-tasks",
+      "operationId": "post_v1_maintenance_tasks",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "CreateMaintenanceTask",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-tasks/{taskCode}/complete",
+      "operationId": "post_v1_maintenance_tasks_taskCode_complete",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/recurring-maintenance",
+      "operationId": "get_v1_recurring_maintenance",
+      "response": "RecurringFlagPage",
+      "requirements": [
+        "FR-013"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "CareQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/assets/{assetCode}/repair-history",
+      "operationId": "get_v1_assets_assetCode_repair_history",
+      "response": "RepairPage",
+      "requirements": [
+        "FR-009",
+        "FR-016"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/report-context",
+      "operationId": "get_v1_report_context",
+      "response": "ReportContext",
+      "requirements": [
+        "FR-010",
+        "FR-017"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "own_report_or_property",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/evidence",
+      "operationId": "post_v1_evidence",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-008",
+        "FR-012",
+        "FR-018"
+      ],
+      "body": "EvidenceUpload",
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "evidence",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/evidence/{evidenceRef}",
+      "operationId": "get_v1_evidence_evidenceRef",
+      "response": "EvidenceObject",
+      "requirements": [
+        "FR-008",
+        "FR-012",
+        "FR-018"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord",
+        "tenant"
+      ],
+      "scope": "evidence",
+      "query": null,
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    }
+  ]
+}

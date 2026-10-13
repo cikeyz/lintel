@@ -21,3 +21,4 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0015 | Persist individual-charge recipient | Accepted for internal authoring | [0015-individual-charge-recipient.md](0015-individual-charge-recipient.md) |
 | 0016 | Scope tenant registration before assignment | Accepted for internal authoring | [0016-tenant-registration-scope.md](0016-tenant-registration-scope.md) |
 | 0017 | Canonical statement-line provenance | Accepted for internal authoring | [0017-statement-line-provenance.md](0017-statement-line-provenance.md) |
+| 0018 | Fused internal HTTP contract | Accepted for internal authoring; G2 review pending | [0018-internal-http-contract.md](0018-internal-http-contract.md) |

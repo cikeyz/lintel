@@ -1,0 +1,34 @@
+Command: npm run typecheck -- --extendedDiagnostics
+TypeScript: 5.9.3
+Runtime: current Node 24.19.0 executor; contract checks/tests also executed on Node 22.21.1.
+Observed compiler output:
+
+Files:                         419
+Lines of Library:            51126
+Lines of Definitions:        85582
+Lines of TypeScript:           406
+Lines of JavaScript:             0
+Lines of JSON:                   0
+Lines of Other:                  0
+Identifiers:                133232
+Symbols:                    150248
+Types:                       33621
+Instantiations:             122855
+Memory used:               207044K
+Assignability cache size:    12477
+Identity cache size:           118
+Subtype cache size:            193
+Strict subtype cache size:      11
+I/O Read time:               0.03s
+Parse time:                  0.64s
+ResolveModule time:          0.07s
+ResolveTypeReference time:   0.00s
+ResolveLibrary time:         0.01s
+Program time:                0.82s
+Bind time:                   0.35s
+Check time:                  1.23s
+printTime time:              0.00s
+Emit time:                   0.00s
+Total time:                  2.40s
+
+No compiler errors; no output files emitted.

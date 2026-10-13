@@ -1,0 +1,83 @@
+{
+  "date_utc": "2026-10-13",
+  "source_commit": "62ca0b68dd0b3cd7e293421a41dda59c81f01949",
+  "source_base": "230d76c961470abde7ecadd31944acf5f9a9611f",
+  "runtime": {
+    "node": "22.21.1",
+    "python": "3.12.14",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4",
+    "graphviz": "2.42.4"
+  },
+  "commands": [
+    {
+      "cwd": "repository root",
+      "command": "python3 -m unittest discover -s scripts -p 'test_*.py' -v",
+      "exit_code": 0,
+      "observation": "7 parser/document tests pass"
+    },
+    {
+      "cwd": "repository root",
+      "command": "python3 scripts/check_baseline.py --evidence docs/07-testing/evidence/2026-10-13-pr-review/document-model.json",
+      "exit_code": 0,
+      "observation": "errors empty; document/model passed"
+    },
+    {
+      "cwd": "contracts",
+      "command": "npm exec --yes --package=node@22.21.1 -- node --import tsx scripts/check-contract.ts",
+      "exit_code": 0,
+      "observation": "146 schemas,106 pairs; errors empty"
+    },
+    {
+      "cwd": "contracts",
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/vitest/vitest.mjs run",
+      "exit_code": 0,
+      "observation": "17 CONTRACT-qualified tests pass"
+    },
+    {
+      "cwd": "contracts",
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/typescript/bin/tsc --noEmit --extendedDiagnostics",
+      "exit_code": 0,
+      "observation": "419 files;485 TypeScript lines; no type errors"
+    },
+    {
+      "cwd": "repository root",
+      "command": "python3 docs/07-testing/evidence/2026-10-13-pr-review/review-check.py",
+      "exit_code": 0,
+      "observation": "PM/source baseline/XML/hygiene passed"
+    }
+  ],
+  "regression_before": {
+    "exit_code": 1,
+    "observation": "6 new cases fail;11 original cases pass",
+    "source": "original contract/checker before review fixes; source-local case aliases in captured output"
+  },
+  "input_sha256": {
+    "contracts/package.json": "79a90e464ace8b401b183ef25f19269d0479373c0e2c15f12ca9e45de431be7a",
+    "contracts/package-lock.json": "a7e4a06e9a9e6f934bd9e4a552cd1182bf66f443bf3c3874b7e22b94f70a64b3",
+    "contracts/tsconfig.json": "14ebd917e96aeac79901eadcf3503bd91e9ddf4a3d43056b7bd316a319f0eae1",
+    "contracts/zod/index.ts": "e91b8d287200047498670985e53bed4ba2e2b6ded960de5e7614c9883d424742",
+    "contracts/scripts/check-contract.ts": "aa7b44b0feceb4dc6a0d3ce1fcf45d777fc939928fb4352f5489ed9f9bebfeaa",
+    "contracts/scripts/generate-contract.ts": "06aa2f47a88d1bf07335d028932710ace2ec0175ec311027ce24357c461337f2",
+    "contracts/tests/contract.test.ts": "ce502420993f8e230e22855559c80fa91b457d373528648168f83298a066a0fb",
+    "contracts/routes.json": "b4562ab79b2bcd0f8dd6bf3a00bb8d51d1acc7beeafe174371be10a096f83511",
+    "contracts/openapi.yaml": "e90315cf2f2fa3a3694c3dbc1267b815730ad48f816ea55ea53f483f8e11430c",
+    "contracts/examples/1205-split.json": "a1ddd5631d8eb14c44615a37fe47bc720026294fbf1abc48acb4ddf3ca69d133",
+    "scripts/check_baseline.py": "f0d7f6cfb7059e8b38b2d6c16ee3efb452f37bdca3821425146df939e89e0f1f",
+    "scripts/test_check_baseline.py": "4daa6fbeeca05fb44b153655a3944aa52c5475b4573b6dac4fd5e7fb66eac46b",
+    "docs/01-requirements/prd.md": "5d9cd1787f336d983075d383b67c62dbeeccf1dbd525df2d2614f110f292461d",
+    "docs/01-requirements/rtm.md": "758e26027b6388561874d7f85cef28fb1a8bcf825a2f544dd3137ed34993a8c4",
+    "docs/01-requirements/nfr.md": "0038fe336a98cb0f33e223c4133682333d07e564d7b1dba2ca75b984234490dc",
+    "docs/01-requirements/business-rules.md": "a7e606f9b8d88e83a1cc9836c23ce5587fb84b8d0d5b1d746ef13157aee034fc",
+    "docs/02-data/erd.dbml": "42979146b594db86f351ee9ff8b7b6adaafe5e94321bf92e2c8ced30e4c68eee",
+    "docs/02-data/data-dictionary.md": "95dfb6055e16a55e91825002a20922bc30398bd4b84b225a294b7a6a9e144598",
+    "docs/02-data/constraints-index.md": "273ea160751c9a835eae8335fe63bd9ccfa1fa8b3fe1d149450fa49d5fb3f65b"
+  },
+  "limitations": [
+    "Authoring/contract/tooling review only",
+    "No independent human/module approval recorded",
+    "No PostgreSQL migrations/seeds/routes/SQL authorization/concurrency/UAT executed",
+    "No GitHub CI runs exist at review start"
+  ],
+  "passed": true
+}

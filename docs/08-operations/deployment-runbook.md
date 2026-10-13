@@ -18,7 +18,7 @@ PG 5432, API 3000 and preview 4173 stay fixed on defense day. The Node22 defense
 
 ## Command catalog and first build
 
-Current verified authoring commands: `python scripts/check_baseline.py`, `python -m unittest discover -s scripts -p 'test_check_baseline.py' -v`, and `python scripts/render_models.py` when Graphviz dot is installed. The dedicated contract folder has its own reproducible checks when it lands.
+Current verified authoring commands: `python scripts/check_baseline.py`, `python -m unittest discover -s scripts -p 'test_check_baseline.py' -v`, and `python scripts/render_models.py` when Graphviz dot is installed. The dedicated contract folder supplies npm --prefix contracts run check and npm --prefix contracts test for authored wire shapes/drift; no server starts.
 
 G2 data build publishes real migrate/seed/verify commands and SQL Scripts. Required order: btree_gist001, hierarchy002, tenancy003, billing/views004, citext+identity/session/outbox005 and deferred created_by FK, audit006, care007-010 and late verified-charge link. Load core1205 then extra demo; verify counts/money/duplicates; capture the full reverse-chain exercise on a disposable scratch database. Never execute stale C02 inline forward-FKs or run migrations over a pooled connection.
 

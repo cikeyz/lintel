@@ -1,0 +1,14 @@
+Command: npm exec --yes --package=node@22.21.1 -- node node_modules/vitest/vitest.mjs run
+Runtime: Node v22.21.1
+
+ RUN  v3.2.4 /workspace/Lintel/contracts
+
+ ✓ tests/contract.test.ts (11 tests) 3878ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-01 checks authored schemas/routes/headers/golden fixture  1977ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-02 detects an independently edited YAML schema  772ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-03 detects missing route and CSRF/idempotency headers  1110ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  04:05:48
+   Duration  6.00s (transform 397ms, setup 0ms, collect 1.11s, tests 3.88s, environment 0ms, prepare 397ms)

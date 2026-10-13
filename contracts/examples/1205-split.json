@@ -1,0 +1,533 @@
+{
+  "cycleCode": "CYC-2026-09",
+  "currency": "PHP",
+  "charges": [
+    {
+      "chargeCode": "CHG-EL-COMMON",
+      "target": {
+        "scope": "unit",
+        "unitCode": "U-1205"
+      },
+      "amountCentavos": 300000,
+      "method": "equal",
+      "allocations": [
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-02",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-03",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-04",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-05",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-06",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      ]
+    },
+    {
+      "chargeCode": "CHG-AC-BR1",
+      "target": {
+        "scope": "room",
+        "unitCode": "U-1205",
+        "roomCode": "U-1205-BR1"
+      },
+      "amountCentavos": 240000,
+      "method": "equal",
+      "allocations": [
+        {
+          "chargeCode": "CHG-AC-BR1",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 60000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 4,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-AC-BR1",
+          "tenancyCode": "TEN-1205-02",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 60000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 4,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-AC-BR1",
+          "tenancyCode": "TEN-1205-03",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 60000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 4,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-AC-BR1",
+          "tenancyCode": "TEN-1205-04",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 60000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 4,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      ]
+    },
+    {
+      "chargeCode": "CHG-AC-BR2",
+      "target": {
+        "scope": "room",
+        "unitCode": "U-1205",
+        "roomCode": "U-1205-BR2"
+      },
+      "amountCentavos": 90000,
+      "method": "equal",
+      "allocations": [
+        {
+          "chargeCode": "CHG-AC-BR2",
+          "tenancyCode": "TEN-1205-05",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 90000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 1,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      ]
+    },
+    {
+      "chargeCode": "CHG-WA-UNIT",
+      "target": {
+        "scope": "unit",
+        "unitCode": "U-1205"
+      },
+      "amountCentavos": 120000,
+      "method": "equal",
+      "allocations": [
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-02",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-03",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-04",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-05",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-06",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      ]
+    },
+    {
+      "chargeCode": "CHG-NET-UNIT",
+      "target": {
+        "scope": "unit",
+        "unitCode": "U-1205"
+      },
+      "amountCentavos": 150000,
+      "method": "equal",
+      "allocations": [
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-02",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-03",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-04",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-05",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        },
+        {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-06",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      ]
+    }
+  ],
+  "coreTotals": {
+    "masterCentavos": 110000,
+    "room2Centavos": 140000,
+    "room3Centavos": 50000
+  },
+  "statement": {
+    "billNumber": "BILL-1205-01",
+    "cycleCode": "CYC-2026-09",
+    "tenancyCode": "TEN-1205-01",
+    "kind": "regular",
+    "issueDate": "2026-09-30",
+    "dueDate": "2026-10-05",
+    "items": [
+      {
+        "kind": "rent",
+        "itemKey": "rent",
+        "description": "Pinned monthly rent",
+        "amountCentavos": 400000,
+        "currency": "PHP"
+      },
+      {
+        "kind": "utility",
+        "itemKey": "util:CHG-EL-COMMON",
+        "description": "CHG-EL-COMMON",
+        "amountCentavos": 50000,
+        "currency": "PHP",
+        "allocation": {
+          "chargeCode": "CHG-EL-COMMON",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 50000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      },
+      {
+        "kind": "utility",
+        "itemKey": "util:CHG-AC-BR1",
+        "description": "CHG-AC-BR1",
+        "amountCentavos": 60000,
+        "currency": "PHP",
+        "allocation": {
+          "chargeCode": "CHG-AC-BR1",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-ROOM",
+          "method": "equal",
+          "amountCentavos": 60000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 4,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      },
+      {
+        "kind": "utility",
+        "itemKey": "util:CHG-WA-UNIT",
+        "description": "CHG-WA-UNIT",
+        "amountCentavos": 20000,
+        "currency": "PHP",
+        "allocation": {
+          "chargeCode": "CHG-WA-UNIT",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 20000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      },
+      {
+        "kind": "utility",
+        "itemKey": "util:CHG-NET-UNIT",
+        "description": "CHG-NET-UNIT",
+        "amountCentavos": 25000,
+        "currency": "PHP",
+        "allocation": {
+          "chargeCode": "CHG-NET-UNIT",
+          "tenancyCode": "TEN-1205-01",
+          "ruleCode": "RULE-EQUAL-UNIT",
+          "method": "equal",
+          "amountCentavos": 25000,
+          "currency": "PHP",
+          "inputs": {
+            "occupantCount": 6,
+            "daysPresent": null,
+            "daysTotal": null,
+            "fixedAmountCentavos": null,
+            "fixedPctBasisPoints": null
+          }
+        }
+      }
+    ],
+    "billedCentavos": 555000,
+    "paidCentavos": 0,
+    "depositAppliedCentavos": 0,
+    "balanceCentavos": 555000,
+    "previousBalanceCentavos": 0,
+    "totalDueCentavos": 555000,
+    "currency": "PHP",
+    "status": "unpaid"
+  },
+  "moveOut": {
+    "tenancyCode": "TEN-1205-01",
+    "damageCentavos": 150000,
+    "depositHeldCentavos": 400000,
+    "depositAppliedCentavos": 150000,
+    "depositRefundedCentavos": 250000
+  }
+}

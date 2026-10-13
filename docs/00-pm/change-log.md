@@ -24,6 +24,9 @@ Rules:
 
 | 2026-10-13 | SR-34 and ADR0017: damage-source CHECK, once-billed allocation UQ, and no legacy damage utility type | Baseline | Strengthens the already-selected verified-damage/no-duplicated-money rules without a new table or feature; schema review scope remains separate from API authoring | autonomous internal resolution; G2 enforcement proof pending | Carl |
 
+| 2026-10-13 | Dedicated initial API contract1.0.0 and ADR0018: OpenAPI, matching Zod,106-pair inventory, golden fixture and regression checks | Contract | Completes existing Ledger/Upkeep/security/configuration requirements before routes; model remains on its dedicated schema branch; no implemented or frozen wire claim | autonomous authoring authorized; second/module reviews and G2 freeze pending | Carl |
+
+
 ## Parking lot
 
 | Item | Disposition | Owner / next dependency |
@@ -31,3 +34,9 @@ Rules:
 | Instructor rubric, deadline, reschedule, repository access and entity-trim target | Await actual answers; do not substitute planning assumptions. | Carl, normal course coordination |
 | Group 5 internal writers and availability | Keep Carl accountable; name one writer/reviewer per task before Ready. | Carl with Group 5 |
 | Deferred product features | Retain PRD section 4.3; any addition needs equal-work swap and stable trace IDs. | Carl, change request |
+
+## Technical review and admin merge record
+
+| Date | Change | Type | Impact | Approval | Owner |
+|---|---|---|---|---|---|
+| 2026-10-13 | Review and admin merge of PR3-PR5 authorized for this turn | Governance exception / authoring corrections | Agent records technical review, fixes restriction/checklist/dashboard/drift and case-ID issues in dedicated API scope, and preserves reviewed trees while integrating squashed prerequisites; standing review rules remain unchanged | User explicitly authorizes admin merge after successful checks; no independent human approval or gate sign-off claimed | Carl |

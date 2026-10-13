@@ -4,4 +4,6 @@ Each executed run has one dated folder and a manifest: commit/base, exact comman
 
 Authored test cases and UAT are not executed evidence. Parser/render/model/contract tests do not prove PostgreSQL transactions or role enforcement. A merged PR is not automatically Verified in RTM.
 
-Current executed authoring checks: [PM foundation](2026-10-13-pm-foundation/validation.txt). The schema/contract check folders are populated only after their actual checks complete. Runtime/database/acceptance evidence is still pending G2-G4.
+Current executed authoring checks: [PM foundation](2026-10-13-pm-foundation/validation.txt), [schema authoring](2026-10-13-schema-authoring/README.md), and [API contract](2026-10-13-api-contract/README.md). Model/render, validator and Node22 contract shape/drift/golden evidence is captured. Application/database/acceptance execution remains G2-G4 work.
+
+The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review findings, regression-first failures, corrected contract and current checks. Earlier output remains historical evidence for its recorded tree.

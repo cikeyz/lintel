@@ -1,6 +1,6 @@
 # 00-pm - Project Management
 
-Status: authored baseline for review, 2026-10-13. The October 10 presentation
+Status: authored baseline; PR3 technically reviewed and merged under the user's one-turn admin exception, 2026-10-13. Team/instructor sign-off remains unrecorded. The October 10 presentation
 is postponed; the user reports instruction to continue. Rubric and deadline
 remain unconfirmed.
 

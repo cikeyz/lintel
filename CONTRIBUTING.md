@@ -14,8 +14,8 @@ once before your first edit, then use it as a checklist.
 | Document | Why |
 |---|---|
 | `README.md` | What the fused system is, the stack, and the layout |
-| `docs/01-requirements/rtm.md` | Your requirement IDs (exists (v0.1 draft)) |
-| `contracts/openapi.yaml` | The API contract (to be created in Phase 1) |
+| `docs/01-requirements/rtm.md` | Your requirement IDs (authored v0.2; G1 review pending) |
+| `contracts/openapi.yaml` | The API contract (authored1.0.0; G2 freeze pending) |
 | `docs/09-development/README.md` | Where the development standards will live |
 | `AGENTS.md` | The rules an agent must follow in this repo |
 
@@ -80,7 +80,7 @@ is what survives.
 1. Branch off a fresh `main`, push, and open a PR against `main` with the
    template.
 2. Get one approval from the path owner in `.github/CODEOWNERS`. No self-approval.
-3. Contract changes (`contracts/openapi.yaml`, `contracts/zod/` (Phase 1 - planned)) are their own
+3. Contract changes (`contracts/openapi.yaml`, `contracts/zod/`) are their own
    dedicated PR with a second reviewer and a version bump. Never inside a
    feature PR.
 4. Carl merges, squash only; the branch is deleted after merge.

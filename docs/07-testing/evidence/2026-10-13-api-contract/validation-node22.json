@@ -1,0 +1,13 @@
+{
+  "errors": [],
+  "passed": true,
+  "metrics": {
+    "schemas": 144,
+    "authoredMethodPathPairs": 106,
+    "sourceBaselinePairs": 50,
+    "goldenCharges": 5,
+    "goldenAllocations": 23,
+    "storedStatementLines": 5
+  },
+  "limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
+}
