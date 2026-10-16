@@ -110,15 +110,20 @@ lintel_app. They cover the shared core only: health, login/logout/me, session,
 CSRF, role guard, staff scope predicate, problem documents, headers, audit
 redaction and the domain replay store. TC-FR-024-APP cases use a test-only
 handler on the contract route POST /v1/properties; FR-001 property creation is
-not implemented. TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
+not implemented (property reads are). TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
 admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md));
-TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md)).
+TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md));
+TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
 
 | Case ID | Parent | Assertion | State |
 |---|---|---|---|
+| TC-FR-001-APP-01 | FR-001 | admin lists every property and a landlord only current grants, in creation order with paging headers | Executed on local PG16; passes |
+| TC-FR-001-APP-02 | FR-001 | the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak | Executed on local PG16; passes |
+| TC-FR-001-APP-03 | FR-001 | property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403 | Executed on local PG16; passes |
+| TC-FR-001-APP-04 | FR-001 | a revoked grant removes the property from the next read on the existing landlord session | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |

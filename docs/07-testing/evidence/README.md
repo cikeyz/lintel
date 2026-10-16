@@ -8,6 +8,8 @@ Current executed authoring checks: [PM foundation](2026-10-13-pm-foundation/vali
 
 The [application foundation](2026-10-17-app-foundation/README.md) captures the shared-core Vitest suite on a cloned native PG16 database, a served-process probe and two mutation controls. It is not feature-route, role-matrix or UAT acceptance.
 
+The [Ledger property reads](2026-10-17-ledger-property-reads/README.md) record captures the scoped property list/detail suite and a scope-predicate mutation control.
+
 The [session cleanup](2026-10-17-session-cleanup/README.md) record captures the worker suite, a once-mode probe and two mutation controls.
 
 The [user and grant admin](2026-10-17-user-grant-admin/README.md) record captures the admin user/grant routes, the LAST_ADMIN race and two mutation controls.

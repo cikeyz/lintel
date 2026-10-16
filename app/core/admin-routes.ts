@@ -39,9 +39,10 @@ function pathPropertyCode(c: Context<Env>): string {
 }
 
 /** Offset pagination headers (wire-rules.md): Link with first/prev/next/last and X-Total-Count. */
-export function pageHeaders(path: string, q: PageQuery, total: number): Record<string, string> {
+export function pageHeaders(path: string, q: PageQuery, total: number, filters: Record<string, string | undefined> = {}): Record<string, string> {
   const last = Math.max(1, Math.ceil(total / q.limit));
-  const link = (page: number, rel: string) => `<${path}?page=${page}&limit=${q.limit}>; rel="${rel}"`;
+  const kept = Object.entries(filters).filter(([, v]) => v !== undefined).map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v as string)}`).join('');
+  const link = (page: number, rel: string) => `<${path}?page=${page}&limit=${q.limit}${kept}>; rel="${rel}"`;
   const links = [link(1, 'first')];
   if (q.page > 1) links.push(link(Math.min(q.page - 1, last), 'prev'));
   if (q.page < last) links.push(link(q.page + 1, 'next'));

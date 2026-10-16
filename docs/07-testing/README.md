@@ -12,3 +12,4 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Database URL adapter evidence](evidence/2026-10-17-db-url-adapter/README.md)
 - [User and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md)
 - [Session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md)
+- [Ledger property read evidence](evidence/2026-10-17-ledger-property-reads/README.md)
