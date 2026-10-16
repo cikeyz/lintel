@@ -41,8 +41,12 @@ with the optional propertyCode filter applied after scope),
 ungranted or unknown code is the same 404) and `PATCH /v1/properties/{id}`
 (admin any, landlord on a current grant), and the Ledger space reads in
 rent/space-routes.ts: `GET /v1/units/{unitCode}/rooms` (rooms of a scoped unit
-in creation order) and `GET /v1/occupancy` (one row per room: stored capacity
-and restriction state, current occupants), and the Ledger tenancy and tenant
+in creation order), `GET /v1/occupancy` (one row per room: stored capacity
+and restriction state, current occupants), and the unit and bed-space reads
+with derived availability (ADR0020 D1): `GET /v1/properties/{id}/units`,
+`GET /v1/units/{unitCode}` (UnitDetail with rooms and their bed spaces),
+`GET /v1/rooms/{roomCode}`, `GET /v1/rooms/{roomCode}/bed-spaces` and
+`GET /v1/bed-spaces/{spaceCode}`, and the Ledger tenancy and tenant
 reads in rent/tenancy-routes.ts and rent/tenant-routes.ts:
 `GET /v1/tenancies` (propertyCode, status, unitCode and tenantId filters after
 scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
@@ -280,16 +284,22 @@ value. Each is a reviewable choice, not a new business rule.
   rotate; the others carry no cookie. When the handler sets its own session
   cookie (password change) only that cookie is sent.
 
+- Unit and bed-space availability (ADR0020 D1) is computed in the read
+  statement from current stays (status active, stay containing current_date).
+  Bed: restricted when the bed or its room is restricted, else occupied when a
+  current stay is on the bed, its room or its unit, else vacant. Unit:
+  restricted when any of its rooms or beds is restricted, else occupied when
+  any current stay at any grain exists, else vacant; capacity is the sum of
+  room capacities and occupants count current stays at every grain. Unit
+  detail embeds rooms in creation order and each room's beds in creation
+  order; out-of-scope and unknown codes are the same 404.
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- Unit and bed-space reads with derived availability (ADR0020 D1):
-  `GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`,
-  `GET /v1/rooms/{roomCode}`, `GET /v1/rooms/{roomCode}/bed-spaces`,
-  `GET /v1/bed-spaces/{spaceCode}`.
 - History reads with inclusive Asia/Manila dates (D2) and billing run reads as
   cycle postings (D3): `GET /v1/history/occupancy`, `/billing`, `/payments`,
   `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`.

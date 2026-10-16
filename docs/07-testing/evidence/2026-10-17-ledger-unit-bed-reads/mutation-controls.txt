@@ -1,0 +1,28 @@
+# Mutation control: 1: bed occupancy counts only stays on the bed itself (room-grain and unit-grain cover removed)
+   × FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-15 a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant
+     → expected 'vacant' to be 'occupied' // Object.is equality
+   × FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-16 room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404
+     → expected [ [ 'B-AV-RG-1', 'vacant' ], …(1) ] to deeply equal [ [ 'B-AV-RG-1', 'occupied' ], …(1) ]
+      Tests  2 failed | 3 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 2: the room restriction no longer overrides its bed
+   × FR-001 unit reads with derived availability > TC-FR-001-APP-13 unit detail embeds rooms in creation order and each room its bed spaces with availability
+     → expected [ …(2) ] to deeply equal [ …(2) ]
+   × FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-15 a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant
+     → expected { spaceCode: 'B-AV-R-1', …(5) } to match object { restrictionState: 'clear', …(1) }
+      Tests  2 failed | 3 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 3: unit occupants ignore unit-grain stays
+   × FR-001 unit reads with derived availability > TC-FR-001-APP-12 units list in creation order with summed capacity, current occupants at every grain and derived availability
+     → expected [ [ 'U-AV-V', 2, +0, 'vacant' ], …(6) ] to deeply equal [ [ 'U-AV-V', 2, +0, 'vacant' ], …(6) ]
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 4: the staff property predicate dropped from the unit detail lookup
+   × FR-001 unit reads with derived availability > TC-FR-001-APP-14 unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400
+     → expected 404 NOT_FOUND, got 200 {"unitCode":"U-AV-B","propertyCode":"PROP-AV-B","capacity":1,"occupants":0,"availability":"vacant","createdAt":"2026-10-16T23:43:48.613Z","rooms":[{"roomCode":"R-AV-B-1","unitCode":"U-AV-B","roomLabel":"Other","roomKind":"bedroom","capacity":1,"hasAc":false,"restrictionState":"clear","createdAt":"2026-10-16T23:43:48.613Z","bedSpaces":[{"spaceCode":"B-AV-B-1","roomCode":"R-AV-B-1","spaceLabel":"O1","restrictionState":"clear","availability":"vacant","createdAt":"2026-10-16T23:43:48.614Z"}]}]}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+

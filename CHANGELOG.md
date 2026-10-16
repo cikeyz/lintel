@@ -8,6 +8,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
 - Add ADR0020 with the rulings for the open application gaps (decided by Hark under delegation from CK) and two published rate values in NFR-SEC-005.
 - API contract 1.2.0 (ADR0020): `MaintenanceQuery` (propertyCode, assetCode) replaces `CareQuery` on the maintenance schedule, task and recurring reads; `VerifiedCharge.billNumber` is nullable until billed; wire rules state overpayment as 409 `ALREADY_PAID`, `DUPLICATE_RESOURCE` on room/bed create and space edits, an immutable property code, derived availability, Asia/Manila inclusive history dates, billing runs as cycle postings and the statement previous balance.
+- Add the Ledger unit and bed-space reads with derived availability (ADR0020 D1): `GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`, `GET /v1/rooms/{roomCode}`, `GET /v1/rooms/{roomCode}/bed-spaces` and `GET /v1/bed-spaces/{spaceCode}`.
 
 ## [0.10.0] - 2026-10-17
 

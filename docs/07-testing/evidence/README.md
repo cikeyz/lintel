@@ -33,3 +33,5 @@ The [user and grant admin](2026-10-17-user-grant-admin/README.md) record capture
 The [database URL adapter](2026-10-17-db-url-adapter/README.md) captures the DATABASE_URL_UNPOOLED fix in db/pg.py: red and green adapter tests and the full migrate/seed/verify chain over a local URL.
 
 The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review findings, regression-first failures, corrected contract and current checks. Earlier output remains historical evidence for its recorded tree.
+
+The [Ledger unit and bed-space reads](2026-10-17-ledger-unit-bed-reads/README.md) record captures the ADR0020 D1 availability suite with red-before output and four mutation controls.
