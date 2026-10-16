@@ -16,7 +16,7 @@ policy with the bundled SecLists top-10,000 list.
 | File | Command and observation |
 |---|---|
 | [app-tests-red-before.txt](app-tests-red-before.txt) | The new cases on main eb79ca9 plus only the policy module: all 6 fail (the routes answer 404) |
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 8 files, 59 cases pass, including TC-FR-001-APP-07/08, TC-FR-008-APP-25..28 and the TC-FR-024-APP-01..08 replay cases now driven through the real POST /v1/properties |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 8 files, 59 cases pass on eb79ca9 (9 files, 67 cases after merging main 7b8ba3f), including TC-FR-001-APP-07/08, TC-FR-008-APP-25..28 and the TC-FR-024-APP-01..08 replay cases now driven through the real POST /v1/properties |
 | [mutation-controls.txt](mutation-controls.txt) | Plain INSERT without ON CONFLICT turns the duplicate property into 500 INTERNAL; removing the policy call lets `unbelievable` through as 201; skipping session revocation on grant create leaves the old landlord session valid. Each fails its case |
 
 ## Coverage and limits

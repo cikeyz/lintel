@@ -61,3 +61,7 @@ typecheck exit 0
  ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-02 the unhandled-error log line carries no driver message, SQL or parameters 1ms
  Test Files  8 passed (8)
       Tests  59 passed (59)
+
+After merging main 7b8ba3f (PR16) into the branch:
+ Test Files  9 passed (9)
+      Tests  67 passed (67)

@@ -40,8 +40,13 @@ ungranted or unknown code is the same 404) and `PATCH /v1/properties/{id}`
 (admin any, landlord on a current grant), and the Ledger space reads in
 rent/space-routes.ts: `GET /v1/units/{unitCode}/rooms` (rooms of a scoped unit
 in creation order) and `GET /v1/occupancy` (one row per room: stored capacity
-and restriction state, current occupants). Every other contract pair answers
-404 until its module lands.
+and restriction state, current occupants), and the Ledger tenancy and tenant
+reads in rent/tenancy-routes.ts and rent/tenant-routes.ts:
+`GET /v1/tenancies` (propertyCode, status, unitCode and tenantId filters after
+scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
+`GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and
+`GET /v1/tenants/{id}`. Every other contract pair answers 404 until its module
+lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
 active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
@@ -126,6 +131,18 @@ value. Each is a reviewable choice, not a new business rule.
   the unit, the answer is 400 INVALID_INPUT with details path roomCode
   (wire-rules.md: supplied refs must agree; no status is published for the
   disagreement).
+- A tenancy's property is the property of its one space leg; the unitCode
+  filter matches every grain inside the unit (BR-OCC-01 derived membership).
+  moveIn and moveOut are the lower and upper stay bounds (moveOut null when
+  open-ended); expectedMoveOut is the planning column. Money columns convert to
+  centavos in SQL as (amount * 100)::bigint.
+- Tenant scope follows SR-33: staff need the registration property or a
+  linked tenancy's property in current grants; a tenant-role account reads only
+  the tenant record its app_user.tenant_id names. The GET /v1/tenants
+  propertyCode filter applies the same rule to that one property, after scope.
+- Tenancy history lists occupancy_history rows of the tenancy (including
+  restrict/clear rows carrying it) in recorded order; the public snapshot drops
+  the private ids and restrictedAt is re-rendered as UTC.
 
 - Duplicate creates (contract 1.1.0, CK ruling 2026-10-17): user create,
   grant create and property create answer 409 DUPLICATE_RESOURCE with the
@@ -189,12 +206,17 @@ value. Each is a reviewable choice, not a new business rule.
   reads restricted (lintel_space_snapshot lets the room state override the
   bed), or (d) whether a bed under a room-grain or unit-grain stay reads
   occupied.
+- The occupancy, billing and payment history reads (`GET /v1/history/occupancy`,
+  `GET /v1/history/billing`, `GET /v1/history/payments`) are not built.
+  HistoryQuery takes from/to as dates, but no document says which timestamp or
+  date each history row is filtered on (recorded_at, issue date, paid_at),
+  whether to is inclusive, or which time zone turns a timestamptz into a date.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room and occupancy reads, Upkeep routes, password change/reset (see
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes, password change/reset (see
 Gaps), session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

@@ -1,0 +1,31 @@
+# Mutation control 1: the staff property predicate replaced by TRUE in the tenancy list and the scoped tenancy lookup
+   × FR-002 tenancy reads > TC-FR-002-APP-04 a landlord lists only tenancies in granted properties, in creation order, with the space leg, stay bounds and deposit in centavos 21ms
+     → expected [ 'TEN-1205-01', 'TEN-1205-02', …(9) ] to deeply equal [ 'TEN-TN-BED', 'TEN-TN-ROOM', …(2) ]
+   × FR-002 tenancy reads > TC-FR-002-APP-05 propertyCode, status, unitCode and tenantId filters apply after scope and are kept in Link 6ms
+     → expected 10 to be 3 // Object.is equality
+   × FR-002 tenancy reads > TC-FR-002-APP-06 tenancy detail: in scope 200, ungranted and unknown codes the same 404, tenant 403, no session 401 8ms
+     → expected 404 NOT_FOUND, got 200 {"tenancyCode":"TEN-TN-OTHER","tenantCode":"T-TEN-TN-OTHER","rateCode":"RATE-TEN-TN-OTHER","space":{"kind":"room","roomCode":"R-TN-B1-1"},"moveIn":"2026-10-11","moveOut":null,"expectedMoveOut":null,"depositAmountCentavos":0,"currency":"PHP","status":"active","createdAt":"2026-10-16T22:46:18.743Z"}
+   × FR-006 tenancy occupancy history > TC-FR-006-APP-01 history lists the stay events in order with the stored public snapshot and no private ids 12ms
+     → expected 404 NOT_FOUND, got 200 {"items":[{"tenancyCode":"TEN-TN-OTHER","event":"assign","spaceSnapshot":{"propertyCode":"PROP-TN-B","unitCode":"U-TN-B1","roomCode":"R-TN-B1-1","spaceCode":null,"restrictionState":"clear","restrictedAt":null,"restrictionReason":null},"recordedAt":"2026-10-16T22:46:18.743Z"}],"page":1,"limit":20,"total":1}
+   × FR-007 deposit settlements > TC-FR-002-APP-10 deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy 12ms
+     → expected 404 NOT_FOUND, got 200 {"items":[{"tenancyCode":"TEN-1205-02","billNumber":null,"kind":"deposit_hold","amountCentavos":400000,"currency":"PHP","status":"open","createdAt":"2026-10-16T22:33:15.774Z"}],"page":1,"limit":20,"total":1}
+   × FR-007 deposit settlements > TC-FR-002-APP-07 a revoked grant removes the tenancy, its history and its settlements from the next read on the existing session 116ms
+     → expected 404 NOT_FOUND, got 200 {"tenancyCode":"TEN-TN-OTHER","tenantCode":"T-TEN-TN-OTHER","rateCode":"RATE-TEN-TN-OTHER","space":{"kind":"room","roomCode":"R-TN-B1-1"},"moveIn":"2026-10-11","moveOut":null,"expectedMoveOut":null,"depositAmountCentavos":0,"currency":"PHP","status":"active","createdAt":"2026-10-16T22:46:18.743Z"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 2 passed (8)
+
+# Mutation control 2: the NUMERIC(12,2) to centavos conversion without the x100 factor
+   × FR-002 tenancy reads > TC-FR-002-APP-04 a landlord lists only tenancies in granted properties, in creation order, with the space leg, stay bounds and deposit in centavos 26ms
+     → expected { tenancyCode: 'TEN-TN-BED', …(10) } to match object { tenantCode: 'T-TEN-TN-BED', …(8) }
+   × FR-007 deposit settlements > TC-FR-002-APP-10 deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy 6ms
+     → expected [ { …(6) }, { …(6) }, { …(6) } ] to deeply equal [ { …(6) }, { …(6) }, { …(6) } ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 6 passed (8)
+
+# Mutation control 3: the SR-33 tenant predicate reduced to the registration property only (linked stays dropped)
+   × FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-08 a landlord lists tenants registered at, or with a stay in, a granted property; the propertyCode filter uses the same rule 15ms
+     → expected [ 'T-TEN-TN-BED', 'T-TN-SHARED', …(2) ] to deeply equal [ 'T-TEN-TN-BED', 'T-TN-SHARED', …(3) ]
+   × FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-09 tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 4ms
+     → expected 404 to be 200 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 6 passed (8)
