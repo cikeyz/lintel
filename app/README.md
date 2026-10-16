@@ -46,7 +46,10 @@ and restriction state, current occupants), and the unit and bed-space reads
 with derived availability (ADR0020 D1): `GET /v1/properties/{id}/units`,
 `GET /v1/units/{unitCode}` (UnitDetail with rooms and their bed spaces),
 `GET /v1/rooms/{roomCode}`, `GET /v1/rooms/{roomCode}/bed-spaces` and
-`GET /v1/bed-spaces/{spaceCode}`, and the Ledger tenancy and tenant
+`GET /v1/bed-spaces/{spaceCode}`, and the space writes in rent/space-writes.ts
+(ADR0020 D6): `POST /v1/units/{unitCode}/rooms`,
+`POST /v1/rooms/{roomCode}/bed-spaces`, `PATCH /v1/units/{unitCode}`,
+`PATCH /v1/rooms/{roomCode}` and `PATCH /v1/bed-spaces/{spaceCode}`, and the Ledger tenancy and tenant
 reads in rent/tenancy-routes.ts and rent/tenant-routes.ts:
 `GET /v1/tenancies` (propertyCode, status, unitCode and tenantId filters after
 scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
@@ -264,6 +267,19 @@ value. Each is a reviewable choice, not a new business rule.
   detail embeds rooms in creation order and each room's beds in creation
   order; out-of-scope and unknown codes are the same 404.
 
+- Space writes (ADR0020 D6) run in the domain replay store with scope checked
+  in the locking read (404 before any conflict). Room and bed creates insert
+  with ON CONFLICT DO NOTHING and name roomCode/spaceCode when the code exists,
+  otherwise roomLabel/spaceLabel; patches run the UPDATE under a savepoint so
+  a unique-key race maps to 409 DUPLICATE_RESOURCE (unitCode, roomLabel,
+  spaceLabel) and guard_room's capacity rejection maps to 409
+  CAPACITY_EXCEEDED, all without aborting the replay transaction. Audit
+  actions ROOM_CREATE, BED_SPACE_CREATE, UNIT_UPDATE, ROOM_UPDATE and
+  BED_SPACE_UPDATE carry before/after snapshots; resource labels are room,
+  bed_space and unit with the public code as resultId (the new code on a unit
+  rename). Creating a bed does not check the room capacity (no document ties
+  bed count to capacity).
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
@@ -276,8 +292,6 @@ The rulings not yet implemented here are:
 - Statement and bill reads with the earlier-bill previous balance (D4).
 - `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
   forward (BR-PAY-06) stays deferred: no document defines a credit store.
-- Room and bed-space create and the unit, room and bed patches with
-  DUPLICATE_RESOURCE (D6).
 - Inspection, maintenance and recurring reads with CareQuery or
   MaintenanceQuery (D7) and the verified-charge read (D8).
 - Password/session adjustments (D10): case-folded common-password match, new
