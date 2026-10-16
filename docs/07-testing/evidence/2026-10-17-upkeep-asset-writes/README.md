@@ -1,6 +1,6 @@
 # Upkeep Asset, Condition and Category Write Evidence - 2026-10-17
 
-Branch feat/ck-upkeep-asset-writes from main 3900fe6. Executor: Debian 13
+Branch feat/ck-upkeep-asset-writes from main 3900fe6, merged with main 5fab2bf (contract 1.2.0) before the final run. Executor: Debian 13
 aarch64, Node 22, PostgreSQL 16.15 from the PGDG apt repository on a local
 loopback port; the suite clones a local migrated core1205 template. Values are
 synthetic. No secret, cookie, token or connection string is recorded.
