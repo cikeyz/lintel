@@ -1,6 +1,6 @@
 # Upkeep Asset, Condition and Category Write Evidence - 2026-10-17
 
-Branch feat/ck-upkeep-asset-writes from main 3900fe6, merged with main 5fab2bf (contract 1.2.0) before the final run. Executor: Debian 13
+Branch feat/ck-upkeep-asset-writes from main 3900fe6, merged with main 9adf87e (contract 1.2.0, unit and bed-space reads) before the final run. Executor: Debian 13
 aarch64, Node 22, PostgreSQL 16.15 from the PGDG apt repository on a local
 loopback port; the suite clones a local migrated core1205 template. Values are
 synthetic. No secret, cookie, token or connection string is recorded.
@@ -9,7 +9,7 @@ synthetic. No secret, cookie, token or connection string is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 15 files, 101 cases pass, including TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 16 files, 106 cases pass, including TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 |
 | [old-code-failures.txt](old-code-failures.txt) | The 7 new cases run against the main 3900fe6 care-routes.ts (writes not mounted): all 7 fail with 404 |
 | [mutation-controls.txt](mutation-controls.txt) | Five mutations, each failing at least one new case: staff predicate dropped from the body unitCode lookup; asset/tenancy ancestry check removed; ON CONFLICT removed from the asset insert (500 instead of 409, also in the race); no-change patch rejection removed; unresolvable evidence refs accepted |
 
