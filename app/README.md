@@ -23,6 +23,7 @@ acceptance are not recorded.
 | Login IP and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08 |
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
+| Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
 
 Implemented contract routes: `GET /v1/health`, `POST /v1/auth/login`,
 `POST /v1/auth/logout`, `GET /v1/auth/me`, and the admin user/grant routes in
@@ -52,6 +53,11 @@ npm --prefix app run typecheck
 TEST_DATABASE_URL=... npm --prefix app test
 # Serve: DATABASE_URL, SESSION_SECRET, IP_HASH_SALT and APP_ORIGIN are required.
 npm --prefix app start
+# Worker: DATABASE_URL is required. Runs the session cleanup every 5 minutes;
+# --once runs a single pass, prints {"task":"session-cleanup","closed":N,...}
+# and exits.
+npm --prefix app run worker
+npm --prefix app run worker -- --once
 ```
 
 The login role in `DATABASE_URL` must be able to assume `lintel_app`; every
@@ -92,6 +98,11 @@ value. Each is a reviewable choice, not a new business rule.
   with resource property_grant. Audit actions are USER_UPDATE and GRANT_REVOKE
   with redacted before/after snapshots (role, status, tenantCode; grant
   userId/propertyCode/grantedBy/grantedAt).
+- Session cleanup closes rows past idle or absolute expiry with revoke_reason
+  expired, the same operation as the login-time opportunistic cleanup; it
+  never deletes session rows. Each batch that closes rows writes one system
+  audit row SESSION_CLEANUP with meta.closed; concurrent passes share the
+  backlog through FOR UPDATE SKIP LOCKED.
 - Link header: first, prev (when page > 1), next (when page < last) and last,
   each `<path?page=N&limit=L>`.
 
@@ -104,12 +115,16 @@ value. Each is a reviewable choice, not a new business rule.
   BR-AUTH-07 top-10k breached-password list, which is not vendored.
 - No document says whether a landlord's property grants are removed or kept
   when the user becomes admin or tenant; PATCH keeps them (no rule invented).
+- Renewal rotation after 60 minutes (BR-AUTH-12) is not built. The contract
+  declares Set-Cookie only on login and logout, and no document says which
+  response carries the rotated cookie or how the client receives the new CSRF
+  token, which is derived from the session token.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
 Billing engine, Ledger/Upkeep routes, user creation and grant creation (see
-Gaps), password change/reset and policy checks, session renewal rotation after 60 minutes, the
-five-minute cleanup worker, the remaining rate buckets, evidence storage, UI and
+Gaps), password change/reset and policy checks, session renewal rotation after 60
+minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

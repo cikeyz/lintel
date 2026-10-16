@@ -111,7 +111,8 @@ CSRF, role guard, staff scope predicate, problem documents, headers, audit
 redaction and the domain replay store. TC-FR-024-APP cases use a test-only
 handler on the contract route POST /v1/properties; FR-001 property creation is
 not implemented. TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
-admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md)).
+admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md));
+TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -139,6 +140,9 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-19 | FR-008 | grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct | Executed on local PG16; passes |
 | TC-FR-008-APP-20 | FR-008 | the last active admin cannot be demoted or disabled; the refusal writes and caches nothing | Executed on local PG16; passes |
 | TC-FR-008-APP-21 | FR-008 | two admins demoting each other concurrently leave exactly one active admin | Executed on local PG16; passes |
+| TC-FR-008-APP-22 | FR-008 | a cleanup pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count | Executed on local PG16; passes |
+| TC-FR-008-APP-23 | FR-008 | the cleanup backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once | Executed on local PG16; passes |
+| TC-FR-008-APP-24 | FR-008 | the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |

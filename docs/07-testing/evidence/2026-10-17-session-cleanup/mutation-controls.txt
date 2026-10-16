@@ -1,0 +1,17 @@
+# Mutation control 1: the pass stops after one batch
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count 250ms
+   × FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once 32ms
+     → expected 500 to be 1201 // Object.is equality
+   × FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL 774ms
+     → expected { task: 'session-cleanup', …(2) } to match object { task: 'session-cleanup', closed: 7 }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)
+
+# Mutation control 2: the batch audit row is not written
+   × FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count 250ms
+     → expected [] to deeply equal [ { closed: 5 } ]
+   × FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once 35ms
+     → expected [] to deeply equal [ 500, 500, 201 ]
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL  1452ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)

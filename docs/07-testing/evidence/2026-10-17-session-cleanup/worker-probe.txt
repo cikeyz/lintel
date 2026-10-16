@@ -1,0 +1,12 @@
+$ DATABASE_URL=<local scratch database> npm --prefix app run worker -- --once   # 612 synthetic idle-expired rows
+{"task":"session-cleanup","closed":612,"at":"<time>"}
+exit=0
+$ psql: audit rows and session states after the pass
+SESSION_CLEANUP|system|500
+SESSION_CLEANUP|system|112
+expired|612
+$ DATABASE_URL=... npm --prefix app run worker -- --once   # second pass
+{"task":"session-cleanup","closed":0,"at":"<time>"}
+$ env -u DATABASE_URL npm --prefix app run worker -- --once
+[lintel-worker] configuration error: Missing required environment variables: DATABASE_URL
+exit=1

@@ -1,0 +1,68 @@
+$ npm --prefix app run typecheck
+
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+
+exit=0
+
+$ TEST_DATABASE_URL=<local core1205 template> npm --prefix app test -- --reporter=verbose
+
+ RUN  v3.2.4 /workspace/work/Lintel-next/app
+
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count 253ms
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once 103ms
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL 1616ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-01 login issues a hashed-only session, contract body and strict dev cookie 319ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-02 wrong password, unknown email and disabled account give one uniform 401 422ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-03 five failures in 15 minutes lock the account with Retry-After; success resets 642ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-04 every invalid session state is the same 401 SESSION_INVALID 541ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-05 me returns current scope from grants or tenant link, and the session CSRF token 216ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-06 unsafe requests need the exact Origin and the session CSRF token 114ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-07 a sixth live session evicts the oldest and audits the eviction 646ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-08 carried-cookie login rotates the session with a 60-second grace 216ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-09 login is rate limited per IP at 20 per 15 minutes with no writes on 429 2078ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-10 hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight 431ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-11 login rehashes a stored hash whose parameters differ from the locked set 254ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-12 cookies are host-prefixed and Secure in production 1ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count 372ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once 333ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing 237ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403 328ms
+ ✓ tests/user-admin.test.ts > FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct 340ms
+ ✓ tests/user-admin.test.ts > NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write 252ms
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing 232ms
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin 242ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-01 same key and same body replays the original result as 200 with zero new writes 14ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-02 same key with a different body is 422 KEY_REUSE with a rule and no writes 7ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact 317ms
+stderr | tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached
+[lintel] unhandled Error on POST /v1/properties
+
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached 11ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-05 the key is required and scoped to the authenticated actor 7ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-06 replay authenticates and authorizes first; failed checks never reach the store 117ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-08 replay survives an application restart: a new app instance and pool return the original result 12ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-07 replay facts hold digests and minimal result IDs only, and the business audit is redacted 5ms
+stderr | tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text
+[lintel] unhandled Error on GET /v1/__test/explode
+
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-01 success, problem and unauthenticated /v1 responses carry the full header set 16ms
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-02 HSTS is sent only when production TLS is configured 5ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-01 unknown routes and undeclared methods are 404 NOT_FOUND problems 3ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-02 unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT 9ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text 2ms
+ ✓ tests/http-core.test.ts > NFR-AVAIL-003 health > TC-NFR-AVAIL-003-APP-01 health is ok only when the database answers as lintel_app 6ms
+ ✓ tests/http-core.test.ts > NFR-API-001 contract-bound routing > TC-NFR-API-001-APP-01 only contract routes mount, with guards taken from routes.json 1ms
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant 451ms
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-14 the staff predicate limits reads and writes to current grants in the same SQL 5ms
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-01 redaction masks credentials, tokens, cookies and personal contact fields at any depth 1ms
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-02 the app connection is lintel_app: audit rows insert redacted and never update or delete 9ms
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-01 configuration requires env secrets and rejects a short SESSION_SECRET 1ms
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-02 the unhandled-error log line carries no driver message, SQL or parameters 0ms
+
+ Test Files  5 passed (5)
+      Tests  44 passed (44)
+   Start at  22:05:32
+   Duration  16.19s (transform 309ms, setup 0ms, collect 3.03s, tests 11.61s, environment 1ms, prepare 645ms)
+
+exit=0
