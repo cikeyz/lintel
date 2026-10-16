@@ -10,6 +10,7 @@ import { bodyCap, mount, respond, type Deps, type Env } from './http.ts';
 import { HttpProblem, problems, toProblemResponse } from './problem.ts';
 import { RATE_LIMITS, RateLimiter } from './rate-limit.ts';
 import { mountAuthRoutes } from './auth-routes.ts';
+import { mountAdminRoutes } from './admin-routes.ts';
 
 export interface AppOptions {
   config: AppConfig;
@@ -63,6 +64,7 @@ export function createApp(options: AppOptions): Hono<Env> {
     return respond(c, { status: 'ok', database: 'ready' });
   });
   mountAuthRoutes(app, deps);
+  mountAdminRoutes(app, deps);
   options.extend?.(app, deps);
 
   app.notFound(c => toProblemResponse(c, problems.notFound()));

@@ -1,0 +1,12 @@
+$ npm --prefix contracts run check
+    "goldenAllocations": 23,
+    "storedStatementLines": 5
+  },
+  "limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
+}
+$ npm --prefix contracts test
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+$ python3 scripts/check_baseline.py
+  "errors": [],
+  "passed": true,

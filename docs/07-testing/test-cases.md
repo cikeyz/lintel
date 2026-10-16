@@ -110,8 +110,10 @@ lintel_app. They cover the shared core only: health, login/logout/me, session,
 CSRF, role guard, staff scope predicate, problem documents, headers, audit
 redaction and the domain replay store. TC-FR-024-APP cases use a test-only
 handler on the contract route POST /v1/properties; FR-001 property creation is
-not implemented. API-AUTH-3, the full four-case role matrix, every Ledger and
-Upkeep route and UAT remain unexecuted. Observed output is in the
+not implemented. TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
+admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md)).
+API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
+UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
 
 | Case ID | Parent | Assertion | State |
@@ -130,6 +132,13 @@ Upkeep route and UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-12 | FR-008 | cookies are host-prefixed and Secure in production | Executed on local PG16; passes |
 | TC-FR-008-APP-13 | FR-008 | an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant | Executed on local PG16; passes |
 | TC-FR-008-APP-14 | FR-008 | the staff predicate limits reads and writes to current grants in the same SQL | Executed on local PG16; passes |
+| TC-FR-008-APP-15 | FR-008 | the admin user list is a contract page in stable creation order with Link and X-Total-Count | Executed on local PG16; passes |
+| TC-FR-008-APP-16 | FR-008 | disabling a user commits the change, its audit and the revocation of every live session at once | Executed on local PG16; passes |
+| TC-FR-008-APP-17 | FR-008 | role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing | Executed on local PG16; passes |
+| TC-FR-008-APP-18 | FR-008 | user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403 | Executed on local PG16; passes |
+| TC-FR-008-APP-19 | FR-008 | grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct | Executed on local PG16; passes |
+| TC-FR-008-APP-20 | FR-008 | the last active admin cannot be demoted or disabled; the refusal writes and caches nothing | Executed on local PG16; passes |
+| TC-FR-008-APP-21 | FR-008 | two admins demoting each other concurrently leave exactly one active admin | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |
@@ -143,6 +152,7 @@ Upkeep route and UAT remain unexecuted. Observed output is in the
 | TC-NFR-API-002-APP-02 | NFR-API-002 | unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT | Executed on local PG16; passes |
 | TC-NFR-API-002-APP-03 | NFR-API-002 | unhandled failures are 500 INTERNAL with no SQL text | Executed on local PG16; passes |
 | TC-NFR-AVAIL-003-APP-01 | NFR-AVAIL-003 | health is ok only when the database answers as lintel_app | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-01 | NFR-SEC-005 | the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-01 | NFR-SEC-006 | success, problem and unauthenticated /v1 responses carry the full header set | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-02 | NFR-SEC-006 | HSTS is sent only when production TLS is configured | Executed on local PG16; passes |
 | TC-NFR-SEC-007-APP-01 | NFR-SEC-007 | redaction masks credentials, tokens, cookies and personal contact fields at any depth | Executed on local PG16; passes |
