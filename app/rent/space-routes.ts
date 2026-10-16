@@ -32,6 +32,7 @@ import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
+import { mountSpaceWrites } from './space-writes.ts';
 
 type RoomRow = { room_code: string; unit_code: string; room_label: string; room_kind: 'studio' | 'bedroom'; capacity: number; has_ac: boolean; restriction_state: 'clear' | 'restricted'; created_at: string };
 type OccupancyRow = { unit_code: string; room_code: string; capacity: number; occupants: number; restriction_state: 'clear' | 'restricted' };
@@ -112,6 +113,7 @@ async function scopedUnitId(deps: Deps, actor: Actor, unitCode: string): Promise
 
 export function mountSpaceRoutes(app: Hono<Env>, deps: Deps): void {
   const { db } = deps.database;
+  mountSpaceWrites(app, deps);
 
   mount(app, deps, 'GET', '/v1/units/{unitCode}/rooms', async c => {
     const unitCode = pathCode(c, 'unitCode');
