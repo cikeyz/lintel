@@ -26,6 +26,8 @@ Rules:
 
 | 2026-10-13 | Dedicated initial API contract1.0.0 and ADR0018: OpenAPI, matching Zod,106-pair inventory, golden fixture and regression checks | Contract | Completes existing Ledger/Upkeep/security/configuration requirements before routes; model remains on its dedicated schema branch; no implemented or frozen wire claim | autonomous authoring authorized; second/module reviews and G2 freeze pending | Carl |
 
+| 2026-10-17 | API contract 1.1.0: one 409 code DUPLICATE_RESOURCE naming the clashing field; password policy rejection is 400 INVALID_INPUT with a policy reason against the bundled SecLists top-10,000 list; admin reset revokes target sessions when the reset is issued; renewal rotation after 60 minutes sends Set-Cookie on the next authenticated response and the client re-reads the CSRF token from GET /v1/auth/me | Contract | Resolves the duplicate-409, policy-list, reset-revocation and rotation-delivery gaps recorded in app/README.md; adds no path, field, table or business threshold; implementation follows in separate app PRs | CK's ruling on 2026-10-17; second/module reviews and G2 freeze pending | Carl |
+
 
 ## Parking lot
 

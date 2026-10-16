@@ -77,7 +77,12 @@ export function checkContract(document: any) {
       if (Number(status) >= 400 && !resp.content?.['application/problem+json']) errors.push(`problem response drift ${route.path} ${status}`);
       if (Number(status) === 429 && !resp.headers?.['Retry-After']) errors.push(`retry header drift ${route.path}`);
     }
+    // BR-AUTH-12 renewal rotation: every authenticated success may carry a fresh session cookie.
+    if (route.roles.length && !op.responses?.[String(route.success)]?.headers?.['Set-Cookie']) errors.push(`session rotation Set-Cookie drift ${operation}`);
     if (route.response?.endsWith('Page') && (!op.responses?.[String(route.success)]?.headers?.Link || !op.responses?.[String(route.success)]?.headers?.['X-Total-Count'])) errors.push(`pagination header drift ${route.path}`);
+  }
+  for (const status of [400, 403, 404, 409, 422, 429, 500]) {
+    if (!document.components?.responses?.[`Problem${status}`]?.headers?.['Set-Cookie']) errors.push(`session rotation Set-Cookie drift Problem${status}`);
   }
   for (const [key, name] of Object.entries({ SessionCookie: '__Host-rt_session', DevelopmentSessionCookie: 'rt_session_dev' })) {
     const scheme = document.components?.securitySchemes?.[key];
