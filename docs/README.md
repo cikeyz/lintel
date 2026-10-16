@@ -21,6 +21,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | G2 database portion | On main 8a5c89d (PR6); exercised on isolated PG16 | 28 native tests, fixture SQL/replay and Drizzle parity; formal gate/contract freeze remain pending |
 | App shared core | On main c173982 (PR7); no independent review recorded | 33 app-core cases on native PG16: health, login/logout/me, session/CSRF, role guard, scope predicate, problems, headers, audit redaction, replay store |
 | Admin user/grant routes | List, patch (LAST_ADMIN), grant list and revocation on native PG16 | 41 app cases pass; user and grant creation wait on a duplicate-409 code ([evidence](07-testing/evidence/2026-10-17-user-grant-admin/README.md)) |
+| Session cleanup worker | app/worker.ts on native PG16 | 44 app cases pass; renewal rotation after 60 minutes waits on a delivery rule ([evidence](07-testing/evidence/2026-10-17-session-cleanup/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

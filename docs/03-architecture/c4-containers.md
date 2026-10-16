@@ -1,6 +1,6 @@
 # Lintel Containers and Internal Components
 
-Date: 2026-10-13. Status: target architecture authored; the shared-core application foundation exists in app/core (2026-10-17, main c173982); Ledger, Upkeep, worker and SPA code do not exist. Source: ADR0001/0005/0010/0013; frozen C06 sections 3-4.
+Date: 2026-10-13. Status: target architecture authored; the shared-core application foundation exists in app/core (2026-10-17, main c173982); app/worker.ts runs the session cleanup; Ledger, Upkeep, worker reminder/maintenance jobs and SPA code do not exist. Source: ADR0001/0005/0010/0013; frozen C06 sections 3-4.
 
 | Container | Responsibility | Planned technology |
 |---|---|---|
