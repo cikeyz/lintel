@@ -1,0 +1,23 @@
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-01 encodes exactly one requested space grain 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-01 cannot store overdue as a task status 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-01 accepts opaque evidence refs and rejects URLs/paths 0ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-002-CONTRACT-01 requires the violated rule on a 422 problem 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-02 preserves individual-scope recipient shape 0ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  711ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  599ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  820ms
+   ✓ requirement-backed contract regression checks > TC-FR-019-CONTRACT-01 restricts and clears only persisted room or bed targets 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-02 allows the empty checklist when no registered assets apply 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard 199ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  463ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  397ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  400ms
+   × requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field 7ms
+   × requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal 270ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal
+      Tests  2 failed | 17 passed (19)

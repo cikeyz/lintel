@@ -99,4 +99,24 @@ describe('requirement-backed contract regression checks', () => {
     expect(errors.some((s: string) => s.includes('path parameter drift GET /v1/tenants/{id}'))).toBe(true);
     expect(errors.some((s: string) => s.includes('query schema drift GET /v1/dashboard/summary'))).toBe(true);
   });
+  it('TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field', () => {
+    const problem = { type: 'about:blank', title: 'Conflict', status: 409, detail: 'A user with this email already exists.', instance: '/v1/auth/users', code: 'DUPLICATE_RESOURCE', retryable: false, details: [{ path: 'email', message: 'Already exists' }] };
+    expect(schemas.Problem.safeParse(problem).success).toBe(true);
+    expect(schemas.Problem.safeParse({ ...problem, code: 'DUPLICATE_EMAIL' }).success).toBe(false);
+    const conflict = loadContract().components.responses.Problem409;
+    expect(conflict.description).toContain('DUPLICATE_RESOURCE');
+  });
+  it('TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal', () => {
+    const document = loadContract();
+    expect(document.paths['/v1/auth/me'].get.responses['200'].headers['Set-Cookie']).toBeDefined();
+    expect(document.paths['/v1/properties'].get.responses['200'].headers['Set-Cookie']).toBeDefined();
+    expect(document.paths['/v1/health'].get.responses['200'].headers['Set-Cookie']).toBeUndefined();
+    expect(document.components.responses.Problem401.headers['Set-Cookie']).toBeUndefined();
+    const changed = structuredClone(document);
+    delete changed.paths['/v1/auth/me'].get.responses['200'].headers['Set-Cookie'];
+    delete changed.components.responses.Problem404.headers['Set-Cookie'];
+    const errors = checkContract(changed).errors;
+    expect(errors.some((s: string) => s.includes('session rotation Set-Cookie drift GET /v1/auth/me'))).toBe(true);
+    expect(errors.some((s: string) => s.includes('session rotation Set-Cookie drift Problem404'))).toBe(true);
+  });
 });

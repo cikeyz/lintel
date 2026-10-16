@@ -1,0 +1,9 @@
+> tsc --noEmit
+
+typecheck exit 0
+ Test Files  6 passed (6)
+      Tests  48 passed (48)
+
+After merging main 5234850 (PR14) into the branch:
+ Test Files  7 passed (7)
+      Tests  53 passed (53)

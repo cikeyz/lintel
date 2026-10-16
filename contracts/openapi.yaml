@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.0.0
+  version: 1.1.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -162,6 +162,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -228,6 +234,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -295,6 +307,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -378,6 +396,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -446,6 +470,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -474,6 +504,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -572,6 +608,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -639,6 +681,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -711,6 +759,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -791,6 +845,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -819,6 +879,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -916,6 +982,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -982,6 +1054,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1054,6 +1132,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1134,6 +1218,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1162,6 +1252,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1259,6 +1355,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1325,6 +1427,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1397,6 +1505,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1477,6 +1591,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1505,6 +1625,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1602,6 +1728,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1668,6 +1800,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1740,6 +1878,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1848,6 +1992,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1918,6 +2068,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -1946,6 +2102,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2045,6 +2207,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2111,6 +2279,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2180,6 +2354,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2208,6 +2388,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2335,6 +2521,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2401,6 +2593,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2474,6 +2672,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2502,6 +2706,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2584,6 +2794,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2684,6 +2900,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2753,6 +2975,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2781,6 +3009,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -2893,6 +3127,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -2959,6 +3199,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3026,6 +3272,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3054,6 +3306,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3162,6 +3420,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3231,6 +3495,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3259,6 +3529,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3358,6 +3634,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3451,6 +3733,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3563,6 +3851,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3631,6 +3925,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3748,6 +4048,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -3819,6 +4125,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3847,6 +4159,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -3955,6 +4273,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4021,6 +4345,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4135,6 +4465,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4254,6 +4590,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4373,6 +4715,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4492,6 +4840,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4609,6 +4963,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4778,6 +5138,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -4851,6 +5217,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -4942,6 +5314,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5016,6 +5394,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5044,6 +5428,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5124,6 +5514,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5223,6 +5619,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5291,6 +5693,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5319,6 +5727,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5390,6 +5804,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5462,6 +5882,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5562,6 +5988,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5630,6 +6062,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5658,6 +6096,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5729,6 +6173,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5801,6 +6251,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -5899,6 +6355,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -5974,6 +6436,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6002,6 +6470,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6083,6 +6557,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6111,6 +6591,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6184,6 +6670,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -6287,6 +6779,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -6355,6 +6853,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6383,6 +6887,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6454,6 +6964,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -6526,6 +7042,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6618,6 +7140,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -6687,6 +7215,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6715,6 +7249,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6830,6 +7370,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -6898,6 +7444,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6926,6 +7478,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -6998,6 +7556,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7071,6 +7635,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7187,6 +7757,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7256,6 +7832,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7284,6 +7866,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7356,6 +7944,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7465,6 +8059,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7535,6 +8135,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7563,6 +8169,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7636,6 +8248,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7710,6 +8328,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7790,6 +8414,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7889,6 +8519,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -7963,6 +8599,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -7991,6 +8633,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8062,6 +8710,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -8135,6 +8789,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8163,6 +8823,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8239,6 +8905,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8267,6 +8939,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8342,6 +9020,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8370,6 +9054,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8487,6 +9177,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -8555,6 +9251,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8583,6 +9285,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8663,6 +9371,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8737,6 +9451,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8853,6 +9573,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -8921,6 +9647,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -8949,6 +9681,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -9023,6 +9761,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -9139,6 +9883,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -9232,6 +9982,12 @@ paths:
               schema:
                 type: integer
                 minimum: 0
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -9293,6 +10049,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -9362,6 +10124,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -9390,6 +10158,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
             X-Idempotent-Replay:
               description: true on a committed same-key/body replay; no new domain writes
               schema:
@@ -9464,6 +10238,12 @@ paths:
               $ref: "#/components/headers/Content-Security-Policy"
             Strict-Transport-Security:
               $ref: "#/components/headers/Strict-Transport-Security"
+            Set-Cookie:
+              description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+                old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+                rt_session_dev locally."
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -9832,6 +10612,7 @@ components:
                 - ALREADY_ENDED
                 - ALREADY_PAID
                 - LAST_ADMIN
+                - DUPLICATE_RESOURCE
                 - UNPROCESSABLE
                 - KEY_REUSE
                 - RATE_LIMITED
@@ -17535,6 +18316,12 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
@@ -17577,6 +18364,12 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
@@ -17598,12 +18391,19 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
     Problem409:
-      description: RFC 9457 error; no SQL/private object fields. Status/code/rule semantics follow wire-rules.md.
+      description: RFC 9457 error; no SQL/private object fields. 409 carries the current domain guard code; DUPLICATE_RESOURCE
+        names the clashing field in detail and details[].path. Status/code/rule semantics follow wire-rules.md.
       headers:
         Cache-Control:
           $ref: "#/components/headers/Cache-Control"
@@ -17619,6 +18419,12 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
@@ -17640,6 +18446,12 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
@@ -17665,6 +18477,12 @@ components:
           schema:
             type: string
           description: Seconds until retry is permitted
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:
@@ -17686,6 +18504,12 @@ components:
           $ref: "#/components/headers/Content-Security-Policy"
         Strict-Transport-Security:
           $ref: "#/components/headers/Strict-Transport-Security"
+        Set-Cookie:
+          description: "Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes
+            old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production;
+            rt_session_dev locally."
+          schema:
+            type: string
       content:
         application/problem+json:
           schema:

@@ -19,9 +19,13 @@ const securityHeaders = {
   'Strict-Transport-Security': { description: 'Production TLS only; local HTTP does not send HSTS', schema: { type: 'string' } },
 };
 const reusableHeaders = Object.fromEntries(Object.keys(securityHeaders).map(name => [name, { $ref: `#/components/headers/${name}` }]));
+// BR-AUTH-12 renewal rotation (wire-rules.md): the first authenticated response
+// after a session is 60 minutes old carries a fresh session cookie, whatever its
+// status once the session, CSRF and role guards passed. 401 and 503 never do.
+const rotatedCookie = { description: 'Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally.', schema: { type: 'string' } };
 const problemResponses = Object.fromEntries([400, 401, 403, 404, 409, 422, 429, 500, 503].map(status => [`Problem${status}`, {
-  description: 'RFC 9457 error; no SQL/private object fields. Status/code/rule semantics follow wire-rules.md.',
-  headers: { ...reusableHeaders, ...(status === 429 ? { 'Retry-After': { schema: { type: 'string' }, description: 'Seconds until retry is permitted' } } : {}) },
+  description: status === 409 ? 'RFC 9457 error; no SQL/private object fields. 409 carries the current domain guard code; DUPLICATE_RESOURCE names the clashing field in detail and details[].path. Status/code/rule semantics follow wire-rules.md.' : 'RFC 9457 error; no SQL/private object fields. Status/code/rule semantics follow wire-rules.md.',
+  headers: { ...reusableHeaders, ...(status === 429 ? { 'Retry-After': { schema: { type: 'string' }, description: 'Seconds until retry is permitted' } } : {}), ...(status !== 401 && status !== 503 ? { 'Set-Cookie': rotatedCookie } : {}) },
   content: { 'application/problem+json': { schema: ref('Problem') } },
 }]));
 for (const route of manifest.routes) {
@@ -47,6 +51,7 @@ for (const route of manifest.routes) {
     headers['X-Total-Count'] = { description: 'Count after scope/filter predicates', schema: { type: 'integer', minimum: 0 } };
   }
   if (route.path === '/v1/auth/login' || route.path === '/v1/auth/logout') headers['Set-Cookie'] = { description: 'Set/clear __Host-rt_session in production; rt_session_dev locally. Secure/HttpOnly/SameSite=Strict as applicable.', schema: { type: 'string' } };
+  else if (route.roles.length) headers['Set-Cookie'] = rotatedCookie;
   if (route.idempotent) headers['X-Idempotent-Replay'] = { description: 'true on a committed same-key/body replay; no new domain writes', schema: { type: 'string', enum: ['true', 'false'] } };
   const success = { description: 'Authorized success; business/SQL guards in the live requirement and schema design.', headers, ...(route.response ? { content: { 'application/json': { schema: ref(route.response) } } } : {}) };
   const responses: any = { [String(route.success)]: success };
@@ -88,7 +93,7 @@ const document = {
   },
 };
 writeFileSync(new URL('openapi.yaml', root), stringify(document, { lineWidth: 120, aliasDuplicateObjects: false }));
-const inventory = ['# Lintel Endpoint Inventory', '', 'Version:1.0.0. Date:2026-10-13. Status: authored review surface; no backend route exists. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.', '', '| Method | Path | Request schema | Response schema | Roles | Scope | Requirement |', '|---|---|---|---|---|---|---|'];
+const inventory = ['# Lintel Endpoint Inventory', '', 'Version:1.1.0. Date:2026-10-17. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.', '', '| Method | Path | Request schema | Response schema | Roles | Scope | Requirement |', '|---|---|---|---|---|---|---|'];
 for (const r of manifest.routes) inventory.push(`| ${r.method} | ${r.path} | ${r.body || '-'} | ${r.response || 'no body'} | ${r.roles.join(', ') || 'public'} | ${r.scope} | ${r.requirements.join(', ')} |`);
 inventory.push('', `Script-counted pairs: ${manifest.routes.length}; source baseline pairs: ${manifest.baselinePairs}; JSON schemas: ${Object.keys(components).length}. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.`, '', 'Source: [wire rules](wire-rules.md), [YAML](openapi.yaml), [Zod](zod/index.ts), PRD/use-cases and current schema/ADR design.');
 writeFileSync(new URL('endpoint-inventory.md', root), inventory.join('\n') + '\n');
