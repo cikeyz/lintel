@@ -47,8 +47,13 @@ reads in rent/tenancy-routes.ts and rent/tenant-routes.ts:
 `GET /v1/tenancies` (propertyCode, status, unitCode and tenantId filters after
 scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and
-`GET /v1/tenants/{id}`. Every other contract pair answers 404 until its module
-lands.
+`GET /v1/tenants/{id}`, and the first Upkeep reads in care/care-routes.ts:
+`GET /v1/issue-categories` (every role), `GET /v1/assets`,
+`GET /v1/assets/{assetCode}`, `GET /v1/assets/{assetCode}/repair-history`,
+`GET /v1/condition-records`, `GET /v1/condition-records/{conditionCode}`,
+`GET /v1/damage-reports`, `GET /v1/damage-reports/{reportCode}` and
+`GET /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
+answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
 active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
@@ -148,6 +153,14 @@ value. Each is a reviewable choice, not a new business rule.
 - Tenancy history lists occupancy_history rows of the tenancy (including
   restrict/clear rows carrying it) in recorded order; the public snapshot drops
   the private ids and restrictedAt is re-rendered as UTC.
+- Upkeep rows are scoped by the property of the unit they hang off (asset,
+  condition record through its asset, damage report, repair through its
+  report). A tenant reads only the damage reports whose reported_by is its own
+  user id (SR-12; security-privacy.md: own submissions only), so a report a
+  landlord filed about the tenant's bed is not shown to the tenant. The issue
+  category lookup is unscoped for every role (wire-rules.md: lookup names are
+  not private care history). The AssetQuery and CareQuery code filters narrow
+  the page after scope, like the propertyCode filter on properties.
 
 - Duplicate creates (contract 1.1.0, CK ruling 2026-10-17): user create,
   grant create and property create answer 409 DUPLICATE_RESOURCE with the
@@ -251,11 +264,21 @@ value. Each is a reviewable choice, not a new business rule.
   HistoryQuery takes from/to as dates, but no document says which timestamp or
   date each history row is filtered on (recorded_at, issue date, paid_at),
   whether to is inclusive, or which time zone turns a timestamptz into a date.
+- `GET /v1/inspections`, `GET /v1/maintenance-schedules`,
+  `GET /v1/maintenance-tasks` and `GET /v1/recurring-maintenance` are not
+  built. They share CareQuery (propertyCode, tenancyCode, assetCode), but an
+  inspection has no asset, and a schedule, task or recurring flag has no
+  tenancy; no document says whether those filters match through a join (for
+  example inspections with a condition record on the asset) or are rejected.
+  `GET /v1/inspections/{inspectionCode}` would be buildable alone but is held
+  with its list. `GET /v1/inspections/{inspectionCode}/verified-charge` is not
+  built: VerifiedCharge has `reportCodes[]` while verified_charge stores one
+  report_id, and `billNumber` is required while a `ready` charge has no bill.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes, session renewal rotation after 60
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads, session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

@@ -13,6 +13,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add the Ledger tenancy and tenant reads: `GET /v1/tenancies`, `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`, `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and `GET /v1/tenants/{id}` (SR-33 tenant scope; a tenant reads only its own record).
 - Add user creation, property grant creation and property create/patch: a duplicate email, grant or property code is 409 `DUPLICATE_RESOURCE` naming the field; user creation enforces the BR-AUTH-07 policy against the bundled SecLists top-10,000 list (MIT, attributed in `app/core/data/`).
 - Add password change (`PATCH /v1/auth/me`: logs out everywhere and issues a fresh session; email change with 409 `DUPLICATE_RESOURCE`), the admin reset (`POST /v1/auth/users/{id}/password-reset`: hashed one-time token, 15 minutes, target sessions revoked when issued) and the single-use token reset (`POST /v1/auth/password-reset`).
+- Add the first Lintel Upkeep reads in `app/care/`: `GET /v1/issue-categories` (every role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`, `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`, `GET /v1/condition-records/{conditionCode}`, `GET /v1/damage-reports` and `GET /v1/damage-reports/{reportCode}` (a tenant sees only its own submissions) and `GET /v1/damage-reports/{reportCode}/repairs`.
 
 ## [0.9.0] - 2026-10-17
 

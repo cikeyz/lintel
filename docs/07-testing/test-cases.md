@@ -119,7 +119,8 @@ TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](e
 TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md));
 TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md));
 TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md));
-TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md)).
+TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md));
+TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -145,6 +146,13 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-002-APP-09 | FR-002 | tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 | Executed on local PG16; passes |
 | TC-FR-002-APP-10 | FR-002 | deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy | Executed on local PG16; passes |
 | TC-FR-006-APP-01 | FR-006 | history lists the stay events in order with the stored public snapshot and no private ids | Executed on local PG16; passes |
+| TC-FR-009-APP-01 | FR-009 | assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode | Executed on local PG16; passes |
+| TC-FR-009-APP-02 | FR-009 | asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos | Executed on local PG16; passes |
+| TC-FR-010-APP-01 | FR-010 | every role reads the issue category lookup in creation order | Executed on local PG16; passes |
+| TC-FR-010-APP-02 | FR-010 | staff list damage reports by property scope with codes for every link, verification and attachments | Executed on local PG16; passes |
+| TC-FR-010-APP-03 | FR-010 | a tenant reads only its own submissions; another tenant on the same stay unit sees none | Executed on local PG16; passes |
+| TC-FR-012-APP-01 | FR-012 | condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope | Executed on local PG16; passes |
+| TC-FR-015-APP-01 | FR-015 | repairs of a report list in order with cost in centavos; scope comes from current grants | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |

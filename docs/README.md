@@ -25,6 +25,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger property routes | GET/POST /v1/properties and GET/PATCH /v1/properties/{id} on native PG16 | 59 app cases pass; duplicate property code is 409 DUPLICATE_RESOURCE ([evidence](07-testing/evidence/2026-10-17-duplicate-create-routes/README.md)) |
 | Ledger room and occupancy reads | GET /v1/units/{unitCode}/rooms and GET /v1/occupancy on native PG16 | 53 app cases pass; unit and bed-space reads wait on an availability derivation ([evidence](07-testing/evidence/2026-10-17-ledger-space-reads/README.md)) |
 | Ledger tenancy and tenant reads | Tenancy list/detail/history/deposit settlements and tenant list/detail on native PG16 | 61 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-tenancy-reads/README.md)) |
+| Upkeep reads (B2 start) | Issue categories, assets, repair history, condition records, damage reports and repairs on native PG16 | 7 Upkeep cases pass; inspection, maintenance and verified-charge reads wait on filter/field rulings ([evidence](07-testing/evidence/2026-10-17-upkeep-reads/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

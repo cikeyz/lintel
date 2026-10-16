@@ -16,5 +16,5 @@
       "zod": ["./node_modules/zod"]
     }
   },
-  "include": ["*.ts", "core/**/*.ts", "rent/**/*.ts", "tests/**/*.ts", "../db/schema.ts", "../contracts/zod/index.ts"]
+  "include": ["*.ts", "core/**/*.ts", "rent/**/*.ts", "care/**/*.ts", "tests/**/*.ts", "../db/schema.ts", "../contracts/zod/index.ts"]
 }
