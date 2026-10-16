@@ -53,6 +53,8 @@ The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs 
 | TC-FR-008-CONTRACT-02 | TC-FR-008-02 in the contract source only | detects removal of session authentication | Authoring regression only |
 | TC-FR-008-CONTRACT-03 | TC-FR-008-03 in the contract source only | detects changes to required authentication header definitions | Authoring regression only |
 | TC-NFR-API-001-CONTRACT-04 | TC-NFR-API-001-04 in the contract source only | detects changed query and required path parameters | Authoring regression only |
+| TC-FR-008-CONTRACT-04 | none (added in contract 1.1.0) | accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field | Authoring regression only |
+| TC-FR-008-CONTRACT-05 | none (added in contract 1.1.0) | allows the rotated session cookie on authenticated responses and detects its removal | Authoring regression only |
 
 Observed results are in [PR review evidence](evidence/2026-10-13-pr-review/README.md). Application and database cases above remain specified and unexecuted.
 

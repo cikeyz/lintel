@@ -46,7 +46,7 @@ Lintel is a developing prototype at version 0.9.0.
 | Area | Current implementation |
 |---|---|
 | Documents | PRD, use cases, RTM, data dictionary, constraint catalog, architecture, security, QA and runbook documents are authored |
-| API contract | `contracts/openapi.yaml` 1.0.0 with matching Zod schemas and drift checks; G2 freeze is not recorded |
+| API contract | `contracts/openapi.yaml` 1.1.0 with matching Zod schemas and drift checks; G2 freeze is not recorded |
 | Database | 14 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
@@ -150,7 +150,7 @@ alone is not evidence; dated output lives under
 
 See the [changelog](CHANGELOG.md) and [release history](docs/releases.md) for
 source commits and development dates. Versions before 1.0 describe a
-developing prototype. The API contract has its own version, currently 1.0.0.
+developing prototype. The API contract has its own version, currently 1.1.0.
 
 ## Repository Layout
 
@@ -160,7 +160,7 @@ lintel/
 |   |-- core/             Config, HTTP, sessions, scope, audit, replay, admin routes
 |   |-- rent/             Lintel Ledger routes
 |   `-- tests/            Vitest suite on real PostgreSQL 16
-|-- contracts/            OpenAPI 1.0.0, Zod schemas, route inventory, checker
+|-- contracts/            OpenAPI 1.1.0, Zod schemas, route inventory, checker
 |-- db/                   Migrations, seeds, verify SQL, Drizzle mirror, tests
 |-- scripts/              Document and model consistency checker
 |-- docs/                 Documentation by layer (00-pm ... 09-development)

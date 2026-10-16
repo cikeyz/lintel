@@ -1,6 +1,6 @@
 # Lintel HTTP Wire Rules
 
-Version: 1.0.0. Date: 2026-10-13. Status: initial authored contract for independent review, not frozen or implemented. Sources: PRD/use cases, live schema rulings/ADRs and C03 surviving interface rules.
+Version: 1.1.0. Date: 2026-10-17 (1.0.0: 2026-10-13). Status: authored contract for independent review, not frozen; app/README.md lists the implemented routes. Sources: PRD/use cases, live schema rulings/ADRs and C03 surviving interface rules.
 
 ## Authority, identifiers and money
 
@@ -38,8 +38,18 @@ RestrictionTarget accepts room or bed only, matching their persisted restriction
 
 Deposit kind determines direction; apply credits its linked final bill once, refund leaves the held pool, settlement is zero. Validate conservation and remaining due under tenancy/bill locks. Add corrections as audited nonzero adjustments, not edits to posted history. After report repair or authorized recorded resolution, canonical explicit clearance lifts restriction; no generic PATCH or special admin bypass exists.
 
+## Rulings applied in 1.1.0 (CK, 2026-10-17)
+
+Duplicate conflicts. A create or edit that would collide with an existing unique business key returns 409 DUPLICATE_RESOURCE. The problem names the clashing field in detail and in details[].path (for example email, propertyCode), with no other field values of the existing row. It applies to user create (duplicate email), property grant create (the user already holds that property grant), property create and property edit (duplicate property code), and the other create routes whose source rules already reject duplicates: unit create (duplicate unitCode), billing cycle create (duplicate cycle per property and period start, BR-BILL-08) and payment create (duplicate transactionReference, BR-PAY-02). A same-key replay of a committed domain mutation is still the 200 DUPLICATE_IGNORED result, not a 409. Out-of-scope 404 and role 403 still come before any duplicate answer.
+
+Password policy. A password that breaks the BR-AUTH-07 policy (12 to 128 characters, not equal to the account email, not in the bundled top-10,000 common password list) is rejected with 400 INVALID_INPUT. details[].path names the password field (password or newPassword) and details[].message gives the policy reason. The list is the SecLists 10k common credentials file, bundled offline with its MIT license attribution. No password value is echoed or logged.
+
+Admin password reset. POST /v1/auth/users/{id}/password-reset revokes every live session of the target user in the same transaction that issues the one-time reset token, not when the token is consumed (BR-AUTH-10).
+
+Session renewal rotation. When a live session is 60 minutes old or older, the first authenticated response after that point carries Set-Cookie with a fresh session token (BR-AUTH-12). Authenticated means the session, CSRF and role guards passed; a 401 never rotates. The previous token remains accepted for the 60-second grace without extension. The CSRF token is derived from the session token, so after a rotated cookie the client re-reads csrfToken from GET /v1/auth/me; a rotated GET /v1/auth/me response already returns the token for the new session. Rotation does not extend the 8-hour absolute lifetime. Every authenticated success response and the 400/403/404/409/422/429/500 problem responses may carry this Set-Cookie.
+
 ## Deliberate deferrals and review
 
 CSV/audit export, public marketplace, external payment gateway, service/webhook/stub/reconcile endpoints and a fourth role are outside this contract. Print is a scoped frontend statement view, not an unauthenticated export. No live notification to a real recipient occurs in contract/tool tests.
 
-Initial version1.0.0 follows C03. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.
+Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.

@@ -36,7 +36,7 @@ const propertyScope = z.discriminatedUnion('kind', [O({ kind: z.literal('all') }
 const actor = U.nullable();
 const result = O({ resultId: T, resource: T, code: z.enum(['CREATED', 'UPDATED', 'POSTED', 'CLOSED', 'DUPLICATE_IGNORED']) });
 const problemBase = O({ type: T, title: T, status: z.int().min(400).max(599), detail: T, instance: T,
-  code: z.enum(['INVALID_INPUT', 'INVALID_CREDENTIALS', 'SESSION_INVALID', 'FORBIDDEN', 'FORBIDDEN_ROLE', 'CSRF_ORIGIN', 'CSRF_TOKEN', 'NOT_FOUND', 'CAPACITY_EXCEEDED', 'OVERLAP_REJECTED', 'SPACE_RESTRICTED', 'ALREADY_ENDED', 'ALREADY_PAID', 'LAST_ADMIN', 'UNPROCESSABLE', 'KEY_REUSE', 'RATE_LIMITED', 'ACCOUNT_LOCKED', 'INTERNAL']),
+  code: z.enum(['INVALID_INPUT', 'INVALID_CREDENTIALS', 'SESSION_INVALID', 'FORBIDDEN', 'FORBIDDEN_ROLE', 'CSRF_ORIGIN', 'CSRF_TOKEN', 'NOT_FOUND', 'CAPACITY_EXCEEDED', 'OVERLAP_REJECTED', 'SPACE_RESTRICTED', 'ALREADY_ENDED', 'ALREADY_PAID', 'LAST_ADMIN', 'DUPLICATE_RESOURCE', 'UNPROCESSABLE', 'KEY_REUSE', 'RATE_LIMITED', 'ACCOUNT_LOCKED', 'INTERNAL']),
   retryable: z.boolean(), rule: T.optional(), details: z.array(O({ path: T, message: T })).optional() });
 const problem = problemBase.and(z.union([
   z.object({ status: z.literal(422), rule: T }),

@@ -1,6 +1,6 @@
 # Lintel Internal API Contract
 
-Version:1.0.0. Status: authored review contract, 2026-10-13; G2 freeze and route implementation pending. One app/database/UI; no peer integration contract.
+Version:1.1.0 (2026-10-17; 1.0.0 authored 2026-10-13). Status: authored review contract; G2 freeze pending. app/README.md lists the implemented routes. 1.1.0 adds the 409 DUPLICATE_RESOURCE code and the renewal-rotation Set-Cookie on authenticated responses (wire-rules.md, Rulings applied in 1.1.0). One app/database/UI; no peer integration contract.
 
 | Artifact | Purpose |
 |---|---|
@@ -13,7 +13,7 @@ Version:1.0.0. Status: authored review contract, 2026-10-13; G2 freeze and route
 | [checker](scripts/check-contract.ts) | Schema, route, security/header/query/path/role/ref and golden checks; never rewrites YAML |
 | [tests](tests/contract.test.ts) | Requirement-qualified shape and drift regression cases |
 
-Tooling is pinned in package-lock.json. From the repo root: npm ci --prefix contracts --ignore-scripts, npm --prefix contracts run check, npm --prefix contracts test, and npm --prefix contracts run typecheck. This is a standalone authoring/validation package, not the missing application scaffold. Node22.21.1 check/test execution is captured in the [dated evidence folder](../docs/07-testing/evidence/2026-10-13-api-contract/README.md).
+Tooling is pinned in package-lock.json. From the repo root: npm ci --prefix contracts --ignore-scripts, npm --prefix contracts run check, npm --prefix contracts test, and npm --prefix contracts run typecheck. This is a standalone authoring/validation package, not the missing application scaffold. Node22.21.1 check/test execution is captured in the [dated evidence folder](../docs/07-testing/evidence/2026-10-13-api-contract/README.md); the 1.1.0 run is in [2026-10-17-contract-1.1.0](../docs/07-testing/evidence/2026-10-17-contract-1.1.0/README.md).
 
 The [PR review evidence](../docs/07-testing/evidence/2026-10-13-pr-review/README.md) records the pre-merge corrections,146 matching schemas and17 CONTRACT-qualified regressions. Earlier source-local case names remain historical aliases; they do not mark application/PG16 cases Verified.
 
