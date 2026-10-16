@@ -1,0 +1,114 @@
+# Changelog
+
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.0.0. Versions before 1.0 describe a developing prototype.
+
+## Unreleased
+
+- Add CHANGELOG.md and the release history in docs/releases.md; tags v0.1.0 to v0.9.0 and their GitHub Releases are published retroactively on the existing main commits.
+- Add the CI workflow: document/model consistency, contract checks and regressions, PostgreSQL 16 migrations with core and care verification, the URL adapter and database contract tests, the Drizzle mirror check, the native behavior suite in an isolated container, and the application typecheck and suite.
+- Refresh the README with version and stack badges, quick start commands from app/README.md and db/README.md, verification commands, and a version table.
+- Add a CHANGELOG line to the pull request checklist.
+
+## [0.9.0] - 2026-10-17
+
+Source: `0cd9df6`. Changes: #12.
+
+- First Lintel Ledger routes in `app/rent/`: `GET /v1/properties` (scoped page, optional propertyCode filter after scope) and `GET /v1/properties/{id}`.
+- Ungranted and unknown property codes return the same 404; the staff scope predicate runs in the same statement as each read.
+- Property create/patch and password policy, change, and reset are not built; the open questions are listed in `app/README.md`.
+- 48 app cases pass on native PostgreSQL 16.
+
+## [0.8.0] - 2026-10-17
+
+Source: `0aa417f`. Changes: #10, #11.
+
+- Admin routes `GET /v1/auth/users`, `PATCH /v1/auth/users/{id}`, `GET /v1/auth/users/{id}/property-grants`, and `DELETE /v1/auth/users/{id}/property-grants/{propertyCode}` (#10).
+- 409 LAST_ADMIN guard under locked active-admin rows; role, status, and grant changes revoke the target's live sessions in the same transaction (#10).
+- Session cleanup worker (`npm --prefix app run worker`, `-- --once`): every 5 minutes, batches of 500, one audit row per batch that closes rows (#11).
+- User creation, grant creation, and renewal rotation after 60 minutes are not built; the open questions are listed in `app/README.md` (#10, #11).
+- 44 app cases pass on native PostgreSQL 16.
+
+## [0.7.1] - 2026-10-17
+
+Source: `659e062`. Changes: #8, #9.
+
+- `db/pg.py` splits `DATABASE_URL_UNPOOLED` into libpq environment variables; URL-mode migrate, seed, verify, and counts previously fell back to the local socket (#9).
+- Unsupported query parameters and non-postgres URLs fail without echoing the URL; six adapter tests added (#9).
+- Status documents record that PR6 and PR7 landed on main without a recorded independent review (#8).
+- No migration changes.
+
+## [0.7.0] - 2026-10-17
+
+Source: `c173982`. Changes: #7 (closed; the squash commit was pushed to main by the repository admin).
+
+- Single Hono application on Node 22 in `app/`, connecting as the `lintel_app` role through the Drizzle mirror.
+- Contract-bound routing from `contracts/routes.json`, strict JSON bodies, RFC 9457 problem documents, and hardening headers.
+- Argon2id passwords, database sessions with CSRF, account lockout and IP rate buckets, property scope, redacted append-only audit, and the Idempotency-Key replay store.
+- Routes: `GET /v1/health`, `POST /v1/auth/login`, `POST /v1/auth/logout`, `GET /v1/auth/me`; 33 app-core cases on native PostgreSQL 16.
+- No independent review is recorded for this change.
+
+## [0.6.0] - 2026-10-17
+
+Source: `8a5c89d`. Changes: #6 (closed; the squash commit was pushed to main by the repository admin).
+
+- 14 ordered SQL migrations, a checked Drizzle schema mirror, and four deterministic fixture scenarios (core, extra demo, move-out, transfer).
+- `db/cli.py` migrate, seed, verify, and counts commands; read-only verification reports 12 core and 23 combined care assertions.
+- Native PostgreSQL 16 regression tests run in an isolated Docker container, with evidence under `docs/07-testing/evidence/2026-10-13-pg16-foundation/`.
+- No independent review is recorded for this change. Formal G1/G2 sign-off and application flows remain pending.
+
+## [0.5.0] - 2026-10-13
+
+Source: `bad75b6`. Changes: #5.
+
+- Internal API contract 1.0.0 in `contracts/openapi.yaml`: 106 method/path pairs with 146 matching strict Zod/JSON schemas.
+- Route inventory, wire rules (session, Origin, CSRF, RFC 9457 problems, scoped replay, pagination), and the integer-centavo golden fixture.
+- Standalone contract checker and 17 contract regression tests, pinned with a lockfile.
+- Contract authoring milestone; no routes implemented. G2 contract freeze is not recorded.
+
+## [0.4.0] - 2026-10-13
+
+Source: `571df91`. Changes: #4.
+
+- Schema rulings SR-01 to SR-34 applied together across PRD/RTM, DBML, data dictionary, constraint catalog, normalization, and ADRs.
+- Model of 30 tables (25 domain, 5 infrastructure), 293 fields, and 68 foreign keys, checked by `scripts/check_baseline.py`.
+- Architecture, security and privacy, UI, QA, runbook, and development standards documents; rendered ERD, use-case, C4, and damage-flow diagrams.
+- Documentation milestone; no DDL, seeds, routes, or UAT executed. G1 freeze is not recorded.
+
+## [0.3.0] - 2026-10-13
+
+Source: `e768159`. Changes: #3.
+
+- Project charter, two-level WBS and dependency schedule, RACI, risk register, and minutes/status templates.
+- Continuation record for the postponed October 10 presentation; G0 deferred, G1 not passed, rubric and deadline unconfirmed.
+- Validation output captured under `docs/07-testing/evidence/2026-10-13-pm-foundation/`.
+- Documentation milestone; no runnable application or database.
+
+## [0.2.0] - 2026-10-05
+
+Source: `230d76c`. Changes: #1, #2.
+
+- Fused PRD with 25 numbered requirements and the A1-A6 acceptances, six use cases, and a requirements traceability matrix (#1).
+- Field-level data dictionary (25 domain tables, 5 infrastructure tables, 3 views), normalization document, constraint catalog with index plan, and the change-log starter (#1).
+- Course reference pack vendored under `docs/reference/` as frozen snapshots; repository citations rewritten repo-relative so a clone is self-contained (#2).
+- Agent memory policy changed to gitignored local files; CODEOWNERS and pull request template module naming aligned (#2).
+- Documentation milestone; no runnable application or database.
+
+## [0.1.0] - 2026-10-03
+
+Source: `c27ddca`. Changes: beb6c98, ebc88ff, 541f425, c27ddca (direct commits before the PR workflow).
+
+- Repository skeleton: README, CONTRIBUTING, AGENTS, restricted academic license, CODEOWNERS, pull request template, issue forms, `.env.example` placeholders, and stub READMEs for each documentation layer.
+- Product name Lintel locked with a brand guide; module names locked as Lintel Ledger and Lintel Upkeep.
+- Fused ERD draft with DBML source, damage flow draft, and the October 3 presentation deck source.
+- Documentation milestone; no runnable application or database.
+
+[0.9.0]: https://github.com/cikeyz/lintel/releases/tag/v0.9.0
+[0.8.0]: https://github.com/cikeyz/lintel/releases/tag/v0.8.0
+[0.7.1]: https://github.com/cikeyz/lintel/releases/tag/v0.7.1
+[0.7.0]: https://github.com/cikeyz/lintel/releases/tag/v0.7.0
+[0.6.0]: https://github.com/cikeyz/lintel/releases/tag/v0.6.0
+[0.5.0]: https://github.com/cikeyz/lintel/releases/tag/v0.5.0
+[0.4.0]: https://github.com/cikeyz/lintel/releases/tag/v0.4.0
+[0.3.0]: https://github.com/cikeyz/lintel/releases/tag/v0.3.0
+[0.2.0]: https://github.com/cikeyz/lintel/releases/tag/v0.2.0
+[0.1.0]: https://github.com/cikeyz/lintel/releases/tag/v0.1.0
