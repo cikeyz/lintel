@@ -18,7 +18,7 @@ acceptance are not recorded.
 | RFC 9457 problem documents | core/problem.ts | NFR-API-002 |
 | Browser-hardening headers | core/headers.ts | NFR-SEC-006 |
 | Argon2id hashing, two in flight, rehash on login | core/password.ts | BR-AUTH-07, NFR-SEC-001 |
-| Database sessions, CSRF, rotation, eviction, uniform 401 | core/session.ts | BR-AUTH-11..14, NFR-SEC-002 |
+| Database sessions, CSRF, rotation (carried-cookie login and renewal after 60 minutes), eviction, uniform 401 | core/session.ts, core/http.ts | BR-AUTH-11..14, NFR-SEC-002, contract 1.1.0 |
 | Current property scope and the staff SQL predicate | core/scope.ts | BR-AUTH-02/03, SR-10 |
 | Login IP and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08 |
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
@@ -210,6 +210,20 @@ value. Each is a reviewable choice, not a new business rule.
   a concurrent second use finds no row. No session is issued; the user signs in.
   PASSWORD_RESET_COMPLETE is a post-commit auth row.
 
+- Renewal rotation (BR-AUTH-12; CK ruling 2026-10-17, contract 1.1.0): a guard
+  mounted after the session, CSRF, role and Idempotency-Key guards on every
+  authenticated route except logout rotates a live session whose row is at
+  least 60 minutes old (sessions.created_at). In its own transaction it closes
+  the row as rotated (the 60-second grace then applies) and inserts a successor
+  with rotated_from, the current scope snapshot and the original expires_at, so
+  the 8-hour absolute lifetime never grows; the cookie Max-Age is the remaining
+  lifetime. The handler runs on the new session, so a rotated GET /v1/auth/me
+  returns the new CSRF token; the response, success or a handler problem,
+  carries the cookie. A 401 or a guard 403 never rotates. The conditional
+  UPDATE on the live row lets exactly one of several concurrent requests
+  rotate; the others carry no cookie. When the handler sets its own session
+  cookie (password change) only that cookie is sent.
+
 ## Gaps that need a ruling
 
 - Property edit and DUPLICATE_RESOURCE: the ruling names a duplicate property
@@ -226,10 +240,9 @@ value. Each is a reviewable choice, not a new business rule.
   the length rule already rejects the rest.
 - No document says whether a landlord's property grants are removed or kept
   when the user becomes admin or tenant; PATCH keeps them (no rule invented).
-- Renewal rotation after 60 minutes (BR-AUTH-12) is not built. The contract
-  declares Set-Cookie only on login and logout, and no document says which
-  response carries the rotated cookie or how the client receives the new CSRF
-  token, which is derived from the session token.
+- Renewal rotation is not audited: BR-AUTH-12 audits eviction but names no
+  audit for rotation, and sessions.rotated_from records the chain. Whether
+  rotation should write an auth audit row is not documented.
 - PATCH /v1/auth/me with only an email change keeps the current sessions:
   BR-AUTH-09 names logout-everywhere for a password change only.
 - POST /v1/auth/password-reset does not revoke sessions when the token is
@@ -272,6 +285,5 @@ value. Each is a reviewable choice, not a new business rule.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes, session renewal rotation after 60
-minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
