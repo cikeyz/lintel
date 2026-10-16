@@ -22,7 +22,7 @@ The [Upkeep reads](2026-10-17-upkeep-reads/README.md) record captures the asset,
 
 The [password change and reset](2026-10-17-password-change-reset/README.md) record captures PATCH /v1/auth/me, the admin reset with issue-time session revocation, the single-use token reset and three mutation controls.
 
-The [duplicate-guarded create routes](2026-10-17-duplicate-create-routes/README.md) record captures user, grant and property creation with DUPLICATE_RESOURCE, the password policy and three mutation controls. The [API contract 1.1.0](2026-10-17-contract-1.1.0/README.md) record captures the contract change for the 2026-10-17 rulings.
+The [duplicate-guarded create routes](2026-10-17-duplicate-create-routes/README.md) record captures user, grant and property creation with DUPLICATE_RESOURCE, the password policy and three mutation controls. The [API contract 1.1.0](2026-10-17-contract-1.1.0/README.md) record captures the contract change for the 2026-10-17 rulings. The [API contract 1.2.0](2026-10-17-contract-1.2.0/README.md) record captures the ADR0020 contract change with red-before and green regressions.
 
 The [Ledger billing reads](2026-10-17-ledger-billing-reads/README.md) record captures the rate, rule, cycle, charge, allocation and payment suite with scope and basis-point mutation controls.
 

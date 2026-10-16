@@ -1,0 +1,28 @@
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles
+   ✓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-01 encodes exactly one requested space grain
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-01 cannot store overdue as a task status
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-01 accepts opaque evidence refs and rejects URLs/paths
+   ✓ requirement-backed contract regression checks > TC-NFR-API-002-CONTRACT-01 requires the violated rule on a 422 problem
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-02 preserves individual-scope recipient shape
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers
+   ✓ requirement-backed contract regression checks > TC-FR-019-CONTRACT-01 restricts and clears only persisted room or bed targets
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-02 allows the empty checklist when no registered assets apply
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal
+   × requirement-backed contract regression checks > TC-FR-018-CONTRACT-01 allows a ready verified charge without a bill number and keeps reportCodes an array
+     → expected false to be true // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode
+     → expected [ 'assetCode', 'limit', 'page', …(2) ] to deeply equal [ 'assetCode', 'limit', 'page', …(1) ]
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-05 publishes version 1.2.0 with the ADR0020 wire rulings
+     → expected '1.1.0' to be '1.2.0' // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)

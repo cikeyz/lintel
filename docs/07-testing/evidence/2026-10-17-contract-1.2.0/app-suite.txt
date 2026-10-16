@@ -1,0 +1,4 @@
+> tsc --noEmit
+
+ Test Files  14 passed (14)
+      Tests  94 passed (94)

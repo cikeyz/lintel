@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.1.0
+  version: 1.2.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -9134,14 +9134,6 @@ paths:
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
           description: Public code or typed filter; final predicate is scoped.
-        - name: tenancyCode
-          in: query
-          required: false
-          schema:
-            type: string
-            minLength: 1
-            pattern: ^[A-Z][A-Z0-9-]*$
-          description: Public code or typed filter; final predicate is scoped.
         - name: assetCode
           in: query
           required: false
@@ -9212,7 +9204,7 @@ paths:
       x-idempotency: auth-lifecycle-or-read
       x-origin-required: false
       x-query-schema:
-        $ref: "#/components/schemas/CareQuery"
+        $ref: "#/components/schemas/MaintenanceQuery"
     post:
       operationId: post_v1_maintenance_schedules
       summary: POST /v1/maintenance-schedules
@@ -9530,14 +9522,6 @@ paths:
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
           description: Public code or typed filter; final predicate is scoped.
-        - name: tenancyCode
-          in: query
-          required: false
-          schema:
-            type: string
-            minLength: 1
-            pattern: ^[A-Z][A-Z0-9-]*$
-          description: Public code or typed filter; final predicate is scoped.
         - name: assetCode
           in: query
           required: false
@@ -9608,7 +9592,7 @@ paths:
       x-idempotency: auth-lifecycle-or-read
       x-origin-required: false
       x-query-schema:
-        $ref: "#/components/schemas/CareQuery"
+        $ref: "#/components/schemas/MaintenanceQuery"
     post:
       operationId: post_v1_maintenance_tasks
       summary: POST /v1/maintenance-tasks
@@ -9840,14 +9824,6 @@ paths:
             minLength: 1
             pattern: ^[A-Z][A-Z0-9-]*$
           description: Public code or typed filter; final predicate is scoped.
-        - name: tenancyCode
-          in: query
-          required: false
-          schema:
-            type: string
-            minLength: 1
-            pattern: ^[A-Z][A-Z0-9-]*$
-          description: Public code or typed filter; final predicate is scoped.
         - name: assetCode
           in: query
           required: false
@@ -9918,7 +9894,7 @@ paths:
       x-idempotency: auth-lifecycle-or-read
       x-origin-required: false
       x-query-schema:
-        $ref: "#/components/schemas/CareQuery"
+        $ref: "#/components/schemas/MaintenanceQuery"
   /v1/assets/{assetCode}/repair-history:
     get:
       operationId: get_v1_assets_assetCode_repair_history
@@ -14108,9 +14084,11 @@ components:
             - ready
             - billed
         billNumber:
-          type: string
-          minLength: 1
-          pattern: ^[A-Z][A-Z0-9-]*$
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: ^[A-Z][A-Z0-9-]*$
+            - type: "null"
         createdAt:
           allOf:
             - type: string
@@ -14845,6 +14823,28 @@ components:
           minLength: 1
           pattern: ^[A-Z][A-Z0-9-]*$
         tenancyCode:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9-]*$
+        assetCode:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9-]*$
+      additionalProperties: false
+    MaintenanceQuery:
+      type: object
+      properties:
+        page:
+          default: 1
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        limit:
+          default: 20
+          type: integer
+          minimum: 1
+          maximum: 100
+        propertyCode:
           type: string
           minLength: 1
           pattern: ^[A-Z][A-Z0-9-]*$
@@ -17520,9 +17520,11 @@ components:
                   - ready
                   - billed
               billNumber:
-                type: string
-                minLength: 1
-                pattern: ^[A-Z][A-Z0-9-]*$
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    pattern: ^[A-Z][A-Z0-9-]*$
+                  - type: "null"
               createdAt:
                 allOf:
                   - type: string
