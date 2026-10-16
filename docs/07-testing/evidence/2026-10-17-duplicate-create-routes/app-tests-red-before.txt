@@ -1,0 +1,20 @@
+   × FR-008 user creation > TC-FR-008-APP-25 an admin creates landlord and tenant users who can sign in; the audit row carries no credential 117ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-008 user creation > TC-FR-008-APP-26 a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409 112ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-008 user creation > TC-FR-008-APP-27 the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason 109ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/auth/users","code":"NOT_FOUND","retryable":false}
+   × FR-008 property grant creation > TC-FR-008-APP-28 a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409 220ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-001 property create and patch > TC-FR-001-APP-07 an admin creates a property; a duplicate code is 409 DUPLICATE_RESOURCE naming propertyCode; concurrent creates give one 201 1ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-001 property create and patch > TC-FR-001-APP-08 patch: admin any and landlord on a grant change name/address/city; ungranted equals unknown 404; no-change 400; the code cannot change 1ms
+     → expected 404 to be 201 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 404 to be 201 // Object.is equality
+AssertionError: expected 404 to be 201 // Object.is equality
+Error: expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/auth/users","code":"NOT_FOUND","retryable":false}
+AssertionError: expected 404 to be 201 // Object.is equality
+AssertionError: expected 404 to be 201 // Object.is equality
+AssertionError: expected 404 to be 201 // Object.is equality
+ Test Files  1 failed (1)

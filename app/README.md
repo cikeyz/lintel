@@ -24,16 +24,20 @@ acceptance are not recorded.
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 | Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
+| Password policy: 12 to 128 characters, not the account email, not in the bundled SecLists top-10,000 list | core/password-policy.ts, core/data/ | BR-AUTH-07, NFR-SEC-001, contract 1.1.0 |
 
 Implemented contract routes: `GET /v1/health`, `POST /v1/auth/login`,
 `POST /v1/auth/logout`, `GET /v1/auth/me`, and the admin user/grant routes in
-core/admin-routes.ts: `GET /v1/auth/users`, `PATCH /v1/auth/users/{id}`,
+core/admin-routes.ts: `POST /v1/auth/users`, `GET /v1/auth/users`,
+`PATCH /v1/auth/users/{id}`, `POST /v1/auth/users/{id}/property-grants`,
 `GET /v1/auth/users/{id}/property-grants` and
 `DELETE /v1/auth/users/{id}/property-grants/{propertyCode}`, and the Ledger
-property reads in rent/property-routes.ts: `GET /v1/properties` (scoped page
-with the optional propertyCode filter applied after scope) and
+property routes in rent/property-routes.ts: `POST /v1/properties` (admin),
+`GET /v1/properties` (scoped page
+with the optional propertyCode filter applied after scope),
 `GET /v1/properties/{id}` (the legacy id carries the public property code; an
-ungranted or unknown code is the same 404), and the Ledger space reads in
+ungranted or unknown code is the same 404) and `PATCH /v1/properties/{id}`
+(admin any, landlord on a current grant), and the Ledger space reads in
 rent/space-routes.ts: `GET /v1/units/{unitCode}/rooms` (rooms of a scoped unit
 in creation order) and `GET /v1/occupancy` (one row per room: stored capacity
 and restriction state, current occupants), and the Ledger tenancy and tenant
@@ -151,29 +155,56 @@ value. Each is a reviewable choice, not a new business rule.
   utility_allocation.fixed_pct (a percent, CHECK 0-100) is returned as
   fixedPctBasisPoints = fixed_pct * 100.
 
+- Duplicate creates (contract 1.1.0, CK ruling 2026-10-17): user create,
+  grant create and property create answer 409 DUPLICATE_RESOURCE with the
+  clashing field in details[].path (email, propertyCode) and no value of the
+  existing row. The unique key (uq_app_user_email, pk_user_property_access,
+  uq_property_code) is the arbiter through INSERT ... ON CONFLICT DO NOTHING, so
+  two concurrent creates give one success and one 409 and the failed attempt
+  writes and caches nothing. Order: role 403, body 400, password policy 400,
+  unknown user/property/tenant 404, then 409.
+- User create is an auth-lifecycle route (no Idempotency-Key per routes.json).
+  The password is checked against the policy before hashing; the insert and its
+  USER_CREATE audit row (role, status, tenantCode; no email or credential)
+  commit in one transaction. resultId is the new user UUID, resource user.
+- Password policy matching: the email comparison ignores letter case because
+  app_user.email is citext; the common-list comparison is exact against the
+  bundled lines. Both are reviewable choices (see Gaps).
+- Grant create locks the grantee row, writes granted_by as the acting admin,
+  revokes the grantee's live sessions in the same transaction (a scope
+  change, as for revocation) and audits GRANT_CREATE. resultId is
+  `<user UUID>/<propertyCode>`, resource property_grant.
+- Property create/patch run in the domain replay store. Create audits
+  PROPERTY_CREATE; patch locks the row through the staff predicate in the same
+  statement (an ungranted or unknown code is the same 404), rejects a patch that
+  changes nothing with 400, and audits PROPERTY_UPDATE with before/after.
+  resultId is the property code, resource property.
+
 ## Gaps that need a ruling
 
-- POST /v1/auth/users and POST /v1/auth/users/{id}/property-grants are not
-  mounted. The source names a 409 for a duplicate email (C03 A. Auth row) and a
-  duplicate grant violates pk_user_property_access, but the contract
-  Problem.code enum has no code for either. User creation also needs the
-  BR-AUTH-07 top-10k breached-password list, which is not vendored.
+- Property edit and DUPLICATE_RESOURCE: the ruling names a duplicate property
+  code on property edit, but PatchProperty in contract 1.1.0 has no
+  propertyCode field and property has no other unique business column, so a
+  patch cannot produce that 409 (a body with propertyCode is 400 under the
+  strict schema). Whether the code should become editable is not documented.
+- No document says whether a grant may be given to an admin or tenant user
+  (their scope does not read grants); grant create does not restrict the
+  grantee's role (no rule invented).
+- No document says whether the common-password comparison should fold letter
+  case; it is exact. The bundled upstream file has 10,001 lines (one entry
+  added upstream on 2026-09-08); only 10 entries are 12 or more characters, so
+  the length rule already rejects the rest.
 - No document says whether a landlord's property grants are removed or kept
   when the user becomes admin or tenant; PATCH keeps them (no rule invented).
 - Renewal rotation after 60 minutes (BR-AUTH-12) is not built. The contract
   declares Set-Cookie only on login and logout, and no document says which
   response carries the rotated cookie or how the client receives the new CSRF
   token, which is derived from the session token.
-- Password policy, change (PATCH /v1/auth/me) and token reset
-  (POST /v1/auth/password-reset) are not built: the BR-AUTH-07 top-10k
-  breached list is not vendored and no document names its source, and no
-  document gives the status/code for a policy rejection (400 INVALID_INPUT or a
-  422 with a rule). POST /v1/auth/users/{id}/password-reset is not built
-  because BR-AUTH-10 "revokes target sessions" does not say whether that
-  happens when the token is issued or when it is consumed.
-- POST /v1/properties (FR-001) and PATCH /v1/properties/{id} are not built:
-  C03 names a 409 for a duplicate property code and a 409 on patch, and the
-  contract Problem.code enum has no code for either.
+- Password change (PATCH /v1/auth/me), token reset
+  (POST /v1/auth/password-reset) and admin reset
+  (POST /v1/auth/users/{id}/password-reset) are not built yet; contract 1.1.0
+  rules the policy rejection (400 INVALID_INPUT with a reason) and reset-time
+  session revocation, and they follow in a separate change.
 - The unit reads (`GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`)
   and the bed-space reads (`GET /v1/rooms/{roomCode}`, whose RoomDetail embeds
   BedSpace, `GET /v1/rooms/{roomCode}/bed-spaces`,
@@ -201,7 +232,7 @@ value. Each is a reviewable choice, not a new business rule.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property, room, occupancy, tenancy, tenant and billing reads, Upkeep routes, user creation and grant creation (see
-Gaps), password change/reset and policy checks, session renewal rotation after 60
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes, password change/reset (see
+Gaps), session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

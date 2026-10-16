@@ -1,0 +1,15 @@
+Mutation 1: property create without ON CONFLICT (plain INSERT, unique violation surfaces)
+   × FR-001 property create and patch > TC-FR-001-APP-07 an admin creates a property; a duplicate code is 409 DUPLICATE_RESOURCE naming propertyCode; concurrent creates give one 201 21ms
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/properties","code":"INTERNAL","retryable":true}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
+Mutation 2: user create without the password policy call
+   × FR-008 user creation > TC-FR-008-APP-27 the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason 231ms
+     → expected 400 INVALID_INPUT, got 201 {"resultId":"955c8fb3-beb8-4bd0-bbf1-bac47c60a3f2","resource":"user","code":"CREATED"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
+Mutation 3: grant create without revoking the grantee's sessions
+   × FR-008 property grant creation > TC-FR-008-APP-28 a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409 241ms
+     → expected 401 SESSION_INVALID, got 200 {"user":{"id":"dc795cec-aada-4d41-b7d0-b9a1036ea117","email":"landlord.dc795cec@example.test","role":"landlord","status":"active","tenantCode":null,"createdAt":"[omitted]"},"propertyScope":{"kind":"properties","propertyCodes":["PROP-CRT-A","PROP-CRT-B"]},"csrfToken":"[REDACTED]"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
