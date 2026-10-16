@@ -2,8 +2,8 @@
 
 The single Hono application for Lintel (ADR0010/0013): one process, one
 PostgreSQL 16 database, one origin. This directory holds the shared core
-(`app/core`). Ledger (`app/rent`) and Upkeep (`app/care`) route modules do not
-exist yet. Status: foundation merged to main as c173982 (PR7); no independent
+(`app/core`) and the first Lintel Ledger reads (`app/rent`); the Upkeep
+(`app/care`) route module does not exist yet. Status: foundation merged to main as c173982 (PR7); no independent
 review is recorded for the merge, and G2 contract freeze and application
 acceptance are not recorded.
 
@@ -29,8 +29,12 @@ Implemented contract routes: `GET /v1/health`, `POST /v1/auth/login`,
 `POST /v1/auth/logout`, `GET /v1/auth/me`, and the admin user/grant routes in
 core/admin-routes.ts: `GET /v1/auth/users`, `PATCH /v1/auth/users/{id}`,
 `GET /v1/auth/users/{id}/property-grants` and
-`DELETE /v1/auth/users/{id}/property-grants/{propertyCode}`. Every other
-contract pair answers 404 until its module lands.
+`DELETE /v1/auth/users/{id}/property-grants/{propertyCode}`, and the Ledger
+property reads in rent/property-routes.ts: `GET /v1/properties` (scoped page
+with the optional propertyCode filter applied after scope) and
+`GET /v1/properties/{id}` (the legacy id carries the public property code; an
+ungranted or unknown code is the same 404). Every other contract pair answers
+404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
 active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
@@ -119,12 +123,22 @@ value. Each is a reviewable choice, not a new business rule.
   declares Set-Cookie only on login and logout, and no document says which
   response carries the rotated cookie or how the client receives the new CSRF
   token, which is derived from the session token.
+- Password policy, change (PATCH /v1/auth/me) and token reset
+  (POST /v1/auth/password-reset) are not built: the BR-AUTH-07 top-10k
+  breached list is not vendored and no document names its source, and no
+  document gives the status/code for a policy rejection (400 INVALID_INPUT or a
+  422 with a rule). POST /v1/auth/users/{id}/password-reset is not built
+  because BR-AUTH-10 "revokes target sessions" does not say whether that
+  happens when the token is issued or when it is consumed.
+- POST /v1/properties (FR-001) and PATCH /v1/properties/{id} are not built:
+  C03 names a 409 for a duplicate property code and a 409 on patch, and the
+  contract Problem.code enum has no code for either.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger/Upkeep routes, user creation and grant creation (see
+Billing engine, Ledger routes other than the property reads, Upkeep routes, user creation and grant creation (see
 Gaps), password change/reset and policy checks, session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

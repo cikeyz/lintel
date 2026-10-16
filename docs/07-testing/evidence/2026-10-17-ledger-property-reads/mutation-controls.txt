@@ -1,0 +1,11 @@
+# Mutation control: the staff property predicate replaced by TRUE in both reads
+   × FR-001 property reads > TC-FR-001-APP-01 admin lists every property and a landlord only current grants, in creation order with paging headers 22ms
+     → expected 4 to be 2 // Object.is equality
+   × FR-001 property reads > TC-FR-001-APP-02 the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak 22ms
+     → expected { items: [ { …(5) } ], page: 1, …(2) } to deeply equal { items: [], page: 1, limit: 20, …(1) }
+   × FR-001 property reads > TC-FR-001-APP-03 property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403 12ms
+     → expected 404 NOT_FOUND, got 200 {"propertyCode":"PROP-RD-B","propertyName":"Synthetic test property","addressLine":"1 Test Street","city":"Manila","createdAt":"2026-10-16T22:09:03.979Z"}
+   × FR-001 property reads > TC-FR-001-APP-04 a revoked grant removes the property from the next read on the existing landlord session 172ms
+     → expected 404 NOT_FOUND, got 200 {"propertyCode":"PROP-RD-B","propertyName":"Synthetic test property","addressLine":"1 Test Street","city":"Manila","createdAt":"2026-10-16T22:09:03.979Z"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed (4)
