@@ -12,6 +12,8 @@ The [Ledger property reads](2026-10-17-ledger-property-reads/README.md) record c
 
 The [Ledger room and occupancy reads](2026-10-17-ledger-space-reads/README.md) record captures the room list and occupancy suite with current-stay and scope mutation controls.
 
+The [duplicate-guarded create routes](2026-10-17-duplicate-create-routes/README.md) record captures user, grant and property creation with DUPLICATE_RESOURCE, the password policy and three mutation controls. The [API contract 1.1.0](2026-10-17-contract-1.1.0/README.md) record captures the contract change for the 2026-10-17 rulings.
+
 The [session cleanup](2026-10-17-session-cleanup/README.md) record captures the worker suite, a once-mode probe and two mutation controls.
 
 The [user and grant admin](2026-10-17-user-grant-admin/README.md) record captures the admin user/grant routes, the LAST_ADMIN race and two mutation controls.
