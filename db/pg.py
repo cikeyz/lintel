@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import re
 import subprocess
+from urllib.parse import parse_qsl, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCKER = ['docker', '--host=unix:///var/run/docker.sock']
@@ -13,6 +14,63 @@ def environment():
     for name in ['DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_TLS', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH']:
         env.pop(name, None)
     return env
+
+
+# libpq reads a connection URI only as a connection argument; a URI placed in
+# PGDATABASE is taken as a literal database name. The direct URL is therefore
+# split into the libpq environment variables, which also keeps the password out
+# of the psql argument list.
+URL_PARAMETERS = {
+    'sslmode': 'PGSSLMODE', 'sslrootcert': 'PGSSLROOTCERT', 'sslcert': 'PGSSLCERT',
+    'sslkey': 'PGSSLKEY', 'sslcrl': 'PGSSLCRL', 'sslnegotiation': 'PGSSLNEGOTIATION',
+    'channel_binding': 'PGCHANNELBINDING', 'connect_timeout': 'PGCONNECT_TIMEOUT',
+    'options': 'PGOPTIONS', 'target_session_attrs': 'PGTARGETSESSIONATTRS',
+    'gssencmode': 'PGGSSENCMODE', 'requiressl': None, 'application_name': None,
+}
+INHERITED_TARGET = ['PGHOST', 'PGHOSTADDR', 'PGPORT', 'PGDATABASE', 'PGUSER', 'PGPASSWORD',
+                    'PGSERVICE', 'PGSERVICEFILE', *[v for v in URL_PARAMETERS.values() if v]]
+
+
+def url_environment(url):
+    """Map a postgres:// or postgresql:// URL onto libpq environment variables.
+
+    Error messages never repeat the URL, because it carries the password.
+    """
+    match = re.fullmatch(r'(?:postgres|postgresql)://([^/?#]*)(?:/([^?#]*))?(?:\?([^#]*))?', url or '')
+    if not match:
+        raise ValueError('DATABASE_URL_UNPOOLED must be a postgres:// or postgresql:// URL')
+    authority, path, query = match.group(1), match.group(2) or '', match.group(3) or ''
+    out = {}
+    if '@' in authority:
+        credentials, authority = authority.rsplit('@', 1)
+        user, _, password = credentials.partition(':')
+        if user:
+            out['PGUSER'] = unquote(user)
+        if password:
+            out['PGPASSWORD'] = unquote(password)
+    hosts, ports = [], []
+    for item in authority.split(',') if authority else []:
+        part = re.fullmatch(r'(\[[0-9A-Fa-f:.]+\]|[^:\[\]]*)(?::(\d*))?', item)
+        if not part:
+            raise ValueError('DATABASE_URL_UNPOOLED has an unreadable host list')
+        hosts.append(unquote(part.group(1).strip('[]')))
+        ports.append(part.group(2) or '')
+    if any(hosts):
+        out['PGHOST'] = ','.join(hosts)
+    if any(ports):
+        out['PGPORT'] = ','.join(ports)
+    if path:
+        out['PGDATABASE'] = unquote(path)
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        if key not in URL_PARAMETERS:
+            raise ValueError('DATABASE_URL_UNPOOLED carries an unsupported query parameter')
+        if key == 'requiressl':
+            # libpq legacy alias: requiressl=1 means sslmode=require.
+            if value == '1':
+                out.setdefault('PGSSLMODE', 'require')
+        elif URL_PARAMETERS[key]:
+            out[URL_PARAMETERS[key]] = value
+    return out
 
 
 def scratch_container():
@@ -43,7 +101,9 @@ def command(database=None, application='lintel-data-check'):
     target = env.get('DATABASE_URL_UNPOOLED')
     if not target:
         raise ValueError('Set DATABASE_URL_UNPOOLED or LINTEL_TEST_CONTAINER; no implicit database target')
-    env['PGDATABASE'] = target
+    for name in INHERITED_TARGET:
+        env.pop(name, None)
+    env.update(url_environment(target))
     env['PGAPPNAME'] = application
     return args, env
 

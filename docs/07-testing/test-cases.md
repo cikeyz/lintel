@@ -149,3 +149,19 @@ Upkeep route and UAT remain unexecuted. Observed output is in the
 | TC-NFR-SEC-007-APP-02 | NFR-SEC-007 | the app connection is lintel_app: audit rows insert redacted and never update or delete | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-01 | NFR-SEC-008 | configuration requires env secrets and rejects a short SESSION_SECRET | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-02 | NFR-SEC-008 | the unhandled-error log line carries no driver message, SQL or parameters | Executed on local PG16; passes |
+
+## Database adapter regressions
+
+The cases below run in db/tests/test_pg_adapter.py. Cases 01-05 check the
+libpq environment the adapter builds; case 06 connects through real psql to the
+database named by DATABASE_URL_UNPOOLED. Observed output is in the
+[database URL adapter evidence](evidence/2026-10-17-db-url-adapter/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-NFR-MAIN-005-PG-01 | NFR-MAIN-005 | the URL maps to libpq host, port, user, password, database and TLS variables, never a URL in PGDATABASE or argv | Executed; passes |
+| TC-NFR-MAIN-005-PG-02 | NFR-MAIN-005 | inherited PG target variables cannot redirect the URL target | Executed; passes |
+| TC-NFR-MAIN-005-PG-03 | NFR-MAIN-005 | multi-host and IPv6 host lists keep their order and ports | Executed; passes |
+| TC-NFR-MAIN-005-PG-04 | NFR-MAIN-005 | non-postgres URLs and unsupported parameters fail without echoing the secret | Executed; passes |
+| TC-NFR-MAIN-005-PG-05 | NFR-MAIN-005 | no target is still refused | Executed; passes |
+| TC-NFR-MAIN-005-PG-06 | NFR-MAIN-005 | psql connects to the URL database as the URL user on PG16 | Executed on local PG16; passes |

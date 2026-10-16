@@ -1,0 +1,62 @@
+$ python -m unittest db/tests/test_pg_adapter.py -v   # db/pg.py from main edfe51d (before the fix)
+test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user (db.tests.test_pg_adapter.LiveUrlTargetTests.test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user) ... ERROR
+test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase) ... FAIL
+test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url) ... ERROR
+test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order) ... ERROR
+test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret) ... FAIL
+test_NFR_MAIN_005_PG_05_no_target_is_still_refused (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_05_no_target_is_still_refused) ... ok
+
+======================================================================
+ERROR: test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user (db.tests.test_pg_adapter.LiveUrlTargetTests.test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/Lintel-next/db/tests/test_pg_adapter.py", line 70, in test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user
+    database, user = pg.sql('SELECT current_database(), current_user;').split('|')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/Lintel-next/db/pg.py", line 60, in sql
+    raise RuntimeError('PostgreSQL command failed' + (f' (SQLSTATE {codes[-1]})' if codes else ''))
+RuntimeError: PostgreSQL command failed
+
+======================================================================
+ERROR: test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/Lintel-next/db/tests/test_pg_adapter.py", line 43, in test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url
+    self.assertEqual((env['PGHOST'], env['PGDATABASE'], env['PGUSER']), ('127.0.0.1', 'lintel_x', 'only'))
+                                                        ~~~^^^^^^^^^^
+KeyError: 'PGUSER'
+
+======================================================================
+ERROR: test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/Lintel-next/db/tests/test_pg_adapter.py", line 49, in test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order
+    self.assertEqual(env['PGHOST'], 'a.test,::1,b.test')
+                     ~~~^^^^^^^^^^
+KeyError: 'PGHOST'
+
+======================================================================
+FAIL: test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/Lintel-next/db/tests/test_pg_adapter.py", line 29, in test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase
+    self.assertEqual(env['PGDATABASE'], 'lintel_demo')
+AssertionError: 'postgresql://app%40user:p%3As%2Fw@db.exam[61 chars]uire' != 'lintel_demo'
+- postgresql://app%40user:p%3As%2Fw@db.example.test:6543/lintel_demo?sslmode=require&channel_binding=require
++ lintel_demo
+
+
+======================================================================
+FAIL: test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/Lintel-next/db/tests/test_pg_adapter.py", line 55, in test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret
+    with self.assertRaises(ValueError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.008s
+
+FAILED (failures=2, errors=3)
+exit=1
