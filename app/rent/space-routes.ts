@@ -8,6 +8,12 @@
 // guard in migrations 011/012 uses (status 'active' AND stay @> current_date,
 // coalesce(t.room_id, b.room_id)). A unit-grain stay belongs to no room.
 //
+// Unit create (POST /v1/properties/{id}/units) is a domain mutation under the
+// Idempotency-Key store: admin on any property, a landlord on a current grant;
+// an out-of-scope or unknown property is 404 before any duplicate answer, and
+// a duplicate unit code is 409 DUPLICATE_RESOURCE naming unitCode (contract
+// 1.1.0); uq_rental_unit_code is the arbiter.
+//
 // The unit and bed-space reads (GET /v1/properties/{id}/units,
 // GET /v1/units/{unitCode}, GET /v1/rooms/{roomCode},
 // GET /v1/rooms/{roomCode}/bed-spaces, GET /v1/bed-spaces/{spaceCode}) are not
@@ -16,7 +22,8 @@
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
-import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts';
+import { mount, readBody, readQuery, respond, type Deps, type Env } from '../core/http.ts';
+import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
@@ -87,5 +94,34 @@ export function mountSpaceRoutes(app: Hono<Env>, deps: Deps): void {
     const items = rows.rows.map(r => ({ unitCode: r.unit_code, roomCode: r.room_code, capacity: r.capacity, occupants: r.occupants, restrictionState: r.restriction_state }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200,
       pageHeaders(c.req.path, q, total, { unitCode: q.unitCode, roomCode: q.roomCode }));
+  });
+
+  mount(app, deps, 'POST', '/v1/properties/{id}/units', async c => {
+    const propertyCode = pathCode(c, 'id');
+    const body = await readBody<{ unitCode: string }>(c);
+    const actor = c.get('actor');
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const property = await tx.execute<{ property_id: string }>(sql`
+          SELECT p.property_id::text AS property_id FROM property p
+          WHERE p.property_code = ${propertyCode} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+        if (!property.rows[0]) throw problems.notFound();
+        const propertyId = property.rows[0].property_id;
+        const inserted = await tx.execute<{ unit_id: string }>(sql`
+          INSERT INTO rental_unit (property_id, unit_code) VALUES (${propertyId}, ${body.unitCode})
+          ON CONFLICT (unit_code) DO NOTHING RETURNING unit_id::text AS unit_id`);
+        if (!inserted.rows[0]) throw problems.duplicate('unitCode', 'A unit with this code already exists.');
+        return {
+          result: { resultId: body.unitCode, resource: 'unit', code: 'CREATED' },
+          status: 201,
+          audit: {
+            action: 'UNIT_CREATE', targetType: 'rental_unit', targetId: body.unitCode, propertyId: BigInt(propertyId),
+            before: null, after: { unitCode: body.unitCode, propertyCode },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
   });
 }

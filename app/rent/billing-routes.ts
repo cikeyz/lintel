@@ -7,13 +7,24 @@
 // (billingCycleId, billId, tenancyId, {id}) carry public codes. An
 // out-of-scope or unknown code is the same 404 with no fields.
 //
+// Billing cycle create (POST /v1/billing/cycles, FR-003, BR-BILL-08) is a
+// domain mutation under the Idempotency-Key store, scoped by the body
+// propertyCode (404 before any other answer). A duplicate cycle code or a
+// second cycle for the same property and period start is 409
+// DUPLICATE_RESOURCE naming cycleCode or periodStart (contract 1.1.0;
+// uq_billing_cycle_code and uq_billing_cycle_property_period are the
+// arbiters). The ck_billing_cycle_period and ck_billing_cycle_due checks are
+// answered as 400 INVALID_INPUT field errors before the write.
+//
 // GET /v1/billing/runs and GET /v1/billing/runs/{id} are not mounted: both
 // return BillingCycle like GET /v1/billing/cycles, and no document says which
 // cycles a "run" list holds or how it differs (app/README.md, Gaps).
 import { sql, type SQL } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
-import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts';
+import { mount, readBody, readQuery, respond, type Deps, type Env } from '../core/http.ts';
+import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
+import type { FieldError } from '../core/problem.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
@@ -185,5 +196,43 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
     const total = await count(deps, from, where);
     const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { billId: q.billId, tenancyId: q.tenancyId }));
+  });
+
+  mount(app, deps, 'POST', '/v1/billing/cycles', async c => {
+    const body = await readBody<{ cycleCode: string; propertyCode: string; periodStart: string; periodEnd: string; billingDate: string; dueDate: string }>(c);
+    const actor = c.get('actor');
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const property = await tx.execute<{ property_id: string }>(sql`
+          SELECT p.property_id::text AS property_id FROM property p
+          WHERE p.property_code = ${body.propertyCode} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+        if (!property.rows[0]) throw problems.notFound();
+        const propertyId = property.rows[0].property_id;
+        // ISO dates compare correctly as strings.
+        const errors: FieldError[] = [];
+        if (!(body.periodStart < body.periodEnd)) errors.push({ path: 'periodEnd', message: 'periodEnd must be after periodStart (end exclusive)' });
+        if (body.dueDate < body.billingDate) errors.push({ path: 'dueDate', message: 'dueDate must be on or after billingDate' });
+        if (errors.length) throw problems.invalidInput('The billing cycle dates are inconsistent.', errors);
+        const inserted = await tx.execute<{ cycle_id: string }>(sql`
+          INSERT INTO billing_cycle (property_id, cycle_code, period_start, period_end, billing_date, due_date)
+          VALUES (${propertyId}, ${body.cycleCode}, ${body.periodStart}, ${body.periodEnd}, ${body.billingDate}, ${body.dueDate})
+          ON CONFLICT DO NOTHING RETURNING cycle_id::text AS cycle_id`);
+        if (!inserted.rows[0]) {
+          const code = await tx.execute(sql`SELECT 1 FROM billing_cycle WHERE cycle_code = ${body.cycleCode}`);
+          if (code.rows.length) throw problems.duplicate('cycleCode', 'A billing cycle with this code already exists.');
+          throw problems.duplicate('periodStart', 'This property already has a billing cycle starting on this date.');
+        }
+        return {
+          result: { resultId: body.cycleCode, resource: 'billing_cycle', code: 'CREATED' },
+          status: 201,
+          audit: {
+            action: 'CYCLE_CREATE', targetType: 'billing_cycle', targetId: body.cycleCode, propertyId: BigInt(propertyId),
+            before: null, after: { ...body, status: 'open' },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
   });
 }

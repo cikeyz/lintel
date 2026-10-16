@@ -27,6 +27,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger tenancy and tenant reads | Tenancy list/detail/history/deposit settlements and tenant list/detail on native PG16 | 61 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-tenancy-reads/README.md)) |
 | Ledger billing reads | Rates, allocation rules, billing cycles, utility charges, allocations and payments on native PG16 | 68 app cases pass; billing run reads wait on a run/cycle distinction ([evidence](07-testing/evidence/2026-10-17-ledger-billing-reads/README.md)) |
 | Upkeep reads (B2 start) | Issue categories, assets, repair history, condition records, damage reports and repairs on native PG16 | 7 Upkeep cases pass; inspection, maintenance and verified-charge reads wait on filter/field rulings ([evidence](07-testing/evidence/2026-10-17-upkeep-reads/README.md)) |
+| Ledger unit and cycle create | POST /v1/properties/{id}/units and POST /v1/billing/cycles on native PG16 | 87 app cases pass; payment create waits on an overpayment ruling ([evidence](07-testing/evidence/2026-10-17-ledger-unit-cycle-create/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
