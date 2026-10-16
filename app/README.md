@@ -24,12 +24,14 @@ acceptance are not recorded.
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 | Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
-| Password policy: 12 to 128 characters, not the account email, not in the bundled SecLists top-10,000 list | core/password-policy.ts, core/data/ | BR-AUTH-07, NFR-SEC-001, contract 1.1.0 |
+| Password policy: 12 to 128 characters, not the account email, not in the bundled SecLists top-10,000 list; applied on user creation, password change and token reset | core/password-policy.ts, core/data/ | BR-AUTH-07, NFR-SEC-001, contract 1.1.0 |
 
 Implemented contract routes: `GET /v1/health`, `POST /v1/auth/login`,
-`POST /v1/auth/logout`, `GET /v1/auth/me`, and the admin user/grant routes in
+`POST /v1/auth/logout`, `GET /v1/auth/me`, `PATCH /v1/auth/me`,
+`POST /v1/auth/password-reset`, and the admin user/grant routes in
 core/admin-routes.ts: `POST /v1/auth/users`, `GET /v1/auth/users`,
-`PATCH /v1/auth/users/{id}`, `POST /v1/auth/users/{id}/property-grants`,
+`PATCH /v1/auth/users/{id}`, `POST /v1/auth/users/{id}/password-reset`,
+`POST /v1/auth/users/{id}/property-grants`,
 `GET /v1/auth/users/{id}/property-grants` and
 `DELETE /v1/auth/users/{id}/property-grants/{propertyCode}`, and the Ledger
 property routes in rent/property-routes.ts: `POST /v1/properties` (admin),
@@ -92,7 +94,9 @@ value. Each is a reviewable choice, not a new business rule.
   unsafe-inline. The exact source text (13-Sec:67) is not vendored.
 - HSTS value `max-age=31536000`, production only.
 - Oversized bodies return 400 INVALID_INPUT; the contract declares no 413.
-- revoke_reason values written: logout, rotated, evicted, expired.
+- revoke_reason values written: logout, rotated, evicted, expired,
+  access_changed, password_changed (PATCH /v1/auth/me with a new password) and
+  password_reset (admin reset issued).
 - Lockout window: failures are counted from LOGIN_FAILURE audit rows in the
   last 15 minutes because app_user has no failure timestamp column.
 - NFR-SEC-005 "5/15min per email" is applied as the BR-AUTH-08 account lockout;
@@ -108,7 +112,8 @@ value. Each is a reviewable choice, not a new business rule.
   them (an admin cannot hand the target a new cookie); the stored
   revoke_reason is access_changed.
 - The users/grants bucket (20/min) is keyed by the authenticated admin and
-  covers the four mounted user/grant routes.
+  covers every mounted /v1/auth/users route, including user creation, grant
+  creation and the admin password reset.
 - MutationResult labels: user changes return resultId = user UUID with
   resource user; grant revocation returns resultId = `<user UUID>/<propertyCode>`
   with resource property_grant. Audit actions are USER_UPDATE and GRANT_REVOKE
@@ -169,6 +174,31 @@ value. Each is a reviewable choice, not a new business rule.
   changes nothing with 400, and audits PROPERTY_UPDATE with before/after.
   resultId is the property code, resource property.
 
+- Password change (PATCH /v1/auth/me, BR-AUTH-09): the current password is
+  verified before anything else. A new password passes the policy against the
+  resulting email; every live session of the user is then revoked
+  (password_changed) and a fresh session is issued in one transaction, sent as
+  Set-Cookie on the 200 response; the client re-reads csrfToken from
+  GET /v1/auth/me. An email change checks uniqueness (409 DUPLICATE_RESOURCE
+  naming email, also when a concurrent writer wins the unique key). A patch
+  that changes neither is 400. One post-commit auth row PASSWORD_CHANGE or
+  EMAIL_CHANGE records meta.changed and meta.revokedSessions, never the email or
+  password.
+- Admin reset (POST /v1/auth/users/{id}/password-reset, BR-AUTH-10, CK ruling
+  2026-10-17): the token is base64url of 32 random bytes with no prefix; only
+  its SHA-256 hex is stored in app_user.reset_token_hash with
+  reset_expires_at = now() + 15 minutes. The same transaction revokes every live
+  session of the target (password_reset) and writes PASSWORD_RESET_ISSUE with
+  meta.revokedSessions and meta.ttlMinutes; the raw token is only in the
+  response body. A new issue replaces an earlier token.
+- Token reset (POST /v1/auth/password-reset): an unknown, used, expired or
+  disabled-account token is 401 INVALID_CREDENTIALS (the token is the
+  credential; no other code fits). The policy runs against the account email
+  before the token is spent, so a rejected password leaves the token usable.
+  The new hash and the cleared token are written in one conditional UPDATE, so
+  a concurrent second use finds no row. No session is issued; the user signs in.
+  PASSWORD_RESET_COMPLETE is a post-commit auth row.
+
 ## Gaps that need a ruling
 
 - Property edit and DUPLICATE_RESOURCE: the ruling names a duplicate property
@@ -189,11 +219,21 @@ value. Each is a reviewable choice, not a new business rule.
   declares Set-Cookie only on login and logout, and no document says which
   response carries the rotated cookie or how the client receives the new CSRF
   token, which is derived from the session token.
-- Password change (PATCH /v1/auth/me), token reset
-  (POST /v1/auth/password-reset) and admin reset
-  (POST /v1/auth/users/{id}/password-reset) are not built yet; contract 1.1.0
-  rules the policy rejection (400 INVALID_INPUT with a reason) and reset-time
-  session revocation, and they follow in a separate change.
+- PATCH /v1/auth/me with only an email change keeps the current sessions:
+  BR-AUTH-09 names logout-everywhere for a password change only.
+- POST /v1/auth/password-reset does not revoke sessions when the token is
+  consumed (the ruling places revocation at issue time); no document says
+  whether sessions created between issue and consumption should also close.
+  It also leaves failed_login_count and locked_until as they are, and a self
+  password change leaves a pending admin reset token in place; neither is
+  documented.
+- No document gives a rate bucket for PATCH /v1/auth/me or
+  POST /v1/auth/password-reset (NFR-SEC-005 names none); none is invented.
+  A wrong current password on PATCH /v1/auth/me is 401 INVALID_CREDENTIALS and
+  is not counted toward the BR-AUTH-08 login lockout, which names login
+  failures only.
+- No document says whether a new password equal to the current one is a
+  no-change patch; it is accepted.
 - The unit reads (`GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`)
   and the bed-space reads (`GET /v1/rooms/{roomCode}`, whose RoomDetail embeds
   BedSpace, `GET /v1/rooms/{roomCode}/bed-spaces`,
@@ -216,7 +256,6 @@ value. Each is a reviewable choice, not a new business rule.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes, password change/reset (see
-Gaps), session renewal rotation after 60
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes, session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

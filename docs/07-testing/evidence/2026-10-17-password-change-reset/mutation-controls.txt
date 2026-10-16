@@ -1,0 +1,12 @@
+Mutation 1: admin reset issues the token without revoking the target's sessions
+   × FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-31 issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time 425ms
+     → expected 401 SESSION_INVALID, got 200 {"user":{"id":"648e2dc2-3608-45ef-a278-a02907c02bd0","email":"landlord.648e2dc2@example.test","role":"landlord","status":"active","tenantCode":null,"createdAt":"[omitted]"},"propertyScope":{"kind":"
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Mutation 2: password change without logging out everywhere
+   × FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-29 a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session 1241ms
+     → expected [] to deeply equal [ 'password_changed', …(1) ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Mutation 3: token reset leaves the token stored (not single use)
+   × FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-32 the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401 532ms
+     → expected [ 200, 200 ] to deeply equal [ 200, 401 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

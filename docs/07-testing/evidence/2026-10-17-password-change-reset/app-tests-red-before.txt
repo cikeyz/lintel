@@ -1,0 +1,10 @@
+   × FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-29 a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session 628ms
+     → expected 401 INVALID_CREDENTIALS, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/auth/me","code":"NOT_FOUND","retryable":false}
+   × FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-30 an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400 143ms
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/auth/me","code":"NOT_FOUND","retryable":false}
+   × FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-31 issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time 255ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-32 the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401 131ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/auth/password-reset","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed (4)
