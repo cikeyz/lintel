@@ -1,0 +1,23 @@
+# Mutation control 1: every staff property predicate in billing-routes.ts replaced by TRUE
+   × FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope 22ms
+     → expected [ { …(6) }, { …(6) }, { …(6) }, …(5) ] to deeply equal [ …(2) ]
+   × FR-004 allocation rule reads > TC-FR-004-APP-01 rules list by property scope with scope, method, utility type, stored params and active flag 9ms
+     → expected [ Array(4) ] to deeply equal [ Array(3) ]
+   × FR-003 billing cycle reads > TC-FR-003-APP-01 cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status 6ms
+     → expected [ …(3) ] to deeply equal [ { cycleCode: 'CYC-2026-09', …(6) } ]
+   × FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope 17ms
+     → expected [ { …(8) }, …(5) ] to have a length of 1 but got 6
+   × FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs 18ms
+     → expected 404 NOT_FOUND, got 200 {"items":[{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-01","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}},{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-02","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}},{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-03","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}},{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-04","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}},{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-05","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}},{"chargeCode":"CHG-EL-COMMON","tenancyCode":"TEN-1205-06","ruleCode":"RULE-UNIT","method":"equal","amountCentavos":50000,"currency":"PHP","inputs":{"occupantCount":6,"daysPresent":null,"daysTotal":null,"fixedAmountCentavos":null,"fixedPctBasisPoints":null}}],"page":1,"limit":20,"total":6}
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 21ms
+     → expected 3 to be +0 // Object.is equality
+   × FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session 123ms
+     → expected 3 to be +0 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed (7)
+
+# Mutation control 2: fixed_pct (percent, NUMERIC(5,2)) passed through without the x100 basis-point conversion
+   × FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs 21ms
+     → expected [ { chargeCode: 'CHG-BL-IND', …(6) } ] to deeply equal [ { chargeCode: 'CHG-BL-IND', …(6) } ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

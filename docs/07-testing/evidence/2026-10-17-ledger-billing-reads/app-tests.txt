@@ -1,0 +1,96 @@
+$ npm --prefix app run typecheck
+
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+
+exit=0
+
+$ TEST_DATABASE_URL=<local core1205 template> npm --prefix app test -- --reporter=verbose
+
+> lintel-app@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v3.2.4 <repo>/app
+
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-01 login issues a hashed-only session, contract body and strict dev cookie 262ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-02 wrong password, unknown email and disabled account give one uniform 401 428ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-03 five failures in 15 minutes lock the account with Retry-After; success resets 653ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-04 every invalid session state is the same 401 SESSION_INVALID 569ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-05 me returns current scope from grants or tenant link, and the session CSRF token 224ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-06 unsafe requests need the exact Origin and the session CSRF token 115ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-07 a sixth live session evicts the oldest and audits the eviction 664ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-08 carried-cookie login rotates the session with a 60-second grace 221ms
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-09 login is rate limited per IP at 20 per 15 minutes with no writes on 429 2117ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-10 hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight 523ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-11 login rehashes a stored hash whose parameters differ from the locked set 267ms
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-12 cookies are host-prefixed and Secure in production 1ms
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count 258ms
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once 109ms
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL 1652ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count 394ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once 358ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing 251ms
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403 347ms
+ ✓ tests/user-admin.test.ts > FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct 351ms
+ ✓ tests/user-admin.test.ts > NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write 264ms
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing 247ms
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin 265ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-01 same key and same body replays the original result as 200 with zero new writes 17ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-02 same key with a different body is 422 KEY_REUSE with a rule and no writes 12ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact 312ms
+
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached 10ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-05 the key is required and scoped to the authenticated actor 9ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-06 replay authenticates and authorizes first; failed checks never reach the store 123ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-08 replay survives an application restart: a new app instance and pool return the original result 16ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-07 replay facts hold digests and minimal result IDs only, and the business audit is redacted 6ms
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-04 a landlord lists only tenancies in granted properties, in creation order, with the space leg, stay bounds and deposit in centavos 22ms
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-05 propertyCode, status, unitCode and tenantId filters apply after scope and are kept in Link 35ms
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-06 tenancy detail: in scope 200, ungranted and unknown codes the same 404, tenant 403, no session 401 15ms
+ ✓ tests/tenancy-reads.test.ts > FR-006 tenancy occupancy history > TC-FR-006-APP-01 history lists the stay events in order with the stored public snapshot and no private ids 13ms
+ ✓ tests/tenancy-reads.test.ts > FR-007 deposit settlements > TC-FR-002-APP-10 deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy 12ms
+ ✓ tests/tenancy-reads.test.ts > FR-007 deposit settlements > TC-FR-002-APP-07 a revoked grant removes the tenancy, its history and its settlements from the next read on the existing session 127ms
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-08 a landlord lists tenants registered at, or with a stay in, a granted property; the propertyCode filter uses the same rule 17ms
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-09 tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 240ms
+ ✓ tests/space-reads.test.ts > FR-001 room reads > TC-FR-001-APP-05 a unit lists its rooms in creation order with stored capacity, AC and restriction state, paged with headers 14ms
+ ✓ tests/space-reads.test.ts > FR-001 room reads > TC-FR-001-APP-06 rooms of an ungranted or unknown unit are the same 404; tenant 403, no session 401, malformed code 400 14ms
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-01 occupancy counts current active stays at room or bed grain against stored room capacity 9ms
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-02 occupancy by roomCode returns that room; unitCode and roomCode must agree 11ms
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-03 out-of-scope refs are 404 before the agreement check, and scope follows current grants 122ms
+ ✓ tests/billing-reads.test.ts > FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope 35ms
+ ✓ tests/billing-reads.test.ts > FR-004 allocation rule reads > TC-FR-004-APP-01 rules list by property scope with scope, method, utility type, stored params and active flag 13ms
+ ✓ tests/billing-reads.test.ts > FR-003 billing cycle reads > TC-FR-003-APP-01 cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status 17ms
+ ✓ tests/billing-reads.test.ts > FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope 15ms
+ ✓ tests/billing-reads.test.ts > FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs 11ms
+ ✓ tests/billing-reads.test.ts > FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 39ms
+ ✓ tests/billing-reads.test.ts > FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session 137ms
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-01 admin lists every property and a landlord only current grants, in creation order with paging headers 17ms
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-02 the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak 15ms
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-03 property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403 13ms
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-04 a revoked grant removes the property from the next read on the existing landlord session 120ms
+
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-01 success, problem and unauthenticated /v1 responses carry the full header set 23ms
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-02 HSTS is sent only when production TLS is configured 9ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-01 unknown routes and undeclared methods are 404 NOT_FOUND problems 6ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-02 unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT 9ms
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text 3ms
+ ✓ tests/http-core.test.ts > NFR-AVAIL-003 health > TC-NFR-AVAIL-003-APP-01 health is ok only when the database answers as lintel_app 9ms
+ ✓ tests/http-core.test.ts > NFR-API-001 contract-bound routing > TC-NFR-API-001-APP-01 only contract routes mount, with guards taken from routes.json 1ms
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant 464ms
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-14 the staff predicate limits reads and writes to current grants in the same SQL 6ms
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-01 redaction masks credentials, tokens, cookies and personal contact fields at any depth 1ms
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-02 the app connection is lintel_app: audit rows insert redacted and never update or delete 12ms
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-01 configuration requires env secrets and rejects a short SESSION_SECRET 1ms
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-02 the unhandled-error log line carries no driver message, SQL or parameters 1ms
+
+ Test Files  9 passed (9)
+      Tests  68 passed (68)
+   Start at  22:56:34
+   Duration  23.64s (transform 456ms, setup 0ms, collect 5.54s, tests 15.30s, environment 1ms, prepare 1.21s)
+
+
+$ (cd app && npx vitest run --sequence.shuffle)  # file and case order shuffled, three seeds
+      Tests  68 passed (68)
+      Tests  68 passed (68)
+      Tests  68 passed (68)

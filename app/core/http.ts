@@ -8,11 +8,11 @@ import { getCookie } from 'hono/cookie';
 import { schemas } from '../../contracts/zod/index.ts';
 import type { AppConfig } from './config.ts';
 import type { Database } from './db.ts';
-import { sha256, safeEqual } from './crypto.ts';
+import { ipFingerprint, sha256, safeEqual } from './crypto.ts';
 import { HttpProblem, problems, type FieldError } from './problem.ts';
 import type { RateLimiter } from './rate-limit.ts';
-import type { Actor, Role } from './scope.ts';
-import { authenticateToken, cookieName, type SessionUser } from './session.ts';
+import { currentScope, type Actor, type Role } from './scope.ts';
+import { authenticateToken, cookieName, rotateSession, sessionCookie, type SessionUser } from './session.ts';
 
 export interface RouteMeta {
   method: string;
@@ -68,6 +68,8 @@ export function mount(app: Hono<Env>, deps: Deps, method: string, path: string, 
   if (meta.csrf) guards.push(requireCsrf());
   if (meta.roles.length) guards.push(requireRole(meta.roles));
   if (meta.idempotent) guards.push(requireIdempotencyKey());
+  // Logout closes the session itself, so it never rotates first.
+  if (meta.roles.length && path !== '/v1/auth/logout') guards.push(renewSession(deps));
   app.on([method], [honoPath], ...(guards as MiddlewareHandler[]), handler as unknown as MiddlewareHandler);
   mounted.add(`${method} ${path}`);
 }
@@ -109,6 +111,38 @@ function requireRole(roles: Role[]): MiddlewareHandler<Env> {
   return async (c, next) => {
     if (!roles.includes(c.get('actor').role)) throw problems.forbiddenRole();
     await next();
+  };
+}
+
+/**
+ * BR-AUTH-12 renewal rotation (CK ruling 2026-10-17, contract 1.1.0). Runs
+ * after the session, CSRF, role and key guards pass, so a 401 or guard 403
+ * never rotates. A live session at least 60 minutes old is rotated before the
+ * handler; the handler then sees the new session (GET /v1/auth/me returns the
+ * new CSRF token) and the response, success or problem, carries the fresh
+ * cookie. A handler that sets its own session cookie (password change) wins.
+ */
+function renewSession(deps: Deps): MiddlewareHandler<Env> {
+  return async (c, next) => {
+    const user = c.get('sessionUser');
+    let cookie: string | null = null;
+    if (user.renewalDue) {
+      const actor = c.get('actor');
+      const { db } = deps.database;
+      const scope = await currentScope(db, { id: actor.userId, role: actor.role, tenantId: actor.tenantId });
+      const rotated = await db.transaction(tx => rotateSession(tx, deps.config.sessionSecret, {
+        sessionId: user.sessionId, scope, userAgent: c.req.header('User-Agent')?.slice(0, 512) ?? null,
+        ipHash: ipFingerprint(deps.clientIp(c), deps.config.ipHashSalt),
+      }));
+      if (rotated) {
+        cookie = sessionCookie(deps.config.production, rotated.token, rotated.remainingSeconds);
+        c.set('sessionToken', rotated.token);
+        c.set('sessionUser', { ...user, sessionId: rotated.id, csrfTokenHash: sha256(rotated.csrfToken), renewalDue: false });
+        c.set('actor', { ...actor, sessionId: rotated.id });
+      }
+    }
+    await next();
+    if (cookie && !c.res.headers.has('Set-Cookie')) c.res.headers.append('Set-Cookie', cookie);
   };
 }
 

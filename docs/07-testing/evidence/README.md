@@ -14,11 +14,14 @@ The [Ledger room and occupancy reads](2026-10-17-ledger-space-reads/README.md) r
 
 The [Ledger tenancy and tenant reads](2026-10-17-ledger-tenancy-reads/README.md) record captures the tenancy, history, deposit settlement and SR-33 tenant suite with scope, centavo and tenant-predicate mutation controls.
 
+The [session renewal rotation](2026-10-17-session-renewal-rotation/README.md) record captures rotation after 60 minutes on the next authenticated response, CSRF re-read, concurrency and four mutation controls.
 The [Upkeep reads](2026-10-17-upkeep-reads/README.md) record captures the asset, category, condition record, damage report and repair suite with staff-scope and tenant own-submission mutation controls.
 
 The [password change and reset](2026-10-17-password-change-reset/README.md) record captures PATCH /v1/auth/me, the admin reset with issue-time session revocation, the single-use token reset and three mutation controls.
 
 The [duplicate-guarded create routes](2026-10-17-duplicate-create-routes/README.md) record captures user, grant and property creation with DUPLICATE_RESOURCE, the password policy and three mutation controls. The [API contract 1.1.0](2026-10-17-contract-1.1.0/README.md) record captures the contract change for the 2026-10-17 rulings.
+
+The [Ledger billing reads](2026-10-17-ledger-billing-reads/README.md) record captures the rate, rule, cycle, charge, allocation and payment suite with scope and basis-point mutation controls.
 
 The [session cleanup](2026-10-17-session-cleanup/README.md) record captures the worker suite, a once-mode probe and two mutation controls.
 

@@ -120,6 +120,8 @@ TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupanc
 TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md));
 TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md));
 TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md));
+TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence](evidence/2026-10-17-session-renewal-rotation/README.md));
+TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
@@ -146,6 +148,13 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-002-APP-09 | FR-002 | tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 | Executed on local PG16; passes |
 | TC-FR-002-APP-10 | FR-002 | deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy | Executed on local PG16; passes |
 | TC-FR-006-APP-01 | FR-006 | history lists the stay events in order with the stored public snapshot and no private ids | Executed on local PG16; passes |
+| TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
+| TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
+| TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
+| TC-FR-003-APP-03 | FR-003 | a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session | Executed on local PG16; passes |
+| TC-FR-004-APP-01 | FR-004 | rules list by property scope with scope, method, utility type, stored params and active flag | Executed on local PG16; passes |
+| TC-FR-004-APP-02 | FR-004 | charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope | Executed on local PG16; passes |
+| TC-FR-005-APP-01 | FR-005 | allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs | Executed on local PG16; passes |
 | TC-FR-009-APP-01 | FR-009 | assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode | Executed on local PG16; passes |
 | TC-FR-009-APP-02 | FR-009 | asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos | Executed on local PG16; passes |
 | TC-FR-010-APP-01 | FR-010 | every role reads the issue category lookup in creation order | Executed on local PG16; passes |
@@ -185,6 +194,9 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-30 | FR-008 | an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400 | Executed on local PG16; passes |
 | TC-FR-008-APP-31 | FR-008 | issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time | Executed on local PG16; passes |
 | TC-FR-008-APP-32 | FR-008 | the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401 | Executed on local PG16; passes |
+| TC-FR-008-APP-33 | FR-008 | the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token | Executed on local PG16; passes |
+| TC-FR-008-APP-34 | FR-008 | an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not | Executed on local PG16; passes |
+| TC-FR-008-APP-35 | FR-008 | concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |

@@ -1,0 +1,8 @@
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-33 the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token 275ms
+     → expected '' to match /…/; HttpOnly; SameSite=Strict; Max-Age=\d+$
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-34 an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not 133ms
+     → no session cookie
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie 130ms
+     → expected +0 to be 1 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed (3)
