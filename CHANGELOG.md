@@ -9,6 +9,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Refresh the README with version and stack badges, quick start commands from app/README.md and db/README.md, verification commands, and a version table.
 - Add a CHANGELOG line to the pull request checklist.
 - Add the Ledger room and occupancy reads `GET /v1/units/{unitCode}/rooms` and `GET /v1/occupancy` (current active stays at room or bed grain against room capacity); unit and bed-space reads wait on an availability ruling.
+- Add the Ledger tenancy and tenant reads: `GET /v1/tenancies`, `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`, `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and `GET /v1/tenants/{id}` (SR-33 tenant scope; a tenant reads only its own record).
 
 ## [0.9.0] - 2026-10-17
 
