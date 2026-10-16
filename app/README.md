@@ -47,8 +47,12 @@ reads in rent/tenancy-routes.ts and rent/tenant-routes.ts:
 `GET /v1/tenancies` (propertyCode, status, unitCode and tenantId filters after
 scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and
-`GET /v1/tenants/{id}`. Every other contract pair answers 404 until its module
-lands.
+`GET /v1/tenants/{id}`, and the Ledger billing reads in rent/billing-routes.ts:
+`GET /v1/rental-rates` and `/v1/rental-rates/{rateCode}`,
+`GET /v1/allocation-rules` and `/v1/allocation-rules/{ruleCode}`,
+`GET /v1/billing/cycles`, `GET /v1/utility-charges`,
+`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`. Every other
+contract pair answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
 active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
@@ -148,6 +152,13 @@ value. Each is a reviewable choice, not a new business rule.
 - Tenancy history lists occupancy_history rows of the tenancy (including
   restrict/clear rows carrying it) in recorded order; the public snapshot drops
   the private ids and restrictedAt is re-rendered as UTC.
+- Billing reads scope rates, rules and cycles by their property_id, a charge
+  through its cycle, an allocation through its charge and a payment through
+  bill, tenancy and space leg. A billingCycleId, billId or tenancyId filter
+  resolves under scope first (unknown or out-of-scope is 404), like a path
+  code. allocation_rule.params is returned as stored; no route writes it yet.
+  utility_allocation.fixed_pct (a percent, CHECK 0-100) is returned as
+  fixedPctBasisPoints = fixed_pct * 100.
 
 - Duplicate creates (contract 1.1.0, CK ruling 2026-10-17): user create,
   grant create and property create answer 409 DUPLICATE_RESOURCE with the
@@ -264,10 +275,15 @@ value. Each is a reviewable choice, not a new business rule.
   HistoryQuery takes from/to as dates, but no document says which timestamp or
   date each history row is filtered on (recorded_at, issue date, paid_at),
   whether to is inclusive, or which time zone turns a timestamptz into a date.
+- `GET /v1/billing/runs` and `GET /v1/billing/runs/{id}` are not built. Both
+  return BillingCycle, as `GET /v1/billing/cycles` does, with the same
+  CycleQuery; no document says whether the run list differs from the cycle list
+  (for example only posted cycles) or what `{id}` names when it differs from a
+  cycle code.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy and tenant reads, Upkeep routes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

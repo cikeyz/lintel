@@ -1,0 +1,189 @@
+// Lintel Ledger rate, rule, cycle, charge, allocation and payment reads
+// (FR-002 rates; FR-003 cycles and payments; FR-004/FR-005 charges, rules and
+// allocations; BR-AUTH-02/03; SR-10; wire-rules.md). Each row is scoped by the
+// property it belongs to (rate, rule and cycle carry property_id; a charge
+// through its cycle; a payment through bill -> tenancy -> space leg), with the
+// staff predicate in the same statement as the read. Legacy parameter names
+// (billingCycleId, billId, tenancyId, {id}) carry public codes. An
+// out-of-scope or unknown code is the same 404 with no fields.
+//
+// GET /v1/billing/runs and GET /v1/billing/runs/{id} are not mounted: both
+// return BillingCycle like GET /v1/billing/cycles, and no document says which
+// cycles a "run" list holds or how it differs (app/README.md, Gaps).
+import { sql, type SQL } from 'drizzle-orm';
+import type { Hono } from 'hono';
+import { pageHeaders } from '../core/admin-routes.ts';
+import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts';
+import { problems } from '../core/problem.ts';
+import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
+import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
+import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
+
+type ScopedQuery = PageQuery & { propertyCode?: string };
+type CycleQuery = ScopedQuery & { status?: 'open' | 'posted' };
+type ChargeQuery = PageQuery & { billingCycleId?: string };
+type PaymentQuery = PageQuery & { billId?: string; tenancyId?: string };
+
+type Legs = { unit_leg: string | null; room_leg: string | null; bed_leg: string | null };
+function spaceRef(r: Legs) {
+  if (r.bed_leg !== null) return { kind: 'bed' as const, spaceCode: r.bed_leg };
+  if (r.room_leg !== null) return { kind: 'room' as const, roomCode: r.room_leg };
+  return { kind: 'unit' as const, unitCode: r.unit_leg as string };
+}
+
+const num = (v: string | null) => (v === null ? null : Number(v));
+
+async function count(deps: Deps, from: SQL, where: SQL): Promise<number> {
+  return Number((await deps.database.db.execute<{ n: number }>(sql`SELECT count(*)::int AS n ${from} WHERE ${where}`)).rows[0].n);
+}
+
+function filters(base: SQL, extra: (SQL | null)[]): SQL {
+  return sql.join([base, ...extra.filter((x): x is SQL => x !== null)], sql` AND `);
+}
+
+/** Resolve a billing cycle code under staff scope; unknown and out-of-scope are the same 404. */
+async function scopedCycleId(deps: Deps, actor: Actor, code: string): Promise<string> {
+  const rows = await deps.database.db.execute<{ cycle_id: string }>(sql`
+    SELECT cycle_id::text AS cycle_id FROM billing_cycle WHERE cycle_code = ${code} AND ${staffPropertyPredicate(actor, sql`property_id`)}`);
+  if (!rows.rows[0]) throw problems.notFound();
+  return rows.rows[0].cycle_id;
+}
+
+// ---- rental rates (FR-002, BR-TEN-04) ----
+type RateRow = Legs & { rate_code: string; property_code: string; rent_centavos: string; is_active: boolean; created_at: string };
+const rateFrom = sql`FROM rental_rate rr JOIN property p ON p.property_id = rr.property_id
+  LEFT JOIN rental_unit ru ON ru.unit_id = rr.unit_id LEFT JOIN room ro ON ro.room_id = rr.room_id LEFT JOIN bed_space bs ON bs.bed_space_id = rr.bed_space_id`;
+const rateSelect = sql`SELECT rr.rate_code, p.property_code, ru.unit_code AS unit_leg, ro.room_code AS room_leg, bs.space_code AS bed_leg,
+  ${centavos(sql`rr.monthly_rent`)} AS rent_centavos, rr.is_active, ${iso(sql`rr.created_at`)} AS created_at ${rateFrom}`;
+const rateDto = (r: RateRow) => ({ rateCode: r.rate_code, propertyCode: r.property_code, space: spaceRef(r), monthlyRentCentavos: Number(r.rent_centavos), currency: 'PHP', isActive: r.is_active, createdAt: r.created_at });
+
+// ---- allocation rules (FR-004) ----
+type RuleRow = { rule_code: string; rule_name: string; property_code: string; unit_code: string | null; scope: string; method: string; utility_type: string | null; params: unknown; is_active: boolean; created_at: string };
+const ruleFrom = sql`FROM allocation_rule ar JOIN property p ON p.property_id = ar.property_id LEFT JOIN rental_unit ru ON ru.unit_id = ar.unit_id`;
+const ruleSelect = sql`SELECT ar.rule_code, ar.rule_name, p.property_code, ru.unit_code, ar.scope, ar.method, ar.utility_type, ar.params, ar.is_active,
+  ${iso(sql`ar.created_at`)} AS created_at ${ruleFrom}`;
+const ruleDto = (r: RuleRow) => ({ ruleCode: r.rule_code, ruleName: r.rule_name, propertyCode: r.property_code, unitCode: r.unit_code, scope: r.scope, method: r.method, utilityType: r.utility_type, params: r.params, isActive: r.is_active, createdAt: r.created_at });
+
+export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
+  const { db } = deps.database;
+
+  mount(app, deps, 'GET', '/v1/rental-rates', async c => {
+    const q = readQuery<ScopedQuery>(c);
+    const where = filters(staffPropertyPredicate(c.get('actor'), sql`rr.property_id`), [q.propertyCode === undefined ? null : sql`p.property_code = ${q.propertyCode}`]);
+    const rows = await db.execute<RateRow>(sql`${rateSelect} WHERE ${where} ORDER BY rr.created_at, rr.rate_id ${pageSql(q)}`);
+    const total = await count(deps, rateFrom, where);
+    return respond(c, { items: rows.rows.map(rateDto), page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { propertyCode: q.propertyCode }));
+  });
+
+  mount(app, deps, 'GET', '/v1/rental-rates/{rateCode}', async c => {
+    const code = pathCode(c, 'rateCode');
+    const rows = await db.execute<RateRow>(sql`${rateSelect} WHERE rr.rate_code = ${code} AND ${staffPropertyPredicate(c.get('actor'), sql`rr.property_id`)}`);
+    if (!rows.rows[0]) throw problems.notFound();
+    return respond(c, rateDto(rows.rows[0]));
+  });
+
+  mount(app, deps, 'GET', '/v1/allocation-rules', async c => {
+    const q = readQuery<ScopedQuery>(c);
+    const where = filters(staffPropertyPredicate(c.get('actor'), sql`ar.property_id`), [q.propertyCode === undefined ? null : sql`p.property_code = ${q.propertyCode}`]);
+    const rows = await db.execute<RuleRow>(sql`${ruleSelect} WHERE ${where} ORDER BY ar.created_at, ar.rule_id ${pageSql(q)}`);
+    const total = await count(deps, ruleFrom, where);
+    return respond(c, { items: rows.rows.map(ruleDto), page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { propertyCode: q.propertyCode }));
+  });
+
+  mount(app, deps, 'GET', '/v1/allocation-rules/{ruleCode}', async c => {
+    const code = pathCode(c, 'ruleCode');
+    const rows = await db.execute<RuleRow>(sql`${ruleSelect} WHERE ar.rule_code = ${code} AND ${staffPropertyPredicate(c.get('actor'), sql`ar.property_id`)}`);
+    if (!rows.rows[0]) throw problems.notFound();
+    return respond(c, ruleDto(rows.rows[0]));
+  });
+
+  mount(app, deps, 'GET', '/v1/billing/cycles', async c => {
+    const q = readQuery<CycleQuery>(c);
+    const from = sql`FROM billing_cycle bc JOIN property p ON p.property_id = bc.property_id`;
+    const where = filters(staffPropertyPredicate(c.get('actor'), sql`bc.property_id`), [
+      q.propertyCode === undefined ? null : sql`p.property_code = ${q.propertyCode}`,
+      q.status === undefined ? null : sql`bc.status = ${q.status}`,
+    ]);
+    const rows = await db.execute<{ cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string }>(sql`
+      SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
+             bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at
+      ${from} WHERE ${where} ORDER BY bc.created_at, bc.cycle_id ${pageSql(q)}`);
+    const total = await count(deps, from, where);
+    const items = rows.rows.map(r => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at }));
+    return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { propertyCode: q.propertyCode, status: q.status }));
+  });
+
+  mount(app, deps, 'GET', '/v1/utility-charges', async c => {
+    const q = readQuery<ChargeQuery>(c);
+    const actor = c.get('actor');
+    // A named cycle resolves under scope first: unknown and out-of-scope are 404.
+    const cycleId = q.billingCycleId === undefined ? null : await scopedCycleId(deps, actor, q.billingCycleId);
+    const from = sql`FROM utility_charge uc JOIN billing_cycle bc ON bc.cycle_id = uc.cycle_id JOIN rental_unit ru ON ru.unit_id = uc.unit_id
+      LEFT JOIN room ro ON ro.room_id = uc.room_id LEFT JOIN tenancy t ON t.tenancy_id = uc.tenancy_id`;
+    const where = filters(staffPropertyPredicate(actor, sql`bc.property_id`), [cycleId === null ? null : sql`uc.cycle_id = ${cycleId}`]);
+    const rows = await db.execute<{ charge_code: string; cycle_code: string; scope: 'unit' | 'room' | 'individual'; unit_code: string; room_code: string | null; tenancy_code: string | null; utility_type: string; description: string; amount_centavos: string; created_at: string }>(sql`
+      SELECT uc.charge_code, bc.cycle_code, uc.scope, ru.unit_code, ro.room_code, t.tenancy_code, uc.utility_type, uc.description,
+             ${centavos(sql`uc.amount`)} AS amount_centavos, ${iso(sql`uc.created_at`)} AS created_at
+      ${from} WHERE ${where} ORDER BY uc.created_at, uc.charge_id ${pageSql(q)}`);
+    const total = await count(deps, from, where);
+    const items = rows.rows.map(r => ({
+      chargeCode: r.charge_code, cycleCode: r.cycle_code,
+      target: r.scope === 'unit' ? { scope: 'unit', unitCode: r.unit_code }
+        : r.scope === 'room' ? { scope: 'room', unitCode: r.unit_code, roomCode: r.room_code }
+          : { scope: 'individual', unitCode: r.unit_code, tenancyCode: r.tenancy_code },
+      utilityType: r.utility_type, description: r.description, amountCentavos: Number(r.amount_centavos), currency: 'PHP', createdAt: r.created_at,
+    }));
+    return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { billingCycleId: q.billingCycleId }));
+  });
+
+  mount(app, deps, 'GET', '/v1/utility-charges/{id}/allocations', async c => {
+    const code = pathCode(c, 'id');
+    const q = readQuery<PageQuery>(c);
+    const charge = await db.execute<{ charge_id: string }>(sql`
+      SELECT uc.charge_id::text AS charge_id FROM utility_charge uc JOIN billing_cycle bc ON bc.cycle_id = uc.cycle_id
+      WHERE uc.charge_code = ${code} AND ${staffPropertyPredicate(c.get('actor'), sql`bc.property_id`)}`);
+    if (!charge.rows[0]) throw problems.notFound();
+    const chargeId = charge.rows[0].charge_id;
+    const rows = await db.execute<{ tenancy_code: string; rule_code: string; method: string; amount_centavos: string; occupant_count: number | null; days_present: number | null; days_total: number | null; fixed_centavos: string | null; fixed_bp: string | null }>(sql`
+      SELECT t.tenancy_code, ar.rule_code, ar.method, ${centavos(sql`ua.amount`)} AS amount_centavos,
+             ua.occupant_count, ua.days_present, ua.days_total,
+             CASE WHEN ua.fixed_amount IS NULL THEN NULL ELSE ${centavos(sql`ua.fixed_amount`)} END AS fixed_centavos,
+             CASE WHEN ua.fixed_pct IS NULL THEN NULL ELSE ${centavos(sql`ua.fixed_pct`)} END AS fixed_bp
+      FROM utility_allocation ua JOIN tenancy t ON t.tenancy_id = ua.tenancy_id JOIN allocation_rule ar ON ar.rule_id = ua.allocation_rule_id
+      WHERE ua.charge_id = ${chargeId}
+      ORDER BY ua.created_at, ua.allocation_id ${pageSql(q)}`);
+    const total = await count(deps, sql`FROM utility_allocation`, sql`charge_id = ${chargeId}`);
+    const items = rows.rows.map(r => ({
+      chargeCode: code, tenancyCode: r.tenancy_code, ruleCode: r.rule_code, method: r.method, amountCentavos: Number(r.amount_centavos), currency: 'PHP',
+      inputs: { occupantCount: r.occupant_count, daysPresent: r.days_present, daysTotal: r.days_total, fixedAmountCentavos: num(r.fixed_centavos), fixedPctBasisPoints: num(r.fixed_bp) },
+    }));
+    return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total));
+  });
+
+  mount(app, deps, 'GET', '/v1/payments', async c => {
+    const q = readQuery<PaymentQuery>(c);
+    const actor = c.get('actor');
+    // Named bill and tenancy refs resolve under scope first: unknown and out-of-scope are 404.
+    let billId: string | null = null;
+    if (q.billId !== undefined) {
+      const bill = await db.execute<{ bill_id: string }>(sql`
+        SELECT bl.bill_id::text AS bill_id FROM bill bl JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}
+        WHERE bl.bill_number = ${q.billId} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+      if (!bill.rows[0]) throw problems.notFound();
+      billId = bill.rows[0].bill_id;
+    }
+    const tenancyId = q.tenancyId === undefined ? null : await scopedTenancyId(deps, actor, q.tenancyId);
+    const from = sql`FROM payment py JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
+    const where = filters(staffPropertyPredicate(actor, sql`p.property_id`), [
+      billId === null ? null : sql`py.bill_id = ${billId}`,
+      tenancyId === null ? null : sql`bl.tenancy_id = ${tenancyId}`,
+    ]);
+    const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; paid_at: string; created_at: string }>(sql`
+      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos,
+             ${iso(sql`py.paid_at`)} AS paid_at, ${iso(sql`py.created_at`)} AS created_at
+      ${from} WHERE ${where} ORDER BY py.created_at, py.payment_id ${pageSql(q)}`);
+    const total = await count(deps, from, where);
+    const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at }));
+    return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { billId: q.billId, tenancyId: q.tenancyId }));
+  });
+}

@@ -15,3 +15,4 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Ledger property read evidence](evidence/2026-10-17-ledger-property-reads/README.md)
 - [Ledger room and occupancy read evidence](evidence/2026-10-17-ledger-space-reads/README.md)
 - [Ledger tenancy and tenant read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md)
+- [Ledger billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md)
