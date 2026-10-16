@@ -127,7 +127,8 @@ TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
 TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
-TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md)).
+TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md));
+TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -233,6 +234,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-001-APP-14 | FR-001 | unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400 | Executed on local PG16; passes |
 | TC-FR-001-APP-15 | FR-001 | a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant | Executed on local PG16; passes |
 | TC-FR-001-APP-16 | FR-001 | room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404 | Executed on local PG16; passes |
+| TC-FR-001-APP-17 | FR-001 | a landlord creates a room in a granted unit: 201, stored fields, hasAc default false, one audit row; the same key replays | Executed on local PG16; passes |
+| TC-FR-001-APP-18 | FR-001 | a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-001-APP-19 | FR-001 | bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed | Executed on local PG16; passes |
+| TC-FR-001-APP-20 | FR-001 | a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one | Executed on local PG16; passes |
+| TC-FR-001-APP-21 | FR-001 | room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400 | Executed on local PG16; passes |
 
 ## Database adapter regressions
 
