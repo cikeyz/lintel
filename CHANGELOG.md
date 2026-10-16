@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add rental rate and allocation rule writes: `POST /v1/rental-rates`, `PATCH /v1/rental-rates/{rateCode}` (isActive), `POST /v1/allocation-rules` and `PATCH /v1/allocation-rules/{ruleCode}` under the Idempotency-Key store; a duplicate rate or rule code is 409 `DUPLICATE_RESOURCE`, a rule consumed by a posted cycle is 422 `UNPROCESSABLE` (FR-004).
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
 
 ## [0.10.0] - 2026-10-17
