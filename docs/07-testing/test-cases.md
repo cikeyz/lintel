@@ -119,6 +119,7 @@ TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](e
 TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md));
 TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md));
 TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md));
+TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md));
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
@@ -180,6 +181,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-26 | FR-008 | a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409 | Executed on local PG16; passes |
 | TC-FR-008-APP-27 | FR-008 | the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason | Executed on local PG16; passes |
 | TC-FR-008-APP-28 | FR-008 | a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409 | Executed on local PG16; passes |
+| TC-FR-008-APP-29 | FR-008 | a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session | Executed on local PG16; passes |
+| TC-FR-008-APP-30 | FR-008 | an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400 | Executed on local PG16; passes |
+| TC-FR-008-APP-31 | FR-008 | issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time | Executed on local PG16; passes |
+| TC-FR-008-APP-32 | FR-008 | the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401 | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |

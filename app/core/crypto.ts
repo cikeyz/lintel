@@ -8,6 +8,11 @@ export function newSessionToken(): string {
   return SESSION_TOKEN_PREFIX + randomBytes(32).toString('base64url');
 }
 
+/** Raw admin reset token (BR-AUTH-10): base64url(32 random bytes), 256 bits. Returned once; only its SHA-256 hex is stored. */
+export function newResetToken(): string {
+  return randomBytes(32).toString('base64url');
+}
+
 export function sha256(value: string | Buffer): Buffer {
   return createHash('sha256').update(value).digest();
 }
