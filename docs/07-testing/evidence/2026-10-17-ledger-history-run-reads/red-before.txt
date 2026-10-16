@@ -1,0 +1,10 @@
+   × FR-003 billing run reads > TC-FR-003-APP-07 runs are posted cycles: open cycles are excluded from the list and 404 on detail; scope and role as for cycles
+     → expected 404 to be 200 // Object.is equality
+   × FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property
+     → expected 404 to be 200 // Object.is equality
+   × FR-006 occupancy and payment history > TC-FR-006-APP-03 payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope
+     → expected false to be true // Object.is equality
+   × FR-006 occupancy and payment history > TC-FR-006-APP-04 history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/history/occupancy","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed (4)
