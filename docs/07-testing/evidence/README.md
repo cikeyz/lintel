@@ -10,6 +10,8 @@ The [application foundation](2026-10-17-app-foundation/README.md) captures the s
 
 The [Ledger property reads](2026-10-17-ledger-property-reads/README.md) record captures the scoped property list/detail suite and a scope-predicate mutation control.
 
+The [Ledger room and occupancy reads](2026-10-17-ledger-space-reads/README.md) record captures the room list and occupancy suite with current-stay and scope mutation controls.
+
 The [session cleanup](2026-10-17-session-cleanup/README.md) record captures the worker suite, a once-mode probe and two mutation controls.
 
 The [user and grant admin](2026-10-17-user-grant-admin/README.md) record captures the admin user/grant routes, the LAST_ADMIN race and two mutation controls.

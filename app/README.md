@@ -33,7 +33,10 @@ core/admin-routes.ts: `GET /v1/auth/users`, `PATCH /v1/auth/users/{id}`,
 property reads in rent/property-routes.ts: `GET /v1/properties` (scoped page
 with the optional propertyCode filter applied after scope) and
 `GET /v1/properties/{id}` (the legacy id carries the public property code; an
-ungranted or unknown code is the same 404). Every other contract pair answers
+ungranted or unknown code is the same 404), and the Ledger space reads in
+rent/space-routes.ts: `GET /v1/units/{unitCode}/rooms` (rooms of a scoped unit
+in creation order) and `GET /v1/occupancy` (one row per room: stored capacity
+and restriction state, current occupants). Every other contract pair answers
 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -109,6 +112,16 @@ value. Each is a reviewable choice, not a new business rule.
   backlog through FOR UPDATE SKIP LOCKED.
 - Link header: first, prev (when page > 1), next (when page < last) and last,
   each `<path?page=N&limit=L>`.
+- Current room occupants: tenancies with status active whose stay contains the
+  database current_date, counted at room or bed grain
+  (coalesce(t.room_id, b.room_id)); this is the predicate the room capacity
+  guard uses in migrations 011/012. A unit-grain stay belongs to no room, so it
+  is not counted in any room row.
+- GET /v1/occupancy resolves each supplied ref under current scope first (an
+  unknown or out-of-scope ref is 404); when both resolve and the room is not in
+  the unit, the answer is 400 INVALID_INPUT with details path roomCode
+  (wire-rules.md: supplied refs must agree; no status is published for the
+  disagreement).
 
 ## Gaps that need a ruling
 
@@ -133,12 +146,24 @@ value. Each is a reviewable choice, not a new business rule.
 - POST /v1/properties (FR-001) and PATCH /v1/properties/{id} are not built:
   C03 names a 409 for a duplicate property code and a 409 on patch, and the
   contract Problem.code enum has no code for either.
+- The unit reads (`GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`)
+  and the bed-space reads (`GET /v1/rooms/{roomCode}`, whose RoomDetail embeds
+  BedSpace, `GET /v1/rooms/{roomCode}/bed-spaces`,
+  `GET /v1/bed-spaces/{spaceCode}`) are not built. Unit and BedSpace carry a
+  derived `availability` of vacant/occupied/restricted. BR-OCC-08 says only
+  "active count vs capacity with restriction override". No document says
+  (a) whether a partially filled unit (4/6) is vacant or occupied,
+  (b) when a unit, which has no restriction field, is restricted (any
+  restricted room or bed, or all), (c) whether a bed in a restricted room
+  reads restricted (lintel_space_snapshot lets the room state override the
+  bed), or (d) whether a bed under a room-grain or unit-grain stay reads
+  occupied.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property reads, Upkeep routes, user creation and grant creation (see
+Billing engine, Ledger routes other than the property, room and occupancy reads, Upkeep routes, user creation and grant creation (see
 Gaps), password change/reset and policy checks, session renewal rotation after 60
 minutes (see Gaps), the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

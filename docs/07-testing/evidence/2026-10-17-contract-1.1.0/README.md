@@ -17,7 +17,7 @@ Source of the change: CK's rulings of 2026-10-17, recorded in
 | [contract-tests-green.txt](contract-tests-green.txt) | `npm --prefix contracts test` on 1.1.0: 19 cases pass |
 | [contract-check.json](contract-check.json) | `npm --prefix contracts run check`: no errors; 146 schemas, 106 method/path pairs, golden 5 charges / 23 allocations |
 | [typecheck.txt](typecheck.txt) | `npm --prefix contracts run typecheck`: exit 0 |
-| [app-suite.txt](app-suite.txt) | Application typecheck and suite on native PG16 with the CONTRACT_VERSION pin moved to 1.1.0: 6 files, 48 cases pass |
+| [app-suite.txt](app-suite.txt) | Application typecheck and suite on native PG16 with the CONTRACT_VERSION pin moved to 1.1.0: 6 files, 48 cases pass on 550d2c4; 7 files, 53 cases pass after merging main 5234850 |
 | [document-model.json](document-model.json) | `python scripts/check_baseline.py`: passes |
 
 Regenerating with `npm --prefix contracts run generate` after the edits gives

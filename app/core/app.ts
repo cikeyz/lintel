@@ -12,6 +12,7 @@ import { RATE_LIMITS, RateLimiter } from './rate-limit.ts';
 import { mountAuthRoutes } from './auth-routes.ts';
 import { mountAdminRoutes } from './admin-routes.ts';
 import { mountPropertyRoutes } from '../rent/property-routes.ts';
+import { mountSpaceRoutes } from '../rent/space-routes.ts';
 
 export interface AppOptions {
   config: AppConfig;
@@ -67,6 +68,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountAuthRoutes(app, deps);
   mountAdminRoutes(app, deps);
   mountPropertyRoutes(app, deps);
+  mountSpaceRoutes(app, deps);
   options.extend?.(app, deps);
 
   app.notFound(c => toProblemResponse(c, problems.notFound()));

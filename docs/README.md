@@ -23,6 +23,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Admin user/grant routes | List, patch (LAST_ADMIN), grant list and revocation on native PG16 | 41 app cases pass; user and grant creation wait on a duplicate-409 code ([evidence](07-testing/evidence/2026-10-17-user-grant-admin/README.md)) |
 | Session cleanup worker | app/worker.ts on native PG16 | 44 app cases pass; renewal rotation after 60 minutes waits on a delivery rule ([evidence](07-testing/evidence/2026-10-17-session-cleanup/README.md)) |
 | Ledger property reads | GET /v1/properties and /v1/properties/{id} on native PG16 | 48 app cases pass; property create/patch wait on a duplicate/patch 409 code ([evidence](07-testing/evidence/2026-10-17-ledger-property-reads/README.md)) |
+| Ledger room and occupancy reads | GET /v1/units/{unitCode}/rooms and GET /v1/occupancy on native PG16 | 53 app cases pass; unit and bed-space reads wait on an availability derivation ([evidence](07-testing/evidence/2026-10-17-ledger-space-reads/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
