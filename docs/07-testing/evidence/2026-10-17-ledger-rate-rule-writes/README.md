@@ -1,7 +1,7 @@
 # Ledger Rate and Rule Write Evidence - 2026-10-17
 
 Branch feat/ck-ledger-rate-rule-writes from main 3900fe6, merged with main
-5fab2bf (contract 1.2.0) before capture. Executor: Debian 13
+9adf87e (contract 1.2.0, unit and bed-space reads) before capture. Executor: Debian 13
 aarch64, Node 22, PostgreSQL 16.15 from the PGDG apt repository on a local
 port; the suite clones a local migrated core1205 template. Values are
 synthetic. No secret, cookie, token or connection string is recorded.
@@ -10,7 +10,7 @@ synthetic. No secret, cookie, token or connection string is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 15 files, 100 cases pass, including TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 16 files, 105 cases pass, including TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 |
 | [failing-on-main.txt](failing-on-main.txt) | The six new cases against main's app (the four routes unmounted): all six fail with 404 |
 | [mutation-controls.txt](mutation-controls.txt) | Dropping the staff predicate from the bed lookup fails TC-FR-002-APP-13 (400 instead of 404); removing ON CONFLICT from the rate insert fails the duplicate case (500); disabling the consumed-rule check fails TC-FR-004-APP-05 (guard_rule surfaces as 500); disabling the room_based check fails two cases (the CHECK surfaces as 500); disabling the fixed-share ancestry check fails TC-FR-004-APP-04 |
 
