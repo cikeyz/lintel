@@ -13,6 +13,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add the Ledger tenancy and tenant reads: `GET /v1/tenancies`, `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`, `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and `GET /v1/tenants/{id}` (SR-33 tenant scope; a tenant reads only its own record).
 - Add user creation, property grant creation and property create/patch: a duplicate email, grant or property code is 409 `DUPLICATE_RESOURCE` naming the field; user creation enforces the BR-AUTH-07 policy against the bundled SecLists top-10,000 list (MIT, attributed in `app/core/data/`).
 - Add password change (`PATCH /v1/auth/me`: logs out everywhere and issues a fresh session; email change with 409 `DUPLICATE_RESOURCE`), the admin reset (`POST /v1/auth/users/{id}/password-reset`: hashed one-time token, 15 minutes, target sessions revoked when issued) and the single-use token reset (`POST /v1/auth/password-reset`).
+- Add session renewal rotation: the first authenticated response after a session is 60 minutes old sets a fresh cookie with the original absolute expiry, and the client re-reads the CSRF token from `GET /v1/auth/me`; concurrent requests rotate once.
 
 ## [0.9.0] - 2026-10-17
 

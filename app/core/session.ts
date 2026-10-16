@@ -13,6 +13,7 @@ export const SESSION_POLICY = Object.freeze({
   absoluteHours: 8,
   maxLive: 5,
   rotationGraceSeconds: 60,
+  renewalMinutes: 60,
 });
 
 /** Stored revoke_reason values written by this module. */
@@ -36,8 +37,8 @@ export function cookieName(production: boolean): string {
   return production ? '__Host-rt_session' : 'rt_session_dev';
 }
 
-export function sessionCookie(production: boolean, token: string): string {
-  const parts = [`${cookieName(production)}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${SESSION_POLICY.absoluteHours * 3600}`];
+export function sessionCookie(production: boolean, token: string, maxAgeSeconds: number = SESSION_POLICY.absoluteHours * 3600): string {
+  const parts = [`${cookieName(production)}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${Math.max(0, maxAgeSeconds)}`];
   if (production) parts.push('Secure');
   return parts.join('; ');
 }
@@ -99,6 +100,8 @@ export interface SessionUser {
   status: string;
   createdAt: string;
   live: boolean;
+  /** The live row is at least SESSION_POLICY.renewalMinutes old (BR-AUTH-12 renewal rotation). */
+  renewalDue: boolean;
 }
 
 /**
@@ -110,11 +113,12 @@ export async function authenticateToken(executor: Executor, token: string | unde
   if (!token || token.length > 256) return null;
   const rows = await executor.execute<{
     session_id: string; csrf_token_hash: Buffer; user_id: string; email: string; role: Role; tenant_id: string | null;
-    status: string; created_at: string; live: boolean;
+    status: string; created_at: string; live: boolean; renewal_due: boolean;
   }>(sql`
     SELECT s.id AS session_id, s.csrf_token_hash, u.id AS user_id, u.email::text AS email, u.role, u.tenant_id::text AS tenant_id,
            u.status, to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
-           (s.revoked_at IS NULL) AS live
+           (s.revoked_at IS NULL) AS live,
+           (s.created_at <= now() - make_interval(mins => ${SESSION_POLICY.renewalMinutes})) AS renewal_due
     FROM sessions s JOIN app_user u ON u.id = s.user_id
     WHERE s.token_hash = ${sha256(token)}
       AND s.expires_at > now() AND s.idle_expires_at > now()
@@ -132,6 +136,7 @@ export async function authenticateToken(executor: Executor, token: string | unde
   return {
     sessionId: r.session_id, csrfTokenHash: r.csrf_token_hash, userId: r.user_id, email: r.email, role: r.role,
     tenantId: r.tenant_id === null ? null : BigInt(r.tenant_id), status: r.status, createdAt: r.created_at, live: r.live,
+    renewalDue: r.live && r.renewal_due,
   };
 }
 
@@ -140,4 +145,40 @@ export async function revokeSession(executor: Executor, sessionId: string, reaso
     UPDATE sessions SET revoked_at = now(), revoke_reason = ${reason}
     WHERE id = ${sessionId} AND revoked_at IS NULL RETURNING id`);
   return rows.rows.length > 0;
+}
+
+export interface RotatedSession {
+  id: string;
+  token: string;
+  csrfToken: string;
+  /** Seconds left of the unchanged absolute lifetime, for the cookie Max-Age. */
+  remainingSeconds: number;
+}
+
+/**
+ * Renewal rotation (BR-AUTH-12; CK ruling 2026-10-17, contract 1.1.0): close
+ * the live row as rotated and open a successor that keeps the original
+ * absolute expiry, so rotation never extends the 8-hour lifetime. The closed
+ * row stays valid for the 60-second grace without extension. Returns null when
+ * a concurrent request already rotated (or revoked) the row; the conditional
+ * UPDATE takes the row lock, so exactly one successor is created.
+ */
+export async function rotateSession(executor: Executor, secret: Buffer, input: {
+  sessionId: string; scope: PropertyScope; userAgent: string | null; ipHash: string | null;
+}): Promise<RotatedSession | null> {
+  const closed = await executor.execute<{ user_id: string; role: Role; remaining: number }>(sql`
+    UPDATE sessions SET revoked_at = now(), revoke_reason = ${REVOKE.rotated}
+    WHERE id = ${input.sessionId} AND revoked_at IS NULL AND expires_at > now()
+    RETURNING user_id, role, ceil(extract(epoch FROM expires_at - now()))::int AS remaining`);
+  const old = closed.rows[0];
+  if (!old) return null;
+  const token = newSessionToken();
+  const csrfToken = csrfTokenFor(token, secret);
+  const id = randomUUID();
+  await executor.execute(sql`
+    INSERT INTO sessions (id, token_hash, csrf_token_hash, user_id, role, scope, last_seen_at, idle_expires_at, expires_at, rotated_from, user_agent, ip_hash)
+    SELECT ${id}, ${sha256(token)}, ${sha256(csrfToken)}, s.user_id, s.role, ${JSON.stringify(input.scope)}::jsonb, now(),
+           least(now() + make_interval(mins => ${SESSION_POLICY.idleMinutes}), s.expires_at), s.expires_at, s.id, ${input.userAgent}, ${input.ipHash}
+    FROM sessions s WHERE s.id = ${input.sessionId}`);
+  return { id, token, csrfToken, remainingSeconds: old.remaining };
 }

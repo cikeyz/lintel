@@ -1,0 +1,18 @@
+Mutation 1: the successor gets a new 8-hour absolute expiry
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-33 the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token 311ms
+     → expected 2026-10-17T07:02:51.104Z to deeply equal 2026-10-17T07:02:51.082Z
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Mutation 2: the rotation UPDATE does not require a live row (no claim on the row)
+  First run: survived (the three in-process requests did not overlap, so the later ones saw the rotated row as not live).
+  The case was strengthened with a test-only trigger, scoped to its user, that holds the first rotation's row lock for 0.3 s. Rerun:
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie 581ms
+     → expected 3 to be 1 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Mutation 3: rotation runs before the CSRF guard
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-34 an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 
+     → expected 'rt_session_dev=[REDACTED]' to be null
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Mutation 4: the rotated cookie is appended even when the handler set its own
+   × FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie 745ms
+     → expected [ …(2) ] to have a length of 1 but got 2
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
