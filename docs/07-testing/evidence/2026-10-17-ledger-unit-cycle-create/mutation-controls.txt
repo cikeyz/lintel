@@ -1,0 +1,19 @@
+# Mutation control 1: the date field checks before the cycle insert disabled (the CHECK constraints answer instead)
+   × FR-003 billing cycle create > TC-FR-003-APP-06 scope is 404 first; inconsistent dates are 400 field errors with no row; tenant 403 14ms
+     → expected 400 INVALID_INPUT, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/billing/cycles","code":"INTERNAL","retryable":true}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+# Mutation control 2: ON CONFLICT (unit_code) DO NOTHING removed from the unit insert (no DUPLICATE_RESOURCE mapping)
+   × FR-001 unit create > TC-FR-001-APP-10 a duplicate unit code is 409 DUPLICATE_RESOURCE naming unitCode only, after the 404 scope check 16ms
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/properties/PROP-LC-A/units","code":"INTERNAL","retryable":true}
+   × FR-001 unit create > TC-FR-001-APP-11 two concurrent creates of one unit code with different keys commit exactly one unit 21ms
+     → expected [ 201, 500 ] to deeply equal [ 201, 409 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+
+# Mutation control 3: the staff property predicate dropped from the unit-create property lookup
+   × FR-001 unit create > TC-FR-001-APP-10 a duplicate unit code is 409 DUPLICATE_RESOURCE naming unitCode only, after the 404 scope check 19ms
+     → expected 404 NOT_FOUND, got 409 {"type":"about:blank","title":"Conflict","status":409,"detail":"A unit with this code already exists.","instance":"/v1/properties/PROP-LC-B/units","code":"DUPLICATE_RESOURCE","retryable":false,"details":[{"path":"unitCode","message":"Already exists"}]}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)

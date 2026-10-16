@@ -16,6 +16,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add session renewal rotation: the first authenticated response after a session is 60 minutes old sets a fresh cookie with the original absolute expiry, and the client re-reads the CSRF token from `GET /v1/auth/me`; concurrent requests rotate once.
 - Add the Ledger billing reads: `GET /v1/rental-rates`, `GET /v1/rental-rates/{rateCode}`, `GET /v1/allocation-rules`, `GET /v1/allocation-rules/{ruleCode}`, `GET /v1/billing/cycles`, `GET /v1/utility-charges`, `GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`; billing run reads wait on a ruling.
 - Add the first Lintel Upkeep reads in `app/care/`: `GET /v1/issue-categories` (every role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`, `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`, `GET /v1/condition-records/{conditionCode}`, `GET /v1/damage-reports` and `GET /v1/damage-reports/{reportCode}` (a tenant sees only its own submissions) and `GET /v1/damage-reports/{reportCode}/repairs`.
+- Add unit create (`POST /v1/properties/{id}/units`) and billing cycle create (`POST /v1/billing/cycles`) under the Idempotency-Key store: a duplicate unit code, cycle code or property period start is 409 `DUPLICATE_RESOURCE` naming the field; inconsistent cycle dates are 400 field errors.
 
 ## [0.9.0] - 2026-10-17
 

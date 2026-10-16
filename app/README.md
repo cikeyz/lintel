@@ -51,7 +51,8 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/rental-rates` and `/v1/rental-rates/{rateCode}`,
 `GET /v1/allocation-rules` and `/v1/allocation-rules/{ruleCode}`,
 `GET /v1/billing/cycles`, `GET /v1/utility-charges`,
-`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, and the
+`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the Ledger
+writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -165,6 +166,17 @@ value. Each is a reviewable choice, not a new business rule.
   code. allocation_rule.params is returned as stored; no route writes it yet.
   utility_allocation.fixed_pct (a percent, CHECK 0-100) is returned as
   fixedPctBasisPoints = fixed_pct * 100.
+- Unit and billing cycle create follow the property-create pattern: scope is
+  checked inside the replay transaction (404 first), then the insert with
+  ON CONFLICT DO NOTHING; a missed insert is 409 DUPLICATE_RESOURCE naming
+  unitCode, cycleCode or periodStart (uq_billing_cycle_property_period). Audit
+  actions are UNIT_CREATE and CYCLE_CREATE; MutationResult resource labels are
+  unit and billing_cycle with the public code as resultId. The cycle CHECKs
+  (period_start < period_end, due_date >= billing_date, BR-BILL-08) are
+  answered as 400 INVALID_INPUT with details on periodEnd and dueDate, by
+  analogy with the 1.1.0 password policy ruling (a field rule broken by the
+  request is a 400 field error); no document names the code for these two
+  CHECKs, so this is a reviewable choice.
 - Upkeep rows are scoped by the property of the unit they hang off (asset,
   condition record through its asset, damage report, repair through its
   report). A tenant reads only the damage reports whose reported_by is its own
@@ -304,6 +316,16 @@ value. Each is a reviewable choice, not a new business rule.
   with its list. `GET /v1/inspections/{inspectionCode}/verified-charge` is not
   built: VerifiedCharge has `reportCodes[]` while verified_charge stores one
   report_id, and `billNumber` is required while a `ready` charge has no bill.
+- `POST /v1/payments` is not built. guard_payment rejects an amount above the
+  remaining due (SQLSTATE 23514), BR-PAY-06 says an overpayment becomes credit
+  forward, and UC-02 says invalid/overpayment "follows the existing
+  ALREADY_PAID/validation rules" without saying which code answers an
+  overpayment on a partly paid bill (409 ALREADY_PAID, 400 or 422) or whether
+  credit forward replaces the rejection.
+- Room and bed-space create and the unit, room and bed patches are not built:
+  contract 1.1.0 lists DUPLICATE_RESOURCE for unit create but not for a
+  duplicate room code or room label, bed code or bed label, nor for a unit
+  rename, so the conflict answer for those writes is not ruled.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
