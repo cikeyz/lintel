@@ -4,6 +4,7 @@ The catalog assigns semantic versions to real development milestones on `main`. 
 
 | Version | Development date | Milestone | Source | Changes |
 |---|---|---|---|---|
+| [v0.10.0](https://github.com/cikeyz/lintel/releases/tag/v0.10.0) | 2026-10-17 | Contract 1.1.0, account flows, Ledger and first Upkeep reads | [`328d091`](https://github.com/cikeyz/lintel/commit/328d0919bed1c42ce14ea08a2abe3d1955060f9e) | #13 to #22 |
 | [v0.9.0](https://github.com/cikeyz/lintel/releases/tag/v0.9.0) | 2026-10-17 | Ledger property reads | [`0cd9df6`](https://github.com/cikeyz/lintel/commit/0cd9df644c2e66e34dc450158b0c846e0891f69b) | #12 |
 | [v0.8.0](https://github.com/cikeyz/lintel/releases/tag/v0.8.0) | 2026-10-17 | Account administration and session cleanup | [`0aa417f`](https://github.com/cikeyz/lintel/commit/0aa417f3b9a85d0bdcc8bd5a4303ef88a0aa6917) | #10, #11 |
 | [v0.7.1](https://github.com/cikeyz/lintel/releases/tag/v0.7.1) | 2026-10-17 | Database URL adapter fix | [`659e062`](https://github.com/cikeyz/lintel/commit/659e062e096f64b1ecda84086049139193155886) | #8, #9 |

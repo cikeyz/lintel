@@ -4,6 +4,12 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Record v0.10.0 in CHANGELOG.md and docs/releases.md.
+
+## [0.10.0] - 2026-10-17
+
+Source: `328d091`. Changes: #13, #14, #15, #16, #17, #18, #19, #20, #21, #22.
+
 - Add CHANGELOG.md and the release history in docs/releases.md; tags v0.1.0 to v0.9.0 and their GitHub Releases are published retroactively on the existing main commits.
 - Add the CI workflow: document/model consistency, contract checks and regressions, PostgreSQL 16 migrations with core and care verification, the URL adapter and database contract tests, the Drizzle mirror check, the native behavior suite in an isolated container, and the application typecheck and suite.
 - Refresh the README with version and stack badges, quick start commands from app/README.md and db/README.md, verification commands, and a version table.
