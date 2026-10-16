@@ -30,6 +30,8 @@ Rules:
 
 | 2026-10-17 | ADR0020: rulings for the open application gaps (derived unit/bed availability, Asia/Manila inclusive history dates, billing run = cycle posting, previous balance from earlier bills of the tenancy, overpayment 409 ALREADY_PAID with BR-PAY-06 credit forward deferred, DUPLICATE_RESOURCE on room/bed create and space patches, MaintenanceQuery without tenancyCode, nullable VerifiedCharge billNumber, immutable property code, password/session details and two published rate values in NFR-SEC-005) | Baseline | Unblocks the remaining read routes, space writes, payment create and the password/session adjustments; defers BR-PAY-06 credit forward (no documented credit store); removes tenancyCode from three maintenance queries; adds no table | Accepted 2026-10-17, decided by Hark under delegation from CK; no independent review recorded | Carl |
 
+| 2026-10-17 | API contract 1.2.0 for ADR0020: MaintenanceQuery (propertyCode, assetCode) replaces CareQuery on GET /v1/maintenance-schedules, /v1/maintenance-tasks and /v1/recurring-maintenance; VerifiedCharge.billNumber nullable until billed; wire rules for overpayment 409 ALREADY_PAID, DUPLICATE_RESOURCE on room/bed create and space edits, immutable property code, derived availability, history dates, billing runs and previous balance | Contract | Removes the tenancyCode filter from three maintenance reads and relaxes one response field; adds one query schema; no path, table or Problem code removed; implementation follows in separate app PRs | Accepted 2026-10-17, decided by Hark under delegation from CK; second/module reviews not recorded | Carl |
+
 
 ## Parking lot
 

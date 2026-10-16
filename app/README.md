@@ -252,82 +252,32 @@ value. Each is a reviewable choice, not a new business rule.
 
 ## Gaps that need a ruling
 
-- Property edit and DUPLICATE_RESOURCE: the ruling names a duplicate property
-  code on property edit, but PatchProperty in contract 1.1.0 has no
-  propertyCode field and property has no other unique business column, so a
-  patch cannot produce that 409 (a body with propertyCode is 400 under the
-  strict schema). Whether the code should become editable is not documented.
-- No document says whether a grant may be given to an admin or tenant user
-  (their scope does not read grants); grant create does not restrict the
-  grantee's role (no rule invented).
-- No document says whether the common-password comparison should fold letter
-  case; it is exact. The bundled upstream file has 10,001 lines (one entry
-  added upstream on 2026-09-08); only 10 entries are 12 or more characters, so
-  the length rule already rejects the rest.
-- No document says whether a landlord's property grants are removed or kept
-  when the user becomes admin or tenant; PATCH keeps them (no rule invented).
-- Renewal rotation is not audited: BR-AUTH-12 audits eviction but names no
-  audit for rotation, and sessions.rotated_from records the chain. Whether
-  rotation should write an auth audit row is not documented.
-- PATCH /v1/auth/me with only an email change keeps the current sessions:
-  BR-AUTH-09 names logout-everywhere for a password change only.
-- POST /v1/auth/password-reset does not revoke sessions when the token is
-  consumed (the ruling places revocation at issue time); no document says
-  whether sessions created between issue and consumption should also close.
-  It also leaves failed_login_count and locked_until as they are, and a self
-  password change leaves a pending admin reset token in place; neither is
-  documented.
-- No document gives a rate bucket for PATCH /v1/auth/me or
-  POST /v1/auth/password-reset (NFR-SEC-005 names none); none is invented.
-  A wrong current password on PATCH /v1/auth/me is 401 INVALID_CREDENTIALS and
-  is not counted toward the BR-AUTH-08 login lockout, which names login
-  failures only.
-- No document says whether a new password equal to the current one is a
-  no-change patch; it is accepted.
-- The unit reads (`GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`)
-  and the bed-space reads (`GET /v1/rooms/{roomCode}`, whose RoomDetail embeds
-  BedSpace, `GET /v1/rooms/{roomCode}/bed-spaces`,
-  `GET /v1/bed-spaces/{spaceCode}`) are not built. Unit and BedSpace carry a
-  derived `availability` of vacant/occupied/restricted. BR-OCC-08 says only
-  "active count vs capacity with restriction override". No document says
-  (a) whether a partially filled unit (4/6) is vacant or occupied,
-  (b) when a unit, which has no restriction field, is restricted (any
-  restricted room or bed, or all), (c) whether a bed in a restricted room
-  reads restricted (lintel_space_snapshot lets the room state override the
-  bed), or (d) whether a bed under a room-grain or unit-grain stay reads
-  occupied.
-- The occupancy, billing and payment history reads (`GET /v1/history/occupancy`,
-  `GET /v1/history/billing`, `GET /v1/history/payments`) are not built.
-  HistoryQuery takes from/to as dates, but no document says which timestamp or
-  date each history row is filtered on (recorded_at, issue date, paid_at),
-  whether to is inclusive, or which time zone turns a timestamptz into a date.
-- `GET /v1/billing/runs` and `GET /v1/billing/runs/{id}` are not built. Both
-  return BillingCycle, as `GET /v1/billing/cycles` does, with the same
-  CycleQuery; no document says whether the run list differs from the cycle list
-  (for example only posted cycles) or what `{id}` names when it differs from a
-  cycle code.
-- `GET /v1/inspections`, `GET /v1/maintenance-schedules`,
-  `GET /v1/maintenance-tasks` and `GET /v1/recurring-maintenance` are not
-  built. They share CareQuery (propertyCode, tenancyCode, assetCode), but an
-  inspection has no asset, and a schedule, task or recurring flag has no
-  tenancy; no document says whether those filters match through a join (for
-  example inspections with a condition record on the asset) or are rejected.
-  `GET /v1/inspections/{inspectionCode}` would be buildable alone but is held
-  with its list. `GET /v1/inspections/{inspectionCode}/verified-charge` is not
-  built: VerifiedCharge has `reportCodes[]` while verified_charge stores one
-  report_id, and `billNumber` is required while a `ready` charge has no bill.
-- `POST /v1/payments` is not built. guard_payment rejects an amount above the
-  remaining due (SQLSTATE 23514), BR-PAY-06 says an overpayment becomes credit
-  forward, and UC-02 says invalid/overpayment "follows the existing
-  ALREADY_PAID/validation rules" without saying which code answers an
-  overpayment on a partly paid bill (409 ALREADY_PAID, 400 or 422) or whether
-  credit forward replaces the rejection.
-- Room and bed-space create and the unit, room and bed patches are not built:
-  contract 1.1.0 lists DUPLICATE_RESOURCE for unit create but not for a
-  duplicate room code or room label, bed code or bed label, nor for a unit
-  rename, so the conflict answer for those writes is not ruled.
-- No document says whether a tenant record may link to more than one user;
-  no constraint prevents it and PATCH does not add one.
+ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
+every gap this section listed; contract 1.2.0 carries the wire-visible parts.
+The rulings not yet implemented here are:
+
+- Unit and bed-space reads with derived availability (ADR0020 D1):
+  `GET /v1/properties/{id}/units`, `GET /v1/units/{unitCode}`,
+  `GET /v1/rooms/{roomCode}`, `GET /v1/rooms/{roomCode}/bed-spaces`,
+  `GET /v1/bed-spaces/{spaceCode}`.
+- History reads with inclusive Asia/Manila dates (D2) and billing run reads as
+  cycle postings (D3): `GET /v1/history/occupancy`, `/billing`, `/payments`,
+  `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`.
+- Statement and bill reads with the earlier-bill previous balance (D4).
+- `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
+  forward (BR-PAY-06) stays deferred: no document defines a credit store.
+- Room and bed-space create and the unit, room and bed patches with
+  DUPLICATE_RESOURCE (D6).
+- Inspection, maintenance and recurring reads with CareQuery or
+  MaintenanceQuery (D7) and the verified-charge read (D8).
+- Password/session adjustments (D10): case-folded common-password match, new
+  password equal to the current one rejected, reset-token use revoking
+  sessions and clearing lockout, self change clearing a pending reset token,
+  a wrong current password counting toward lockout, and the two published
+  rate buckets.
+
+Property code immutability (D9) and the confirmations in D11 match the
+behavior already described above.
 
 ## Not built here
 

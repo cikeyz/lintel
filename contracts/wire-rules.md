@@ -1,6 +1,6 @@
 # Lintel HTTP Wire Rules
 
-Version: 1.1.0. Date: 2026-10-17 (1.0.0: 2026-10-13). Status: authored contract for independent review, not frozen; app/README.md lists the implemented routes. Sources: PRD/use cases, live schema rulings/ADRs and C03 surviving interface rules.
+Version: 1.2.0. Date: 2026-10-17 (1.1.0: 2026-10-17; 1.0.0: 2026-10-13). Status: authored contract for independent review, not frozen; app/README.md lists the implemented routes. Sources: PRD/use cases, live schema rulings/ADRs and C03 surviving interface rules.
 
 ## Authority, identifiers and money
 
@@ -48,8 +48,28 @@ Admin password reset. POST /v1/auth/users/{id}/password-reset revokes every live
 
 Session renewal rotation. When a live session is 60 minutes old or older, the first authenticated response after that point carries Set-Cookie with a fresh session token (BR-AUTH-12). Authenticated means the session, CSRF and role guards passed; a 401 never rotates. The previous token remains accepted for the 60-second grace without extension. The CSRF token is derived from the session token, so after a rotated cookie the client re-reads csrfToken from GET /v1/auth/me; a rotated GET /v1/auth/me response already returns the token for the new session. Rotation does not extend the 8-hour absolute lifetime. Every authenticated success response and the 400/403/404/409/422/429/500 problem responses may carry this Set-Cookie.
 
+## Rulings applied in 1.2.0 (ADR0020, 2026-10-17)
+
+Decided by Hark under delegation from CK; ADR0020 gives the grounding for each item.
+
+Space availability. Unit and BedSpace availability is derived on read from current stays (status active, stay containing the database current date). A bed space is restricted when the bed or its room is restricted, otherwise occupied when a current stay sits on the bed, its room or its unit, otherwise vacant. A unit is restricted when any of its rooms or bed spaces is restricted, otherwise occupied when it has any current stay at any grain, otherwise vacant; a partly filled unit reads occupied and reports its partial state through occupants and capacity. Unit capacity is the sum of room capacities and unit occupants count current stays at every grain.
+
+History dates. HistoryQuery from and to are inclusive calendar dates in Asia/Manila. Occupancy history filters on the Asia/Manila date of recorded_at, billing history on the bill issue date, payment history on the Asia/Manila date of paid_at. from later than to is 400 INVALID_INPUT. tenancyId resolves under scope first (404 when unknown or out of scope).
+
+Billing runs. A run is the single posting of a billing cycle. GET /v1/billing/runs lists posted cycles (CycleQuery applies; status=open yields an empty page) and GET /v1/billing/runs/{id} names the cycle code of a posted cycle; an open, unknown or out-of-scope cycle is 404.
+
+Statements. The previous balance (previousBalanceCentavos) is the summed balance of the same tenancy's bills issued earlier than the statement's bill (issue date, then creation order); totalDueCentavos is balanceCentavos plus previousBalanceCentavos. It is display-only and is never stored.
+
+Payments. A payment amount larger than the bill's remaining due (billed minus payments minus deposit_apply), including any payment on a fully paid bill, is 409 ALREADY_PAID with details[].path amountCentavos and no write. A duplicate transactionReference is 409 DUPLICATE_RESOURCE and is answered before the amount check. Credit forward of an overpayment (BR-PAY-06) is not offered by this version.
+
+Duplicate conflicts on space writes. 409 DUPLICATE_RESOURCE also answers room create (roomCode, or roomLabel within the unit), bed-space create (spaceCode, or spaceLabel within the room), unit edit (unitCode), room edit (roomLabel) and bed-space edit (spaceLabel). A room capacity edit below the current stays is 409 CAPACITY_EXCEEDED. The property code is immutable after create, so a property edit never produces DUPLICATE_RESOURCE; this corrects the property edit wording of the 1.1.0 rulings.
+
+Care filters. Inspections, condition records and damage reports keep CareQuery; the inspection assetCode filter matches inspections with a condition record on that asset. Maintenance schedules, maintenance tasks and recurring flags take MaintenanceQuery (propertyCode, assetCode); they have no tenancy, so tenancyCode is not accepted there.
+
+Verified charge. reportCodes holds the code of the stored damage report (empty when none is stored). billNumber is null while the charge is ready and names the final bill once its damage line exists.
+
 ## Deliberate deferrals and review
 
 CSV/audit export, public marketplace, external payment gateway, service/webhook/stub/reconcile endpoints and a fourth role are outside this contract. Print is a scoped frontend statement view, not an unauthenticated export. No live notification to a real recipient occurs in contract/tool tests.
 
-Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.
+Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. 1.2.0 adds the ADR0020 rulings: one query schema (MaintenanceQuery) replacing CareQuery on three maintenance reads, a nullable VerifiedCharge billNumber and the semantics above; no path or Problem code is removed. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.

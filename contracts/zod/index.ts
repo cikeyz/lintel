@@ -110,7 +110,7 @@ export const schemas: Record<string, z.ZodType> = {
   VerifyDamage: O({ classification: damageClass, tenancyCode: C.nullable().optional(), inspectionCode: C.nullable().optional(), baselineConditionCode: C.nullable().optional() }),
   TransitionDamage: O({ status: z.enum(['FOR_REPAIR', 'REPAIRED', 'CLOSED']), resolutionNote: T.optional() }),
   Repair: O({ reportCode: C, action: T, costCentavos: money, currency, repairedAt: DT.nullable(), recordedBy: actor, createdAt: DT }), CreateRepair: O({ action: T, costCentavos: money, currency, repairedAt: DT.nullable().optional() }),
-  VerifiedCharge: O({ inspectionCode: C, tenancyCode: C, reportCodes: z.array(C), amountCentavos: positive, currency, classificationSnapshot: z.literal('tenant_caused'), verifiedBy: U, verifiedAt: DT, evidenceRefs: refs, state: z.enum(['ready', 'billed']), billNumber: C, createdAt: DT }),
+  VerifiedCharge: O({ inspectionCode: C, tenancyCode: C, reportCodes: z.array(C), amountCentavos: positive, currency, classificationSnapshot: z.literal('tenant_caused'), verifiedBy: U, verifiedAt: DT, evidenceRefs: refs, state: z.enum(['ready', 'billed']), billNumber: C.nullable(), createdAt: DT }),
   PostVerifiedCharge: O({ tenancyCode: C, amountCentavos: positive, currency, evidenceRefs: refs, reportCodes: z.array(C).min(1) }),
   RestrictSpace: O({ space: restrictionTarget, reportCode: C, reason: T }), ClearSpace: O({ space: restrictionTarget, reportCode: C, reason: T }),
   MaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D, isActive: z.boolean(), createdAt: DT }),
@@ -131,7 +131,7 @@ const filters: Record<string, Record<string, z.ZodType>> = {
   CycleQuery: { propertyCode: C.optional(), status: z.enum(['open', 'posted']).optional() }, ChargeQuery: { billingCycleId: C.optional() }, StatementQuery: { tenancyId: C.optional(), from: D.optional(), to: D.optional() },
   PaymentQuery: { billId: C.optional(), tenancyId: C.optional() }, BillQuery: { tenancyId: C.optional(), billingCycleId: C.optional(), status: z.enum(['paid', 'partial', 'unpaid', 'overdue']).optional() },
   AuditQuery: { from: DT.optional(), to: DT.optional(), actorId: U.optional() }, AssetQuery: { unitCode: C.optional(), roomCode: C.optional() },
-  CareQuery: { propertyCode: C.optional(), tenancyCode: C.optional(), assetCode: C.optional() }, HistoryQuery: { propertyCode: C.optional(), tenancyId: C.optional(), from: D.optional(), to: D.optional() },
+  CareQuery: { propertyCode: C.optional(), tenancyCode: C.optional(), assetCode: C.optional() }, MaintenanceQuery: { propertyCode: C.optional(), assetCode: C.optional() }, HistoryQuery: { propertyCode: C.optional(), tenancyId: C.optional(), from: D.optional(), to: D.optional() },
 };
 for (const [name, shape] of Object.entries(filters)) schemas[name] = page.extend(shape);
 schemas.RoomDetail = (schemas.Room as z.ZodObject<any>).extend({ bedSpaces: z.array(schemas.BedSpace) });
