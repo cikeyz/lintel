@@ -19,3 +19,4 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md)
 - [Ledger unit and cycle create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md)
 - [API contract 1.2.0 evidence](evidence/2026-10-17-contract-1.2.0/README.md)
+- [Ledger unit and bed-space read evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md)
