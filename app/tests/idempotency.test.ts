@@ -1,13 +1,11 @@
 // FR-024 HTTP domain idempotency on real PostgreSQL 16 (SR-27, NFR-IDEM-002/003).
-// A test-only handler is mounted on the contract route POST /v1/properties so
-// the real Origin/session/CSRF/role/Idempotency-Key guards from routes.json run.
-// It performs one business insert; it is a harness, not the FR-001 route.
+// The cases drive the real FR-001 route POST /v1/properties, so the real
+// Origin/session/CSRF/role/Idempotency-Key guards from routes.json run. Two
+// test-only triggers on the disposable clone inject delay and failure: a
+// property row with city SLOW sleeps 0.3 s after insert, and the audit insert
+// for a city FAIL-AFTER-WRITE body raises after the business write.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { sql } from 'drizzle-orm';
 import { schemas } from '../../contracts/zod/index.ts';
-import type { AppOptions } from '../core/app.ts';
-import { mount, readBody, respond } from '../core/http.ts';
-import { runIdempotent } from '../core/idempotency.ts';
 import { authed, count, get, createUser, expectProblem, harness, login, nextIp, post, type Harness, type Session } from './helpers.ts';
 
 interface CreateProperty { propertyCode: string; propertyName: string; addressLine: string; city: string }
@@ -16,35 +14,26 @@ let h: Harness;
 let admin: Session;
 let otherAdmin: Session;
 
-const extend: NonNullable<AppOptions['extend']> = (app, deps) => {
-  mount(app, deps, 'POST', '/v1/properties', async c => {
-    const body = await readBody<CreateProperty>(c);
-    const out = await runIdempotent(deps.database, {
-      actor: c.get('actor'), method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
-      execute: async tx => {
-        const r = await tx.execute<{ property_id: string }>(sql`
-          INSERT INTO property(property_code, property_name, address_line, city)
-          VALUES (${body.propertyCode}, ${body.propertyName}, ${body.addressLine}, ${body.city}) RETURNING property_id`);
-        if (body.city === 'FAIL-AFTER-WRITE') throw new Error('injected failure after the business write');
-        if (body.city === 'SLOW') await tx.execute(sql`SELECT pg_sleep(0.3)`);
-        return {
-          result: { resultId: body.propertyCode, resource: 'property', code: 'CREATED' },
-          status: 201,
-          audit: { action: 'CREATE', targetType: 'property', targetId: r.rows[0].property_id, propertyId: BigInt(r.rows[0].property_id), after: { ...body } },
-        };
-      },
-    });
-    return respond(c, out.body, out.status);
-  });
-};
+const TRIGGERS = `
+  CREATE OR REPLACE FUNCTION lintel_test_slow_property() RETURNS trigger LANGUAGE plpgsql AS $$
+  BEGIN IF NEW.city = 'SLOW' THEN PERFORM pg_sleep(0.3); END IF; RETURN NEW; END $$;
+  CREATE TRIGGER lintel_test_slow_property AFTER INSERT ON property FOR EACH ROW EXECUTE FUNCTION lintel_test_slow_property();
+  CREATE OR REPLACE FUNCTION lintel_test_fail_after_write() RETURNS trigger LANGUAGE plpgsql AS $$
+  BEGIN IF NEW.after_row->>'city' = 'FAIL-AFTER-WRITE' THEN RAISE EXCEPTION 'injected failure after the business write'; END IF; RETURN NEW; END $$;
+  CREATE TRIGGER lintel_test_fail_after_write BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION lintel_test_fail_after_write();`;
+const DROP_TRIGGERS = `
+  DROP TRIGGER IF EXISTS lintel_test_slow_property ON property; DROP FUNCTION IF EXISTS lintel_test_slow_property();
+  DROP TRIGGER IF EXISTS lintel_test_fail_after_write ON audit_log; DROP FUNCTION IF EXISTS lintel_test_fail_after_write();`;
 
 beforeAll(async () => {
-  h = harness({ extend });
+  h = harness();
+  await h.fixtures.query(DROP_TRIGGERS);
+  await h.fixtures.query(TRIGGERS);
   admin = await login(h, (await createUser(h.fixtures, 'admin')).email);
   h.ip = nextIp();
   otherAdmin = await login(h, (await createUser(h.fixtures, 'admin')).email);
 });
-afterAll(async () => { await h.close(); });
+afterAll(async () => { await h.fixtures.query(DROP_TRIGGERS); await h.close(); });
 beforeEach(() => { h.ip = nextIp(); });
 
 let seq = 0;
@@ -128,7 +117,7 @@ describe('FR-024 domain Idempotency-Key replay', () => {
   it('TC-FR-024-APP-08 replay survives an application restart: a new app instance and pool return the original result', async () => {
     const b = body();
     expect((await create(admin, b, 'key-restart-1')).status).toBe(201);
-    const restarted = harness({ config: h.config, extend });
+    const restarted = harness({ config: h.config });
     try {
       expect((await get(restarted, '/v1/auth/me', { Cookie: admin.cookie })).status).toBe(200);
       const res = await post(restarted, '/v1/properties', b, authed(admin, { 'Idempotency-Key': 'key-restart-1' }));

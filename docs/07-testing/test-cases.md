@@ -110,14 +110,15 @@ The cases below run in app/tests through Hono request handling against a
 cloned, migrated and core-seeded PostgreSQL 16 database; the app connects as
 lintel_app. They cover the shared core only: health, login/logout/me, session,
 CSRF, role guard, staff scope predicate, problem documents, headers, audit
-redaction and the domain replay store. TC-FR-024-APP cases use a test-only
-handler on the contract route POST /v1/properties; FR-001 property creation is
-not implemented (property reads are). TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
+redaction and the domain replay store. TC-FR-024-APP cases drive the real
+POST /v1/properties route, with test-only triggers on the disposable clone for
+the delay and failure-after-write cases. TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
 admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md));
 TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md));
 TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md));
 TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md));
-TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md)).
+TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md));
+TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -130,6 +131,8 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-001-APP-04 | FR-001 | a revoked grant removes the property from the next read on the existing landlord session | Executed on local PG16; passes |
 | TC-FR-001-APP-05 | FR-001 | a unit lists its rooms in creation order with stored capacity, AC and restriction state, paged with headers | Executed on local PG16; passes |
 | TC-FR-001-APP-06 | FR-001 | rooms of an ungranted or unknown unit are the same 404; tenant 403, no session 401, malformed code 400 | Executed on local PG16; passes |
+| TC-FR-001-APP-07 | FR-001 | an admin creates a property; a duplicate code is 409 DUPLICATE_RESOURCE naming propertyCode; concurrent creates give one 201 | Executed on local PG16; passes |
+| TC-FR-001-APP-08 | FR-001 | patch: admin any and landlord on a grant change name/address/city; ungranted equals unknown 404; no-change 400; the code cannot change | Executed on local PG16; passes |
 | TC-FR-002-APP-01 | FR-002 | occupancy counts current active stays at room or bed grain against stored room capacity | Executed on local PG16; passes |
 | TC-FR-002-APP-02 | FR-002 | occupancy by roomCode returns that room; unitCode and roomCode must agree | Executed on local PG16; passes |
 | TC-FR-002-APP-03 | FR-002 | out-of-scope refs are 404 before the agreement check, and scope follows current grants | Executed on local PG16; passes |
@@ -165,6 +168,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-22 | FR-008 | a cleanup pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count | Executed on local PG16; passes |
 | TC-FR-008-APP-23 | FR-008 | the cleanup backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once | Executed on local PG16; passes |
 | TC-FR-008-APP-24 | FR-008 | the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL | Executed on local PG16; passes |
+| TC-FR-008-APP-25 | FR-008 | an admin creates landlord and tenant users who can sign in; the audit row carries no credential | Executed on local PG16; passes |
+| TC-FR-008-APP-26 | FR-008 | a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409 | Executed on local PG16; passes |
+| TC-FR-008-APP-27 | FR-008 | the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason | Executed on local PG16; passes |
+| TC-FR-008-APP-28 | FR-008 | a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409 | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |

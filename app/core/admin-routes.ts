@@ -4,10 +4,11 @@
 // status and grant changes revoke the target's live sessions in the same
 // transaction (security-privacy.md: role/scope changes revoke or rotate).
 //
-// POST /v1/auth/users and POST /v1/auth/users/{id}/property-grants are not
-// mounted: the contract's Problem.code enum has no code for the duplicate
-// email or duplicate grant 409 the source names, and user creation also needs
-// the unvendored top-10k password list (app/README.md, Gaps).
+// User and grant creation (contract 1.1.0, CK ruling 2026-10-17): a duplicate
+// email or an existing grant is 409 DUPLICATE_RESOURCE naming the field. The
+// unique key is the arbiter (INSERT ... ON CONFLICT DO NOTHING), so concurrent
+// creates give one success and one 409. A new password passes the BR-AUTH-07
+// policy (password-policy.ts) before it is hashed.
 import { sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
@@ -16,11 +17,16 @@ import type { Tx } from './db.ts';
 import { mount, readBody, readQuery, respond, type Deps, type Env } from './http.ts';
 import { runIdempotent, type MutationOutcome } from './idempotency.ts';
 import { HttpProblem, problems } from './problem.ts';
+import { hashPassword } from './password.ts';
+import { assertPasswordPolicy } from './password-policy.ts';
+import { randomUUID } from 'node:crypto';
+import { writeAudit } from './audit.ts';
 import { RATE_LIMITS } from './rate-limit.ts';
 import type { Role } from './scope.ts';
 import { REVOKE } from './session.ts';
 
 type PatchUser = { status?: 'active' | 'disabled'; role?: Role; tenantCode?: string };
+type CreateUser = { email: string; password: string; role: Role; tenantCode?: string };
 interface PageQuery { page: number; limit: number }
 
 const userId = z.uuid();
@@ -60,6 +66,36 @@ export function mountAdminRoutes(app: Hono<Env>, deps: Deps): void {
     const decision = deps.limiter.hit('usersGrants', c.get('actor').userId, RATE_LIMITS.usersGrants);
     if (!decision.ok) throw problems.rateLimited(decision.retryAfterSeconds);
   }
+
+  mount(app, deps, 'POST', '/v1/auth/users', async c => {
+    limit(c);
+    const body = await readBody<CreateUser>(c);
+    assertPasswordPolicy(body.password, body.email, 'password');
+    const actor = c.get('actor');
+    // Hash outside the transaction; the hash gate bounds concurrent work.
+    const passwordHash = await hashPassword(body.password);
+    const id = randomUUID();
+    await db.transaction(async tx => {
+      let tenantId: string | null = null;
+      if (body.role === 'tenant') {
+        // Secondary body codes resolve like path ids (BR-AUTH-05); admin scope is all properties.
+        const tenant = await tx.execute<{ tenant_id: string }>(sql`SELECT tenant_id::text AS tenant_id FROM tenant WHERE tenant_code = ${body.tenantCode ?? ''}`);
+        if (!tenant.rows[0]) throw problems.notFound();
+        tenantId = tenant.rows[0].tenant_id;
+      }
+      const inserted = await tx.execute(sql`
+        INSERT INTO app_user (id, email, password_hash, role, tenant_id, status)
+        VALUES (${id}, ${body.email}, ${passwordHash}, ${body.role}, ${tenantId === null ? null : BigInt(tenantId)}, 'active')
+        ON CONFLICT (email) DO NOTHING RETURNING id`);
+      if (!inserted.rows.length) throw problems.duplicate('email', 'A user with this email already exists.');
+      await writeAudit(tx, {
+        actorType: 'user', actorId: actor.userId, actorRole: actor.role, sessionId: actor.sessionId,
+        action: 'USER_CREATE', targetType: 'app_user', targetId: id,
+        before: null, after: { role: body.role, status: 'active', tenantCode: body.role === 'tenant' ? body.tenantCode ?? null : null },
+      });
+    });
+    return respond(c, { resultId: id, resource: 'user', code: 'CREATED' }, 201);
+  });
 
   mount(app, deps, 'GET', '/v1/auth/users', async c => {
     limit(c);
@@ -103,6 +139,40 @@ export function mountAdminRoutes(app: Hono<Env>, deps: Deps): void {
       ?? Number((await db.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM user_property_access WHERE user_id = ${id}`)).rows[0].n);
     const items = rows.rows.map(r => ({ userId: id, propertyCode: r.property_code, grantedAt: r.granted_at }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total));
+  });
+
+  mount(app, deps, 'POST', '/v1/auth/users/{id}/property-grants', async c => {
+    limit(c);
+    const id = pathUserId(c);
+    const body = await readBody<{ propertyCode: string }>(c);
+    const actor = c.get('actor');
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        // Lock the grantee row so a concurrent role/status change serializes with the grant.
+        const user = await tx.execute(sql`SELECT id FROM app_user WHERE id = ${id} FOR UPDATE`);
+        if (!user.rows.length) throw problems.notFound();
+        const property = await tx.execute<{ property_id: string }>(sql`SELECT property_id::text AS property_id FROM property WHERE property_code = ${body.propertyCode}`);
+        if (!property.rows[0]) throw problems.notFound();
+        const propertyId = BigInt(property.rows[0].property_id);
+        const added = await tx.execute<{ granted_at: string }>(sql`
+          INSERT INTO user_property_access (user_id, property_id, granted_by) VALUES (${id}, ${propertyId}, ${actor.userId})
+          ON CONFLICT ON CONSTRAINT pk_user_property_access DO NOTHING
+          RETURNING to_char(granted_at AT TIME ZONE 'UTC', ${sql.raw(ISO)}) AS granted_at`);
+        if (!added.rows[0]) throw problems.duplicate('propertyCode', 'The user already holds a grant for this property.');
+        const revoked = await revokeAll(tx, id);
+        return {
+          result: { resultId: `${id}/${body.propertyCode}`, resource: 'property_grant', code: 'CREATED' },
+          status: 201,
+          audit: {
+            action: 'GRANT_CREATE', targetType: 'user_property_access', targetId: `${id}/${body.propertyCode}`, propertyId,
+            before: null, after: { userId: id, propertyCode: body.propertyCode, grantedBy: actor.userId, grantedAt: added.rows[0].granted_at },
+            meta: { revokedSessions: revoked },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
   });
 
   mount(app, deps, 'DELETE', '/v1/auth/users/{id}/property-grants/{propertyCode}', async c => {

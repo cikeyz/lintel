@@ -6,7 +6,7 @@ import type { Context } from 'hono';
 export type ProblemCode =
   | 'INVALID_INPUT' | 'INVALID_CREDENTIALS' | 'SESSION_INVALID' | 'FORBIDDEN' | 'FORBIDDEN_ROLE'
   | 'CSRF_ORIGIN' | 'CSRF_TOKEN' | 'NOT_FOUND' | 'CAPACITY_EXCEEDED' | 'OVERLAP_REJECTED'
-  | 'SPACE_RESTRICTED' | 'ALREADY_ENDED' | 'ALREADY_PAID' | 'LAST_ADMIN' | 'UNPROCESSABLE'
+  | 'SPACE_RESTRICTED' | 'ALREADY_ENDED' | 'ALREADY_PAID' | 'LAST_ADMIN' | 'DUPLICATE_RESOURCE' | 'UNPROCESSABLE'
   | 'KEY_REUSE' | 'RATE_LIMITED' | 'ACCOUNT_LOCKED' | 'INTERNAL';
 
 export interface FieldError { path: string; message: string }
@@ -36,6 +36,8 @@ export const problems = {
   csrfOrigin: () => new HttpProblem(403, 'CSRF_ORIGIN', 'The request origin is not the application origin.'),
   csrfToken: () => new HttpProblem(403, 'CSRF_TOKEN', 'The CSRF token is missing or does not match the session.'),
   notFound: () => new HttpProblem(404, 'NOT_FOUND', 'The resource does not exist.'),
+  /** 409 DUPLICATE_RESOURCE (contract 1.1.0): names the clashing field only, never the existing row's values. */
+  duplicate: (field: string, detail: string) => new HttpProblem(409, 'DUPLICATE_RESOURCE', detail, { details: [{ path: field, message: 'Already exists' }] }),
   keyReuse: () => new HttpProblem(422, 'KEY_REUSE', 'The Idempotency-Key was already used with a different request.', { rule: 'FR-024' }),
   rateLimited: (retryAfterSeconds: number) => new HttpProblem(429, 'RATE_LIMITED', 'Too many requests; retry later.',
     { retryable: true, headers: { 'Retry-After': String(retryAfterSeconds) } }),
