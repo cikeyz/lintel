@@ -113,7 +113,8 @@ handler on the contract route POST /v1/properties; FR-001 property creation is
 not implemented (property reads are). TC-FR-008-APP-15..21 and TC-NFR-SEC-005-APP-01 cover the
 admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md));
 TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md));
-TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md)).
+TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md));
+TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -124,6 +125,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-001-APP-02 | FR-001 | the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak | Executed on local PG16; passes |
 | TC-FR-001-APP-03 | FR-001 | property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403 | Executed on local PG16; passes |
 | TC-FR-001-APP-04 | FR-001 | a revoked grant removes the property from the next read on the existing landlord session | Executed on local PG16; passes |
+| TC-FR-001-APP-05 | FR-001 | a unit lists its rooms in creation order with stored capacity, AC and restriction state, paged with headers | Executed on local PG16; passes |
+| TC-FR-001-APP-06 | FR-001 | rooms of an ungranted or unknown unit are the same 404; tenant 403, no session 401, malformed code 400 | Executed on local PG16; passes |
+| TC-FR-002-APP-01 | FR-002 | occupancy counts current active stays at room or bed grain against stored room capacity | Executed on local PG16; passes |
+| TC-FR-002-APP-02 | FR-002 | occupancy by roomCode returns that room; unitCode and roomCode must agree | Executed on local PG16; passes |
+| TC-FR-002-APP-03 | FR-002 | out-of-scope refs are 404 before the agreement check, and scope follows current grants | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |

@@ -1,0 +1,13 @@
+# Mutation control 1: current-stay predicate weakened to every non-cancelled stay (status <> 'cancelled', no stay @> current_date)
+   × FR-001/FR-002 occupancy reads > TC-FR-002-APP-01 occupancy counts current active stays at room or bed grain against stored room capacity 15ms
+     → expected [ { unitCode: 'U-SP-A1', …(4) }, …(2) ] to deeply equal [ { unitCode: 'U-SP-A1', …(4) }, …(2) ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)
+
+# Mutation control 2: the staff property predicate replaced by TRUE in the unit and room lookups
+   × FR-001 room reads > TC-FR-001-APP-06 rooms of an ungranted or unknown unit are the same 404; tenant 403, no session 401, malformed code 400 8ms
+     → expected 404 NOT_FOUND, got 200 {"items":[{"roomCode":"R-SP-B1-1","unitCode":"U-SP-B1","roomLabel":"Other","roomKind":"bedroom","capacity":1,"hasAc":false,"restrictionState":"clear","createdAt":"2026-10-16T22:38:24.170Z"}],"page":1,"limit":20,"total":1}
+   × FR-001/FR-002 occupancy reads > TC-FR-002-APP-03 out-of-scope refs are 404 before the agreement check, and scope follows current grants 4ms
+     → expected 404 NOT_FOUND, got 200 {"items":[{"unitCode":"U-SP-B1","roomCode":"R-SP-B1-1","capacity":1,"occupants":0,"restrictionState":"clear"}],"page":1,"limit":20,"total":1}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 3 passed (5)
