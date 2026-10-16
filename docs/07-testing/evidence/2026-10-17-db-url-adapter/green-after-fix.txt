@@ -1,0 +1,13 @@
+$ python -m unittest db/tests/test_pg_adapter.py -v   # fixed db/pg.py
+test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user (db.tests.test_pg_adapter.LiveUrlTargetTests.test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user) ... ok
+test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase) ... ok
+test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url) ... ok
+test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order) ... ok
+test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret) ... ok
+test_NFR_MAIN_005_PG_05_no_target_is_still_refused (db.tests.test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_05_no_target_is_still_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.036s
+
+OK
+exit=0

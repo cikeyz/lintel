@@ -8,7 +8,11 @@ records the scratch build. Formal G1/G2 sign-off and application flows remain pe
 ## Commands
 
 Run from the repository root with Python 3 and psql 16. Supply the direct
-DATABASE_URL_UNPOOLED through the environment; never print or commit it.
+DATABASE_URL_UNPOOLED through the environment; never print or commit it. The
+adapter splits the postgres:// or postgresql:// URL into libpq environment
+variables (host list, port, user, password, database and the supported TLS and
+connection query parameters) and clears inherited PG target variables; an
+unsupported query parameter is rejected without echoing the URL.
 
 ```sh
 python db/cli.py migrate
