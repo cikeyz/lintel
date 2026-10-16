@@ -28,6 +28,8 @@ Rules:
 
 | 2026-10-17 | API contract 1.1.0: one 409 code DUPLICATE_RESOURCE naming the clashing field; password policy rejection is 400 INVALID_INPUT with a policy reason against the bundled SecLists top-10,000 list; admin reset revokes target sessions when the reset is issued; renewal rotation after 60 minutes sends Set-Cookie on the next authenticated response and the client re-reads the CSRF token from GET /v1/auth/me | Contract | Resolves the duplicate-409, policy-list, reset-revocation and rotation-delivery gaps recorded in app/README.md; adds no path, field, table or business threshold; implementation follows in separate app PRs | CK's ruling on 2026-10-17; second/module reviews and G2 freeze pending | Carl |
 
+| 2026-10-17 | ADR0020: rulings for the open application gaps (derived unit/bed availability, Asia/Manila inclusive history dates, billing run = cycle posting, previous balance from earlier bills of the tenancy, overpayment 409 ALREADY_PAID with BR-PAY-06 credit forward deferred, DUPLICATE_RESOURCE on room/bed create and space patches, MaintenanceQuery without tenancyCode, nullable VerifiedCharge billNumber, immutable property code, password/session details and two published rate values in NFR-SEC-005) | Baseline | Unblocks the remaining read routes, space writes, payment create and the password/session adjustments; defers BR-PAY-06 credit forward (no documented credit store); removes tenancyCode from three maintenance queries; adds no table | Accepted 2026-10-17, decided by Hark under delegation from CK; no independent review recorded | Carl |
+
 
 ## Parking lot
 
