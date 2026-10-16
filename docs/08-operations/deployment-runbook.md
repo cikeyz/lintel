@@ -10,6 +10,7 @@ Date: 2026-10-13. Status: database commands exercised on isolated PG16; applicat
 | DATABASE_URL_UNPOOLED | Direct migrations, seeds, verification and dump/restore; canonical name |
 | TEST_DATABASE_URL | Separate disposable PG16 tests |
 | APP_PORT | Planned API port 3000; canonical name |
+| APP_ORIGIN | Exact same-origin value for the Origin check; https in production |
 | NODE_ENV | Production enables Secure cookie/browser policy |
 | SESSION_SECRET / IP_HASH_SALT | Env-only secret inputs; placeholders in template |
 | EVIDENCE_ROOT | Private local blob root; never served as an open static directory |
@@ -26,7 +27,7 @@ Load 001_core1205, run the native suite against that isolated template, then loa
 
 The Docker rehearsal has no network or published ports and uses synthetic non-login accounts. This does not configure the application DATABASE_URL, prove login, or deploy to the graded/demo database. Trusted server services still bind identity/property scope and prelock SR-10 rows; full audit redaction and worker execution remain to be implemented.
 
-Application build/start, worker cleanup/once mode and UI launch commands are pending their implementation cards. They are not shell commands supplied by this pre-build repo. The developer must update this catalog with their actual paths and observed output in the same change.
+The application foundation candidate supplies [app commands](../../app/README.md), probed on Node 22 with native PostgreSQL 16 in the [app foundation evidence](../07-testing/evidence/2026-10-17-app-foundation/README.md): npm ci --prefix app --ignore-scripts, npm --prefix app run typecheck, npm --prefix app test with TEST_DATABASE_URL naming a migrated core-seeded disposable database (the suite clones and drops its own copy), and npm --prefix app start with DATABASE_URL, SESSION_SECRET, IP_HASH_SALT and APP_ORIGIN set. Start binds 127.0.0.1 on APP_PORT and connects as lintel_app. Worker cleanup/once mode, UI build/launch and a production TLS deployment remain pending their implementation cards; the developer updates this catalog with actual paths and observed output in the same change.
 
 ## Backup, restore and rollback
 

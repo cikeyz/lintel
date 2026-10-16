@@ -1,0 +1,38 @@
+$ python scripts/check_baseline.py
+{
+  "check": "document-model consistency only",
+  "metrics": {
+    "tables": 30,
+    "domain_tables": 25,
+    "infra_tables": 5,
+    "columns": 293,
+    "foreign_keys": 68,
+    "catalog_rows": 195,
+    "functional_requirements": 25,
+    "live_business_rules": 129,
+    "linked_business_rules": 128,
+    "functional_must_effort": 14.5,
+    "functional_total_effort": 31.5,
+    "must_percent": 46.03,
+    "live_markdown_files": 81
+  },
+  "errors": [],
+  "passed": true,
+  "database_tests": "not executed",
+  "G1": "review and sign-off not recorded"
+}
+exit=0
+$ python -m unittest discover -s scripts -p 'test_check_baseline.py' -v
+test_FR_001_matching_model_and_trace_are_valid (test_check_baseline.DocumentValidatorTests.test_FR_001_matching_model_and_trace_are_valid) ... ok
+test_FR_001_unowned_requirement_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_001_unowned_requirement_is_reported) ... ok
+test_FR_002_missing_trace_row_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_002_missing_trace_row_is_reported) ... ok
+test_FR_008_actor_foreign_key_type_must_match (test_check_baseline.DocumentValidatorTests.test_FR_008_actor_foreign_key_type_must_match) ... ok
+test_FR_008_missing_foreign_key_target_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_008_missing_foreign_key_target_is_reported) ... ok
+test_FR_012_nullable_baseline_link_drift_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_012_nullable_baseline_link_drift_is_reported) ... ok
+test_FR_021_catalog_cannot_reference_removed_backlink (test_check_baseline.DocumentValidatorTests.test_FR_021_catalog_cannot_reference_removed_backlink) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+exit=0

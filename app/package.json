@@ -1,0 +1,28 @@
+{
+  "name": "lintel-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single Hono application foundation: shared core HTTP, session, scope, audit and idempotency",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "tsx main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.5",
+    "@node-rs/argon2": "2.2.2",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.13",
+    "pg": "8.23.1",
+    "tsx": "4.20.5",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.6",
+    "@types/pg": "8.23.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

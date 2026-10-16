@@ -1,6 +1,6 @@
 # Lintel Test-case ID Mapping
 
-Date: 2026-10-13. Status: test specifications, not executable application tests. Requirement-qualified IDs are chosen under SR-25; legacy aliases stay stable. See test-plan.md for assertions and uat-scripts.md for exact scenarios.
+Date: 2026-10-13. Status: test specifications, not executable application tests. Requirement-qualified IDs are chosen under SR-25; legacy aliases stay stable. See test-plan.md for assertions and uat-scripts.md for exact scenarios. The application foundation section added 2026-10-17 lists executed shared-core cases; it does not execute the feature cases in the first table.
 
 | Case ID | Parent | Stable aliases / test-plan specification | Type | UC / scenario | State |
 |---|---|---|---|---|---|
@@ -101,3 +101,51 @@ Q10 and task/count assertions, then Q4a/Q6-Q9/Q11 and deposit/current-occupancy
 facts. Q5's blocking observation is native TC-FR-003-PG16-02. SQL results and
 seed replay do not execute U-DUP-1/2, every billing method, API-AUTH-3,
 HTTP-key replay, the scheduler, reminder delivery or any browser UAT case.
+
+## Application foundation regressions
+
+The cases below run in app/tests through Hono request handling against a
+cloned, migrated and core-seeded PostgreSQL 16 database; the app connects as
+lintel_app. They cover the shared core only: health, login/logout/me, session,
+CSRF, role guard, staff scope predicate, problem documents, headers, audit
+redaction and the domain replay store. TC-FR-024-APP cases use a test-only
+handler on the contract route POST /v1/properties; FR-001 property creation is
+not implemented. API-AUTH-3, the full four-case role matrix, every Ledger and
+Upkeep route and UAT remain unexecuted. Observed output is in the
+[app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
+| TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
+| TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |
+| TC-FR-008-APP-04 | FR-008 | every invalid session state is the same 401 SESSION_INVALID | Executed on local PG16; passes |
+| TC-FR-008-APP-05 | FR-008 | me returns current scope from grants or tenant link, and the session CSRF token | Executed on local PG16; passes |
+| TC-FR-008-APP-06 | FR-008 | unsafe requests need the exact Origin and the session CSRF token | Executed on local PG16; passes |
+| TC-FR-008-APP-07 | FR-008 | a sixth live session evicts the oldest and audits the eviction | Executed on local PG16; passes |
+| TC-FR-008-APP-08 | FR-008 | carried-cookie login rotates the session with a 60-second grace | Executed on local PG16; passes |
+| TC-FR-008-APP-09 | FR-008 | login is rate limited per IP at 20 per 15 minutes with no writes on 429 | Executed on local PG16; passes |
+| TC-FR-008-APP-10 | FR-008 | hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight | Executed on local PG16; passes |
+| TC-FR-008-APP-11 | FR-008 | login rehashes a stored hash whose parameters differ from the locked set | Executed on local PG16; passes |
+| TC-FR-008-APP-12 | FR-008 | cookies are host-prefixed and Secure in production | Executed on local PG16; passes |
+| TC-FR-008-APP-13 | FR-008 | an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant | Executed on local PG16; passes |
+| TC-FR-008-APP-14 | FR-008 | the staff predicate limits reads and writes to current grants in the same SQL | Executed on local PG16; passes |
+| TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
+| TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
+| TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |
+| TC-FR-024-APP-04 | FR-024 | a failure after the business write rolls everything back and is not cached | Executed on local PG16; passes |
+| TC-FR-024-APP-05 | FR-024 | the key is required and scoped to the authenticated actor | Executed on local PG16; passes |
+| TC-FR-024-APP-06 | FR-024 | replay authenticates and authorizes first; failed checks never reach the store | Executed on local PG16; passes |
+| TC-FR-024-APP-07 | FR-024 | replay facts hold digests and minimal result IDs only, and the business audit is redacted | Executed on local PG16; passes |
+| TC-FR-024-APP-08 | FR-024 | replay survives an application restart: a new app instance and pool return the original result | Executed on local PG16; passes |
+| TC-NFR-API-001-APP-01 | NFR-API-001 | only contract routes mount, with guards taken from routes.json | Executed on local PG16; passes |
+| TC-NFR-API-002-APP-01 | NFR-API-002 | unknown routes and undeclared methods are 404 NOT_FOUND problems | Executed on local PG16; passes |
+| TC-NFR-API-002-APP-02 | NFR-API-002 | unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT | Executed on local PG16; passes |
+| TC-NFR-API-002-APP-03 | NFR-API-002 | unhandled failures are 500 INTERNAL with no SQL text | Executed on local PG16; passes |
+| TC-NFR-AVAIL-003-APP-01 | NFR-AVAIL-003 | health is ok only when the database answers as lintel_app | Executed on local PG16; passes |
+| TC-NFR-SEC-006-APP-01 | NFR-SEC-006 | success, problem and unauthenticated /v1 responses carry the full header set | Executed on local PG16; passes |
+| TC-NFR-SEC-006-APP-02 | NFR-SEC-006 | HSTS is sent only when production TLS is configured | Executed on local PG16; passes |
+| TC-NFR-SEC-007-APP-01 | NFR-SEC-007 | redaction masks credentials, tokens, cookies and personal contact fields at any depth | Executed on local PG16; passes |
+| TC-NFR-SEC-007-APP-02 | NFR-SEC-007 | the app connection is lintel_app: audit rows insert redacted and never update or delete | Executed on local PG16; passes |
+| TC-NFR-SEC-008-APP-01 | NFR-SEC-008 | configuration requires env secrets and rejects a short SESSION_SECRET | Executed on local PG16; passes |
+| TC-NFR-SEC-008-APP-02 | NFR-SEC-008 | the unhandled-error log line carries no driver message, SQL or parameters | Executed on local PG16; passes |

@@ -1,6 +1,6 @@
 # Lintel Security and Privacy
 
-Date: 2026-10-13. Status: authored controls; no penetration, runtime or database proof claimed. Authority: FR-008/FR-024, NFR-SEC/NFR-PRIV, ADR0004/0014 and SR-10/11/12/14/16/27/29.
+Date: 2026-10-13. Status: authored controls; the 2026-10-17 application foundation candidate implements and tests the session, CSRF, header, lockout, login/all-route IP bucket, redaction and replay-store subset (see Implementation status). No penetration test or full role matrix is claimed. Authority: FR-008/FR-024, NFR-SEC/NFR-PRIV, ADR0004/0014 and SR-10/11/12/14/16/27/29.
 
 ## Identity and sessions
 
@@ -57,5 +57,9 @@ Audit app privileges are INSERT/SELECT only, with UPDATE/DELETE trigger and TRUN
 Course/prototype purpose is the basis for synthetic fixture processing; no claim of consent or legal basis for actual rental data is invented. Retain grading evidence/history through grade and project closure, then remove synthetic private blobs/backups through the close procedure. A real deployment's retention and lawful-basis policy is a separate decision. RA10173 notes are a course security/privacy mapping, not a claim of legal certification.
 
 Leak procedure: stop the affected access path, revoke impacted sessions/credentials as applicable, preserve the redacted evidence, record scope and timeline with Carl, and follow actual instructor/institution directions. No peer-switch/HMAC rotation exists. Secrets remain env-only; .env.example has placeholders. Planned controls are verified in G2-G4; this document alone proves none of them.
+
+## Implementation status
+
+The candidate in app/core (README there) implements: argon2id with the locked parameters and two in-flight hashes; login with dummy-hash verification, uniform INVALID_CREDENTIALS, lockout with Retry-After and rehash; hashed session and CSRF storage; dev/production cookie names and attributes; idle/absolute expiry, five live sessions with audited eviction, carried-cookie rotation with the 60-second grace and uniform SESSION_INVALID; exact Origin and CSRF checks; role guards from contracts/routes.json; current grant scope and a same-statement staff predicate; the header set; the 262144-byte cap; redacted append-only audit as lintel_app; and the SR-27 replay store. Values the vendored sources do not state (exact CSP text, HSTS max-age, revoke_reason values, the CSRF derivation and the lockout window source) are recorded as reviewable choices in app/README.md. Renewal rotation after 60 minutes, the cleanup worker, password policy/change/reset, the remaining route buckets, the four-case role matrix and evidence storage remain pending.
 
 Sources: frozen C03 section4.2 and C06 section7; live [NFR register](../01-requirements/nfr.md), [rulings](../02-data/schema-rulings.md), [RACI](../00-pm/raci.md), and [test plan](../07-testing/test-plan.md).

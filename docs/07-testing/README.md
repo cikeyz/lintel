@@ -8,3 +8,4 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [evidence/README.md](evidence/README.md)
 
 - [PG16 foundation evidence](evidence/2026-10-13-pg16-foundation/README.md)
+- [App foundation evidence](evidence/2026-10-17-app-foundation/README.md)

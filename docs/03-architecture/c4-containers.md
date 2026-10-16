@@ -1,6 +1,6 @@
 # Lintel Containers and Internal Components
 
-Date: 2026-10-13. Status: target architecture authored; application code does not exist. Source: ADR0001/0005/0010/0013; frozen C06 sections 3-4.
+Date: 2026-10-13. Status: target architecture authored; the shared-core application foundation exists as a 2026-10-17 candidate in app/core; Ledger, Upkeep, worker and SPA code do not exist. Source: ADR0001/0005/0010/0013; frozen C06 sections 3-4.
 
 | Container | Responsibility | Planned technology |
 |---|---|---|
@@ -18,7 +18,7 @@ flowchart LR
     API --> E[Private evidence store]
 ```
 
-Ledger owns tenancy/money, Upkeep owns condition/restriction, and shared core owns auth, audit and the transaction seams. proposed app/rent, app/care and app/core paths are not present implementation. A seam receives the current transaction handle; it does not open an independent transaction or make HTTP calls. The cycle/tenant/unit/room/bed/tenancy/inspection-report/bill lock order is shared by all writers.
+Ledger owns tenancy/money, Upkeep owns condition/restriction, and shared core owns auth, audit and the transaction seams. app/core holds the candidate shared core (single Hono app, session/scope middleware, audit and replay store); proposed app/rent and app/care paths are not present implementation. A seam receives the current transaction handle; it does not open an independent transaction or make HTTP calls. The cycle/tenant/unit/room/bed/tenancy/inspection-report/bill lock order is shared by all writers.
 
 Only one owner authors db and contracts at a time. Private IDs/actor UUIDs are internal joins; public codes are scoped lookups, never permission grants. Notification retries are the retained outbox mechanism, not eventual consistency between modules.
 

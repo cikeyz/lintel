@@ -1,0 +1,25 @@
+$ npm ci --prefix contracts --ignore-scripts && npm --prefix contracts run check (summary keys)
+{
+ "errors": [],
+ "passed": true,
+ "metrics": {
+  "schemas": 146,
+  "authoredMethodPathPairs": 106,
+  "sourceBaselinePairs": 50,
+  "goldenCharges": 5,
+  "goldenAllocations": 23,
+  "storedStatementLines": 5
+ }
+}
+exit=0
+$ npm --prefix contracts test
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+$ npm --prefix contracts run typecheck
+exit=0
+$ npm ci --prefix db --ignore-scripts && npm --prefix db run typecheck
+exit=0
+$ DATABASE_URL_UNPOOLED=condo npm --prefix db run check (mismatches)
+{"tables": 30, "tableColumns": 293, "views": 3, "foreignKeys": 68, "checks": 58, "sqlOwnedExclusions": 3, "explicitIndexes": 31, "mismatches": []}
+exit=0
+$ python scripts/check_baseline.py  (run after evidence README exists; see baseline.txt)

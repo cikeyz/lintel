@@ -1,0 +1,77 @@
+// Single Hono application (ADR0010/0013): shared core middleware, then module
+// routes. Ledger (app/rent) and Upkeep (app/care) routes mount here when built.
+import { Hono, type Context } from 'hono';
+import { sql } from 'drizzle-orm';
+import type { AppConfig } from './config.ts';
+import { APP_DB_ROLE, type Database } from './db.ts';
+import { ipFingerprint } from './crypto.ts';
+import { securityHeaders } from './headers.ts';
+import { bodyCap, mount, respond, type Deps, type Env } from './http.ts';
+import { HttpProblem, problems, toProblemResponse } from './problem.ts';
+import { RATE_LIMITS, RateLimiter } from './rate-limit.ts';
+import { mountAuthRoutes } from './auth-routes.ts';
+
+export interface AppOptions {
+  config: AppConfig;
+  database: Database;
+  limiter?: RateLimiter;
+  clientIp?: (c: Context) => string | null;
+  /** Test-only hook to mount extra handlers behind the same core middleware. */
+  extend?: (app: Hono<Env>, deps: Deps) => void;
+}
+
+/** Socket peer address from @hono/node-server; forwarded headers are not trusted. */
+export function socketIp(c: Context): string | null {
+  const incoming = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming;
+  return incoming?.socket?.remoteAddress ?? null;
+}
+
+function sqlState(error: unknown): string | null {
+  for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    const code = (e as { code?: unknown }).code;
+    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return code;
+  }
+  return null;
+}
+
+export function createApp(options: AppOptions): Hono<Env> {
+  const deps: Deps = {
+    config: options.config,
+    database: options.database,
+    limiter: options.limiter ?? new RateLimiter(),
+    clientIp: options.clientIp ?? socketIp,
+  };
+  const app = new Hono<Env>();
+
+  app.use('*', securityHeaders(options.config.production));
+  app.use('*', async (c, next) => {
+    const key = ipFingerprint(deps.clientIp(c), deps.config.ipHashSalt) ?? 'unknown';
+    const decision = deps.limiter.hit('allRoutesIp', key, RATE_LIMITS.allRoutesIp);
+    if (!decision.ok) throw problems.rateLimited(decision.retryAfterSeconds);
+    await next();
+  });
+  app.use('/v1/*', bodyCap());
+
+  mount(app, deps, 'GET', '/v1/health', async c => {
+    try {
+      const rows = await deps.database.db.execute<{ role: string }>(sql`SELECT current_user AS role`);
+      if (rows.rows[0]?.role !== APP_DB_ROLE) throw problems.unavailable();
+    } catch (error) {
+      if (error instanceof HttpProblem) throw error;
+      throw problems.unavailable();
+    }
+    return respond(c, { status: 'ok', database: 'ready' });
+  });
+  mountAuthRoutes(app, deps);
+  options.extend?.(app, deps);
+
+  app.notFound(c => toProblemResponse(c, problems.notFound()));
+  app.onError((error, c) => {
+    if (error instanceof HttpProblem) return toProblemResponse(c, error);
+    // Log the error class and SQLSTATE only. Driver messages can carry SQL text
+    // and bound parameters, so neither the message nor the request is logged.
+    console.error(`[lintel] unhandled ${error.name}${sqlState(error) ? ` (SQLSTATE ${sqlState(error)})` : ''} on ${c.req.method} ${c.req.routePath}`);
+    return toProblemResponse(c, problems.internal());
+  });
+  return app;
+}
