@@ -1,10 +1,10 @@
 # Lintel Data Dictionary
 
-Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: authored internal design; G1 review pending; no DDL is applied.
+Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: reviewed internal design; applied on isolated PG16 for the proposed database foundation; formal G1/G2 sign-off pending.
 
 Authority: [PRD](../01-requirements/prd.md), [rulings](schema-rulings.md), [constraint catalog](constraints-index.md) and the live [DBML](erd.dbml). The frozen C01/C02 pack supplies provenance, not executable current DDL. Column inventory, type and nullability are checked by `python scripts/check_baseline.py`.
 
-The model contains 25 domain tables, 5 infra tables and 3 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. No business fact below is claimed implemented.
+The model contains 25 domain tables, 5 infra tables and 3 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
 
 ## T01 property - Property
 
@@ -648,3 +648,27 @@ Join repair -> damage_report -> property_asset, retaining source IDs and chronol
 ## Reproducibility and lineage
 
 For each table, primary/unique/composite keys, CHECKs, FK actions and indexes are named in constraints-index.md. The seed catalog fixes the golden data without claiming it has run. schema-rulings.md maps every current choice to its prior issue and requirement. normalization.md explains the deliberate snapshots and redundant scope legs.
+
+## Applied foundation notes
+
+Migrations 001-014 reproduce the 30-table, 293-column, 68-FK model on isolated
+PG16. There are no new model fields or migration-ledger relation. Money checks
+retain their named inequalities and also reject PostgreSQL NaN in 011.
+Migrations 012/013 serialize bill-line creation with posting and preserve a
+charge's posted source cycle. Current capacity can shrink after occupants leave.
+All keys and FDs remain unchanged; see ADR0019 and the constraint catalog.
+
+The app role is NOLOGIN trusted server infrastructure. Scope helpers inspect
+current staff grants for inspection/verification/restriction operations; they
+are not authenticated HTTP middleware or general row-level security. Services
+must bind the current actor and scoped SQL. Audit payload redaction, billing
+methods/remainders, worker execution and complete HTTP idempotency remain G3
+work. Automatic assignment/close/care effects and their atomic fixture paths
+have native test evidence. No deployed application or graded database is claimed.
+
+Migration 014 grants UPDATE(bill_id) only to enable PostgreSQL bill row locking.
+The append-only statement trigger still rejects every bill update, including a
+no-op key update; other bill columns remain permission-denied. The positive
+app-role payment and both mutation-denial paths have native regression evidence.
+This avoids privileged definer functions and lets future services prelock the
+bill in SR-10 order while preserving the immutable ledger behavior.

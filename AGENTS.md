@@ -22,7 +22,7 @@ or existing application/database implementation.
 | `docs/01-requirements/use-cases.md` | Flows the system must support | authored (v0.2; G1 review pending) |
 | `contracts/openapi.yaml` | The API contract | authored1.0.0; independent review/G2 freeze pending |
 | `docs/decisions/` | Accepted decisions that bind changes | authored; independent review pending |
-| `docs/02-data/data-dictionary.md` | Column and constraint truth | authored (v0.2; not applied DDL) |
+| `docs/02-data/data-dictionary.md` | Column and constraint truth | reviewed v0.2; isolated PG16 foundation applied; formal gates pending |
 
 ## Source of Truth (highest wins)
 
@@ -39,7 +39,7 @@ or existing application/database implementation.
 5. Applied DDL on a clean PostgreSQL 16 instance plus the golden fixture for
    data truth. The graded database and golden numbers outrank any diagram.
 6. `docs/02-data/data-dictionary.md` and `docs/02-data/constraints-index.md` for column and
-   constraint truth. (Authored live files; not applied DDL.)
+   constraint truth. (Reviewed live files; isolated PG16 foundation evidence exists; formal gates pending.)
 7. `docs/03-architecture/security-privacy.md` for auth, scope, audit, and
    secret rules. (Authored control plan; execution pending.)
 8. `docs/08-operations/deployment-runbook.md` for environment, port, command,
@@ -121,12 +121,12 @@ computed by script, never eyeballed.
 | Which requirement does this code serve? | `docs/01-requirements/rtm.md` | authored (v0.2; G1 review pending) |
 | What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
-| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | authored (v0.2; not applied DDL) |
+| What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | reviewed v0.2; isolated PG16 foundation applied; formal gates pending |
 | What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored1.0.0; no route implementation |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
-| How do we test, and what is evidence? | `docs/07-testing/` | authored specs; application/SQL execution pending |
-| How do we run, deploy, roll back? | `docs/08-operations/` | authored runbook; no built app |
+| How do we test, and what is evidence? | `docs/07-testing/` | native PG16 foundation evidence; application acceptance pending |
+| How do we run, deploy, roll back? | `docs/08-operations/` | DB commands exercised; no built app |
 | What is the brand treatment and naming rule? | `docs/06-brand/brand-guide.md` | exists (locked 2026-10-02) |
 | Where do scope-change fixes get logged? | `docs/00-pm/change-log.md` | exists (starter) |
 | Who owns what path? | `.github/CODEOWNERS` | exists |
@@ -164,8 +164,8 @@ memory file.
 Current state is in the layer READMEs and docs/README.md. The PM, requirement,
 data, architecture, UI, QA plan, runbook and development artifacts are authored.
 The existing draft ERD/damage names remain until an actual G1 freeze. The
-dedicated API contract change is authored separately; freeze remains at G2. G1 reviews, G2 database execution,
-the user manual and defense/submission work remain pending.
+dedicated API contract change is authored separately; freeze remains at G2. Formal G1/G2 sign-off, the user manual and defense/submission work remain pending.
+The proposed isolated PG16 foundation has native evidence; no application acceptance is inferred.
 
 The catalog below lists target artifacts, not a claim that every target path
 exists or that a gate is passed:

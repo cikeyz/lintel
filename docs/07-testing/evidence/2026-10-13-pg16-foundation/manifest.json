@@ -1,0 +1,239 @@
+{
+  "recorded_at": "2026-10-13 08:25:51.469623+00",
+  "base": "bad75b65805c258825c6462209d759affd0ad03c",
+  "branch": "feat/ck-pg16-data-foundation",
+  "revision_basis": "Candidate worktree files hashed below; the PR head contains this evidence. The reused PM checker source_commit is the base checkout HEAD, not the uncommitted worktree.",
+  "environment": {
+    "python": "3.12.14",
+    "node": "v22.21.1",
+    "docker_server": "28.4.0",
+    "container": "lintel-g2-pg16",
+    "label": "g2-foundation",
+    "network": "none",
+    "published_ports": {},
+    "image": "postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d",
+    "postgres": {
+      "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "version_num": "160015",
+      "timezone": "Etc/UTC",
+      "clock": "2026-10-13 08:25:51.469623+00",
+      "current_date": "2026-10-13",
+      "role_nologin": true,
+      "extensions": {
+        "plpgsql": "1.0",
+        "btree_gist": "1.7",
+        "citext": "1.6"
+      },
+      "unvalidated_fks": 0,
+      "bill_lock_key_privilege": true,
+      "bill_other_column_update_denied": true
+    },
+    "database": "lintel_test_review",
+    "initial_001_010_hashes_unchanged": true
+  },
+  "fixture_clocks": {
+    "occupancy_snapshot": "2026-09-15",
+    "period": "[2026-09-01,2026-10-01)",
+    "close_and_transfer": "2026-09-30",
+    "current_occupancy": "2026-10-01",
+    "recurrence_and_task_overdue": "2026-09-30"
+  },
+  "runs": [
+    {
+      "command": "python db/cli.py migrate",
+      "target": "fresh lintel_test_review; empty public schema",
+      "output": "clean-apply.json",
+      "exit": 0,
+      "observed": "14 ordered migrations applied on PostgreSQL 16.15"
+    },
+    {
+      "command": "python db/cli.py seed 001_core1205",
+      "target": "lintel_test_review",
+      "exit": 0,
+      "observed": "core fixture committed before native suite"
+    },
+    {
+      "command": "python -m unittest discover -s db/tests -v",
+      "target": "core-only lintel_test_review template; each behavior case owns its clone",
+      "output": "database-tests.txt",
+      "exit": 0,
+      "observed": "28 pass; actual blocking sessions captured; full reverse leaves zero scratch tables"
+    },
+    {
+      "command": "python db/cli.py seed/verify/counts; exact commands in fixture-run-log.json",
+      "target": "lintel_test_review",
+      "output": "fixture-run-log.json",
+      "exit": 0,
+      "observed": "12 core / 23 care assertions; core/full replay preserves all 30 fingerprints"
+    },
+    {
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/tsx/dist/cli.mjs scripts/check-schema.ts",
+      "cwd": "db",
+      "output": "drizzle-check.json",
+      "exit": 0,
+      "observed": "30 tables,293 columns,68 FKs,3 views,58 checks,3 SQL exclusions,31 explicit indexes; zero inventory/type/key mismatches"
+    },
+    {
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/typescript/bin/tsc --noEmit --pretty false --extendedDiagnostics",
+      "cwd": "db",
+      "output": "drizzle-typecheck.txt",
+      "exit": 0,
+      "observed": "strict check produces diagnostics statistics and no errors"
+    },
+    {
+      "command": "python scripts/check_baseline.py",
+      "output": "document-model.json",
+      "exit": 0,
+      "observed": "document/model/link checks pass; this command does not execute database tests"
+    },
+    {
+      "command": "python -m unittest discover -s scripts -p 'test_check_baseline.py' -v",
+      "output": "document-tests.txt",
+      "exit": 0,
+      "observed": "7 document validator tests pass"
+    },
+    {
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/tsx/dist/cli.mjs scripts/check-contract.ts",
+      "cwd": "contracts",
+      "output": "contract-check.json",
+      "exit": 0,
+      "observed": "146 schemas,106 authored pairs,50 inherited pairs; golden contract unchanged"
+    },
+    {
+      "command": "npm exec --yes --package=node@22.21.1 -- node node_modules/vitest/vitest.mjs run",
+      "cwd": "contracts",
+      "output": "contract-tests-node22.txt",
+      "exit": 0,
+      "observed": "17 contract regressions pass"
+    },
+    {
+      "command": "python docs/07-testing/evidence/2026-10-13-pr-review/review-check.py",
+      "output": "pm-diagram-hygiene.json",
+      "exit": 0,
+      "observed": "37 WBS leaves,7 parsed XML artifacts,50 source pairs preserved; no frozen/forbidden changes"
+    },
+    {
+      "command": "python -m unittest db.tests.test_database.DatabaseBehaviorTests.test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit -v",
+      "target": "core scratch clone; SET ROLE lintel_app",
+      "output": "app-care-after-014.txt",
+      "exit": 0,
+      "observed": "positive app-role care/deposit path passes; also included in final 28-case suite"
+    }
+  ],
+  "regression_first": {
+    "regressions-before-011.txt": "3 rejected-operation failures and 1 unexpected capacity CHECK error on the 001-010 baseline",
+    "posted-charge-before-correction.txt": "one failure: posted charge moved into open cycle",
+    "seed-replay-before-correction.txt": "one error: broad selector tries to bill the new transfer tenancy after posting",
+    "initial_empty_schema_probe": "Observed model assertion fails on zero tables before initial DDL; no raw log was retained for that first probe",
+    "app-lock-before-014.txt": "New positive app-role payment fails with SQLSTATE 42501 because the append-only bill table has no lock privilege"
+  },
+  "migration_history": "001-010 match their first applied hashes. 011-013 add forward corrections. 012 checkpoint is retained; 013 repairs final posted-source behavior and 012 reverse metadata. 014 grants only bill_id UPDATE for row locking; append-only trigger and other-column privileges deny all bill mutations.",
+  "source_sha256": {
+    "AGENTS.md": "043a61b3a26f3cecf76c5149a59ebd585e44bf1fbcaa3e56408ada33f175fcd9",
+    "contracts/openapi.yaml": "e90315cf2f2fa3a3694c3dbc1267b815730ad48f816ea55ea53f483f8e11430c",
+    "contracts/zod/index.ts": "e91b8d287200047498670985e53bed4ba2e2b6ded960de5e7614c9883d424742",
+    "db/README.md": "2f53a3daa4e3c700bc22c35a6fec4c86f3fe59a5d19fb11b6d374d2c18248364",
+    "db/cli.py": "ffea38147f57a773859110ab2812ece6e5905e4b159e4ebe5123fde56ad19ced",
+    "db/migrations/001_extensions.sql": "aceead162f069ed6a8abb89cb93a67c775b696c41bcd1a557547e0a95202588e",
+    "db/migrations/002_spaces.sql": "99e99299780528ecfe4695abc59f2a305bbbed1cb77b212c261ed2d046bc94e1",
+    "db/migrations/003_tenancy.sql": "3a00e6064bbad7b22d14939ea67ed8f06a3de8a0b14a60669bec4f8f139e92b9",
+    "db/migrations/004_billing.sql": "d9afffda79a5fe4ff74e9a7694730fbef39a901495bc69e67a021698d81d67f6",
+    "db/migrations/005_identity.sql": "6aa83ff8b12599f55976efe77e983a861ad6833df0aa3d6b7c5f865eadb80a47",
+    "db/migrations/006_audit.sql": "d20ed17c59d131de79966c7388138172c0cbe9a308229106234e82aef8c03ee9",
+    "db/migrations/007_assets.sql": "856175192a24bdc155887b3146ac28ec984e5c495574c4dae8c61df4c324d133",
+    "db/migrations/008_inspections.sql": "6d09aa470f3afc6ba93cb5c3f61a8be9fd42ec4852c651d81f01f5dff3e0d4c8",
+    "db/migrations/009_damage.sql": "22a05c0028eb0fca1e31e02cea28c51d0bfdc530ac9c213117bf3d9a89a653d2",
+    "db/migrations/010_maintenance.sql": "c17ea95bae33dd8bcbec4aac8ff5e9eda1e29ac907e455a87e9f8245a6bfec24",
+    "db/migrations/011_correctness_edges.sql": "370adf7c19a3cd6080a7a8ddb37f9b687c64e12dadcd06e8676e5dcb0e4cb6ad",
+    "db/migrations/012_posted_charge_identity.sql": "e346792738d79d61cf2dc16408240d3ebd5af877249567914b0983479148c463",
+    "db/migrations/013_preserve_posted_source.sql": "2588001179bf837f35c9c977c48c50eadc84c9306c679956e1cbddefadd598a7",
+    "db/package-lock.json": "e8600e48c75f93b6060e0cee7435d6d6925697398fa2316a540482907e721fbb",
+    "db/package.json": "0a5873712d692dd4fbed8dc6c6dd0c2001db0df87c275d65835920cb43fcc0de",
+    "db/pg.py": "36e0111cd0d8734185e4ea342e1a377c561f5d527dcf34620c046c9377f32be6",
+    "db/schema.ts": "7490e658faecccb30305d1df3b6da4a07ec7eb52eeead795de9302370a27bdce",
+    "db/scripts/check-schema.ts": "b9f38891384b75fa9109a75e939f4022b64a5e112cba0af9b1c0af40d002ce0a",
+    "db/seeds/001_core1205.sql": "f95e5fbb640ff6bc0a9048e8242634b5da1039a53d6f9a52acddf3ab9a1ff1df",
+    "db/seeds/002_extra_demo.sql": "bcf554642ba2ef8de92a69ffd0fe5917d600f0544d8235af4eecddf461b52de5",
+    "db/seeds/003_move_out.sql": "7d998b308760390eab3ba8e86be32e49a8dac85361bf4bca08768b14df36dace",
+    "db/seeds/004_transfer.sql": "7fb25b8b532597a16ed19a21c97edda17ca46ab797a8ac89a99f3234ce448408",
+    "db/tests/test_database.py": "1649003136810b75540e0b340372fbb15a57b0f552e9495f145b7e5ecb32726f",
+    "db/tsconfig.json": "71e84244a9a6211d33adc3bc27fa5ac7aec3eee4d9220c469eef4dd90fe5c2f1",
+    "db/verify/001_core.sql": "948f133d69eb7106608c44fbe93ee00b9a9a8ded195fe97193873f9ad35c02c9",
+    "db/verify/002_care.sql": "ff1c3f4aa9aa442d7d28dce754bac730df251122e2f472528876a3c738b650a9",
+    "db/verify/catalog.sql": "83620206dfbb93402e5094786b51060592a59501ccdea78d3e6ce44bed3e132c",
+    "docs/01-requirements/rtm.md": "800f43db0fada221049afc2aaef9b7a33991aa16130707049bec969d22207134",
+    "docs/02-data/constraints-index.md": "07ea569a5cca8e9ed9aaa40c77e272500fe1d73446149e89c9580421e95baf71",
+    "docs/02-data/data-dictionary.md": "56112645da49716db7b90f6fda2d20b1bafd73f7916245d72859f89da489846e",
+    "docs/02-data/erd.dbml": "a0ede87e786f05ed7bb0686c711b118feeb7f9fa31af478430397afa1e3dabff",
+    "docs/02-data/schema-rulings.md": "22c608e2d776907c8881bacdb94685e20ae6eb80f81c1840960dec9832eb9f2e",
+    "docs/02-data/seed-catalog.md": "90230698465327fa89d9db40942605e93c3d4b6773a4c73b999f8e2c70b2e05b",
+    "docs/02-data/space-snapshot.schema.json": "41735c8750cfe1a3b78bad76ece03e7faeebf569b1a4bfd7a0e7ed4b4cbb31c6",
+    "docs/07-testing/test-cases.md": "ccdae9190ba4f2530fce70fa800262ce02284eb423f5dac5b90a850008e1de74",
+    "docs/07-testing/test-plan.md": "e643325e7d9a072f2193aa56a2ebbdd8a155d25fdf263bdc961fb029d6c3976a",
+    "docs/decisions/0019-pg16-foundation.md": "98d999a96242bc6b7541f9bee392d743c1b790ac6343a6463b7bd8cb766fd0ee",
+    "scripts/check_baseline.py": "f0d7f6cfb7059e8b38b2d6c16ee3efb452f37bdca3821425146df939e89e0f1f",
+    "scripts/test_check_baseline.py": "4daa6fbeeca05fb44b153655a3944aa52c5475b4573b6dac4fd5e7fb66eac46b",
+    "README.md": "0efbe284c4da8d4ee7cc80f99491862f193ccf78d0b7ae6f38f581baa7a82d91",
+    "docs/00-pm/change-log.md": "f37113bbcb2c0e4b1e82715eac19d98958b955b8321367ea2b7151e70bb4d86b",
+    "docs/00-pm/status/2026-10-13.md": "6fa7e2cbd1180c685dae9af719c0088e0f7b26afd354c72c0641e52c3564314e",
+    "docs/00-pm/wbs-schedule.md": "671d188866d0eb8824ada1b5ec8bd67141d30864c272a4abd1ceb2f61e1507c6",
+    "docs/02-data/README.md": "55131409c9903c51c1ee69a2d5e3e69712a05dbe44ffb594d218405dee44504e",
+    "docs/02-data/normalization.md": "083fb57a9be008684c515723b29c918065a53e23da47998477f3e4bd89c694da",
+    "docs/07-testing/README.md": "1cdb15586e114645af7ea546a9ee6c2e7fb4eefb0642f89b38a85be4d16a7ade",
+    "docs/07-testing/evidence/README.md": "39ff10733060e8de7e77d935f106f2ccaf0f111d453dda8a8b26319cb304c6d1",
+    "docs/08-operations/README.md": "7d6526ae49f36952c96658e46568a40a495cb86c595f787a60ae9ef20772ab82",
+    "docs/08-operations/deployment-runbook.md": "d7130dcd3d3b75a070eac3aee26ee5ce4c4b44168bdd04dac3651e86a05bacb7",
+    "docs/README.md": "702a58758766fcaedc8c009d425b01461538478dffacb855b44511f8651a2714",
+    "docs/decisions/README.md": "3ba305bda6d067e798db0e7b20af4d35b0ee0ae7f1c0ab127f48a6e7aae0fd77",
+    "docs/01-requirements/nfr.md": "0038fe336a98cb0f33e223c4133682333d07e564d7b1dba2ca75b984234490dc",
+    "db/migrations/014_bill_lock_privilege.sql": "231b16d40b3566a9d6894901d12be3696e15316d99fd95981df55a489bb918b5"
+  },
+  "artifact_sha256": {
+    "app-care-after-014.txt": "0d8a0cadb117558a9c0fc668f08cca885ceed7971cc583fc5c9997e38e01b01d",
+    "app-lock-before-014.txt": "d4d217ea136eb6f90b9786f551bbfb8987cf72bd99a0d1ff39a2b9646aff29cc",
+    "clean-apply.json": "92bf320f756cbbfed6a6c75e60f5ad49d5077eb68df21b1873371514e7d4c561",
+    "contract-check.json": "73f998203fe12a56796982369a6a94f441b333fdfff1bfc270f08f080e3c4d1a",
+    "contract-tests-node22.txt": "8d7fdf6a807d5ecfe33fae1196bcb3f76a8088cd82e1f57c8f003ccf5cdd8c7a",
+    "counts-care-after.json": "83363f62db35265eee240e15ab78ced3b92ded56310096e2824868d084c7391d",
+    "counts-care-before.json": "83363f62db35265eee240e15ab78ced3b92ded56310096e2824868d084c7391d",
+    "counts-core-after.json": "0f287dcc6a14fdc83029cd07b164d92a473f3c794dfb0d88466be9699db84184",
+    "counts-core-before.json": "0f287dcc6a14fdc83029cd07b164d92a473f3c794dfb0d88466be9699db84184",
+    "database-tests.txt": "41c7f01d3d702c615c3f84e925f9e1e1b4c162c49d7aaa7aa4f4eecde9490bfc",
+    "document-model.json": "95737bc27b168c7fd9d89f10fc939bfeb0b03afd154377217432d9e179b115dd",
+    "document-tests.txt": "e8a19b435795f6790f390455b650eeabecd391789713a9462dd6e34dd21f4302",
+    "drizzle-check.json": "181ff9e67b97c6cf79849e042b11e0ab47f39f8905d87ff17f7e00d33d05f45a",
+    "drizzle-typecheck.txt": "98372757be6103ba807e0047e28849f51bad55089c93b93a3d45b4eb9078ea4f",
+    "environment.json": "3f2bd74251cec489e35386c9aaa33036e46db176e150570921c0811f22313d85",
+    "fixture-run-log.json": "3c9402fd619bf46a82f92fcb20fec5b28a1ee6dc3e71df2ca3aefa5f7bdd9fd9",
+    "pm-diagram-hygiene.json": "8f56b3c17b951b45668d02c77e17d4d29ed57fbca9f307c083228ddfe4717c40",
+    "posted-charge-before-correction.txt": "3c7ceb1a2eba5ac3851532c71d5624a8e2c0c2041ddc4209cb00226d6bdca6f7",
+    "regressions-before-011.txt": "55dfe08dba5c102680cb0bed2a73e20102de2d1c6fc4cfd02b04ff455c63b0d0",
+    "replay-care-001_core1205.json": "77b037cc353a19edc56ad676763ffb9fd97e0025bcfd795d1879fc1434cb9ed2",
+    "replay-care-002_extra_demo.json": "d16e3fcafc61b1d4bc9cb49f3273ccf048092d4f99e7db9aa13c0ed5f80fe426",
+    "replay-care-003_move_out.json": "b2d0dd2b2ff410196d21ec541c9c9f4eb3d080feb75a556524e9f5edbf864f96",
+    "replay-care-004_transfer.json": "d874763ac35346cb66fda7be9e2a4a33fe24da9c4c2723478ad46fd5c42c54e4",
+    "replay-core.json": "77b037cc353a19edc56ad676763ffb9fd97e0025bcfd795d1879fc1434cb9ed2",
+    "replay-extra.json": "d16e3fcafc61b1d4bc9cb49f3273ccf048092d4f99e7db9aa13c0ed5f80fe426",
+    "seed-extra.json": "d16e3fcafc61b1d4bc9cb49f3273ccf048092d4f99e7db9aa13c0ed5f80fe426",
+    "seed-move-out.json": "b2d0dd2b2ff410196d21ec541c9c9f4eb3d080feb75a556524e9f5edbf864f96",
+    "seed-replay-before-correction.txt": "1946bef65727986a224c6de04be2a76c59265947dd116f605db17f74f6ec0532",
+    "seed-transfer.json": "d874763ac35346cb66fda7be9e2a4a33fe24da9c4c2723478ad46fd5c42c54e4",
+    "verify-care.json": "2660ae528a19929bc7360b17643c23c5f0cc820cfd2b168aa74235559c7d09f3",
+    "verify-core.json": "dba47145941f3de22b6fe12ebc2404abc608e63d055a6c684b94f11aa9539969"
+  },
+  "limits": [
+    "Isolated scratch candidate; no graded/demo deployment",
+    "No formal G1/G2 or human/module sign-off",
+    "No generic allocation engine or scheduler/worker execution",
+    "No authenticated HTTP role matrix, session/login, key replay or audit-body redaction",
+    "No UI/UAT, defense rehearsal, backup/restore or network-off app proof",
+    "Drizzle checks inventory/types/keys/default presence, not exhaustive SQL-expression equivalence"
+  ],
+  "artifact_normalization": "Only terminal blank lines in contract-tests-node22.txt are trimmed for repository whitespace hygiene; all observed log text remains.",
+  "publication": {
+    "pr": "https://github.com/cikeyz/Lintel/pull/6",
+    "state": "draft",
+    "implementation_commit": "e1d7b264d16692a33939a71da917351bb1d4c6ae",
+    "note": "Subsequent publication-only commit updates status links and these doc hashes; database/test sources remain identical to the observed implementation."
+  }
+}

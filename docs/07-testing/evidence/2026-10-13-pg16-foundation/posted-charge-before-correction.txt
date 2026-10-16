@@ -1,0 +1,16 @@
+test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle) ... FAIL
+
+======================================================================
+FAIL: test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle (db.tests.test_database.DatabaseBehaviorTests.test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 157, in test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle
+    self.rejected("UPDATE utility_charge SET cycle_id=(SELECT cycle_id FROM billing_cycle WHERE cycle_code='CYC-OPEN') WHERE charge_code='CHG-EL-COMMON';", '55000')
+  File "/workspace/Lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.779s
+
+FAILED (failures=1)

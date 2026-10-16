@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img alt="Status" src="https://img.shields.io/badge/Status-Initialized%20(pre--build)-00599C">
+  <img alt="Status" src="https://img.shields.io/badge/Status-PG16%20foundation-00599C">
   <img alt="Course" src="https://img.shields.io/badge/Course-CMPE%20401%20DBMS-00599C">
   <img alt="Institution" src="https://img.shields.io/badge/Institution-PUP%20Manila%20(BSCpE%204--6)-7b1113">
   <img alt="Stack" src="https://img.shields.io/badge/Stack-Bun%20%2B%20TypeScript%20%2B%20PostgreSQL%2016-ca8a04">
@@ -46,12 +46,12 @@
 
 ## Status
 
-The repository is in Phase 1 before the application build. Governance, the
-brand guide, the vendored reference pack, and v0.2 requirements/data documents
-exist. Internal schema choices and G1 supporting documents are authored;
-independent review remains pending. The PM foundation (charter, schedule, RACI, risks and status) is authored
-for review. The initial OpenAPI/Zod contract is authored as a separate review change.
-Application code, migrations and seeds do not exist yet. Grading compliance is not claimed while the rubric is unconfirmed.
+The reviewed PM/schema/API baseline is merged. The proposed [database foundation](db/README.md)
+adds ordered PostgreSQL 16 migrations, a Drizzle mirror, synthetic seeds and
+native verification. Its isolated build captures [observed evidence](docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md).
+G1/G2 freeze and human/module sign-off remain unrecorded. Hono/React flows,
+login, billing generation and scheduler execution remain to be built. Grading
+compliance is not claimed while the rubric is unconfirmed.
 
 The October 10 presentation does not occur because of a schedule conflict. The
 user reports instruction to continue; G0 remains deferred, and independent
@@ -87,7 +87,7 @@ confirmed in Phase 1.
 | ORM and migrations | Drizzle + Drizzle Kit, ordered SQL migration files |
 | Frontend | React + Vite SPA, React Query, Zustand, Tailwind |
 | Contract | OpenAPI YAML plus runtime Zod schemas |
-| Tests | Vitest against a real PostgreSQL instance |
+| Tests | Vitest contract checks; Python/psql PG16 foundation suite; route/UAT work pending |
 
 ## Repository Layout
 
@@ -111,7 +111,7 @@ Lintel/                            <- repository root
 |   |-- presentations/             <- presentation drafts and defense materials
 |   `-- reference/                 <- frozen evidence pack
 |-- contracts/                     <- API-contract authoring home
-`-- db/                            <- migrations, seeds and verify home (not built)
+`-- db/                            <- migrations, seeds, verify and Drizzle mirror
 ```
 
 Historical source folders (`docs/reference/historical/01-RENTRACK-Group4/`,

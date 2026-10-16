@@ -91,3 +91,10 @@ The canonical docs layers are the existing committed folder scheme. The stack an
 Next data-build task after G1 review: migration 001 with btree_gist, then hierarchy 002, tenancy guards 003, billing/views 004, identity/session prerequisites 005, audit 006, and care 007-010. Use the reviewed live catalog; never execute the frozen planning snapshot verbatim.
 
 Sources: ../reference/planning-snapshot/DBMS-MERGED-PROJECT-MASTER-PLAN.md sections 3 and 6; ../reference/planning-snapshot/consolidation/C09-implementation.md sections 5-7; charter.md; raci.md; risk-register.md; minutes/2026-10-13-continuation.md.
+
+
+Current implementation proposal: D5/D6/T3 has an isolated 001-014 PG16 foundation
+and native evidence after the merged technical schema review. Formal G1/G2
+freeze and human/module sign-off are still unrecorded. This preparatory candidate
+does not waive the critical-chain gates or mark B1/B2 routes, billing generation,
+scheduler, UI or defense rehearsal complete; see the current status record.

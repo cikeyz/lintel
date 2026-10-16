@@ -1,0 +1,19 @@
+test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays (db.tests.test_database.DatabaseBehaviorTests.test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays) ... ERROR
+
+======================================================================
+ERROR: test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays (db.tests.test_database.DatabaseBehaviorTests.test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Lintel/db/tests/test_database.py", line 195, in test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays
+    pg.seed('001_core1205', self.database)
+  File "/workspace/Lintel/db/pg.py", line 82, in seed
+    return sql(path.read_text(), database)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Lintel/db/pg.py", line 60, in sql
+    raise RuntimeError('PostgreSQL command failed' + (f' (SQLSTATE {codes[-1]})' if codes else ''))
+RuntimeError: PostgreSQL command failed (SQLSTATE 55000)
+
+----------------------------------------------------------------------
+Ran 1 test in 1.322s
+
+FAILED (errors=1)

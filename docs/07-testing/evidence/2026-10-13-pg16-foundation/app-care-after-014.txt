@@ -1,0 +1,6 @@
+test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit (db.tests.test_database.DatabaseBehaviorTests.test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.276s
+
+OK

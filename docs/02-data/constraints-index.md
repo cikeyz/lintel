@@ -1,14 +1,14 @@
 # Lintel Constraint and Index Catalog
 
-Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: authored schema-design contract, not applied DDL; G1 review pending.
+Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: reviewed model applied on isolated PG16; proposed foundation review and formal G1/G2 sign-off pending.
 
-Sources: [rulings](schema-rulings.md), [PRD](../01-requirements/prd.md), [DBML](erd.dbml), and frozen C01/C02/C08 and the historical 08/09 data documents. Counts are produced by scripts/check_baseline.py. Migration numbers are the planned ordered chain, not existing files.
+Sources: [rulings](schema-rulings.md), [PRD](../01-requirements/prd.md), [DBML](erd.dbml), and frozen C01/C02/C08 and the historical 08/09 data documents. Counts are produced by scripts/check_baseline.py. Rows retain the original creation placement in 001-010; corrective migrations 011-013 are recorded below.
 
 ## 1. Policy and placement
 
 D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-user CASCADE is the sole parent-delete exception. Soft asset retirement and account disable preserve history. Cross-row capacity, ancestry, authorization and verification predicates run inside scoped transactions, not a fake aggregate CHECK.
 
-001 installs btree_gist only. 004 creates all billing tables before adding the allocation FK and creates views last. 005 installs citext before app_user and adds fk_utility_charge_created_by after its UUID target exists. 009 adds the verified-charge link on bill_item. Down drops late FKs before their target tables. No applied migration is edited; the first build follows this live catalog rather than the frozen snapshot.
+001 installs btree_gist only. 004 creates all billing tables before adding the allocation FK and creates views last. 005 installs citext before app_user and adds fk_utility_charge_created_by after its UUID target exists. 009 adds the verified-charge link on bill_item. Down drops late FKs before their target tables. No applied migration is edited; the isolated build follows this live catalog rather than the frozen snapshot.
 
 ## 2. Named catalog
 
@@ -39,7 +39,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | fk_rental_rate_unit | FK | rental_rate | 003 | unit_id | rental_unit.unit_id | D | - | Nullable scope level. |
 | fk_rental_rate_room | FK | rental_rate | 003 | room_id | room.room_id | D | - | Nullable scope level. |
 | fk_rental_rate_bed_space | FK | rental_rate | 003 | bed_space_id | bed_space.bed_space_id | D | - | Nullable scope level. |
-| ck_rental_rate_amount | CHECK | rental_rate | 003 | monthly_rent | - | - | INV-MONEY-001 | monthly_rent >= 0, NUMERIC(12,2). |
+| ck_rental_rate_amount | CHECK | rental_rate | 003 | monthly_rent | - | - | INV-MONEY-001 | monthly_rent >= 0, NUMERIC(12,2). Finite money: NaN rejected by 011; same name/columns. |
 | pk_tenancy | PK | tenancy | 003 | tenancy_id | - | - | - | bigint identity key, the merge hub (C01 T07). |
 | uq_tenancy_code | UNIQUE | tenancy | 003 | tenancy_code | - | - | - | Display code `TEN-1205-01`. |
 | fk_tenancy_tenant | FK | tenancy | 003 | tenant_id | tenant.tenant_id | D | - | Child total participation (C01 6.1 rel 4). |
@@ -50,7 +50,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | ck_tenancy_one_level | CHECK | tenancy | 003 | unit_id, room_id, bed_space_id | - | - | INV-TEN-001 (BR-OCC-01, BR-TEN-01) | CHECK (num_nonnulls(unit_id, room_id, bed_space_id) = 1), 08:90 and 11:15; ships in 003. |
 | ck_tenancy_stay_bounds | CHECK | tenancy | 003 | stay | - | - | A4 | CHECK (lower(stay) IS NOT NULL AND NOT isempty(stay)), 08:43; `'[)'` convention (09:21). |
 | ck_tenancy_status | CHECK | tenancy | 003 | status | - | - | - | IN (active, ended, cancelled); `reserved` dropped (09:53, C02 D-09). |
-| ck_tenancy_deposit | CHECK | tenancy | 003 | deposit_amount | - | - | INV-MONEY-001 | deposit_amount >= 0, NUMERIC(12,2). |
+| ck_tenancy_deposit | CHECK | tenancy | 003 | deposit_amount | - | - | INV-MONEY-001 | deposit_amount >= 0, NUMERIC(12,2). Finite money: NaN rejected by 011; same name/columns. |
 | ex_no_overlap_bed | EXCLUDE | tenancy | 003 | bed_space_id, stay | - | - | INV-OCC-002 (BR-OCC-04/05/12) | EXCLUDE USING gist (bed_space_id WITH =, stay WITH &&) WHERE (bed_space_id IS NOT NULL); text at 08:91; ships in 003 after btree_gist (C02 V1-FIX-1). |
 | ex_no_overlap_room | EXCLUDE | tenancy | 003 | room_id, stay | - | - | INV-OCC-002 | Room-path partial equivalent required by 08:43 and 11:15; text authored at scaffold, default name [INF] (C02:207). |
 | ex_no_overlap_unit | EXCLUDE | tenancy | 003 | unit_id, stay | - | - | INV-OCC-002 | Unit-path partial equivalent, same requirement; default name [INF] (C02:207). |
@@ -75,7 +75,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | uq_bill_item_verified_charge | UNIQUE | bill_item | 009 | verified_charge_id | - | - | INV-DMG-002 | Exactly one damage line per verified charge (C01 V3-19). |
 | fk_bill_item_verified_charge | FK | bill_item | 009 | verified_charge_id | verified_charge.verified_charge_id | D | INV-DMG-002 | Added by migration 009 (ALTER TABLE), the FK target does not exist in 004 (C02:271). |
 | ck_bill_item_kind | CHECK | bill_item | 004 | kind | - | - | - | IN (rent, utility, damage, adjustment), 09:71. |
-| ck_bill_item_amount | CHECK | bill_item | 004 | amount, kind | - | - | INV-MONEY-001 | CHECK (amount <> 0 AND (kind = 'adjustment' OR amount > 0)); adjustment may be negative (C01 FLAG-09). |
+| ck_bill_item_amount | CHECK | bill_item | 004 | amount, kind | - | - | INV-MONEY-001 | CHECK (amount <> 0 AND (kind = 'adjustment' OR amount > 0)); adjustment may be negative (C01 FLAG-09). Finite money: NaN rejected by 011; same name/columns. |
 | ck_bill_item_allocation_kind | CHECK | bill_item | 004 | allocation_id, kind | - | - | INV-ALLOC-002 | CHECK ((allocation_id IS NOT NULL) = (kind = 'utility')), 09:71. |
 | pk_utility_charge | PK | utility_charge | 004 | charge_id | - | - | - | bigint identity key (C01 T11). |
 | uq_utility_charge_code | UNIQUE | utility_charge | 004 | charge_code | - | - | - | Display code `CHG-EL-COMMON`. |
@@ -86,7 +86,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | ck_utility_charge_scope | CHECK | utility_charge | 004 | scope | - | - | INV-ALLOC-003 | IN (unit, room, individual), 08:51. |
 | ck_utility_charge_room_iff | CHECK | utility_charge | 004 | scope, room_id | - | - | INV-ALLOC-003 (BR-UTIL-02/03) | CHECK ((room_id IS NOT NULL) = (scope = 'room')), agreed on both sides (C02:220). |
 | ck_utility_charge_type | CHECK | utility_charge | 004 | utility_type | - | - | - | IN (electricity, water, internet, aircon, other), 09:75. |
-| ck_utility_charge_amount | CHECK | utility_charge | 004 | amount | - | - | INV-MONEY-001, A6 | amount > 0; the stored amount is the zero-variance anchor (C01 2.5). |
+| ck_utility_charge_amount | CHECK | utility_charge | 004 | amount | - | - | INV-MONEY-001, A6 | amount > 0; the stored amount is the zero-variance anchor (C01 2.5). Finite money: NaN rejected by 011; same name/columns. |
 | pk_allocation_rule | PK | allocation_rule | 004 | rule_id | - | - | - | bigint identity key (C01 T12). |
 | fk_allocation_rule_property | FK | allocation_rule | 004 | property_id | property.property_id | D | - | Rule scope anchor (09:79). |
 | fk_allocation_rule_unit | FK | allocation_rule | 004 | unit_id | rental_unit.unit_id | D | - | Nullable; NULL means the property default rule (09:79). |
@@ -97,19 +97,19 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | fk_utility_allocation_charge | FK | utility_allocation | 004 | charge_id | utility_charge.charge_id | D | - | Child total participation (C01 6.1 rel 16). |
 | fk_utility_allocation_tenancy | FK | utility_allocation | 004 | tenancy_id | tenancy.tenancy_id | D | - | Child total participation (C01 6.1 rel 17). |
 | fk_utility_allocation_rule | FK | utility_allocation | 004 | allocation_rule_id | allocation_rule.rule_id | D | INV-ALLOC-002 | NOT NULL rule reference, the stored provenance of the split (V2-09:146-151). |
-| ck_utility_allocation_amount | CHECK | utility_allocation | 004 | amount | - | - | INV-MONEY-001 | amount >= 0, NUMERIC(12,2). |
+| ck_utility_allocation_amount | CHECK | utility_allocation | 004 | amount | - | - | INV-MONEY-001 | amount >= 0, NUMERIC(12,2). Finite money: NaN rejected by 011; same name/columns. |
 | ck_utility_allocation_occupants | CHECK | utility_allocation | 004 | occupant_count | - | - | INV-ALLOC-002 | occupant_count IS NULL OR occupant_count > 0 (C01 DBML note). |
 | ck_utility_allocation_fixed_pct | CHECK | utility_allocation | 004 | fixed_pct | - | - | INV-ALLOC-002 | fixed_pct IS NULL OR fixed_pct BETWEEN 0 AND 100 (C01 DBML note). |
 | pk_payment | PK | payment | 004 | payment_id | - | - | - | bigint identity key (C01 T14). |
 | uq_payment_transaction_reference | UNIQUE | payment | 004 | transaction_reference | - | - | INV-IDEM-001 (A3) | Replay of a reference writes zero new rows, 08:96 and 09:87-100. |
 | fk_payment_bill | FK | payment | 004 | bill_id | bill.bill_id | D | - | Child total participation; multiple payments per bill allowed (08:57). |
-| ck_payment_amount | CHECK | payment | 004 | amount | - | - | INV-MONEY-001 | amount > 0, NUMERIC(12,2). |
+| ck_payment_amount | CHECK | payment | 004 | amount | - | - | INV-MONEY-001 | amount > 0, NUMERIC(12,2). Finite money: NaN rejected by 011; same name/columns. |
 | pk_deposit_settlement | PK | deposit_settlement | 004 | settlement_id | - | - | - | bigint identity key (C01 T15). |
 | fk_deposit_settlement_tenancy | FK | deposit_settlement | 004 | tenancy_id | tenancy.tenancy_id | D | - | Child total participation (C01 6.1 rel 20). |
 | fk_deposit_settlement_bill | FK | deposit_settlement | 004 | bill_id | bill.bill_id | D | - | Nullable link to the bill the settlement applies to (09:102-116). |
 | ck_deposit_settlement_kind | CHECK | deposit_settlement | 004 | kind | - | - | - | IN (deposit_hold, deposit_apply, settlement, refund), 09:104-114. |
 | ck_deposit_settlement_status | CHECK | deposit_settlement | 004 | status | - | - | INV-DEP-001 [CANDIDATE] | IN (open, settled), 09:102-116; INV-DEP-001 is a C08 Table B candidate. |
-| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | INV-DEP-001 [CANDIDATE] (BR-TEN-05) | amount >= 0; kind encodes direction; settlement = 0, other money kinds > 0; no duplicate payment for deposit_apply (SR-08). |
+| ck_deposit_settlement_amount | CHECK | deposit_settlement | 004 | amount | - | - | INV-DEP-001 [CANDIDATE] (BR-TEN-05) | amount >= 0; kind encodes direction; settlement = 0, other money kinds > 0; no duplicate payment for deposit_apply (SR-08). Finite money: NaN rejected by 011; same name/columns. |
 | pk_occupancy_history | PK | occupancy_history | 004 | history_id | - | - | - | bigint identity key (C01 T16). |
 | fk_occupancy_history_tenancy | FK | occupancy_history | 004 | tenancy_id | tenancy.tenancy_id | D | INV-HIST-002 | Nullable under ruling CV1-01 (C01 T16). |
 | ck_occupancy_history_event | CHECK | occupancy_history | 004 | event | - | - | INV-HIST-002 (BR-OCC-11) | IN (assign, transfer_out, transfer_in, move_out, restrict, clear), 08:61 and 09:118-130. |
@@ -145,14 +145,14 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | pk_repair | PK | repair | 009 | repair_id | - | - | - | bigint identity key (C01 T22). |
 | fk_repair_report | FK | repair | 009 | report_id | damage_report.report_id | D | INV-HIST-003 | Child total participation (C01 6.1 rel 26). |
 | fk_repair_recorded_by | FK | repair | 009 | recorded_by | app_user.id | D | - | Nullable actor. |
-| ck_repair_cost | CHECK | repair | 009 | cost | - | - | INV-MONEY-001 | cost >= 0, NUMERIC(12,2) (C02:269). |
+| ck_repair_cost | CHECK | repair | 009 | cost | - | - | INV-MONEY-001 | cost >= 0, NUMERIC(12,2) (C02:269). Finite money: NaN rejected by 011; same name/columns. |
 | pk_verified_charge | PK | verified_charge | 009 | verified_charge_id | - | - | - | bigint identity key (C01 T23). |
 | uq_verified_charge_inspection_tenancy | UNIQUE | verified_charge | 009 | inspection_id, tenancy_id | - | - | INV-DMG-002 | One charge per inspection per tenancy [INF] (C02:270); replaces the deleted inbox dedup. |
 | fk_verified_charge_inspection | FK | verified_charge | 009 | inspection_id | inspection.inspection_id | D | INV-DMG-002 | Child total participation; provenance is a real FK (C08 1.3). |
 | fk_verified_charge_report | FK | verified_charge | 009 | report_id | damage_report.report_id | D | INV-DMG-002 | Nullable link to the report that was verified. |
 | fk_verified_charge_tenancy | FK | verified_charge | 009 | tenancy_id | tenancy.tenancy_id | D | INV-DMG-002 | Child total participation (C01 6.1 rel 27). |
 | fk_verified_charge_verified_by | FK | verified_charge | 009 | verified_by | app_user.id | D | INV-DMG-002 | NOT NULL; the DB half of the authorized-verification gate (V2-09:243). |
-| ck_verified_charge_amount | CHECK | verified_charge | 009 | amount | - | - | INV-MONEY-001 | amount > 0, NUMERIC(12,2). |
+| ck_verified_charge_amount | CHECK | verified_charge | 009 | amount | - | - | INV-MONEY-001 | amount > 0, NUMERIC(12,2). Finite money: NaN rejected by 011; same name/columns. |
 | ck_verified_charge_classification | CHECK | verified_charge | 009 | classification_snapshot | - | - | INV-DMG-002 (fused INV-INT-003) | CHECK (= 'tenant_caused'); only tenant-caused charges are insertable (V2-09:235, PROP:83). |
 | ck_verified_charge_state | CHECK | verified_charge | 009 | state | - | - | INV-DMG-002 | IN (ready, billed), minimal set [INF] (C02:270). |
 | pk_maintenance_schedule | PK | maintenance_schedule | 010 | schedule_id | - | - | - | bigint identity key (C01 T24). |
@@ -229,7 +229,7 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 
 | Table | Columns | Type | Purpose | Query supported |
 |---|---|---|---|---|
-| tenancy | (bed_space_id, stay) WHERE bed_space_id IS NOT NULL | GiST partial (btree_gist) | Auto-created backing index for the EXCLUDE; do not author a separate CREATE INDEX. Backs ex_no_overlap_bed; overlap rejected at COMMIT | Q4b, API-OVL-1, A4 |
+| tenancy | (bed_space_id, stay) WHERE bed_space_id IS NOT NULL | GiST partial (btree_gist) | Auto-created backing index for the EXCLUDE; do not author a separate CREATE INDEX. Backs ex_no_overlap_bed; overlap rejected by the immediate exclusion | Q4b, API-OVL-1, A4 |
 | tenancy | (room_id, stay) WHERE room_id IS NOT NULL | GiST partial | Auto-created backing index for the EXCLUDE; do not author a separate CREATE INDEX. Backs ex_no_overlap_room | booking overlap, cross-level probe |
 | tenancy | (unit_id, stay) WHERE unit_id IS NOT NULL | GiST partial | Auto-created backing index for the EXCLUDE; do not author a separate CREATE INDEX. Backs ex_no_overlap_unit | booking overlap |
 | tenancy | (tenant_id, status) | btree | One tenant's rows with the active filter; tenant-first order serves Q4a (the C02 08-family status-first listing names the same pair) | Q4a |
@@ -244,7 +244,7 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | bill | (cycle_id, tenancy_id, kind) | unique btree (constraint) | One bill per cycle per tenancy | Q3, A3 |
 | bill | (tenancy_id) | btree | Statements for one tenancy | v_tenant_balance, statement screen |
 | bill_item | (bill_id, item_key) | unique btree (constraint) | One line per key on a bill | Q3, A3 |
-| bill_item | (allocation_id) WHERE allocation_id IS NOT NULL | btree partial | Trace a statement line back to its share | U-A2, A2 rule-per-line |
+| bill_item | (allocation_id) | unique btree (constraint uq_bill_item_allocation) | Trace a statement line back to its share; backing index also serves NULL-filtered lookups, no redundant index | U-A2, A2 rule-per-line |
 | payment | (bill_id) | btree | Payments for one bill, the FOR UPDATE path | Q5, A3 replay |
 | deposit_settlement | (tenancy_id) | btree | Settlement lookups per tenancy (move-out flow) | A5, settlement screen |
 | deposit_settlement | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Bill-linked settlement applications | A5, settlement screen |
@@ -291,3 +291,38 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 Allocation-rule matching remains fail-closed instead of a global rule_name/method UNIQUE. Session revoke_reason is free descriptive text; a sourced closed vocabulary is unavailable, so no invented CHECK is added. Field formats are validated at the HTTP boundary; the catalog never claims unsupported cross-row PostgreSQL CHECK behavior.
 
 G2 must apply this design on a real clean PG16, run Q1-Q11 plus race/rollback/privilege probes and save the observed output. SQL Scripts (PA-09) belong to that data-build change. This document check does not satisfy a database acceptance gate.
+
+## 6. Applied structural placement and limits
+
+The [PG16 execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md)
+reports 195 named catalog entries present, zero FK action mismatches and the
+three exclusions. All 45 index-plan rows are served by 29 explicit secondary
+indexes, two partial unique indexes, and existing key/exclusion backing indexes;
+not every planned access path creates a separate physical index.
+
+| Placement | Mechanism | Native evidence |
+|---|---|---|
+| 003 / 011 | Ancestry, pinned rates, current capacity, tenant/cross-grain overlap and shared unit lock | FR-001/002 PG16 regressions including two different beds competing for one room slot |
+| 004 | Allocation matching/recipient and post SUM gate; bill-locked payment and held-pool deposit guards | A1/A2/A6 fixture SQL, rollback, overpayment, no aggregate fanout; Q5 blocking observation |
+| 005-010 | Trusted NOLOGIN app role, append-only facts, staff-grant helper, baseline completeness, actual-close/final-header effects, damage posting, task state/key | Privilege, baseline, restriction/clear, transfer, move-out, durable-key and task regressions |
+| 011 | Nine finite-money CHECK refinements; current-occupancy shrink; no new charge/positive regular rent after posting | Regression-first failures and corrected native tests |
+| 012-013 | Cycle then bill lock for line insert; old/new cycle locks for charge updates and posted-source preservation | Posted-cycle regression and final clean-chain/reverse results |
+
+012 is an applied authoring checkpoint that replays prior definitions. 013
+corrects the resulting posted-source guard and carries explicit DOWN-REPAIR
+metadata for 012. The scratch reverse adapter honors the newer repair, leaving
+applied files immutable. Reverse is never a deployment recovery strategy.
+
+Tests exercise selected SQL guards, not every predicate or query plan. HTTP
+scope/auth/CSRF, audit-body redaction, all allocation methods, scheduler/email
+work and authenticated key replay remain application work. Future services must
+prelock the applicable SR-10 rows before raw updates; trigger checks do not
+replace caller lock ordering. Catalog/source validation alone remains a document
+check, and the formal G2 gate still includes contract review/freeze.
+
+Migration 014 grants UPDATE(bill_id) only to enable PostgreSQL bill row locking.
+The append-only statement trigger still rejects every bill update, including a
+no-op key update; other bill columns remain permission-denied. The positive
+app-role payment and both mutation-denial paths have native regression evidence.
+This avoids privileged definer functions and lets future services prelock the
+bill in SR-10 order while preserving the immutable ledger behavior.

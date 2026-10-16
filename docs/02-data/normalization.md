@@ -1,6 +1,6 @@
 # Lintel Normalization
 
-Status: DRAFT v0.1. Not frozen, not built. For the 2026-10-10 presentation.
+Status: DRAFT v0.1 with live rulings. Formal freeze pending; isolated PG16 implementation evidence exists. The October 10 presentation is deferred.
 Source: C01-fused-schema.md (fused schema, fix wave 2026-10-02, RV pass 2026-10-03) and
 C02-data-build.md (data-build spec); RENTRACK 03, 04, 08, 09, 11, 12, 15; DORMCARE PROP;
 JOINT concept. Reading key in section 0.
@@ -524,8 +524,15 @@ Evidence reference arrays store opaque scalar observations rather than a new bus
 
 Drop the charge-side bill_item_id backlink; bill_item.verified_charge_id is the sole canonical one-to-one link. Billed state and posting use one transaction, avoiding a circular dual-write dependency. Asset retirement preserves history rather than deleting source rows. Audit replay metadata is a bounded procedural snapshot with hashes/minimal IDs, not a second domain ledger.
 
-The underlying keys/FD analyses remain inherited evidence. Current field/type/nullability and exact constraints are the live DBML/dictionary/catalog; no earlier OPEN statement overrides schema-rulings.md. G1 review and clean-PG16 proofs remain pending.
+The underlying keys/FD analyses remain inherited evidence. Current field/type/nullability and exact constraints are the live DBML/dictionary/catalog; no earlier OPEN statement overrides schema-rulings.md. Formal G1/G2 sign-off remains pending; the isolated clean-PG16 proof is linked in the data README.
 
 SR-32/33 amendment: utility_charge.tenancy_id is the conditional individual-recipient FK; tenant.registration_property_id is the registration scope before a stay exists. Both use existing entities and their primary keys, with no new table; current scoped SQL checks their ancestry.
 
 SR-34: allocation_id is a nullable alternate key on the utility subset of bill_item; it prevents the same share appearing on a regular and final bill. Damage-kind rows require the unique canonical verified_charge link.
+
+Implementation note: migrations 001-014 retain the same keys and FDs. Finite
+money and cross-row guards add no relation or column. The initial apply runner
+uses an external evidence manifest rather than an undocumented migration table.
+SQL-owned derived views and the read-only Drizzle mirror contain no independent
+stored totals. This implementation does not convert the FD analysis into a
+claim that every HTTP flow or formal gate passes; see ADR0019.

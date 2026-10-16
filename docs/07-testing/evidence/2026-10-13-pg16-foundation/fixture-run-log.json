@@ -1,0 +1,166 @@
+{
+  "database": "lintel_test_review",
+  "commands": [
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "002_extra_demo"
+      ],
+      "output": "seed-extra.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "verify",
+        "--stage",
+        "core"
+      ],
+      "output": "verify-core.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "counts"
+      ],
+      "output": "counts-core-before.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "001_core1205"
+      ],
+      "output": "replay-core.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "002_extra_demo"
+      ],
+      "output": "replay-extra.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "counts"
+      ],
+      "output": "counts-core-after.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "003_move_out"
+      ],
+      "output": "seed-move-out.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "004_transfer"
+      ],
+      "output": "seed-transfer.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "verify",
+        "--stage",
+        "care"
+      ],
+      "output": "verify-care.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "counts"
+      ],
+      "output": "counts-care-before.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "001_core1205"
+      ],
+      "output": "replay-care-001_core1205.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "002_extra_demo"
+      ],
+      "output": "replay-care-002_extra_demo.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "003_move_out"
+      ],
+      "output": "replay-care-003_move_out.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "seed",
+        "004_transfer"
+      ],
+      "output": "replay-care-004_transfer.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "counts"
+      ],
+      "output": "counts-care-after.json",
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "db/cli.py",
+        "verify",
+        "--stage",
+        "care"
+      ],
+      "output": "verify-care.json",
+      "exit": 0
+    }
+  ],
+  "core_replay_unchanged": true,
+  "full_replay_unchanged": true
+}

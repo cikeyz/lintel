@@ -1,6 +1,6 @@
 # 08-operations - Lintel
 
-Status: authored baseline, 2026-10-13; independent review pending. Application/database acceptance execution is not claimed.
+Status: database commands exercised on isolated PG16, 2026-10-13; formal gates and application acceptance remain pending.
 
 - [deployment-runbook.md](deployment-runbook.md)
 

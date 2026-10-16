@@ -1,9 +1,105 @@
 # Database
 
-Placeholder for the single PostgreSQL 16 database of the fused application.
-Planned contents: ordered migration files (`001` onward, immutable once applied,
-each carrying its reverse statement in the header), the Drizzle schema mirror,
-deterministic seeds with row-count assertions, and verification SQL. One schema
-serves both the rental and billing module and the property care module, joined
-by real foreign keys. Nothing here is authored yet; the schema and its
-constraints are designed and frozen in Phase 1.
+The single PostgreSQL 16 foundation contains 30 tables, 293 columns, 68 foreign
+keys and three SQL-owned views. Ordered SQL is authoritative; schema.ts is a
+checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
+records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
+
+## Commands
+
+Run from the repository root with Python 3 and psql 16. Supply the direct
+DATABASE_URL_UNPOOLED through the environment; never print or commit it.
+
+```sh
+python db/cli.py migrate
+python db/cli.py seed 001_core1205
+python db/cli.py seed 002_extra_demo
+python db/cli.py verify --stage core
+python db/cli.py counts
+python db/cli.py seed 003_move_out
+python db/cli.py seed 004_transfer
+python db/cli.py verify --stage care
+```
+
+Migrate checks the server major version and requires an empty public schema.
+It applies each file transactionally and never resets or resumes an existing
+database. There is no undocumented migration-ledger table. Record file hashes
+and the applied position outside the domain schema. If an initial apply fails,
+investigate before retrying on a new disposable target. For an established
+database, apply only the reviewed next forward SQL file through direct psql;
+the whole-chain command is not an incremental deployment runner.
+
+The four fixture scenarios are ordered. Core and extra provide the September
+snapshot; move-out and transfer provide the care/history snapshot. All four
+can rerun after transfer with unchanged table-row fingerprints. That proves
+seed replay, not billing-engine, HTTP-key or scheduler execution. Seed accounts
+use synthetic non-login PHC strings; authentication is not implemented.
+
+The verification files run read-only. Core reports 12 assertions; care reports
+the core set plus 11 care assertions. A missing assertion or mismatch gives a
+nonzero exit. Q5 is a two-session test rather than a static SQL query. Q11
+means care FK integrity; the scheduled-task assertion has its own FR-014 label.
+
+## Disposable Docker rehearsal
+
+The native behavior suite uses an isolated Linux Docker container with no
+network and no published ports. Its label and scratch-name checks protect the
+creation/drop/reverse operations. In the managed executor, clear external
+Docker endpoint/TLS selectors while preserving its proxy and credentials:
+
+```sh
+docker_local() {
+  env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY \
+    -u DOCKER_CERT_PATH docker --host=unix:///var/run/docker.sock "$@"
+}
+docker_local run --detach --name lintel-g2-pg16 \
+  --label lintel.task=g2-foundation --network none \
+  --tmpfs /var/lib/postgresql/data \
+  --env POSTGRES_HOST_AUTH_METHOD=trust \
+  postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+docker_local exec lintel-g2-pg16 pg_isready -U postgres
+docker_local exec lintel-g2-pg16 createdb -U postgres lintel_test_core
+export LINTEL_TEST_CONTAINER=lintel-g2-pg16
+export LINTEL_TEST_DATABASE=lintel_test_core
+python db/cli.py migrate
+python db/cli.py seed 001_core1205
+python -m unittest discover -s db/tests -v
+```
+
+Wait for pg_isready to report accepting connections before createdb. Use a new
+container/database name if one already exists. Run the suite while the template
+contains only core1205; each test clones and drops its own scratch database.
+Then run the extra/core verification and move-out/transfer/care commands above.
+The suite consumes explicit reverse headers in descending order, on a clone
+only. Migration 013 carries the correction to 012's reverse metadata; no applied
+file is rewritten. The cluster-scoped NOLOGIN lintel_app role survives reversal.
+Never rehearse down on the graded database or an existing shared/demo target.
+
+## Drizzle mirror
+
+```sh
+npm --prefix db ci --ignore-scripts
+npm --prefix db run typecheck
+npm --prefix db run check
+```
+
+Node 22.21.1 is the captured verification runtime. The mirror checker compares
+column types/nullability, default presence, identities, key columns/actions,
+and constraint/index inventory against native PostgreSQL metadata. It checks
+the three hand-SQL exclusions separately. It does not prove expression
+equivalence, every index predicate or trigger semantics. The native regressions
+exercise selected behavior. No drizzle-kit push/generate command is used to
+replace the reviewed SQL chain.
+
+The app database role is trusted server infrastructure, not an end-user SQL
+interface. SQL staff helpers inspect current grants; future Hono services must
+bind the authenticated actor, enforce read/write property scope, redact audit
+payloads and acquire the SR-10 lock order before mutations. These scripts do not
+implement the billing engine, scheduler, routes, UI, login or email delivery.
+
+Migration 014 grants UPDATE(bill_id) only to enable PostgreSQL bill row locking.
+The append-only statement trigger still rejects every bill update, including a
+no-op key update; other bill columns remain permission-denied. The positive
+app-role payment and both mutation-denial paths have native regression evidence.
+This avoids privileged definer functions and lets future services prelock the
+bill in SR-10 order while preserving the immutable ledger behavior.
