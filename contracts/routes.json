@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "authored-review-pending",
   "baselinePairs": 50,
   "routes": [
@@ -2017,7 +2017,7 @@
         "landlord"
       ],
       "scope": "property",
-      "query": "CareQuery",
+      "query": "MaintenanceQuery",
       "success": 200,
       "idempotent": false,
       "csrf": false,
@@ -2101,7 +2101,7 @@
         "landlord"
       ],
       "scope": "property",
-      "query": "CareQuery",
+      "query": "MaintenanceQuery",
       "success": 200,
       "idempotent": false,
       "csrf": false,
@@ -2164,7 +2164,7 @@
         "landlord"
       ],
       "scope": "property",
-      "query": "CareQuery",
+      "query": "MaintenanceQuery",
       "success": 200,
       "idempotent": false,
       "csrf": false,

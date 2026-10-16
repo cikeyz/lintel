@@ -16,7 +16,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored; DB commands/probes exercised | Native evidence is linked; application controls, UI and UAT remain pending |
-| API YAML/Zod and prose | 1.1.0 dedicated change for the 2026-10-17 rulings (1.0.0 technically reviewed) | 146 schemas/19 contract regressions pass ([evidence](07-testing/evidence/2026-10-17-contract-1.1.0/README.md)); G2 freeze/module review remain separate |
+| API YAML/Zod and prose | 1.2.0 dedicated change for the ADR0020 rulings (1.1.0 for the 2026-10-17 CK rulings; 1.0.0 technically reviewed) | 147 schemas/22 contract regressions pass ([evidence](07-testing/evidence/2026-10-17-contract-1.2.0/README.md)); G2 freeze/module review remain separate |
 | G1 | Technical review complete; freeze unrecorded | No independent human/module or instructor sign-off is fabricated |
 | G2 database portion | On main 8a5c89d (PR6); exercised on isolated PG16 | 28 native tests, fixture SQL/replay and Drizzle parity; formal gate/contract freeze remain pending |
 | App shared core | On main c173982 (PR7); no independent review recorded | 33 app-core cases on native PG16: health, login/logout/me, session/CSRF, role guard, scope predicate, problems, headers, audit redaction, replay store |

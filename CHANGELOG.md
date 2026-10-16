@@ -1,10 +1,12 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.1.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.2.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
+- Add ADR0020 with the rulings for the open application gaps (decided by Hark under delegation from CK) and two published rate values in NFR-SEC-005.
+- API contract 1.2.0 (ADR0020): `MaintenanceQuery` (propertyCode, assetCode) replaces `CareQuery` on the maintenance schedule, task and recurring reads; `VerifiedCharge.billNumber` is nullable until billed; wire rules state overpayment as 409 `ALREADY_PAID`, `DUPLICATE_RESOURCE` on room/bed create and space edits, an immutable property code, derived availability, Asia/Manila inclusive history dates, billing runs as cycle postings and the statement previous balance.
 - Add the Upkeep writes `POST /v1/issue-categories` (admin), `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and `POST /v1/condition-records` under the Idempotency-Key store: body codes resolve under scope (404), ancestry disagreements are 400, a duplicate code is 409 `DUPLICATE_RESOURCE`, a performed checklist is 422 rule FR-012; evidence refs wait on an evidence store.
 
 ## [0.10.0] - 2026-10-17

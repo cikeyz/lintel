@@ -1,6 +1,6 @@
 # 05-api - Lintel API Reference
 
-Version:1.1.0 (2026-10-17). Status: authored human reference; independent contract review pending; app/README.md lists the implemented routes. 1.1.0 adds 409 DUPLICATE_RESOURCE and the renewal-rotation Set-Cookie on authenticated responses, and states the password policy and admin reset rulings ([wire rules](../../contracts/wire-rules.md)).
+Version:1.2.0 (2026-10-17). Status: authored human reference; independent contract review pending; app/README.md lists the implemented routes. 1.1.0 adds 409 DUPLICATE_RESOURCE and the renewal-rotation Set-Cookie on authenticated responses, and states the password policy and admin reset rulings; 1.2.0 applies the ADR0020 rulings (MaintenanceQuery on the maintenance reads, nullable VerifiedCharge billNumber, overpayment and space-write conflict codes, availability, history-date, billing-run and previous-balance semantics) ([wire rules](../../contracts/wire-rules.md)).
 
 The wire authority is [OpenAPI](../../contracts/openapi.yaml) and its matching [Zod](../../contracts/zod/index.ts). See [endpoint inventory](../../contracts/endpoint-inventory.md), [wire rules](../../contracts/wire-rules.md), and [field mapping](field-mapping.md). The YAML and runtime shapes change together only through a dedicated versioned contract PR with the required second reviewer.
 

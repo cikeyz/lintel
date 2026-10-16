@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { schemas } from '../zod/index.ts';
 import { loadContract, checkContract } from '../scripts/check-contract.ts';
@@ -118,5 +119,36 @@ describe('requirement-backed contract regression checks', () => {
     const errors = checkContract(changed).errors;
     expect(errors.some((s: string) => s.includes('session rotation Set-Cookie drift GET /v1/auth/me'))).toBe(true);
     expect(errors.some((s: string) => s.includes('session rotation Set-Cookie drift Problem404'))).toBe(true);
+  });
+  it('TC-FR-018-CONTRACT-01 allows a ready verified charge without a bill number and keeps reportCodes an array', () => {
+    const charge = { inspectionCode: 'INSP-1205-MO-01', tenancyCode: 'TEN-1205-01', reportCodes: ['DMG-1205-01'], amountCentavos: 150000, currency: 'PHP', classificationSnapshot: 'tenant_caused', verifiedBy: '00000000-0000-4000-8000-000000000001', verifiedAt: '2026-09-30T08:00:00.000Z', evidenceRefs: [], state: 'ready', billNumber: null, createdAt: '2026-09-30T08:00:00.000Z' };
+    expect(schemas.VerifiedCharge.safeParse(charge).success).toBe(true);
+    expect(schemas.VerifiedCharge.safeParse({ ...charge, state: 'billed', billNumber: 'BILL-1205-F-01' }).success).toBe(true);
+    expect(schemas.VerifiedCharge.safeParse({ ...charge, reportCodes: 'DMG-1205-01' }).success).toBe(false);
+    const { billNumber, ...missing } = charge;
+    expect(billNumber).toBeNull();
+    expect(schemas.VerifiedCharge.safeParse(missing).success).toBe(false);
+  });
+  it('TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode', () => {
+    const document = loadContract();
+    for (const path of ['/v1/maintenance-schedules', '/v1/maintenance-tasks', '/v1/recurring-maintenance']) {
+      const names = document.paths[path].get.parameters.filter((p: any) => p.in === 'query').map((p: any) => p.name).sort();
+      expect(names).toEqual(['assetCode', 'limit', 'page', 'propertyCode']);
+      expect(document.paths[path].get['x-query-schema']).toEqual({ $ref: '#/components/schemas/MaintenanceQuery' });
+    }
+    for (const path of ['/v1/inspections', '/v1/condition-records', '/v1/damage-reports']) {
+      const names = document.paths[path].get.parameters.filter((p: any) => p.in === 'query').map((p: any) => p.name).sort();
+      expect(names).toEqual(['assetCode', 'limit', 'page', 'propertyCode', 'tenancyCode']);
+    }
+    expect(schemas.MaintenanceQuery?.safeParse({ assetCode: 'AST-1205-01' }).success).toBe(true);
+    expect(schemas.MaintenanceQuery?.safeParse({ tenancyCode: 'TEN-1205-01' }).success).toBe(false);
+  });
+  it('TC-NFR-API-001-CONTRACT-05 publishes version 1.2.0 with the ADR0020 wire rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.2.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.2.0', 'ALREADY_PAID', 'roomLabel', 'spaceLabel', 'Asia/Manila', 'posted cycle', 'previous balance', 'property code is immutable']) {
+      expect(rules).toContain(phrase);
+    }
   });
 });
