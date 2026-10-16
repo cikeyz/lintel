@@ -1,6 +1,6 @@
 # Lintel Non-functional Requirements
 
-Version: 0.2. Date: 2026-10-13. Status: authored, G1 review pending. Row states name the executed subset where an application foundation case exists (2026-10-17 candidate); no row is accepted. Source: frozen blueprint-v2/14-nfr-spec.md, fused C08 sections 4.2-4.5, and [schema rulings](../02-data/schema-rulings.md). IDs are preserved; retired IDs are never reassigned. Proposed performance targets remain authoring targets, not instructor criteria.
+Version: 0.2. Date: 2026-10-13. Status: authored, G1 review pending. Row states name the executed subset where an application foundation case exists (2026-10-17 application foundation, main c173982); no row is accepted. Source: frozen blueprint-v2/14-nfr-spec.md, fused C08 sections 4.2-4.5, and [schema rulings](../02-data/schema-rulings.md). IDs are preserved; retired IDs are never reassigned. Proposed performance targets remain authoring targets, not instructor criteria.
 
 | ID | Current requirement | Verification specification | Gate | Owner | State |
 |---|---|---|---|---|---|

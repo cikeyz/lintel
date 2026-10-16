@@ -46,11 +46,11 @@
 
 ## Status
 
-The reviewed PM/schema/API baseline is merged. The proposed [database foundation](db/README.md)
+The reviewed PM/schema/API baseline is merged. The [database foundation](db/README.md) (PR6, main 8a5c89d)
 adds ordered PostgreSQL 16 migrations, a Drizzle mirror, synthetic seeds and
 native verification. Its isolated build captures [observed evidence](docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md).
-G1/G2 freeze and human/module sign-off remain unrecorded. The proposed
-[application foundation](app/README.md) adds the single Hono app with session
+G1/G2 freeze and human/module sign-off remain unrecorded. The
+[application foundation](app/README.md) (PR7, main c173982) adds the single Hono app with session
 login, scope and CSRF middleware, problem documents, redacted audit and the
 replay store, with [observed evidence](docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
 Ledger/Upkeep routes, React flows, billing generation and scheduler execution
@@ -115,7 +115,7 @@ Lintel/                            <- repository root
 |   |-- presentations/             <- presentation drafts and defense materials
 |   `-- reference/                 <- frozen evidence pack
 |-- contracts/                     <- API-contract authoring home
-|-- app/                           <- single Hono application (shared core candidate)
+|-- app/                           <- single Hono application (shared core)
 `-- db/                            <- migrations, seeds, verify and Drizzle mirror
 ```
 

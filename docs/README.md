@@ -18,8 +18,8 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Security/UI/QA/runbook/dev standards | Authored; DB commands/probes exercised | Native evidence is linked; application controls, UI and UAT remain pending |
 | API YAML/Zod and prose | Initial1.0.0 technically reviewed in dedicated change |146 schemas/17 contract regressions pass; G2 freeze/module review remain separate |
 | G1 | Technical review complete; freeze unrecorded | No independent human/module or instructor sign-off is fabricated |
-| G2 database portion | Proposed candidate exercised on isolated PG16 | 28 native tests, fixture SQL/replay and Drizzle parity; formal gate/contract freeze remain pending |
-| App shared core | Proposed candidate exercised on native PG16 | 33 app-core cases: health, login/logout/me, session/CSRF, role guard, scope predicate, problems, headers, audit redaction, replay store; precedes the G2 freeze that NFR-API-001 requires |
+| G2 database portion | On main 8a5c89d (PR6); exercised on isolated PG16 | 28 native tests, fixture SQL/replay and Drizzle parity; formal gate/contract freeze remain pending |
+| App shared core | On main c173982 (PR7); no independent review recorded | 33 app-core cases on native PG16: health, login/logout/me, session/CSRF, role guard, scope predicate, problems, headers, audit redaction, replay store |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
@@ -42,8 +42,8 @@ The wire-level API authority lives in `contracts/`; the `05-api/` layer explains
 it for humans. The brand is Lintel (locked 2026-10-02): the source workbook and
 its markdown extract live in `06-brand/`.
 
-Current implementation: [database commands](../db/README.md), [ADR0019](decisions/0019-pg16-foundation.md), [PG16 evidence](07-testing/evidence/2026-10-13-pg16-foundation/README.md). The one-turn admin exception for PR3-PR5 does not self-approve this new candidate.
+Current implementation: [database commands](../db/README.md), [ADR0019](decisions/0019-pg16-foundation.md), [PG16 evidence](07-testing/evidence/2026-10-13-pg16-foundation/README.md).
 
-Database foundation: main 8a5c89d carries the [PR6](https://github.com/cikeyz/Lintel/pull/6) database source; GitHub shows PR6 closed without a merge or review record. Database source and observed runs are captured in the PG16 evidence package; formal review/freeze remains pending.
+Database foundation: [PR6](https://github.com/cikeyz/Lintel/pull/6) merged to main as 8a5c89d; no independent review is recorded for the merge. Database source and observed runs are captured in the PG16 evidence package; formal review/freeze remains pending.
 
-Application foundation candidate: [app commands](../app/README.md) and [app evidence](07-testing/evidence/2026-10-17-app-foundation/README.md), on branch feat/ck-app-foundation as [draft PR7](https://github.com/cikeyz/Lintel/pull/7). No review, approval or freeze is recorded for it.
+Application foundation: [app commands](../app/README.md) and [app evidence](07-testing/evidence/2026-10-17-app-foundation/README.md); [PR7](https://github.com/cikeyz/Lintel/pull/7) merged to main as c173982. No independent review or approval is recorded for the merge.
