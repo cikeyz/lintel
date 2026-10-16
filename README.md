@@ -49,8 +49,12 @@
 The reviewed PM/schema/API baseline is merged. The proposed [database foundation](db/README.md)
 adds ordered PostgreSQL 16 migrations, a Drizzle mirror, synthetic seeds and
 native verification. Its isolated build captures [observed evidence](docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md).
-G1/G2 freeze and human/module sign-off remain unrecorded. Hono/React flows,
-login, billing generation and scheduler execution remain to be built. Grading
+G1/G2 freeze and human/module sign-off remain unrecorded. The proposed
+[application foundation](app/README.md) adds the single Hono app with session
+login, scope and CSRF middleware, problem documents, redacted audit and the
+replay store, with [observed evidence](docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
+Ledger/Upkeep routes, React flows, billing generation and scheduler execution
+remain to be built. Grading
 compliance is not claimed while the rubric is unconfirmed.
 
 The October 10 presentation does not occur because of a schedule conflict. The
@@ -87,7 +91,7 @@ confirmed in Phase 1.
 | ORM and migrations | Drizzle + Drizzle Kit, ordered SQL migration files |
 | Frontend | React + Vite SPA, React Query, Zustand, Tailwind |
 | Contract | OpenAPI YAML plus runtime Zod schemas |
-| Tests | Vitest contract checks; Python/psql PG16 foundation suite; route/UAT work pending |
+| Tests | Vitest contract checks; Python/psql PG16 foundation suite; Vitest app-core suite on real PG16; feature route/UAT work pending |
 
 ## Repository Layout
 
@@ -111,6 +115,7 @@ Lintel/                            <- repository root
 |   |-- presentations/             <- presentation drafts and defense materials
 |   `-- reference/                 <- frozen evidence pack
 |-- contracts/                     <- API-contract authoring home
+|-- app/                           <- single Hono application (shared core candidate)
 `-- db/                            <- migrations, seeds, verify and Drizzle mirror
 ```
 

@@ -1,0 +1,14 @@
+# Mutation controls: each guard is disabled in a scratch edit, the named case is run, the file is restored.
+# Control 1: remove the same-key advisory lock and in-transaction re-lookup from core/idempotency.ts
+   × FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact 326ms
+     → expected [ 201, 500, 500, 500 ] to deeply equal [ 200, 200, 200, 201 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 7 skipped (8)
+# Control 2: remove the exact-Origin check from core/http.ts
+   × FR-008 login, me and logout > TC-FR-008-APP-06 unsafe requests need the exact Origin and the session CSRF token 300ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 11 skipped (12)
+# Restored: diff against the committed sources is empty
+restored=yes
+# Post-restore run of both cases
+      Tests  2 passed | 31 skipped (33)

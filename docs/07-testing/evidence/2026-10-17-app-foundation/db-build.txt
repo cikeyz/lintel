@@ -1,0 +1,40 @@
+$ python db/cli.py migrate
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql"]}
+exit=0
+$ python db/cli.py seed 001_core1205
+{"seed": "001_core1205", "transaction": "committed"}
+exit=0
+$ python db/cli.py seed 002_extra_demo
+{"seed": "002_extra_demo", "transaction": "committed"}
+exit=0
+$ python db/cli.py verify --stage core  (output summarized: probe names and mismatches)
+{
+ "stage": "core",
+ "checks": 12,
+ "ok": 12,
+ "probes": [
+  "A1: core electricity and AC total",
+  "A1: master/BR2/BR3 core shares",
+  "A2: original regular statement and stored lines",
+  "A6: all five charges total",
+  "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+  "Q10: same asset/category recurring at 2026-09-30",
+  "Q1a: U-1205 room occupancy at 2026-09-15",
+  "Q1b: no over-capacity room at the fixed instant",
+  "Q2: charge-level allocation mismatches including unallocated charges",
+  "Q3: duplicate bill/item/share/reminder groups",
+  "Q4b: same-tenant noncancelled stay overlaps",
+  "broader demo counts: units/rooms/beds/tenants"
+ ],
+ "mismatches": []
+}
+exit=0
+$ python db/cli.py seed 003_move_out
+{"seed": "003_move_out", "transaction": "committed"}
+exit=0
+$ python db/cli.py seed 004_transfer
+{"seed": "004_transfer", "transaction": "committed"}
+exit=0
+$ python db/cli.py verify --stage care  (output summarized)
+{"stage": "care", "checks": 23, "ok": 23, "mismatches": []}
+exit=0
