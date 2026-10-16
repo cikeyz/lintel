@@ -46,4 +46,4 @@ Current implementation: [database commands](../db/README.md), [ADR0019](decision
 
 Database foundation: main 8a5c89d carries the [PR6](https://github.com/cikeyz/Lintel/pull/6) database source; GitHub shows PR6 closed without a merge or review record. Database source and observed runs are captured in the PG16 evidence package; formal review/freeze remains pending.
 
-Application foundation candidate: [app commands](../app/README.md) and [app evidence](07-testing/evidence/2026-10-17-app-foundation/README.md), on branch feat/ck-app-foundation as a draft PR. No review, approval or freeze is recorded for it.
+Application foundation candidate: [app commands](../app/README.md) and [app evidence](07-testing/evidence/2026-10-17-app-foundation/README.md), on branch feat/ck-app-foundation as [draft PR7](https://github.com/cikeyz/Lintel/pull/7). No review, approval or freeze is recorded for it.
