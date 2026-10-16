@@ -16,10 +16,11 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0010 | One application, database and UI | Accepted, inherited 2026-10-02 | [0010-fused-single-product.md](0010-fused-single-product.md) |
 | 0011 | Lintel product and module names | Accepted, inherited 2026-10-02 | [0011-brand-lintel-lock.md](0011-brand-lintel-lock.md) |
 | 0012 | One repository and current documentation layers | Accepted, inherited | [0012-repo-topology-fused.md](0012-repo-topology-fused.md) |
-| 0013 | Internal ownership and transaction seams | Accepted for internal authoring under CONT-03 | [0013-module-boundaries.md](0013-module-boundaries.md) |
+| 0013 | Internal ownership and transaction seams | Accepted for internal authoring under CONT-03; its no-code status sentence is superseded by 0020 | [0013-module-boundaries.md](0013-module-boundaries.md) |
 | 0014 | Resolve Phase 1 schema and requirement conflicts | Accepted for internal authoring, 2026-10-13 under CONT-03 | [0014-phase1-schema-rulings.md](0014-phase1-schema-rulings.md) |
 | 0015 | Persist individual-charge recipient | Accepted for internal authoring | [0015-individual-charge-recipient.md](0015-individual-charge-recipient.md) |
 | 0016 | Scope tenant registration before assignment | Accepted for internal authoring | [0016-tenant-registration-scope.md](0016-tenant-registration-scope.md) |
 | 0017 | Canonical statement-line provenance | Accepted for internal authoring | [0017-statement-line-provenance.md](0017-statement-line-provenance.md) |
 | 0018 | Fused internal HTTP contract | Accepted for internal authoring; G2 review pending | [0018-internal-http-contract.md](0018-internal-http-contract.md) |
 | 0019 | PG16 foundation and evidence boundaries | Accepted for internal implementation; formal gates pending | [0019-pg16-foundation.md](0019-pg16-foundation.md) |
+| 0020 | Rulings for the open application gaps | Accepted 2026-10-17 (decided by Hark under delegation from CK) | [0020-delegated-gap-rulings.md](0020-delegated-gap-rulings.md) |

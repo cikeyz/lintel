@@ -5,6 +5,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 ## Unreleased
 
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
+- Add ADR0020 with the rulings for the open application gaps (decided by Hark under delegation from CK) and two published rate values in NFR-SEC-005.
 
 ## [0.10.0] - 2026-10-17
 
