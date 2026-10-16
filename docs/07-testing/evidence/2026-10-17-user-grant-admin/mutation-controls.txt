@@ -1,0 +1,23 @@
+# Mutation control 1: admin-row locks removed from patchUser (FOR UPDATE on active admins and on the target)
+   ↓ FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count
+   ↓ FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once
+   ↓ FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing
+   ↓ FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403
+   ↓ FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct
+   ↓ NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write
+   ↓ BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing
+   × BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin 404ms
+     → expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+- Expected
++ Received
+      Tests  1 failed | 7 skipped (8)
+
+# Mutation control 2: session revocation removed from patchUser
+   × FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once 378ms
+     → expected 1 to be +0 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 1 to be +0 // Object.is equality
+      Tests  1 failed | 7 skipped (8)

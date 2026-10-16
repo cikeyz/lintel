@@ -177,6 +177,24 @@ export async function readBody<T>(c: Context<Env>): Promise<T> {
   return result.data as T;
 }
 
+/**
+ * Strict query read against the route's contract query schema. Offset paging
+ * integers arrive as digit strings and are converted before validation; a
+ * repeated or unknown parameter fails like any other contract mismatch.
+ */
+export function readQuery<T>(c: Context<Env>): T {
+  const name = c.get('meta').query;
+  if (!name) throw new Error('route declares no query schema');
+  const raw: Record<string, unknown> = {};
+  for (const [key, value] of new URL(c.req.url).searchParams) {
+    if (Object.hasOwn(raw, key)) throw problems.invalidInput('A query parameter is repeated.', [{ path: key, message: 'Repeated parameter' }]);
+    raw[key] = (key === 'page' || key === 'limit') && /^\d{1,15}$/.test(value) ? Number(value) : value;
+  }
+  const result = schemas[name].safeParse(raw);
+  if (!result.success) throw problems.invalidInput('The query does not match the contract.', issues(result.error));
+  return result.data as T;
+}
+
 /** Serialize a success body after checking it against the route's response schema. */
 export function respond(c: Context<Env>, body: unknown, status: number = c.get('meta').success, headers: Record<string, string> = {}): Response {
   const name = c.get('meta').response;

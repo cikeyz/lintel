@@ -19,7 +19,7 @@ beforeAll(() => {
   h = harness({
     extend: (app, deps) => {
       // Test-only handlers behind the real contract metadata and guards.
-      mount(app, deps, 'GET', '/v1/auth/users', async () => new Response(null, { status: 204 }));
+      mount(app, deps, 'GET', '/v1/audit-log', async () => new Response(null, { status: 204 }));
       app.get('/v1/__test/explode', () => { throw new Error('SELECT secret_column FROM app_user WHERE password_hash = $1'); });
     },
   });
@@ -104,7 +104,8 @@ describe('NFR-API-001 contract-bound routing', () => {
       const [method, path] = key.split(' ');
       expect(CONTRACT_ROUTES.some(r => r.method === method && r.path === path)).toBe(true);
     }
-    for (const key of ['GET /v1/health', 'POST /v1/auth/login', 'POST /v1/auth/logout', 'GET /v1/auth/me']) expect(mounted.has(key)).toBe(true);
+    for (const key of ['GET /v1/health', 'POST /v1/auth/login', 'POST /v1/auth/logout', 'GET /v1/auth/me', 'GET /v1/auth/users', 'PATCH /v1/auth/users/{id}',
+      'GET /v1/auth/users/{id}/property-grants', 'DELETE /v1/auth/users/{id}/property-grants/{propertyCode}']) expect(mounted.has(key)).toBe(true);
     expect(() => mount(h.app, undefined as never, 'POST', '/v1/not-in-contract', async () => new Response())).toThrow(/routes.json/);
   });
 });
@@ -114,10 +115,10 @@ describe('FR-008 role guard and property scope predicate', () => {
     const admin = await login(h, (await createUser(h.fixtures, 'admin')).email);
     const landlord = await login(h, (await createUser(h.fixtures, 'landlord', { grants: ['PROP-001'] })).email);
     const tenant = await login(h, (await createUser(h.fixtures, 'tenant')).email);
-    expect((await get(h, '/v1/auth/users', { Cookie: admin.cookie })).status).toBe(204);
-    await expectProblem(await get(h, '/v1/auth/users', { Cookie: landlord.cookie }), 403, 'FORBIDDEN_ROLE');
-    await expectProblem(await get(h, '/v1/auth/users', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
-    await expectProblem(await get(h, '/v1/auth/users'), 401, 'SESSION_INVALID');
+    expect((await get(h, '/v1/audit-log', { Cookie: admin.cookie })).status).toBe(204);
+    await expectProblem(await get(h, '/v1/audit-log', { Cookie: landlord.cookie }), 403, 'FORBIDDEN_ROLE');
+    await expectProblem(await get(h, '/v1/audit-log', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
+    await expectProblem(await get(h, '/v1/audit-log'), 401, 'SESSION_INVALID');
   });
 
   it('TC-FR-008-APP-14 the staff predicate limits reads and writes to current grants in the same SQL', async () => {

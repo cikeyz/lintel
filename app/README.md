@@ -25,8 +25,19 @@ acceptance are not recorded.
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 
 Implemented contract routes: `GET /v1/health`, `POST /v1/auth/login`,
-`POST /v1/auth/logout`, `GET /v1/auth/me`. Every other contract pair answers
-404 until its module lands.
+`POST /v1/auth/logout`, `GET /v1/auth/me`, and the admin user/grant routes in
+core/admin-routes.ts: `GET /v1/auth/users`, `PATCH /v1/auth/users/{id}`,
+`GET /v1/auth/users/{id}/property-grants` and
+`DELETE /v1/auth/users/{id}/property-grants/{propertyCode}`. Every other
+contract pair answers 404 until its module lands.
+
+User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
+active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
+row is locked in ascending id order before the check, so concurrent mutual
+demotion leaves one admin). A role, status or grant change revokes the
+target's live sessions in the same transaction as the change and its audit row
+(security-privacy.md: role/scope changes revoke or rotate sessions). Lists use
+offset paging in creation/key order with Link and X-Total-Count.
 
 ## Commands
 
@@ -71,10 +82,34 @@ value. Each is a reviewable choice, not a new business rule.
   business write; the partial unique index remains the final arbiter.
 - Replay returns 200 with the original resultId/resource and code
   DUPLICATE_IGNORED; the KEY_REUSE problem carries rule FR-024.
+- Role/status/grant changes revoke the target's sessions rather than rotating
+  them (an admin cannot hand the target a new cookie); the stored
+  revoke_reason is access_changed.
+- The users/grants bucket (20/min) is keyed by the authenticated admin and
+  covers the four mounted user/grant routes.
+- MutationResult labels: user changes return resultId = user UUID with
+  resource user; grant revocation returns resultId = `<user UUID>/<propertyCode>`
+  with resource property_grant. Audit actions are USER_UPDATE and GRANT_REVOKE
+  with redacted before/after snapshots (role, status, tenantCode; grant
+  userId/propertyCode/grantedBy/grantedAt).
+- Link header: first, prev (when page > 1), next (when page < last) and last,
+  each `<path?page=N&limit=L>`.
+
+## Gaps that need a ruling
+
+- POST /v1/auth/users and POST /v1/auth/users/{id}/property-grants are not
+  mounted. The source names a 409 for a duplicate email (C03 A. Auth row) and a
+  duplicate grant violates pk_user_property_access, but the contract
+  Problem.code enum has no code for either. User creation also needs the
+  BR-AUTH-07 top-10k breached-password list, which is not vendored.
+- No document says whether a landlord's property grants are removed or kept
+  when the user becomes admin or tenant; PATCH keeps them (no rule invented).
+- No document says whether a tenant record may link to more than one user;
+  no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger/Upkeep routes, user/grant administration, password
-change/reset and policy checks, session renewal rotation after 60 minutes, the
+Billing engine, Ledger/Upkeep routes, user creation and grant creation (see
+Gaps), password change/reset and policy checks, session renewal rotation after 60 minutes, the
 five-minute cleanup worker, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

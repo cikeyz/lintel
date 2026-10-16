@@ -8,6 +8,8 @@ Current executed authoring checks: [PM foundation](2026-10-13-pm-foundation/vali
 
 The [application foundation](2026-10-17-app-foundation/README.md) captures the shared-core Vitest suite on a cloned native PG16 database, a served-process probe and two mutation controls. It is not feature-route, role-matrix or UAT acceptance.
 
+The [user and grant admin](2026-10-17-user-grant-admin/README.md) record captures the admin user/grant routes, the LAST_ADMIN race and two mutation controls.
+
 The [database URL adapter](2026-10-17-db-url-adapter/README.md) captures the DATABASE_URL_UNPOOLED fix in db/pg.py: red and green adapter tests and the full migrate/seed/verify chain over a local URL.
 
 The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review findings, regression-first failures, corrected contract and current checks. Earlier output remains historical evidence for its recorded tree.

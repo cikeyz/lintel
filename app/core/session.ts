@@ -16,7 +16,7 @@ export const SESSION_POLICY = Object.freeze({
 });
 
 /** Stored revoke_reason values written by this module. */
-export const REVOKE = { logout: 'logout', rotated: 'rotated', evicted: 'evicted', expired: 'expired' } as const;
+export const REVOKE = { logout: 'logout', rotated: 'rotated', evicted: 'evicted', expired: 'expired', accessChanged: 'access_changed' } as const;
 
 export function cookieName(production: boolean): string {
   return production ? '__Host-rt_session' : 'rt_session_dev';
