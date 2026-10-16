@@ -116,7 +116,8 @@ not implemented (property reads are). TC-FR-008-APP-15..21 and TC-NFR-SEC-005-AP
 admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-user-grant-admin/README.md));
 TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md));
 TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md));
-TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md)).
+TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md));
+TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -132,6 +133,14 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-002-APP-01 | FR-002 | occupancy counts current active stays at room or bed grain against stored room capacity | Executed on local PG16; passes |
 | TC-FR-002-APP-02 | FR-002 | occupancy by roomCode returns that room; unitCode and roomCode must agree | Executed on local PG16; passes |
 | TC-FR-002-APP-03 | FR-002 | out-of-scope refs are 404 before the agreement check, and scope follows current grants | Executed on local PG16; passes |
+| TC-FR-002-APP-04 | FR-002 | a landlord lists only tenancies in granted properties, in creation order, with the space leg, stay bounds and deposit in centavos | Executed on local PG16; passes |
+| TC-FR-002-APP-05 | FR-002 | propertyCode, status, unitCode and tenantId filters apply after scope and are kept in Link | Executed on local PG16; passes |
+| TC-FR-002-APP-06 | FR-002 | tenancy detail: in scope 200, ungranted and unknown codes the same 404, tenant 403, no session 401 | Executed on local PG16; passes |
+| TC-FR-002-APP-07 | FR-002 | a revoked grant removes the tenancy, its history and its settlements from the next read on the existing session | Executed on local PG16; passes |
+| TC-FR-002-APP-08 | FR-002 | a landlord lists tenants registered at, or with a stay in, a granted property; the propertyCode filter uses the same rule | Executed on local PG16; passes |
+| TC-FR-002-APP-09 | FR-002 | tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 | Executed on local PG16; passes |
+| TC-FR-002-APP-10 | FR-002 | deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy | Executed on local PG16; passes |
+| TC-FR-006-APP-01 | FR-006 | history lists the stay events in order with the stored public snapshot and no private ids | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |
