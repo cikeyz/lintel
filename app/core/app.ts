@@ -16,6 +16,7 @@ import { mountSpaceRoutes } from '../rent/space-routes.ts';
 import { mountTenancyRoutes } from '../rent/tenancy-routes.ts';
 import { mountTenantRoutes } from '../rent/tenant-routes.ts';
 import { mountBillingRoutes } from '../rent/billing-routes.ts';
+import { mountCareRoutes } from '../care/care-routes.ts';
 
 export interface AppOptions {
   config: AppConfig;
@@ -75,6 +76,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountTenancyRoutes(app, deps);
   mountTenantRoutes(app, deps);
   mountBillingRoutes(app, deps);
+  mountCareRoutes(app, deps);
   options.extend?.(app, deps);
 
   app.notFound(c => toProblemResponse(c, problems.notFound()));

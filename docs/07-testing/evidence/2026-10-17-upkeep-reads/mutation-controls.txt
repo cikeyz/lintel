@@ -1,0 +1,19 @@
+# Mutation control 1: every staff property predicate in care-routes.ts replaced by TRUE
+   × FR-009 asset reads > TC-FR-009-APP-01 assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode 18ms
+     → expected [ { …(8) }, { …(8) }, { …(8) }, …(6) ] to deeply equal [ { …(8) }, { …(8) } ]
+   × FR-009 asset reads > TC-FR-009-APP-02 asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos 6ms
+     → expected 404 NOT_FOUND, got 200 {"assetCode":"ASSET-CR-B","unitCode":"U-CR-B1","roomCode":null,"spaceCode":null,"assetType":"sink","description":"Synthetic retired sink","installedAt":null,"retiredAt":"2026-10-01T00:00:00.000Z","createdAt":"2026-10-16T23:05:05.178Z"}
+   × FR-012 condition record reads > TC-FR-012-APP-01 condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope 17ms
+     → expected 1 to be +0 // Object.is equality
+   × FR-010 damage report reads > TC-FR-010-APP-02 staff list damage reports by property scope with codes for every link, verification and attachments 16ms
+     → expected [ 'REPORT-CR-1', 'REPORT-CR-2', …(1) ] to deeply equal [ 'REPORT-CR-1', 'REPORT-CR-2' ]
+   × FR-010 damage report reads > TC-FR-015-APP-01 repairs of a report list in order with cost in centavos; scope comes from current grants 8ms
+     → expected 404 NOT_FOUND, got 200 {"items":[],"page":1,"limit":20,"total":0}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 2 passed (7)
+
+# Mutation control 2: the SR-12 tenant own-submission predicate replaced by TRUE
+   × FR-010 damage report reads > TC-FR-010-APP-03 a tenant reads only its own submissions; another tenant on the same stay unit sees none 21ms
+     → expected [ 'REPORT-CR-1', 'REPORT-CR-2', …(1) ] to deeply equal [ 'REPORT-CR-1' ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

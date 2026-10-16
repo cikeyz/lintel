@@ -51,8 +51,14 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/rental-rates` and `/v1/rental-rates/{rateCode}`,
 `GET /v1/allocation-rules` and `/v1/allocation-rules/{ruleCode}`,
 `GET /v1/billing/cycles`, `GET /v1/utility-charges`,
-`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`. Every other
-contract pair answers 404 until its module lands.
+`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, and the
+first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
+role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
+`GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
+`GET /v1/condition-records/{conditionCode}`, `GET /v1/damage-reports`,
+`GET /v1/damage-reports/{reportCode}` and
+`GET /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
+answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
 active admin cannot be demoted or disabled (409 LAST_ADMIN; every active admin
@@ -159,6 +165,14 @@ value. Each is a reviewable choice, not a new business rule.
   code. allocation_rule.params is returned as stored; no route writes it yet.
   utility_allocation.fixed_pct (a percent, CHECK 0-100) is returned as
   fixedPctBasisPoints = fixed_pct * 100.
+- Upkeep rows are scoped by the property of the unit they hang off (asset,
+  condition record through its asset, damage report, repair through its
+  report). A tenant reads only the damage reports whose reported_by is its own
+  user id (SR-12; security-privacy.md: own submissions only), so a report a
+  landlord filed about the tenant's bed is not shown to the tenant. The issue
+  category lookup is unscoped for every role (wire-rules.md: lookup names are
+  not private care history). The AssetQuery and CareQuery code filters narrow
+  the page after scope, like the propertyCode filter on properties.
 
 - Duplicate creates (contract 1.1.0, CK ruling 2026-10-17): user create,
   grant create and property create answer 409 DUPLICATE_RESOURCE with the
@@ -280,10 +294,20 @@ value. Each is a reviewable choice, not a new business rule.
   CycleQuery; no document says whether the run list differs from the cycle list
   (for example only posted cycles) or what `{id}` names when it differs from a
   cycle code.
+- `GET /v1/inspections`, `GET /v1/maintenance-schedules`,
+  `GET /v1/maintenance-tasks` and `GET /v1/recurring-maintenance` are not
+  built. They share CareQuery (propertyCode, tenancyCode, assetCode), but an
+  inspection has no asset, and a schedule, task or recurring flag has no
+  tenancy; no document says whether those filters match through a join (for
+  example inspections with a condition record on the asset) or are rejected.
+  `GET /v1/inspections/{inspectionCode}` would be buildable alone but is held
+  with its list. `GET /v1/inspections/{inspectionCode}/verified-charge` is not
+  built: VerifiedCharge has `reportCodes[]` while verified_charge stores one
+  report_id, and `billNumber` is required while a `ready` charge has no bill.
 - No document says whether a tenant record may link to more than one user;
   no constraint prevents it and PATCH does not add one.
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
