@@ -5,6 +5,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 ## Unreleased
 
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
+- Add the Upkeep writes `POST /v1/issue-categories` (admin), `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and `POST /v1/condition-records` under the Idempotency-Key store: body codes resolve under scope (404), ancestry disagreements are 400, a duplicate code is 409 `DUPLICATE_RESOURCE`, a performed checklist is 422 rule FR-012; evidence refs wait on an evidence store.
 
 ## [0.10.0] - 2026-10-17
 
