@@ -14,6 +14,8 @@ The [Ledger room and occupancy reads](2026-10-17-ledger-space-reads/README.md) r
 
 The [Ledger tenancy and tenant reads](2026-10-17-ledger-tenancy-reads/README.md) record captures the tenancy, history, deposit settlement and SR-33 tenant suite with scope, centavo and tenant-predicate mutation controls.
 
+The [Ledger billing reads](2026-10-17-ledger-billing-reads/README.md) record captures the rate, rule, cycle, charge, allocation and payment suite with scope and basis-point mutation controls.
+
 The [session cleanup](2026-10-17-session-cleanup/README.md) record captures the worker suite, a once-mode probe and two mutation controls.
 
 The [user and grant admin](2026-10-17-user-grant-admin/README.md) record captures the admin user/grant routes, the LAST_ADMIN race and two mutation controls.

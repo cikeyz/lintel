@@ -18,7 +18,7 @@ flowchart LR
     API --> E[Private evidence store]
 ```
 
-Ledger owns tenancy/money, Upkeep owns condition/restriction, and shared core owns auth, audit and the transaction seams. app/core holds the shared core (single Hono app, session/scope middleware, audit and replay store); app/rent holds the Ledger property, room, occupancy, tenancy and tenant reads; the rest of app/rent and app/care are not present implementation. A seam receives the current transaction handle; it does not open an independent transaction or make HTTP calls. The cycle/tenant/unit/room/bed/tenancy/inspection-report/bill lock order is shared by all writers.
+Ledger owns tenancy/money, Upkeep owns condition/restriction, and shared core owns auth, audit and the transaction seams. app/core holds the shared core (single Hono app, session/scope middleware, audit and replay store); app/rent holds the Ledger property, room, occupancy, tenancy, tenant and billing reads; the rest of app/rent and app/care are not present implementation. A seam receives the current transaction handle; it does not open an independent transaction or make HTTP calls. The cycle/tenant/unit/room/bed/tenancy/inspection-report/bill lock order is shared by all writers.
 
 Only one owner authors db and contracts at a time. Private IDs/actor UUIDs are internal joins; public codes are scoped lookups, never permission grants. Notification retries are the retained outbox mechanism, not eventual consistency between modules.
 

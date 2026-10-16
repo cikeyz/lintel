@@ -11,6 +11,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add the Ledger room and occupancy reads `GET /v1/units/{unitCode}/rooms` and `GET /v1/occupancy` (current active stays at room or bed grain against room capacity); unit and bed-space reads wait on an availability ruling.
 - API contract 1.1.0 (CK rulings 2026-10-17): 409 `DUPLICATE_RESOURCE` naming the clashing field, the password policy rejection as 400 `INVALID_INPUT` with a policy reason, admin reset revoking target sessions when issued, and the renewal-rotation `Set-Cookie` on authenticated responses; 19 contract regressions.
 - Add the Ledger tenancy and tenant reads: `GET /v1/tenancies`, `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`, `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and `GET /v1/tenants/{id}` (SR-33 tenant scope; a tenant reads only its own record).
+- Add the Ledger billing reads: `GET /v1/rental-rates`, `GET /v1/rental-rates/{rateCode}`, `GET /v1/allocation-rules`, `GET /v1/allocation-rules/{ruleCode}`, `GET /v1/billing/cycles`, `GET /v1/utility-charges`, `GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`; billing run reads wait on a ruling.
 
 ## [0.9.0] - 2026-10-17
 

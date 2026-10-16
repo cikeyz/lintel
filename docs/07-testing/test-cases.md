@@ -117,7 +117,8 @@ admin user/grant routes ([user and grant admin evidence](evidence/2026-10-17-use
 TC-FR-008-APP-22..24 cover the session cleanup worker ([session cleanup evidence](evidence/2026-10-17-session-cleanup/README.md));
 TC-FR-001-APP-01..04 cover the Ledger property reads ([property read evidence](evidence/2026-10-17-ledger-property-reads/README.md));
 TC-FR-001-APP-05..06 and TC-FR-002-APP-01..03 cover the Ledger room and occupancy reads ([space read evidence](evidence/2026-10-17-ledger-space-reads/README.md));
-TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md)).
+TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, history and deposit settlement reads ([tenancy read evidence](evidence/2026-10-17-ledger-tenancy-reads/README.md));
+TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -141,6 +142,13 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-002-APP-09 | FR-002 | tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404 | Executed on local PG16; passes |
 | TC-FR-002-APP-10 | FR-002 | deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy | Executed on local PG16; passes |
 | TC-FR-006-APP-01 | FR-006 | history lists the stay events in order with the stored public snapshot and no private ids | Executed on local PG16; passes |
+| TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
+| TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
+| TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
+| TC-FR-003-APP-03 | FR-003 | a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session | Executed on local PG16; passes |
+| TC-FR-004-APP-01 | FR-004 | rules list by property scope with scope, method, utility type, stored params and active flag | Executed on local PG16; passes |
+| TC-FR-004-APP-02 | FR-004 | charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope | Executed on local PG16; passes |
+| TC-FR-005-APP-01 | FR-005 | allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |
