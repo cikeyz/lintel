@@ -35,3 +35,5 @@ The [database URL adapter](2026-10-17-db-url-adapter/README.md) captures the DAT
 The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review findings, regression-first failures, corrected contract and current checks. Earlier output remains historical evidence for its recorded tree.
 
 The [Ledger unit and bed-space reads](2026-10-17-ledger-unit-bed-reads/README.md) record captures the ADR0020 D1 availability suite with red-before output and four mutation controls.
+
+The [Ledger space writes](2026-10-17-ledger-space-writes/README.md) record captures room and bed-space create and the space patches with DUPLICATE_RESOURCE, CAPACITY_EXCEEDED, races and four mutation controls.

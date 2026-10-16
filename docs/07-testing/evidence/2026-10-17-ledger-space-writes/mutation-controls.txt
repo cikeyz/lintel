@@ -1,0 +1,28 @@
+# Mutation control: 1: the unit rename runs without the savepoint and unique-key mapping
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-20 a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one
+     → expected 1 to be +0 // Object.is equality
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 2: a missed room insert always names roomLabel
+   × FR-001 room and bed-space create > TC-FR-001-APP-18 a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403
+     → expected [ { path: 'roomLabel', …(1) } ] to deeply equal [ { path: 'roomCode', …(1) } ]
+   × FR-001 room and bed-space create > TC-FR-001-APP-19 bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed
+     → expected 404 to be 201 // Object.is equality
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400
+     → expected 409 DUPLICATE_RESOURCE, got 200 {"resultId":"B-SW-A1-1","resource":"bed_space","code":"UPDATED"}
+      Tests  3 failed | 2 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 3: the guard_room capacity rejection is not mapped to CAPACITY_EXCEEDED
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400
+     → expected 409 CAPACITY_EXCEEDED, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/rooms/U-1205-BR1","code":"INTERNAL","retryable":true}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 4: the staff property predicate dropped from the bed patch lookup
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400
+     → expected 404 NOT_FOUND, got 200 {"resultId":"B-SW-B1-1","resource":"bed_space","code":"UPDATED"}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
