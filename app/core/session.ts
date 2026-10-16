@@ -16,7 +16,21 @@ export const SESSION_POLICY = Object.freeze({
 });
 
 /** Stored revoke_reason values written by this module. */
-export const REVOKE = { logout: 'logout', rotated: 'rotated', evicted: 'evicted', expired: 'expired', accessChanged: 'access_changed' } as const;
+export const REVOKE = {
+  logout: 'logout', rotated: 'rotated', evicted: 'evicted', expired: 'expired', accessChanged: 'access_changed',
+  passwordChanged: 'password_changed', passwordReset: 'password_reset',
+} as const;
+
+/** Admin password reset token lifetime (BR-AUTH-10). */
+export const RESET_TOKEN_TTL_MINUTES = 15;
+
+/** Revoke every live session of a user; returns how many rows closed. */
+export async function revokeUserSessions(executor: Executor, userId: string, reason: string): Promise<number> {
+  const rows = await executor.execute(sql`
+    UPDATE sessions SET revoked_at = now(), revoke_reason = ${reason}
+    WHERE user_id = ${userId} AND revoked_at IS NULL RETURNING id`);
+  return rows.rows.length;
+}
 
 export function cookieName(production: boolean): string {
   return production ? '__Host-rt_session' : 'rt_session_dev';

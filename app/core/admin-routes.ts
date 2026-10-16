@@ -9,6 +9,11 @@
 // unique key is the arbiter (INSERT ... ON CONFLICT DO NOTHING), so concurrent
 // creates give one success and one 409. A new password passes the BR-AUTH-07
 // policy (password-policy.ts) before it is hashed.
+//
+// Admin password reset (BR-AUTH-10; CK ruling 2026-10-17): issuing the
+// 256-bit one-time token (15-minute TTL, only its SHA-256 stored) revokes every
+// live session of the target in the same transaction. The raw token appears
+// only in the response body, never in audit or logs.
 import { sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
@@ -23,7 +28,8 @@ import { randomUUID } from 'node:crypto';
 import { writeAudit } from './audit.ts';
 import { RATE_LIMITS } from './rate-limit.ts';
 import type { Role } from './scope.ts';
-import { REVOKE } from './session.ts';
+import { REVOKE, RESET_TOKEN_TTL_MINUTES, revokeUserSessions } from './session.ts';
+import { newResetToken, sha256Hex } from './crypto.ts';
 
 type PatchUser = { status?: 'active' | 'disabled'; role?: Role; tenantCode?: string };
 type CreateUser = { email: string; password: string; role: Role; tenantCode?: string };
@@ -121,6 +127,29 @@ export function mountAdminRoutes(app: Hono<Env>, deps: Deps): void {
       execute: tx => patchUser(tx, id, body),
     });
     return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'POST', '/v1/auth/users/{id}/password-reset', async c => {
+    limit(c);
+    const id = pathUserId(c);
+    const actor = c.get('actor');
+    const token = newResetToken();
+    const issued = await db.transaction(async tx => {
+      const updated = await tx.execute<{ expires_at: string }>(sql`
+        UPDATE app_user SET reset_token_hash = ${sha256Hex(token)},
+          reset_expires_at = now() + make_interval(mins => ${RESET_TOKEN_TTL_MINUTES}), updated_at = now()
+        WHERE id = ${id}
+        RETURNING to_char(reset_expires_at AT TIME ZONE 'UTC', ${sql.raw(ISO)}) AS expires_at`);
+      if (!updated.rows[0]) throw problems.notFound();
+      const revoked = await revokeUserSessions(tx, id, REVOKE.passwordReset);
+      await writeAudit(tx, {
+        actorType: 'user', actorId: actor.userId, actorRole: actor.role, sessionId: actor.sessionId,
+        action: 'PASSWORD_RESET_ISSUE', targetType: 'app_user', targetId: id,
+        meta: { revokedSessions: revoked, ttlMinutes: RESET_TOKEN_TTL_MINUTES },
+      });
+      return updated.rows[0].expires_at;
+    });
+    return respond(c, { userId: id, resetToken: token, expiresAt: issued });
   });
 
   mount(app, deps, 'GET', '/v1/auth/users/{id}/property-grants', async c => {

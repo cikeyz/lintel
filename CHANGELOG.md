@@ -12,6 +12,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - API contract 1.1.0 (CK rulings 2026-10-17): 409 `DUPLICATE_RESOURCE` naming the clashing field, the password policy rejection as 400 `INVALID_INPUT` with a policy reason, admin reset revoking target sessions when issued, and the renewal-rotation `Set-Cookie` on authenticated responses; 19 contract regressions.
 - Add the Ledger tenancy and tenant reads: `GET /v1/tenancies`, `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`, `GET /v1/tenancies/{id}/deposit-settlements`, `GET /v1/tenants` and `GET /v1/tenants/{id}` (SR-33 tenant scope; a tenant reads only its own record).
 - Add user creation, property grant creation and property create/patch: a duplicate email, grant or property code is 409 `DUPLICATE_RESOURCE` naming the field; user creation enforces the BR-AUTH-07 policy against the bundled SecLists top-10,000 list (MIT, attributed in `app/core/data/`).
+- Add password change (`PATCH /v1/auth/me`: logs out everywhere and issues a fresh session; email change with 409 `DUPLICATE_RESOURCE`), the admin reset (`POST /v1/auth/users/{id}/password-reset`: hashed one-time token, 15 minutes, target sessions revoked when issued) and the single-use token reset (`POST /v1/auth/password-reset`).
 
 ## [0.9.0] - 2026-10-17
 

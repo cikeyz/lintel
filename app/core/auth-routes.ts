@@ -1,18 +1,30 @@
-// Session login, logout and self read (FR-008; BR-AUTH-07/08/11/12/13/14;
-// NFR-SEC-001/002/005). Auth events are single post-commit audit rows and use
-// their own lifecycle, never the domain Idempotency-Key store (SR-27).
+// Session login, logout, self read, self change and token reset (FR-008;
+// BR-AUTH-07/08/09/10/11/12/13/14; NFR-SEC-001/002/005). Auth events are single
+// post-commit audit rows and use their own lifecycle, never the domain
+// Idempotency-Key store (SR-27).
+//
+// PATCH /v1/auth/me (BR-AUTH-09): the current password is verified first; a new
+// password passes the BR-AUTH-07 policy against the resulting email, then every
+// live session of the user is revoked and a fresh session is issued in the same
+// transaction (Set-Cookie on the response; the client re-reads csrfToken from
+// GET /v1/auth/me). POST /v1/auth/password-reset consumes an admin-issued
+// one-time token (BR-AUTH-10, 15-minute TTL); the target's sessions were
+// already revoked when the token was issued (CK ruling 2026-10-17).
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { writeAudit } from './audit.ts';
-import { csrfTokenFor, ipFingerprint } from './crypto.ts';
+import { csrfTokenFor, ipFingerprint, sha256Hex } from './crypto.ts';
 import { mount, readBody, respond, sessionTokenFrom, type Deps, type Env } from './http.ts';
 import { dummyHash, hashPassword, needsRehash, verifyPassword } from './password.ts';
 import { problems } from './problem.ts';
+import { assertPasswordPolicy } from './password-policy.ts';
 import { LOCKOUT, RATE_LIMITS, lockoutDurationMs } from './rate-limit.ts';
 import { currentScope, type Role } from './scope.ts';
-import { REVOKE, authenticateToken, clearedSessionCookie, issueSession, revokeSession, sessionCookie } from './session.ts';
+import { REVOKE, authenticateToken, clearedSessionCookie, issueSession, revokeSession, revokeUserSessions, sessionCookie } from './session.ts';
 
 interface LoginBody { email: string; password: string }
+interface PatchMeBody { currentPassword: string; email?: string; newPassword?: string }
+interface PasswordResetBody { token: string; newPassword: string }
 
 type UserRow = {
   id: string; email: string; password_hash: string; role: Role; tenant_id: string | null; status: string;
@@ -102,6 +114,81 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
     });
   });
 
+  mount(app, deps, 'PATCH', '/v1/auth/me', async c => {
+    const actor = c.get('actor');
+    const body = await readBody<PatchMeBody>(c);
+    const ipHash = ipFingerprint(deps.clientIp(c), ipHashSalt);
+    const stored = await db.execute<{ email: string; password_hash: string }>(sql`
+      SELECT email::text AS email, password_hash FROM app_user WHERE id = ${actor.userId}`);
+    const current = stored.rows[0];
+    if (!current) throw problems.sessionInvalid();
+    if (!await verifyPassword(current.password_hash, body.currentPassword)) throw problems.invalidCredentials();
+    const emailChanges = body.email !== undefined && body.email.toLowerCase() !== current.email.toLowerCase();
+    if (!emailChanges && body.newPassword === undefined) {
+      // wire-rules.md: a patch with no meaningful change fails validation.
+      throw problems.invalidInput('The patch does not change the account.');
+    }
+    const resultingEmail = emailChanges ? body.email as string : current.email;
+    if (body.newPassword !== undefined) assertPasswordPolicy(body.newPassword, resultingEmail, 'newPassword');
+    const newHash = body.newPassword === undefined ? null : await hashPassword(body.newPassword);
+
+    const issued = await db.transaction(async tx => {
+      if (emailChanges) {
+        const clash = await tx.execute(sql`SELECT 1 FROM app_user WHERE email = ${resultingEmail} AND id <> ${actor.userId}`);
+        if (clash.rows.length) throw problems.duplicate('email', 'A user with this email already exists.');
+      }
+      try {
+        await tx.execute(sql`
+          UPDATE app_user SET email = ${resultingEmail}, updated_at = now()
+            ${newHash ? sql`, password_hash = ${newHash}` : sql``}
+          WHERE id = ${actor.userId}`);
+      } catch (error) {
+        // A concurrent writer took the email between the check and the update.
+        if (uniqueViolation(error, 'uq_app_user_email')) throw problems.duplicate('email', 'A user with this email already exists.');
+        throw error;
+      }
+      if (!newHash) return null;
+      // BR-AUTH-09: log out everywhere, then issue a fresh session.
+      const revoked = await revokeUserSessions(tx, actor.userId, REVOKE.passwordChanged);
+      const scope = await currentScope(tx, { id: actor.userId, role: actor.role, tenantId: actor.tenantId });
+      const session = await issueSession(tx, sessionSecret, {
+        userId: actor.userId, role: actor.role, scope, userAgent: c.req.header('User-Agent')?.slice(0, 512) ?? null, ipHash, rotatedFrom: null,
+      });
+      return { session, revoked };
+    });
+    // Post-commit single auth row (BR-AUTH-16); no email or credential is stored.
+    await writeAudit(db, { actorType: 'user', actorId: actor.userId, actorRole: actor.role, sessionId: issued?.session.id ?? actor.sessionId,
+      action: newHash ? 'PASSWORD_CHANGE' : 'EMAIL_CHANGE', targetType: 'app_user', targetId: actor.userId, ipHash,
+      meta: { changed: [...(emailChanges ? ['email'] : []), ...(newHash ? ['password'] : [])], revokedSessions: issued?.revoked ?? 0 } });
+    return respond(c, { resultId: actor.userId, resource: 'user', code: 'UPDATED' }, 200,
+      issued ? { 'Set-Cookie': sessionCookie(production, issued.session.token) } : {});
+  });
+
+  mount(app, deps, 'POST', '/v1/auth/password-reset', async c => {
+    const body = await readBody<PasswordResetBody>(c);
+    const ipHash = ipFingerprint(deps.clientIp(c), ipHashSalt);
+    const tokenHash = sha256Hex(body.token);
+    const peek = await db.execute<{ id: string; email: string }>(sql`
+      SELECT id, email::text AS email FROM app_user
+      WHERE reset_token_hash = ${tokenHash} AND reset_expires_at > now() AND status = 'active'`);
+    const target = peek.rows[0];
+    if (!target) throw problems.invalidCredentials();
+    assertPasswordPolicy(body.newPassword, target.email, 'newPassword');
+    const newHash = await hashPassword(body.newPassword);
+    const userId = await db.transaction(async tx => {
+      // Single use: the token is cleared in the same statement that sets the new
+      // hash; a concurrent second use finds no row.
+      const updated = await tx.execute<{ id: string }>(sql`
+        UPDATE app_user SET password_hash = ${newHash}, reset_token_hash = NULL, reset_expires_at = NULL, updated_at = now()
+        WHERE id = ${target.id} AND reset_token_hash = ${tokenHash} AND reset_expires_at > now() AND status = 'active'
+        RETURNING id`);
+      if (!updated.rows[0]) throw problems.invalidCredentials();
+      return updated.rows[0].id;
+    });
+    await writeAudit(db, { actorType: 'user', actorId: userId, action: 'PASSWORD_RESET_COMPLETE', targetType: 'app_user', targetId: userId, ipHash });
+    return respond(c, { resultId: userId, resource: 'user', code: 'UPDATED' });
+  });
+
   async function recordFailure(userId: string, ipHash: string | null): Promise<void> {
     await db.transaction(async tx => {
       const counted = await tx.execute<{ failed_login_count: number }>(sql`
@@ -118,4 +205,12 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
       }
     });
   }
+}
+
+function uniqueViolation(error: unknown, constraint: string): boolean {
+  for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    const pg = e as { code?: string; constraint?: string };
+    if (pg.code === '23505' && pg.constraint === constraint) return true;
+  }
+  return false;
 }
