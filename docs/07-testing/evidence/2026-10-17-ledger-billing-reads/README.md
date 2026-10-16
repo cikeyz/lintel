@@ -9,7 +9,7 @@ are synthetic. No secret, cookie, token or connection string is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 9 files, 68 cases pass, including TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 9 files, 68 cases pass (and pass again under three shuffled file/case orders, after the first CI run exposed an order-dependent assertion), including TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 |
 | [mutation-controls.txt](mutation-controls.txt) | Replacing every staff predicate in billing-routes.ts with TRUE fails all 7 billing cases; returning fixed_pct without the x100 basis-point conversion fails TC-FR-005-APP-01 |
 
 ## Coverage and limits

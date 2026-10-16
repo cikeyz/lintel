@@ -110,8 +110,9 @@ describe('FR-003 billing cycle reads', () => {
     expect(schemas.BillingCyclePage.safeParse(body).success).toBe(true);
     expect(body.items.map(({ createdAt, ...r }) => r)).toEqual([
       { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted' }]);
-    const all = await (await get(h, '/v1/billing/cycles?status=open', { Cookie: admin.cookie })).json() as Page<Row>;
-    expect(all.items.map(i => i.cycleCode)).toEqual(['CYC-BL-A', 'CYC-BL-B']);
+    // Other suites share the clone and may add open cycles; keep this file's own.
+    const all = await (await get(h, '/v1/billing/cycles?status=open&limit=100', { Cookie: admin.cookie })).json() as Page<Row>;
+    expect(all.items.map(i => i.cycleCode).filter(c => (c as string).startsWith('CYC-BL-'))).toEqual(['CYC-BL-A', 'CYC-BL-B']);
     const mine = await get(h, '/v1/billing/cycles?status=open', { Cookie: landlord.cookie });
     expect(((await mine.json()) as Page<Row>).items.map(i => i.cycleCode)).toEqual(['CYC-BL-A']);
     expect(mine.headers.get('Link')).toContain('status=open>; rel="first"');
