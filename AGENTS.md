@@ -122,7 +122,7 @@ computed by script, never eyeballed.
 | What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
 | What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | reviewed v0.2; isolated PG16 foundation applied; formal gates pending |
-| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored1.0.0; no route implementation |
+| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored1.0.0; app/ implements the routes listed in app/README.md |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
 | How do we test, and what is evidence? | `docs/07-testing/` | native PG16 foundation evidence; application acceptance pending |

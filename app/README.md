@@ -3,8 +3,9 @@
 The single Hono application for Lintel (ADR0010/0013): one process, one
 PostgreSQL 16 database, one origin. This directory holds the shared core
 (`app/core`). Ledger (`app/rent`) and Upkeep (`app/care`) route modules do not
-exist yet. Status: candidate foundation; G2 contract freeze, CODEOWNERS review
-and application acceptance are not recorded.
+exist yet. Status: foundation merged to main as c173982 (PR7); no independent
+review is recorded for the merge, and G2 contract freeze and application
+acceptance are not recorded.
 
 ## What the core provides
 
