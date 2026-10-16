@@ -8,6 +8,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add the CI workflow: document/model consistency, contract checks and regressions, PostgreSQL 16 migrations with core and care verification, the URL adapter and database contract tests, the Drizzle mirror check, the native behavior suite in an isolated container, and the application typecheck and suite.
 - Refresh the README with version and stack badges, quick start commands from app/README.md and db/README.md, verification commands, and a version table.
 - Add a CHANGELOG line to the pull request checklist.
+- Add the Ledger room and occupancy reads `GET /v1/units/{unitCode}/rooms` and `GET /v1/occupancy` (current active stays at room or bed grain against room capacity); unit and bed-space reads wait on an availability ruling.
 
 ## [0.9.0] - 2026-10-17
 
