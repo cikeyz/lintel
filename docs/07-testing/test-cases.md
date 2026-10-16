@@ -126,7 +126,8 @@ TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([passwo
 TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence](evidence/2026-10-17-session-renewal-rotation/README.md));
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
-TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md)).
+TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
+TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -227,6 +228,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-NFR-SEC-007-APP-02 | NFR-SEC-007 | the app connection is lintel_app: audit rows insert redacted and never update or delete | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-01 | NFR-SEC-008 | configuration requires env secrets and rejects a short SESSION_SECRET | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-02 | NFR-SEC-008 | the unhandled-error log line carries no driver message, SQL or parameters | Executed on local PG16; passes |
+| TC-FR-001-APP-12 | FR-001 | units list in creation order with summed capacity, current occupants at every grain and derived availability | Executed on local PG16; passes |
+| TC-FR-001-APP-13 | FR-001 | unit detail embeds rooms in creation order and each room its bed spaces with availability | Executed on local PG16; passes |
+| TC-FR-001-APP-14 | FR-001 | unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400 | Executed on local PG16; passes |
+| TC-FR-001-APP-15 | FR-001 | a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant | Executed on local PG16; passes |
+| TC-FR-001-APP-16 | FR-001 | room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404 | Executed on local PG16; passes |
 
 ## Database adapter regressions
 
