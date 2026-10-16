@@ -28,4 +28,6 @@ evidence.
 - [ ] One approval from the path owner in `.github/CODEOWNERS` (no self-approval)
 - [ ] Contract PR: second reviewer plus version bump
 - [ ] No `.env`, `node_modules/`, dumps, or memory files in the diff
+- [ ] CHANGELOG.md line added under Unreleased (or `none` for a chore with no user-visible change)
+- [ ] CI is green on the PR head
 - [ ] Ready for squash-merge, branch deleted after merge

@@ -1,0 +1,215 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.21.1"
+  # Same pinned PostgreSQL 16 image as the db/README.md container rehearsal.
+  PG16_IMAGE: postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+
+jobs:
+  docs-baseline:
+    name: Document and model consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository with main for the frozen-reference diff
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Run the document validator tests
+        run: python -m unittest discover -s scripts -v
+      - name: Check document, model and requirement consistency
+        run: python scripts/check_baseline.py
+
+  contracts:
+    name: API contract checks and regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - name: Install locked contract tooling
+        run: npm ci --prefix contracts --ignore-scripts
+      - name: Check the contract for schema, route and golden drift
+        run: npm --prefix contracts run check
+      - name: Run the contract regressions
+        run: npm --prefix contracts test
+      - name: Run the strict TypeScript check
+        run: npm --prefix contracts run typecheck
+
+  database:
+    name: PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # CI-only placeholder credentials for the disposable service container.
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@127.0.0.1:5432/lintel_ci?sslmode=disable
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: db/package-lock.json
+      - name: Ensure the psql 16 client
+        run: |
+          if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Create the disposable database
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          psql --version
+          psql postgresql://postgres:postgres@127.0.0.1:5432/postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lintel_ci'
+      - name: Apply the ordered migrations on an empty schema
+        run: python db/cli.py migrate
+      - name: Seed the core and extra fixtures
+        run: |
+          python db/cli.py seed 001_core1205
+          python db/cli.py seed 002_extra_demo
+      - name: Verify the core stage
+        run: python db/cli.py verify --stage core
+      - name: Report table counts
+        run: python db/cli.py counts
+      - name: Seed the move-out and transfer fixtures
+        run: |
+          python db/cli.py seed 003_move_out
+          python db/cli.py seed 004_transfer
+      - name: Verify the care stage
+        run: python db/cli.py verify --stage care
+      - name: Run the URL adapter tests
+        run: python -m unittest discover -s db/tests -p test_pg_adapter.py -v
+      - name: Run the database contract tests over the URL
+        run: python -m unittest discover -s db/tests -p test_database.py -k DatabaseContractTests -v
+      - name: Install the locked Drizzle mirror tooling
+        run: npm ci --prefix db --ignore-scripts
+      - name: Typecheck the Drizzle mirror
+        run: npm --prefix db run typecheck
+      - name: Compare the Drizzle mirror with native PostgreSQL metadata
+        run: npm --prefix db run check
+
+  database-behavior:
+    name: Native PostgreSQL 16 behavior suite in an isolated container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LINTEL_TEST_CONTAINER: lintel-ci-pg16
+      LINTEL_TEST_DATABASE: lintel_test_core
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Start the isolated PostgreSQL 16 container (no network, no published ports)
+        run: |
+          docker run --detach --name "$LINTEL_TEST_CONTAINER" \
+            --label lintel.task=g2-foundation --network none \
+            --tmpfs /var/lib/postgresql/data \
+            --env POSTGRES_HOST_AUTH_METHOD=trust \
+            "$PG16_IMAGE"
+          for i in $(seq 1 60); do
+            if docker exec "$LINTEL_TEST_CONTAINER" pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec "$LINTEL_TEST_CONTAINER" pg_isready -U postgres
+          docker exec "$LINTEL_TEST_CONTAINER" createdb -U postgres "$LINTEL_TEST_DATABASE"
+      - name: Migrate and seed the core template
+        run: |
+          python db/cli.py migrate
+          python db/cli.py seed 001_core1205
+      - name: Run the native behavior suite
+        run: python -m unittest discover -s db/tests -v
+      - name: Remove the container
+        if: always()
+        run: docker rm --force "$LINTEL_TEST_CONTAINER" || true
+
+  app:
+    name: Application typecheck and suite on PostgreSQL 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # CI-only placeholder credentials for the disposable service container.
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@127.0.0.1:5432/lintel_app_template?sslmode=disable
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lintel_app_template?sslmode=disable
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Ensure the psql 16 client
+        run: |
+          if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Build the core-seeded template database
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          psql postgresql://postgres:postgres@127.0.0.1:5432/postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lintel_app_template'
+          python db/cli.py migrate
+          python db/cli.py seed 001_core1205
+      - name: Install locked application dependencies
+        run: npm ci --prefix app --ignore-scripts
+      - name: Run the strict TypeScript check
+        run: npm --prefix app run typecheck
+      - name: Run the application suite on a clone of the template
+        run: npm --prefix app test
