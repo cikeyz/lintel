@@ -1,7 +1,8 @@
 // TanStack Query hooks over the contract routes this UI reads.
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { ApiProblem, api } from './client';
-import type { ConditionRecord, CreditRefund, DamageReport, Inspection, Occupancy, Payment, Property, Statement, Unit } from './types';
+import type { StayLeg } from '../lib/care';
+import type { Asset, ConditionRecord, CreditRefund, DamageReport, Inspection, Occupancy, Payment, Property, Statement, Unit } from './types';
 
 const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -136,6 +137,7 @@ export const careKeys = {
   conditionRecords: (tenancyCode: string) => ['condition-records', tenancyCode] as const,
   damageReports: (tenancyCode: string) => ['damage-reports', tenancyCode] as const,
   verifiedCharge: (inspectionCode: string) => ['verified-charge', inspectionCode] as const,
+  stayAssets: (tenancyCode: string) => ['stay-assets', tenancyCode] as const,
 };
 
 /** Staff inspection list (GET /v1/inspections), every page in creation order, like the other lists. */
@@ -189,5 +191,32 @@ export function useVerifiedCharge(inspectionCode: string, enabled: boolean) {
       }
     },
     enabled,
+  });
+}
+
+/**
+ * The stay's space and the assets of its unit, for the checklist of a pending inspection
+ * (ADR0024 D10). No route lists an inspection's applicable assets, so the stay's space is
+ * read from GET /v1/tenancies/{id} (a bed or room resolves to its room and unit through
+ * GET /v1/bed-spaces/{spaceCode} and GET /v1/rooms/{roomCode}) and the unit's assets from
+ * GET /v1/assets?unitCode; lib/care applicableAssets narrows them.
+ */
+export function useStayAssets(tenancyCode: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: careKeys.stayAssets(tenancyCode ?? ''),
+    queryFn: async (): Promise<{ leg: StayLeg; assets: Asset[] }> => {
+      const stay = await api.get(`/v1/tenancies/${enc(tenancyCode as string)}`, 'Tenancy');
+      let leg: StayLeg;
+      if (stay.space.kind === 'unit') leg = { unitCode: stay.space.unitCode, roomCode: null, spaceCode: null };
+      else {
+        const spaceCode = stay.space.kind === 'bed' ? stay.space.spaceCode : null;
+        const roomCode = stay.space.kind === 'room' ? stay.space.roomCode : (await api.get(`/v1/bed-spaces/${enc(spaceCode as string)}`, 'BedSpace')).roomCode;
+        const room = await api.get(`/v1/rooms/${enc(roomCode)}`, 'RoomDetail');
+        leg = { unitCode: room.unitCode, roomCode, spaceCode };
+      }
+      const assets = await allPages<Asset>(page => api.get('/v1/assets', 'AssetPage', { unitCode: leg.unitCode, page, limit: LIMIT }));
+      return { leg, assets };
+    },
+    enabled: enabled && !!tenancyCode,
   });
 }

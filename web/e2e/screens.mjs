@@ -59,7 +59,8 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Reference UI-PAYOUT'],
   ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Reference UI-PAYOUT'],
   // Staff inspections and the ADR0023 damage charge (contract 1.6.0). INSP-OUT-TEN-1205-02 is made
-  // chargeable by web/e2e/seed-inspections.ts; charge-submit and charge-stale each write one charge
+  // chargeable by web/e2e/seed-inspections.ts (reports filed in SQL; the condition recorded and the
+  // inspection performed through the API as ui.landlord); charge-submit and charge-stale each write one charge
   // there, so each runs on a fresh copy of the database (LINTEL_ONLY selects the run).
   ['inspections', 'landlord', '/inspections', ALL, 'INSP-OUT-TEN-1205-02'],
   ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', ALL, 'match these filters'],
@@ -75,6 +76,23 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['charge-stale-narrow', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-stale', [375], 'already recorded for this inspection'],
   ['inspection-recorded', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Charged on the final bill'],
   ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', TENANT, 'Not available'],
+  // The ADR0024 perform write (contract 1.7.0) on the seeds' pending INSP-OUT-TEN-1205-02, run on a fresh
+  // database after seed-inspections.ts --reports-only (its damage reports filed, still pending): the checklist, Record condition, Mark inspection performed, and
+  // the damage charge panel that follows without a reload. cond-submit and perform-submit each write, so
+  // the shots run in this order; perform-stale runs on its own fresh copy (LINTEL_ONLY selects the run).
+  // A pending move-in: web/e2e/seed-move-in.ts assigns TEN-1205-07 through POST /v1/tenancies first.
+  ['inspection-checklist-move-in', 'landlord', '/inspections/INSP-IN-TEN-1205-07', ALL, '0 of 1 asset recorded'],
+  ['inspection-tenant-pending', 'tenant', '/inspections/INSP-IN-TEN-1205-07', TENANT, 'Not available'],
+  ['inspection-checklist', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, '0 of 1 asset recorded'],
+  ['condition-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-open', [1280, 375], 'A recorded condition cannot be changed'],
+  ['condition-missing', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-empty', [1280], 'Describe the condition'],
+  ['condition-submit', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-submit', [1280], 'Condition recorded'],
+  ['inspection-checklist-complete', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'has a recorded condition'],
+  ['perform-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-open', [1280, 375], 'becomes final'],
+  ['perform-submit', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-submit', [1280], 'Inspection performed'],
+  ['inspection-performed', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Condition at move-in and move-out'],
+  ['perform-stale', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-stale', [1280], 'marked performed while the page was open'],
+  ['perform-stale-narrow', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-stale', [375], 'marked performed while the page was open'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -160,18 +178,65 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       if (hash === 'charge-submit' || hash === 'charge-stale') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
       if (hash === 'charge-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
     }
+    if (hash?.startsWith('cond') || hash?.startsWith('perform')) {
+      // Checklist states: cond-open, cond-empty (sent with no condition, nothing written), cond-submit
+      // (records the asset through POST /v1/condition-records), perform-open, perform-submit (performs
+      // through POST /v1/inspections/{code}/complete) and perform-stale (the asset is recorded, a second
+      // page performs while this dialog is open, then this one is sent and answered 422).
+      const record = async p => {
+        await p.getByRole('button', { name: 'Record condition' }).first().click();
+        await p.getByLabel('Condition', { exact: true }).fill('damaged');
+        await p.getByLabel('Notes', { exact: true }).fill('Synthetic cabinet door split at the hinge');
+        await p.getByRole('dialog').getByRole('button', { name: 'Record condition' }).click();
+        await p.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+      };
+      const panel = page.getByRole('region', { name: 'Checklist' });
+      await panel.waitFor({ timeout: 15000 });
+      await panel.getByRole('button').first().waitFor({ timeout: 15000 });
+      if (hash.startsWith('cond')) {
+        if (hash === 'cond-submit') await record(page);
+        else {
+          await page.getByRole('button', { name: 'Record condition' }).first().click();
+          if (hash === 'cond-empty') await page.getByRole('dialog').getByRole('button', { name: 'Record condition' }).click();
+        }
+      } else {
+        if (await page.getByRole('button', { name: 'Record condition' }).count()) await record(page);
+        await page.getByRole('button', { name: 'Mark inspection performed' }).click();
+        if (hash === 'perform-stale') {
+          const other = await ctx.newPage();
+          await other.setViewportSize({ width: 1280, height: 800 });
+          await other.goto(`${base}${clean}`);
+          await other.getByRole('button', { name: 'Mark inspection performed' }).click();
+          await other.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
+          await other.getByText('Inspection performed').first().waitFor({ timeout: 15000 });
+          await other.close();
+        }
+        if (hash === 'perform-submit' || hash === 'perform-stale') await page.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
+        if (hash === 'perform-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+      }
+    }
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
       await page.getByLabel('Password').fill('not-the-password-for-this');
       await page.getByRole('button', { name: 'Sign in' }).click();
     }
-    await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
+    try {
+      await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
+    } catch (error) {
+      // Keep what the page showed when the ready text never came, for the critique notes.
+      await page.screenshot({ path: join(out, `${name}-${width}-not-ready.png`) });
+      throw error;
+    }
+    // A panel still loading its list is not the state under review: wait for every Loading status to go.
+    await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
     await page.screenshot({
       path: file,
-      fullPage: !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge')) || hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit',
+      fullPage:
+        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform')) ||
+        hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit',
     });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {

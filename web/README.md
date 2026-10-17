@@ -16,7 +16,7 @@ Tokens: [src/styles/tokens.css](src/styles/tokens.css). Components:
 | src/components/ | Shared components, the mark and the capacity meter |
 | src/pages/ | One file per screen |
 | tests/ | Vitest: formatting, navigation, components, client, source guards |
-| e2e/ | Critique-loop screenshot runner and its account fixture |
+| e2e/ | Critique-loop screenshot runner and its fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies) and the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) |
 
 ## Commands
 
@@ -68,16 +68,18 @@ apply as in production, where the SPA and the API share one origin.
 - ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.
-- Inspection screens (ADR0023, contract 1.6.0; evidence in
-  docs/07-testing/evidence/2026-10-17-ui-inspections):
+- Inspection screens (ADR0023 and ADR0024, contracts 1.6.0 and 1.7.0; evidence in
+  docs/07-testing/evidence/2026-10-17-ui-inspections and
+  docs/07-testing/evidence/2026-10-17-inspection-perform):
   - CareQuery has no inspectionCode filter on GET /v1/condition-records or
     GET /v1/damage-reports, so the detail page reads the stay's lists
     (tenancyCode) and narrows them to the inspection; a stay with many
     reports reads every page. No contract change was made.
-  - No route performs an inspection or lists an inspection's checklist
-    items (POST /v1/inspections/{inspectionCode}/complete answers 404), so
-    a pending move-out inspection cannot reach "ready to charge" from the UI;
-    the screenshot fixture performs one in SQL on a disposable database.
+  - The checklist (ADR0024 D10) works out the applicable assets in the page
+    from the stay's space and GET /v1/assets (no applicable-asset read
+    exists); the server checks again on perform and its answer wins. A
+    recorded condition cannot be corrected (no route), so the dialog says so
+    before sending.
   - Inspection.performedBy and VerifiedCharge.verifiedBy are user UUIDs with
     no readable name on the wire, so the screens do not show who performed or
     verified.

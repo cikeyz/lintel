@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
 import { useInspection, useInspections, useStayConditionRecords, useStayDamageReports } from '../api/queries';
 import type { ConditionRecord, DamageReport, Inspection } from '../api/types';
+import { InspectionChecklist } from '../components/InspectionChecklist';
 import { VerifiedChargePanel } from '../components/VerifiedChargePanel';
 import { EmptyState, Loading, Panel, ProblemNotice, RowList, Table, Td, Th } from '../components/ui';
 import { CLASSIFICATION, conditionText, INSPECTION_KIND, REPORT_STATUS } from '../lib/care';
 import { formatDateTime, formatDayOf } from '../lib/format';
 import { useNarrow } from '../lib/media';
+import { useSession } from '../session/session';
 import { PageHeader } from '../shell/PageHeader';
 
 /**
@@ -14,7 +17,9 @@ import { PageHeader } from '../shell/PageHeader';
  * records and the damage reports filed on it. CareQuery has no inspectionCode
  * filter, so both lists are the stay's (tenancyCode filter) narrowed to this
  * inspection in the page; a move-out inspection also shows the stay's move-in
- * record of each asset beside it (the comparison) and the damage charge.
+ * record of each asset beside it (the comparison) and the damage charge. A
+ * pending inspection shows staff its checklist instead, with the record and
+ * Mark inspection performed actions (ADR0024).
  */
 export function InspectionDetailPage() {
   const { inspectionCode = '' } = useParams();
@@ -24,6 +29,10 @@ export function InspectionDetailPage() {
   const reports = useStayDamageReports(tenancyCode);
   const stayInspections = useInspections({ tenancyCode }, !!tenancyCode && q.data?.kind === 'move_out');
   const crumbs = [{ to: '/inspections', label: 'Inspections' }];
+  const role = useSession(s => s.me?.user.role);
+  const staff = role === 'admin' || role === 'landlord';
+  // Set when this page's record or perform was refused because the inspection was performed meanwhile.
+  const [overtaken, setOvertaken] = useState<ApiProblem | null>(null);
 
   if (q.error) {
     const problem = q.error as ApiProblem;
@@ -43,7 +52,15 @@ export function InspectionDetailPage() {
   const baselineCode = stayInspections.data?.find(s => s.kind === 'move_in' && s.tenancyCode === i.tenancyCode)?.inspectionCode;
   const own = reports.data?.filter(r => r.inspectionCode === i.inspectionCode);
 
-  const conditions = (
+  // A pending inspection shows its checklist with the record and perform actions (ADR0024 D10); a performed one its records.
+  const checklist = staff && i.status === 'pending';
+  const conditions = checklist ? (
+    <>
+      {records.error ? <ProblemNotice problem={records.error as ApiProblem} /> : null}
+      {records.isPending || (moveOut && stayInspections.isPending) ? <Loading label="Loading condition records" /> : null}
+      {records.data && (!moveOut || stayInspections.data) ? <InspectionChecklist inspection={i} records={records.data} baselineCode={baselineCode} onOvertaken={setOvertaken} /> : null}
+    </>
+  ) : (
     <Panel title={moveOut ? 'Condition at move-in and move-out' : 'Condition recorded'} flush>
       {records.isPending || (moveOut && stayInspections.isPending) ? <Loading label="Loading condition records" /> : null}
       {records.error ? (
@@ -70,6 +87,15 @@ export function InspectionDetailPage() {
   return (
     <>
       <PageHeader title={i.inspectionCode} crumbs={crumbs} summary={summary} />
+      {overtaken && i.status === 'performed' ? (
+        <div className="mb-24">
+          <ProblemNotice
+            problem={overtaken}
+            copy="Your change was not saved: this inspection was marked performed while the page was open."
+            fix="The page now shows the performed inspection and its final condition records."
+          />
+        </div>
+      ) : null}
       {moveOut ? (
         <div className="grid grid-cols-1 items-start gap-24 lg:grid-cols-12">
           <div className="lg:col-span-5 xl:col-span-4">
