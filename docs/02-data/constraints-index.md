@@ -162,6 +162,14 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | fk_maintenance_task_schedule | FK | maintenance_task | 010 | schedule_id | maintenance_schedule.schedule_id | D | - | Nullable; NULL means an ad-hoc task [INF] (C01 6.1 rel 29). |
 | fk_maintenance_task_asset | FK | maintenance_task | 010 | asset_id | property_asset.asset_id | D | INV-HIST-003 | Child total participation. |
 | ck_maintenance_task_status | CHECK | maintenance_task | 010 | status | - | - | - | IN (pending, done); overdue is derived from due_date, never stored (C02:277). |
+| pk_payment_credit | PK | payment_credit | 015 | payment_id | - | - | - | One credit per overpaying payment (ADR0021 D2). |
+| fk_payment_credit_payment | FK | payment_credit | 015 | payment_id | payment.payment_id | D | INV-DERIV-001 | The payment row keeps the full amount; the credit is its excess (BR-PAY-06). |
+| fk_payment_credit_tenancy | FK | payment_credit | 015 | tenancy_id | tenancy.tenancy_id | D | - | Only later bills of this tenancy consume the credit (ADR0021 D1). |
+| ck_payment_credit_amount | CHECK | payment_credit | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
+| pk_credit_application | PK | credit_application | 015 | application_id | - | - | - | bigint identity key. |
+| fk_credit_application_credit | FK | credit_application | 015 | payment_id | payment_credit.payment_id | D | INV-DERIV-001 | Consumption never exceeds the credit (trigger-computed; verify BR-PAY-06 assertion). |
+| fk_credit_application_bill | FK | credit_application | 015 | bill_id | bill.bill_id | D | INV-DERIV-001 | Consuming bill; at most its remaining due (ADR0021 D3). |
+| ck_credit_application_amount | CHECK | credit_application | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
 | pk_app_user | PK | app_user | 005 | id | - | - | - | uuid PK (09:136; C01 1.4). |
 | uq_app_user_email | UNIQUE | app_user | 005 | email | - | - | - | citext unique login identifier (09:136). |
 | fk_app_user_tenant | FK | app_user | 005 | tenant_id | tenant.tenant_id | D | INV-AUTH-002 [CANDIDATE] | Nullable self-scope to a tenant row (09:136); only the INV-AUTH mapping is candidate. |
@@ -246,6 +254,9 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | bill_item | (bill_id, item_key) | unique btree (constraint) | One line per key on a bill | Q3, A3 |
 | bill_item | (allocation_id) | unique btree (constraint uq_bill_item_allocation) | Trace a statement line back to its share; backing index also serves NULL-filtered lookups, no redundant index | U-A2, A2 rule-per-line |
 | payment | (bill_id) | btree | Payments for one bill, the FOR UPDATE path | Q5, A3 replay |
+| payment_credit | (tenancy_id) | btree | Open credits of one tenancy, oldest first | ADR0021 consumption |
+| credit_application | (payment_id) | btree | Consumed part of one credit | ADR0021 consumption |
+| credit_application | (bill_id) | btree | Credit applied to one bill | v_bill_paid |
 | deposit_settlement | (tenancy_id) | btree | Settlement lookups per tenancy (move-out flow) | A5, settlement screen |
 | deposit_settlement | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Bill-linked settlement applications | A5, settlement screen |
 | utility_charge | (cycle_id) | btree | Charge list for the billing run | Q2, billing transaction |

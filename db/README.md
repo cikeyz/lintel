@@ -1,7 +1,8 @@
 # Database
 
-The single PostgreSQL 16 foundation contains 30 tables, 293 columns, 68 foreign
-keys and three SQL-owned views. Ordered SQL is authoritative; schema.ts is a
+The single PostgreSQL 16 foundation contains 32 tables, 302 columns, 72 foreign
+keys and three SQL-owned views (migration 015 added payment_credit and
+credit_application for ADR0021 credit forward). Ordered SQL is authoritative; schema.ts is a
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
 
@@ -39,8 +40,9 @@ can rerun after transfer with unchanged table-row fingerprints. That proves
 seed replay, not billing-engine, HTTP-key or scheduler execution. Seed accounts
 use synthetic non-login PHC strings; authentication is not implemented.
 
-The verification files run read-only. Core reports 12 assertions; care reports
-the core set plus 11 care assertions. A missing assertion or mismatch gives a
+The verification files run read-only. Core reports 13 assertions (the 13th is the
+BR-PAY-06 credit-consumption check); care reports the core set plus 11 care
+assertions. A missing assertion or mismatch gives a
 nonzero exit. Q5 is a two-session test rather than a static SQL query. Q11
 means care FK integrity; the scheduled-task assertion has its own FR-014 label.
 
