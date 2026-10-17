@@ -24,4 +24,7 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Ledger history and billing run read evidence](evidence/2026-10-17-ledger-history-run-reads/README.md)
 - [Upkeep asset, condition and category write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md)
 - [Ledger rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md)
+- [Ledger tenancy assign and close evidence](evidence/2026-10-17-ledger-tenancy-assign-close/README.md)
+- [ADR0020 D10 password and session adjustment evidence](evidence/2026-10-17-auth-d10-adjustments/README.md)
+- [Ledger statement and bill read evidence](evidence/2026-10-17-ledger-statement-reads/README.md)
 - [Upkeep damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md)

@@ -124,6 +124,7 @@ TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, hist
 TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md));
 TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md));
 TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence](evidence/2026-10-17-session-renewal-rotation/README.md));
+TC-FR-008-APP-36..39 and TC-NFR-SEC-005-APP-11 cover the ADR0020 D10 password and session adjustments ([D10 evidence](evidence/2026-10-17-auth-d10-adjustments/README.md));
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
 TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
@@ -131,7 +132,9 @@ TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived avail
 TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
 TC-FR-003-APP-07 and TC-FR-006-APP-02..04 cover the billing run reads and the occupancy and payment history reads ([history evidence](evidence/2026-10-17-ledger-history-run-reads/README.md));
 TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md));
+TC-FR-005-APP-02..04, TC-NFR-SEC-005-APP-02 and TC-FR-006-APP-05 cover the statement, bill and billing history reads ([statement evidence](evidence/2026-10-17-ledger-statement-reads/README.md));
 TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation rule create and patch ([rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md));
+TC-FR-002-APP-15..18 and TC-FR-007-APP-01..02 cover tenancy assign and close ([tenancy write evidence](evidence/2026-10-17-ledger-tenancy-assign-close/README.md));
 TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
@@ -170,6 +173,12 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-004-APP-03 | FR-004 | a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy of the unit; params stored and read back as sent; room_based needs room scope | Executed on local PG16; passes |
 | TC-FR-004-APP-04 | FR-004 | rule create: duplicate code 409 naming ruleCode; unit or share tenancy out of scope 404; outside the property or unit 400; tenant 403 | Executed on local PG16; passes |
 | TC-FR-004-APP-05 | FR-004 | rule patch with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 UNPROCESSABLE FR-004 and unchanged | Executed on local PG16; passes |
+| TC-FR-002-APP-15 | FR-002 | a landlord assigns a tenant to a bed: 201, active stay, assign history, pending move-in inspection and audit in one write; replay zero-write, changed body KEY_REUSE | Executed on local PG16; passes |
+| TC-FR-002-APP-16 | FR-002 | assign: tenant, rate or space out of scope 404 first; a rate of another space or an inactive rate 400 on rateCode; duplicate code 409; tenant role 403; nothing written | Executed on local PG16; passes |
+| TC-FR-002-APP-17 | FR-002 | guards answer 409 with zero partial rows: full room CAPACITY_EXCEEDED, same bed or same tenant OVERLAP_REJECTED, restricted room SPACE_RESTRICTED, unit without rooms CAPACITY_EXCEEDED | Executed on local PG16; passes |
+| TC-FR-002-APP-18 | FR-002 | two concurrent assignments into the last slot of a room commit exactly one stay; the other is 409 CAPACITY_EXCEEDED | Executed on local PG16; passes |
+| TC-FR-007-APP-01 | FR-007 | close: 200 CLOSED; stay ends at moveOut with move_out history, pending move-out inspection and final bill header in one write; replay zero-write; second close 409 ALREADY_ENDED; bed free from moveOut | Executed on local PG16; passes |
+| TC-FR-007-APP-02 | FR-007 | close: tenancy or cycle out of scope 404 first; a cycle of another property 400; moveOut not after moveIn 400; tenant 403; nothing written | Executed on local PG16; passes |
 | TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
 | TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
 | TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
@@ -234,6 +243,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-33 | FR-008 | the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token | Executed on local PG16; passes |
 | TC-FR-008-APP-34 | FR-008 | an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not | Executed on local PG16; passes |
 | TC-FR-008-APP-35 | FR-008 | concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie | Executed on local PG16; passes |
+| TC-FR-008-APP-36 | FR-008 | the common-password comparison folds letter case on user create, password change and token reset (ADR0020 D10) | Executed on local PG16; passes |
+| TC-FR-008-APP-37 | FR-008 | a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions | Executed on local PG16; passes |
+| TC-FR-008-APP-38 | FR-008 | using a reset token revokes every live session and clears the lockout; a self password change clears a pending reset token | Executed on local PG16; passes |
+| TC-FR-008-APP-39 | FR-008 | a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |
@@ -248,6 +261,7 @@ UAT remain unexecuted. Observed output is in the
 | TC-NFR-API-002-APP-03 | NFR-API-002 | unhandled failures are 500 INTERNAL with no SQL text | Executed on local PG16; passes |
 | TC-NFR-AVAIL-003-APP-01 | NFR-AVAIL-003 | health is ok only when the database answers as lintel_app | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-01 | NFR-SEC-005 | the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-11 | NFR-SEC-005 | token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets (ADR0020 D10) | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-01 | NFR-SEC-006 | success, problem and unauthenticated /v1 responses carry the full header set | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-02 | NFR-SEC-006 | HSTS is sent only when production TLS is configured | Executed on local PG16; passes |
 | TC-NFR-SEC-007-APP-01 | NFR-SEC-007 | redaction masks credentials, tokens, cookies and personal contact fields at any depth | Executed on local PG16; passes |
@@ -268,6 +282,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-006-APP-02 | FR-006 | occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property | Executed on local PG16; passes |
 | TC-FR-006-APP-03 | FR-006 | payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 | TC-FR-006-APP-04 | FR-006 | history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400 | Executed on local PG16; passes |
+| TC-FR-005-APP-02 | FR-005 | a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only | Executed on local PG16; passes |
+| TC-FR-005-APP-03 | FR-005 | statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden | Executed on local PG16; passes |
+| TC-FR-005-APP-04 | FR-005 | bill list: staff only, billingCycleId resolves under scope, status is the derived status | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-02 | NFR-SEC-005 | statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After | Executed on local PG16; passes |
+| TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 
 ## Database adapter regressions
 

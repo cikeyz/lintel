@@ -20,7 +20,7 @@ acceptance are not recorded.
 | Argon2id hashing, two in flight, rehash on login | core/password.ts | BR-AUTH-07, NFR-SEC-001 |
 | Database sessions, CSRF, rotation (carried-cookie login and renewal after 60 minutes), eviction, uniform 401 | core/session.ts, core/http.ts | BR-AUTH-11..14, NFR-SEC-002, contract 1.1.0 |
 | Current property scope and the staff SQL predicate | core/scope.ts | BR-AUTH-02/03, SR-10 |
-| Login IP and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08 |
+| Login IP, token reset IP, self change per user and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08, ADR0020 D10 |
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 | Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
@@ -61,11 +61,16 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the billing
 run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
 `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`,
-`GET /v1/history/occupancy` and `GET /v1/history/payments`, the Ledger
+`GET /v1/history/occupancy` and `GET /v1/history/payments`, the statement and
+bill reads in rent/statement-routes.ts (ADR0020 D4): `GET /v1/statements`,
+`GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`,
+`GET /v1/bills/{id}` and `GET /v1/history/billing`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
-`PATCH /v1/allocation-rules/{ruleCode}`, and the
+`PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
+rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
+`POST /v1/tenancies/{id}/close`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -127,12 +132,16 @@ value. Each is a reviewable choice, not a new business rule.
 - Oversized bodies return 400 INVALID_INPUT; the contract declares no 413.
 - revoke_reason values written: logout, rotated, evicted, expired,
   access_changed, password_changed (PATCH /v1/auth/me with a new password) and
-  password_reset (admin reset issued).
+  password_reset (admin reset issued, and reset token used).
 - Lockout window: failures are counted from LOGIN_FAILURE audit rows in the
   last 15 minutes because app_user has no failure timestamp column.
 - NFR-SEC-005 "5/15min per email" is applied as the BR-AUTH-08 account lockout;
-  "20/15min per IP" is the login IP bucket. Buckets without a published value
-  (me, logout) are not invented.
+  "20/15min per IP" is the login IP bucket. ADR0020 D10 publishes
+  POST /v1/auth/password-reset at 20 per 15 minutes per client IP and
+  PATCH /v1/auth/me at 20 per 15 minutes per user; both are hit before the body
+  is parsed (as login is), so any request, including a malformed one, uses
+  capacity and a 429 writes nothing. Buckets without a published value
+  (GET /v1/auth/me, logout) are not invented.
 - Audit actor for an unauthenticated login failure: actor_type user with a null
   actor_id and the target account; the attempted email is not stored.
 - Same-key requests are serialized with a transaction advisory lock before the
@@ -217,6 +226,36 @@ value. Each is a reviewable choice, not a new business rule.
   isActive with the stored row (canonical JSON) and rejects no change with 400.
   ck_allocation_rule_room_based is answered as 400 on method, like the cycle
   CHECKs. params is written as sent and read back as stored.
+- Tenancy assign (FR-002, UC-01): the tenant (SR-33 staff scope), the rate
+  and the space resolve under scope first (404). A rate that resolves but is
+  inactive or pinned to another space is 400 on rateCode: guard_tenancy names
+  both "rate must match selected space" and no 409 code fits. A duplicate
+  tenancyCode is 409 DUPLICATE_RESOURCE (checked before the insert so a
+  clashing code is not masked by a guard answer, then arbitrated by
+  uq_tenancy_code). The insert runs in a savepoint inside the replay
+  transaction; guard_tenancy failures map to 409 by SQLSTATE and the
+  migration 003 message: 23P01 (same-tenant, same-space, cross-grain or
+  EXCLUDE overlap) OVERLAP_REJECTED; "FR-001 room capacity exceeded" and
+  "FR-001 unit has no derived capacity" (a unit with no rooms) CAPACITY_EXCEEDED;
+  "FR-019 space is restricted" SPACE_RESTRICTED. The guard takes the SR-10
+  locks, so a last-slot race commits one stay. lintel.actor_id is set for the
+  transaction so lintel_tenancy_effects attributes its ASSIGN or MOVE_OUT
+  audit row to the caller; the route also writes TENANCY_CREATE or
+  TENANCY_CLOSE with the replay fact (two audit rows per write: the
+  trigger's row carries the private tenancy id as target_id, as migration 008
+  defines). resultId is the tenancy code, resource tenancy. No deposit_hold
+  row is written: deposit settlement is its own route
+  (POST /v1/tenancies/{id}/deposit-settlements) and the seeds insert the hold
+  separately.
+- Tenancy close (FR-007, FR-020, UC-04): the tenancy and the billing cycle
+  resolve under scope (404); a cycle of another property is 400 on
+  billingCycleCode (otherwise lintel_tenancy_effects raises 23514); the SR-10
+  locks are taken in the 003_move_out seed order; a stay that is not active is
+  409 ALREADY_ENDED; moveOut on or before the move-in day is 400 on moveOut
+  (an empty half-open stay). The update sets the stay upper bound to moveOut
+  and closed_at, and the trigger writes move_out history, INSP-OUT-<code> and
+  the final bill header FINAL-<cycle>-<tenancy> (issue date moveOut, due date
+  the cycle due date) when absent. Response 200 code CLOSED.
 - A rule consumed by a posted cycle (an allocation of a posted cycle names it;
   guard_rule raises 55000 on any change) is answered as 422 UNPROCESSABLE with
   rule FR-004 before the update, so the trigger never surfaces as 500. No
@@ -246,8 +285,9 @@ value. Each is a reviewable choice, not a new business rule.
   USER_CREATE audit row (role, status, tenantCode; no email or credential)
   commit in one transaction. resultId is the new user UUID, resource user.
 - Password policy matching: the email comparison ignores letter case because
-  app_user.email is citext; the common-list comparison is exact against the
-  bundled lines. Both are reviewable choices (see Gaps).
+  app_user.email is citext; the common-list comparison folds letter case
+  (ADR0020 D10; the bundled list has no upper-case entries, so the candidate is
+  lower-cased before the lookup).
 - Grant create locks the grantee row, writes granted_by as the acting admin,
   revokes the grantee's live sessions in the same transaction (a scope
   change, as for revocation) and audits GRANT_CREATE. resultId is
@@ -267,7 +307,17 @@ value. Each is a reviewable choice, not a new business rule.
   naming email, also when a concurrent writer wins the unique key). A patch
   that changes neither is 400. One post-commit auth row PASSWORD_CHANGE or
   EMAIL_CHANGE records meta.changed and meta.revokedSessions, never the email or
-  password.
+  password. ADR0020 D10: a locked account (BR-AUTH-08) answers 429
+  ACCOUNT_LOCKED before the current password is checked; a wrong current
+  password is 401 INVALID_CREDENTIALS and counts toward the lockout (the
+  lockout window counts LOGIN_FAILURE and CURRENT_PASSWORD_FAILURE audit rows;
+  the latter names the authenticated user as actor); a newPassword equal to
+  currentPassword is 400 INVALID_INPUT on newPassword, checked after the no-op
+  check and before the policy; a password change clears reset_token_hash and
+  reset_expires_at in the same UPDATE; an email-only change keeps sessions and
+  any pending reset token. A correct current password does not reset
+  failed_login_count (only a login success or a token reset does); no document
+  says it should.
 - Admin reset (POST /v1/auth/users/{id}/password-reset, BR-AUTH-10, CK ruling
   2026-10-17): the token is base64url of 32 random bytes with no prefix; only
   its SHA-256 hex is stored in app_user.reset_token_hash with
@@ -280,8 +330,12 @@ value. Each is a reviewable choice, not a new business rule.
   credential; no other code fits). The policy runs against the account email
   before the token is spent, so a rejected password leaves the token usable.
   The new hash and the cleared token are written in one conditional UPDATE, so
-  a concurrent second use finds no row. No session is issued; the user signs in.
-  PASSWORD_RESET_COMPLETE is a post-commit auth row.
+  a concurrent second use finds no row. ADR0020 D10: the same UPDATE sets
+  failed_login_count to 0 and locked_until to NULL, and the same transaction
+  revokes every live session of the user with revoke_reason password_reset
+  (sessions opened after the admin issue, with the old password). No session
+  is issued; the user signs in. PASSWORD_RESET_COMPLETE is a post-commit auth
+  row with meta.revokedSessions.
 
 - Renewal rotation (BR-AUTH-12; CK ruling 2026-10-17, contract 1.1.0): a guard
   mounted after the session, CSRF, role and Idempotency-Key guards on every
@@ -401,24 +455,30 @@ value. Each is a reviewable choice, not a new business rule.
   restrict/clear rows without a tenancy are listed; rows page in creation
   order (recorded_at, history_id; payment created_at, payment_id).
 
+- Statements (ADR0020 D4): one bill with its stored lines in creation order
+  and billed/paid/deposit_apply/balance/status from v_bill_paid;
+  previousBalanceCentavos sums v_bill_paid.balance over the same tenancy's
+  bills with an earlier (issue_date, bill_id); totalDueCentavos adds it to the
+  balance. Utility lines carry their allocation with the stored inputs;
+  damage lines carry the inspection code and evidence refs of their verified
+  charge. Staff see bills through the tenancy's property under current
+  grants; a tenant sees bills of its own tenant record only.
+  GET /v1/tenants/{id}/statements first requires the tenant to be visible
+  under SR-33, then lists that tenant's bills in scope. StatementQuery
+  from/to and the billing history filter on bill.issue_date, both inclusive.
+  The five statement and bill routes share the published statements bucket
+  (60 per minute per user, NFR-SEC-005); GET /v1/history/billing does not.
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- `GET /v1/history/billing` (D2, bill issue date) is served with the statement
-  reads.
-- Statement and bill reads with the earlier-bill previous balance (D4).
 - `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
   forward (BR-PAY-06) stays deferred: no document defines a credit store.
 - Inspection, maintenance and recurring reads with CareQuery or
   MaintenanceQuery (D7) and the verified-charge read (D8).
-- Password/session adjustments (D10): case-folded common-password match, new
-  password equal to the current one rejected, reset-token use revoking
-  sessions and clearing lockout, self change clearing a pending reset token,
-  a wrong current password counting toward lockout, and the two published
-  rate buckets.
 
 Open for the Ledger write routes and not covered by ADR0020:
 
@@ -438,8 +498,23 @@ Open for the Ledger write routes and not covered by ADR0020:
   run time, and no document says whether a rule write should also reject
   fixedShares on a non-fixed method, a mix of amount and percentage shares,
   a repeated tenancyCode or a share sum other than 100 percent.
+- Transfer (`POST /v1/tenancies/{id}/transfer`) is not built. BR-OCC-10 and
+  wire-rules.md require paired transfer_out/transfer_in history events, but
+  lintel_tenancy_effects (migration 008) writes move_out and assign rows for
+  the close and the insert, and occupancy_history is append-only, so a
+  transfer through the existing triggers would record move_out/assign (as the
+  004_transfer seed does) and adding transfer rows would double the history.
+  No document says which events a transfer records, whether the old stay's
+  final bill and move-out inspection are created, or how the deposit moves.
+- Assign accepts any moveIn date and any expectedMoveOut: no document bounds
+  expectedMoveOut against moveIn (planning data, SR-02) or says whether a
+  future moveIn may hold a slot (UC-01 says future reservation does not hold a
+  slot in this baseline, while guard_tenancy counts every non-cancelled
+  overlapping stay).
+- Close accepts a moveOut outside the named cycle's period; no document ties
+  moveOut to the cycle that carries the final bill.
 - NFR-SEC-005 names a 30/min payments/tenancy/rules bucket; it is not built
-  for the rate and rule writes (the remaining route buckets are not built; see
+  for the rate, rule and tenancy writes (the remaining route buckets are not built; see
   Not built here).
 
 Property code immutability (D9) and the confirmations in D11 match the
@@ -473,5 +548,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create and the rate and rule writes, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes and tenancy assign and close, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

@@ -1,0 +1,74 @@
+# Each mutation is applied to the branch code, the named case is run, and the file is restored.
+
+# Mutation: common-password comparison exact again (no case fold)
+# File: app/core/password-policy.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-36"
+   × FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-36 the common-password comparison folds letter case on user create, password change and token reset 791ms
+     → expected 400 INVALID_INPUT, got 200 {"resultId":"583dbbd5-54dc-44aa-a342-2c20e505db4b","resource":"user","code":"UPDATED"}
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: new password equal to current accepted
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-37"
+   × FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-37 a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions 525ms
+     → expected 400 INVALID_INPUT, got 200 {"resultId":"e9dad5aa-0b59-4c5d-8079-817b85052181","resource":"user","code":"UPDATED"}
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: token reset no longer revokes sessions
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-38"
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token 1248ms
+     → expected 2 to be +0 // Object.is equality
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: token reset no longer clears the lockout
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-38"
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token 1219ms
+     → expected { failed_login_count: 5, locked: true } to deeply equal { failed_login_count: +0, …(1) }
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: self password change keeps the pending reset token
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-38"
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token 1804ms
+     → expected { …(2) } to deeply equal { reset_token_hash: null, …(1) }
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: lockout counts login failures only
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-39"
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-39 a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login 885ms
+     → expected { Object (failed_login_count, locked) } to deeply equal { failed_login_count: 5, locked: true }
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: PATCH /v1/auth/me ignores the lock
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-FR-008-APP-39"
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-39 a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login 1328ms
+     → expected 429 ACCOUNT_LOCKED, got 200 {"resultId":"31b021fd-605f-4bdc-813e-c12b9b3ca0de","resource":"user","code":"UPDATED"}
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: self change bucket removed
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-NFR-SEC-005-APP-11"
+   × NFR-SEC-005 ADR0020 D10 buckets > TC-NFR-SEC-005-APP-11 token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets 5275ms
+     → expected 429 RATE_LIMITED, got 200 {"resultId":"61f07553-c6a7-426b-a1ef-b4b03e3495e1","resource":"user","code":"UPDATED"}
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: token reset bucket removed
+# File: app/core/auth-routes.ts
+# Command: npx vitest run tests/auth-d10.test.ts -t "TC-NFR-SEC-005-APP-11"
+   × NFR-SEC-005 ADR0020 D10 buckets > TC-NFR-SEC-005-APP-11 token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets 740ms
+     → expected 429 RATE_LIMITED, got 200 {"resultId":"2ff8a0fb-375c-4d95-aa70-aa58355021e9","resource":"user","code":"UPDATED"}
+      Tests  1 failed | 4 skipped (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+

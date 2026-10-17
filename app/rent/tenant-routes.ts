@@ -27,7 +27,7 @@ function tenantVia(property: (propertyId: SQL) => SQL): SQL {
     SELECT 1 FROM tenancy t ${TENANCY_SPACE} WHERE t.tenant_id = tn.tenant_id AND ${property(sql`p.property_id`)}))`;
 }
 
-function tenantScope(actor: Actor): SQL {
+export function tenantScope(actor: Actor): SQL {
   if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`tn.tenant_id = ${actor.tenantId}`;
   if (actor.role === 'admin') return sql`TRUE`;
   return tenantVia(id => staffPropertyPredicate(actor, id));
