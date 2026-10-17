@@ -20,7 +20,7 @@ or existing application/database implementation.
 | `docs/01-requirements/prd.md` | Requirement text, scope, personas | authored (v0.2; G1 review pending) |
 | `docs/01-requirements/rtm.md` | Requirement IDs and trace rows | authored (v0.2; G1 review pending) |
 | `docs/01-requirements/use-cases.md` | Flows the system must support | authored (v0.2; G1 review pending) |
-| `contracts/openapi.yaml` | The API contract | authored 1.5.0; independent review/G2 freeze pending |
+| `contracts/openapi.yaml` | The API contract | authored 1.6.0; independent review/G2 freeze pending |
 | `docs/decisions/` | Accepted decisions that bind changes | authored; independent review pending |
 | `docs/02-data/data-dictionary.md` | Column and constraint truth | reviewed v0.2; isolated PG16 foundation applied; formal gates pending |
 
@@ -122,7 +122,7 @@ computed by script, never eyeballed.
 | What flows must the system support? | `docs/01-requirements/use-cases.md` | authored (v0.2; G1 review pending) |
 | What does the data model look like? | `docs/02-data/erd-draft.md` (target erd.md at freeze), `docs/02-data/damage-flow-draft.md` | exists (draft) |
 | What does a table or column mean? | `docs/02-data/data-dictionary.md`, `docs/02-data/constraints-index.md` | reviewed v0.2; isolated PG16 foundation applied; formal gates pending |
-| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored 1.5.0; app/ implements the routes listed in app/README.md |
+| What is the API surface? | `contracts/openapi.yaml`, `docs/05-api/` | authored 1.6.0; app/ implements the routes listed in app/README.md |
 | Why was this decided? | `docs/decisions/` | Phase 1 |
 | How is the system structured? | `docs/03-architecture/` | authored target; not deployed |
 | How do we test, and what is evidence? | `docs/07-testing/` | native PG16 foundation evidence; application acceptance pending |

@@ -10,6 +10,8 @@ const DT = z.iso.datetime({ offset: true }).and(z.string().regex(/T\d{2}:\d{2}:\
 const U = z.uuid();
 const MAX = 999999999999; // NUMERIC(12,2) expressed in integer centavos.
 const money = z.int().min(0).max(MAX);
+/** ADR0023 D8: a verified charge is at most PHP 100,000.00 (10,000,000 centavos). */
+export const VERIFIED_CHARGE_MAX = 10_000_000;
 const positive = z.int().min(1).max(MAX);
 const signed = z.union([positive, z.int().min(-MAX).max(-1)]);
 const aggregate = z.int(); // SUM-derived balances may include credit/reversal totals.
@@ -113,7 +115,7 @@ export const schemas: Record<string, z.ZodType> = {
   TransitionDamage: O({ status: z.enum(['FOR_REPAIR', 'REPAIRED', 'CLOSED']), resolutionNote: T.optional() }),
   Repair: O({ reportCode: C, action: T, costCentavos: money, currency, repairedAt: DT.nullable(), recordedBy: actor, createdAt: DT }), CreateRepair: O({ action: T, costCentavos: money, currency, repairedAt: DT.nullable().optional() }),
   VerifiedCharge: O({ inspectionCode: C, tenancyCode: C, reportCodes: z.array(C), amountCentavos: positive, currency, classificationSnapshot: z.literal('tenant_caused'), verifiedBy: U, verifiedAt: DT, evidenceRefs: refs, state: z.enum(['ready', 'billed']), billNumber: C.nullable(), createdAt: DT }),
-  PostVerifiedCharge: O({ tenancyCode: C, amountCentavos: positive, currency, evidenceRefs: refs, reportCodes: z.array(C).min(1) }),
+  PostVerifiedCharge: O({ tenancyCode: C, amountCentavos: z.int().min(1).max(VERIFIED_CHARGE_MAX), currency, evidenceRefs: refs, reportCodes: z.array(C).min(1) }),
   RestrictSpace: O({ space: restrictionTarget, reportCode: C, reason: T }), ClearSpace: O({ space: restrictionTarget, reportCode: C, reason: T }),
   MaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D, isActive: z.boolean(), createdAt: DT }),
   CreateMaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D }), PatchMaintenanceSchedule: O({ intervalDays: z.int().min(1).max(2147483647).optional(), nextDueDate: D.optional(), isActive: z.boolean().optional() }),

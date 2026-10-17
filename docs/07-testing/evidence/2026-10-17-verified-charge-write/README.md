@@ -40,6 +40,22 @@ role, which holds SELECT and INSERT only). TC-FR-018-PG16-03: a verified
 tenant-caused report of the same tenancy filed outside the move-out inspection
 is refused (23514).
 
+## Contract 1.6.0
+
+Branch docs/contract-1.6.0-verified-charge with main 8915afe (migration 017, PR #57) merged.
+
+| File | Command and observation |
+|---|---|
+| [contract-tests-red-before.txt](contract-tests-red-before.txt) | The new regressions against the 1.5.0 files: TC-NFR-API-001-CONTRACT-09 (version, wire-rules phrases) and TC-FR-018-CONTRACT-02 (amount 10,000,001 accepted) fail; 28 pass |
+| [contract-tests-green.txt](contract-tests-green.txt) | `npm --prefix contracts test`: 30 pass |
+| [contract-check.json](contract-check.json) | `npm --prefix contracts run check`: passed, 150 schemas, 108 pairs |
+| [contract-typecheck.txt](contract-typecheck.txt) | `npm --prefix contracts run typecheck`: exit 0 |
+| [web-contract-types.txt](web-contract-types.txt) | `npm --prefix web run contract:check`: generated web types in sync (the bound changes no TypeScript type) |
+| [contract-app-suite.txt](contract-app-suite.txt) | The application suite in one process on 1.6.0: 30 files, 178 cases pass |
+
+Shape and drift only: no route, PostgreSQL behavior, role or concurrency is
+proved by these tests.
+
 Not covered by migration 017: the HTTP route (the route PR), and the graded
 diagram exports in docs/02-data/exports, which were not regenerated for the
 new table. No review, approval or gate is recorded by this evidence.

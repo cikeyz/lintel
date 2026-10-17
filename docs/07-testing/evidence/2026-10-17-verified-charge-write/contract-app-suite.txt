@@ -1,0 +1,6 @@
+npm --prefix app test (one process) on contract 1.6.0, template migrated through 017:
+ Test Files  30 passed (30)
+      Tests  178 passed (178)
+   Start at  07:34:23
+   Duration  72.27s (transform 888ms, setup 0ms, collect 19.05s, tests 43.78s, environment 6ms, prepare 4.18s)
+
