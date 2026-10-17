@@ -88,10 +88,10 @@ export function mountDepositAdjustmentRoutes(app: Hono<Env>, deps: Deps): void {
         }
         if (body.kind === 'settlement' && held !== spent) throw conservation('The deposit pool is not reconciled: held and applied plus refunded differ.');
         if (billId !== null) {
+          // ADR0021 D8: the remaining due is v_bill_paid.balance, so credit the
+          // final bill already consumed lowers what a deposit apply may cover.
           const due = await tx.execute<{ due: string }>(sql`
-            SELECT ((coalesce((SELECT sum(amount) FROM bill_item WHERE bill_id = ${billId}), 0)
-                   - coalesce((SELECT sum(amount) FROM payment WHERE bill_id = ${billId}), 0)
-                   - coalesce((SELECT sum(amount) FROM deposit_settlement WHERE bill_id = ${billId} AND kind = 'deposit_apply'), 0)) * 100)::bigint::text AS due`);
+            SELECT (balance * 100)::bigint::text AS due FROM v_bill_paid WHERE bill_id = ${billId}`);
           if (amount > BigInt(due.rows[0].due)) {
             throw new HttpProblem(409, 'ALREADY_PAID', 'The apply exceeds the remaining due of the final bill.', { details: [{ path: 'amountCentavos', message: 'Exceeds the remaining due' }] });
           }

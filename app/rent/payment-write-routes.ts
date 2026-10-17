@@ -1,20 +1,22 @@
 // Lintel Ledger payment create (POST /v1/payments; FR-003, FR-024; UC-03;
-// BR-PAY-01/02/03; ADR0020 D5; wire-rules.md 1.2.0 Payments). A domain
-// mutation under the Idempotency-Key store: admin on any property, a landlord
-// on a current grant of the bill's property.
+// BR-PAY-01/02/03/06; ADR0020 D5 as amended by ADR0021; wire-rules.md 1.3.0
+// Payments and Rulings applied in 1.3.0). A domain mutation under the
+// Idempotency-Key store: admin on any property, a landlord on a current grant
+// of the bill's property.
 //
 // Order of answers: role 403 and body 400 (core guards), the bill resolved
 // under scope through tenancy -> space leg (unknown or out of scope is the same
-// 404), a duplicate transactionReference 409 DUPLICATE_RESOURCE (contract
-// 1.1.0; answered before the amount check per ADR0020 D5), then an amount above
-// the remaining due (billed minus payments minus deposit_apply, including any
-// payment on a fully paid bill) 409 ALREADY_PAID with details path
-// amountCentavos and zero writes. The bill row is locked FOR UPDATE before the
-// sums are read (BR-PAY-03), so concurrent payments serialize and the second
-// writer sees the first. The insert runs in a savepoint: uq_payment_transaction_reference
-// is the final arbiter for a concurrent duplicate reference (409
-// DUPLICATE_RESOURCE) and guard_payment (migration 004) for the amount (409
-// ALREADY_PAID). Credit forward (BR-PAY-06) is deferred by ADR0020 D5.
+// 404), then a duplicate transactionReference 409 DUPLICATE_RESOURCE (contract
+// 1.1.0; answered before any amount handling, ADR0021). The bill row is locked
+// FOR UPDATE before the sums are read (BR-PAY-03), so concurrent payments
+// serialize and the second writer sees the first. ADR0021: an amount above the
+// remaining due (v_bill_paid.balance: billed minus payments plus credit
+// forwarded minus deposit_apply minus credit applied), including any payment
+// on a fully paid bill, is accepted: the payment keeps the full amount and the
+// migration 015 trigger stores the excess as payment_credit and offers it to
+// the tenancy's later bills (oldest credit first, each up to its due). The
+// insert runs in a savepoint: uq_payment_transaction_reference is the final
+// arbiter for a concurrent duplicate reference (409 DUPLICATE_RESOURCE).
 //
 // NFR-SEC-005 publishes 30/min for payments/tenancy/rules; the bucket is hit
 // per authenticated user before the body is read (the users/grants bucket
@@ -23,7 +25,7 @@ import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { mount, readBody, respond, type Deps, type Env } from '../core/http.ts';
 import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
-import { HttpProblem, problems } from '../core/problem.ts';
+import { problems } from '../core/problem.ts';
 import { RATE_LIMITS } from '../core/rate-limit.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
 import { money } from './space-ref.ts';
@@ -31,8 +33,6 @@ import { TENANCY_SPACE } from './tenancy-routes.ts';
 
 interface CreatePayment { billNumber: string; transactionReference: string; amountCentavos: number; currency: 'PHP' }
 
-const alreadyPaid = () => new HttpProblem(409, 'ALREADY_PAID',
-  'The payment is larger than the remaining due of the bill.', { details: [{ path: 'amountCentavos', message: 'Exceeds the remaining due' }] });
 const duplicateReference = () => problems.duplicate('transactionReference', 'A payment with this transaction reference already exists.');
 
 function pgError(error: unknown): { code?: string; constraint?: string; message?: string } | null {
@@ -62,23 +62,26 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
         await tx.execute(sql`SELECT 1 FROM bill WHERE bill_id = ${bill.bill_id} FOR UPDATE`);
         const taken = await tx.execute(sql`SELECT 1 FROM payment WHERE transaction_reference = ${body.transactionReference}`);
         if (taken.rows.length) throw duplicateReference();
-        const sums = await tx.execute<{ remaining_centavos: string }>(sql`
-          SELECT ((coalesce((SELECT sum(amount) FROM bill_item WHERE bill_id = ${bill.bill_id}), 0)
-                 - coalesce((SELECT sum(amount) FROM payment WHERE bill_id = ${bill.bill_id}), 0)
-                 - coalesce((SELECT sum(amount) FROM deposit_settlement WHERE bill_id = ${bill.bill_id} AND kind = 'deposit_apply'), 0)) * 100)::bigint::text
-                 AS remaining_centavos`);
-        const remaining = BigInt(sums.rows[0].remaining_centavos);
-        if (BigInt(body.amountCentavos) > remaining) throw alreadyPaid();
+        const before = await tx.execute<{ remaining_centavos: string }>(sql`
+          SELECT (balance * 100)::bigint::text AS remaining_centavos FROM v_bill_paid WHERE bill_id = ${bill.bill_id}`);
+        const remaining = BigInt(before.rows[0].remaining_centavos);
+        let paymentId: string;
         try {
-          await tx.transaction(async sp => sp.execute(sql`
+          const inserted = await tx.transaction(async sp => sp.execute<{ payment_id: string }>(sql`
             INSERT INTO payment (bill_id, amount, transaction_reference)
-            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference})`));
+            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference})
+            RETURNING payment_id::text AS payment_id`));
+          paymentId = inserted.rows[0].payment_id;
         } catch (error) {
           const pg = pgError(error);
           if (pg?.code === '23505' && pg.constraint === 'uq_payment_transaction_reference') throw duplicateReference();
-          if (pg?.code === '23514' && pg.message?.startsWith('FR-003 payment exceeds remaining due')) throw alreadyPaid();
           throw error;
         }
+        // ADR0021: the trigger stored the part above the remaining due as credit.
+        const after = await tx.execute<{ credit_centavos: string; remaining_centavos: string }>(sql`
+          SELECT coalesce((SELECT (amount * 100)::bigint FROM payment_credit WHERE payment_id = ${paymentId}), 0)::text AS credit_centavos,
+                 (SELECT (balance * 100)::bigint FROM v_bill_paid WHERE bill_id = ${bill.bill_id})::text AS remaining_centavos`);
+        const credit = Number(after.rows[0].credit_centavos);
         return {
           result: { resultId: body.transactionReference, resource: 'payment', code: 'CREATED' },
           status: 201,
@@ -86,7 +89,7 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
             action: 'PAYMENT_CREATE', targetType: 'payment', targetId: body.transactionReference, propertyId: BigInt(bill.property_id),
             before: null,
             after: { billNumber: body.billNumber, transactionReference: body.transactionReference, amountCentavos: body.amountCentavos, currency: body.currency,
-              remainingBeforeCentavos: Number(remaining), remainingAfterCentavos: Number(remaining - BigInt(body.amountCentavos)) },
+              remainingBeforeCentavos: Number(remaining), remainingAfterCentavos: Number(after.rows[0].remaining_centavos), creditCentavos: credit },
           },
         } satisfies MutationOutcome;
       },
