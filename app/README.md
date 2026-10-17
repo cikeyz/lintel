@@ -2,8 +2,8 @@
 
 The single Hono application for Lintel (ADR0010/0013): one process, one
 PostgreSQL 16 database, one origin. This directory holds the shared core
-(`app/core`) and the first Lintel Ledger reads (`app/rent`); the Upkeep
-(`app/care`) route module does not exist yet. Status: foundation merged to main as c173982 (PR7); no independent
+(`app/core`), the Lintel Ledger routes (`app/rent`) and the Lintel Upkeep
+routes (`app/care`). Status: foundation merged to main as c173982 (PR7); no independent
 review is recorded for the merge, and G2 contract freeze and application
 acceptance are not recorded.
 
@@ -68,7 +68,10 @@ role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
 `GET /v1/condition-records/{conditionCode}`, `GET /v1/damage-reports`,
 `GET /v1/damage-reports/{reportCode}` and
-`GET /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
+`GET /v1/damage-reports/{reportCode}/repairs`, and the Upkeep writes in
+care/asset-writes.ts: `POST /v1/issue-categories` (admin),
+`POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and
+`POST /v1/condition-records`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -259,6 +262,39 @@ value. Each is a reviewable choice, not a new business rule.
   UPDATE on the live row lets exactly one of several concurrent requests
   rotate; the others carry no cookie. When the handler sets its own session
   cookie (password change) only that cookie is sent.
+- Upkeep writes (asset, condition record, issue category) follow the unit
+  create pattern: every public code in the body resolves under current scope
+  inside the replay transaction (an unknown or out-of-scope code is 404 first);
+  codes that each resolve but do not share one space ancestry are 400
+  INVALID_INPUT naming the field (as for GET /v1/occupancy); then the unique
+  code through ON CONFLICT DO NOTHING is 409 DUPLICATE_RESOURCE naming
+  categoryCode, assetCode or conditionCode. The 1.1.0 ruling's first sentence
+  ("a create or edit that would collide with an existing unique business key
+  returns 409 DUPLICATE_RESOURCE") is applied to these unique public codes;
+  its list of routes does not name them. Audit actions are CATEGORY_CREATE,
+  ASSET_CREATE, ASSET_UPDATE and CONDITION_CREATE; MutationResult resource
+  labels are issue_category, asset and condition_record with the public code
+  as resultId. An issue category audit row has no property.
+- Asset create: a spaceCode without roomCode takes the bed's own room (the bed
+  names its room; ck_property_asset_bed_scope needs both). Asset patch locks
+  the row through the staff predicate, compares retiredAt as an instant (the
+  same instant in another offset is no change), accepts retiredAt null to
+  restore a retired asset (the contract allows null), and rejects a patch that
+  changes nothing with 400.
+- Condition record create: with inspectionCode and no tenancyCode, the
+  inspection's tenancy is recorded (ck_condition_record_inspection_tenancy
+  needs a tenancy with an inspection); both supplied and different is 400 on
+  inspectionCode. An asset outside the tenancy's space is 400 on assetCode,
+  using the applicability rule of lintel_guard_condition and
+  lintel_guard_inspection (a unit stay covers the unit; a room stay unit-level
+  items and its room; a bed stay unit-level items, its room's room-level items
+  and its own bed), also for a tenancy-only record the trigger does not check.
+  recorded_by is the caller and recorded_at the database time.
+- Care domain-guard refusals (a performed inspection's immutable checklist,
+  SQLSTATE 55000, and any 23514 care trigger the service checks did not catch
+  first) answer 422 UNPROCESSABLE with the rule the guard enforces (FR-012 for
+  condition records, FR-009 for assets). No document names the status or code
+  for these; 422 is the contract's code that carries a rule. Reviewable choice.
 
 - Unit and bed-space availability (ADR0020 D1) is computed in the read
   statement from current stays (status active, stay containing current_date).
@@ -315,7 +351,22 @@ The rulings not yet implemented here are:
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
 
+Upkeep gaps not covered by ADR0020:
+
+- Evidence storage: SR-29 says opaque EV-UUID refs resolve under a private
+  EVIDENCE_ROOT partitioned by property, and wire-rules.md says the upload
+  must validate decoded media and scope before retaining it, but no document
+  gives the on-disk layout, where the uploader or tenant ownership of a ref is
+  recorded (no evidence table exists), the size or dimension limits, or how a
+  read re-checks a tenant's access. `POST /v1/evidence` and
+  `GET /v1/evidence/{evidenceRef}` are not built, so no ref can resolve under
+  scope: a non-empty attachmentRefs on a condition record is 404, like any
+  other unknown secondary code.
+- No document says whether condition records may be added to an inspection
+  of an ended tenancy while it is still pending, or whether conditionState is
+  a closed set; neither is restricted beyond the schema.
+
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

@@ -1,0 +1,31 @@
+# Mutation control: the staff predicate dropped from the body unitCode lookup
+   × FR-009 asset create and patch > TC-FR-009-APP-04 scope is 404 for every body code before ancestry 400 and duplicate 409; tenant 403; nothing is written 15ms
+     → expected 404 NOT_FOUND, got 201 {"resultId":"ASSET-AW-X1","resource":"asset","code":"CREATED"}
+      Tests  1 failed | 6 passed (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the asset/tenancy ancestry check removed from condition record create
+   × FR-012 condition record create > TC-FR-012-APP-03 refusals: out-of-scope or unknown codes and evidence refs 404; inspection/tenancy or asset/tenancy disagreement 400; a performed checklist 422 FR-012; duplicate 409; tenant 403; nothing written 45ms
+     → expected 400 INVALID_INPUT, got 201 {"resultId":"COND-AW-X6","resource":"condition_record","code":"CREATED"}
+      Tests  1 failed | 6 passed (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: ON CONFLICT DO NOTHING removed from the asset insert (no DUPLICATE_RESOURCE mapping)
+   × FR-009 asset create and patch > TC-FR-009-APP-04 scope is 404 for every body code before ancestry 400 and duplicate 409; tenant 403; nothing is written 59ms
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/assets","code":"INTERNAL","retryable":true}
+   × FR-009 asset create and patch > TC-FR-009-APP-05 two concurrent creates of one asset code with different keys commit exactly one asset 27ms
+     → expected [ 201, 500 ] to deeply equal [ 201, 409 ]
+      Tests  2 failed | 5 passed (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the no-change patch rejection removed from asset patch
+   × FR-009 asset create and patch > TC-FR-009-APP-06 asset patch changes the description and retires or restores the asset with a before/after audit; a no-change patch is 400; scope 404 31ms
+     → expected 400 INVALID_INPUT, got 200 {"resultId":"ASSET-AW-DESK","resource":"asset","code":"UPDATED"}
+      Tests  1 failed | 6 passed (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: unresolvable evidence refs accepted (requireNoEvidence disabled)
+   × FR-012 condition record create > TC-FR-012-APP-03 refusals: out-of-scope or unknown codes and evidence refs 404; inspection/tenancy or asset/tenancy disagreement 400; a performed checklist 422 FR-012; duplicate 409; tenant 403; nothing written 36ms
+     → expected 404 NOT_FOUND, got 201 {"resultId":"COND-AW-X4","resource":"condition_record","code":"CREATED"}
+      Tests  1 failed | 6 passed (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
