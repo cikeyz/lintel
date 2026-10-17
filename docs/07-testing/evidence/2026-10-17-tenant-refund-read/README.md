@@ -34,3 +34,22 @@ contracts/routes.json, TC-NFR-API-001-APP-01 reads 1.5.0 and the tenant line
 of TC-FR-007-APP-06 reads 404 until app/rent resolves the tenant's own
 tenancy (next PR). Shape and drift tests do not exercise routes. No review,
 approval or gate is recorded by this evidence.
+
+## Application tenant read (branch feat/rent-tenant-refund-read on top of contract 1.5.0)
+
+| File | Command and observation |
+|---|---|
+| [app-tenant-red-before.txt](app-tenant-red-before.txt) | npx vitest run tests/credit-refund.test.ts with the new cases against app/rent before the change (contract 1.5.0 inventory): 3 failed (TC-FR-007-APP-06 tenant list, TC-FR-007-APP-09, TC-FR-007-APP-10: the tenant got 404 on its own stay), 2 passed |
+| [app-tenant-green.txt](app-tenant-green.txt) | The same file after the change: 5 passed |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Four mutations of the tenant predicate in app/rent/credit-refund-routes.ts, each run against the file and restored: all killed (tenant resolved under staff scope; own-tenant filter dropped; landlord routed to the tenant predicate; requested tenancy code ignored) |
+| [app-suite.txt](app-suite.txt) | Application strict tsc exit 0 and the whole suite in one vitest process (as CI): 30 files, 178 passed |
+
+What changed: GET /v1/tenancies/{id}/credit-refunds resolves the tenancy for a
+tenant-role account only among the tenancies of its own tenant record
+(tenancy.tenant_id equals the session's tenant link, read from the database);
+staff keep the current-grant property predicate. Another tenant's stay, an
+unknown code and a stay of another property are the same 404 with no fields.
+The answer is the unchanged CreditRefundPage, owed and paid refunds with the
+payout reference and date. The payout stays staff only (403 for a tenant,
+with no write). Fixtures use the CRF prefix of the existing file and a
+second tenant user for T-TEN-CRF-2.

@@ -15,6 +15,7 @@ let admin: Session;
 let landlord: Session; // PROP-CRF-A only
 let outsider: Session; // PROP-CRF-B only
 let tenant: Session; // tenant record of TEN-CRF-1
+let tenant2: Session; // tenant record of TEN-CRF-2, same property
 
 beforeAll(async () => {
   h = harness();
@@ -38,6 +39,8 @@ beforeAll(async () => {
   outsider = await login(h, (await createUser(h.fixtures, 'landlord', { grants: ['PROP-CRF-B'] })).email);
   h.ip = nextIp();
   tenant = await login(h, (await createUser(h.fixtures, 'tenant', { tenantCode: 'T-TEN-CRF-1' })).email);
+  h.ip = nextIp();
+  tenant2 = await login(h, (await createUser(h.fixtures, 'tenant', { tenantCode: 'T-TEN-CRF-2' })).email);
 });
 afterAll(async () => { await h.close(); });
 beforeEach(() => { h.ip = nextIp(); });
@@ -73,7 +76,7 @@ async function statement(billNumber: string, s: Session = landlord): Promise<Sta
 const money = (s: Statement) => [s.billedCentavos, s.paidCentavos, s.creditForwardedCentavos, s.creditAppliedCentavos, s.balanceCentavos, s.status];
 
 describe('ADR0022 leftover credit at move-out', () => {
-  it('TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and shown on statements; out-of-scope 404 on the list', async () => {
+  it('TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and the tenant and shown on statements; out-of-scope 404 on the list', async () => {
     // 1000 due, 7000 paid: 6000 credit with no later bill; the earlier 5000 bill stays unpaid while the stay is active (ADR0021 D3).
     expect((await pay('BILL-CRF-1B', 'REF-CRF-1B', 700000)).status).toBe(201);
     expect(money(await statement('BILL-CRF-1A'))).toEqual([500000, 0, 0, 0, 500000, 'overdue']);
@@ -96,8 +99,8 @@ describe('ADR0022 leftover credit at move-out', () => {
     expect([staffView.creditRefundOwedCentavos, staffView.balanceCentavos, staffView.totalDueCentavos]).toEqual([100000, 0, 0]);
     expect((await statement(finalBill, tenant)).creditRefundOwedCentavos).toBe(100000);
     expect((await statement('BILL-CRF-1B', tenant)).creditRefundOwedCentavos).toBe(100000);
-    // Contract 1.5.0 admits the tenant role on the list; until app/rent resolves the tenant's own tenancy the read answers 404.
-    await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: tenant.cookie }), 404, 'NOT_FOUND');
+    // Contract 1.5.0: the tenant reads its own stay's refunds, the same rows staff read.
+    expect(await refunds('TEN-CRF-1', tenant)).toEqual([owed]);
     await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: outsider.cookie }), 404, 'NOT_FOUND');
     await expectProblem(await get(h, '/v1/tenancies/TEN-NOPE/credit-refunds', { Cookie: admin.cookie }), 404, 'NOT_FOUND');
   });
@@ -150,5 +153,49 @@ describe('ADR0022 leftover credit at move-out', () => {
     expect((await deposit('TEN-CRF-2', { kind: 'settlement', amountCentavos: 0 })).status).toBe(201);
     expect(money(await statement(finalBill))).toEqual([150000, 0, 0, 70000, 0, 'paid']);
     expect(await refunds('TEN-CRF-2')).toEqual([]);
+  });
+});
+
+describe('contract 1.5.0 tenant credit refund read', () => {
+  it('TC-FR-007-APP-09 a tenant reads every credit refund of its own stay, owed and paid with the payout reference and date, the same rows staff read', async () => {
+    // After APP-07 both refunds of TEN-CRF-1 are paid; a further late overpayment adds one owed.
+    expect((await pay('FINAL-CYC-CRF-A3-TEN-CRF-1', 'REF-CRF-LATE-2', 20000)).status).toBe(201);
+    const res = await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: tenant.cookie });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Total-Count')).toBe('3');
+    const mine = await refunds('TEN-CRF-1', tenant);
+    expect(mine.map(r => [r.refundCode, r.amountCentavos, r.status, r.transactionReference])).toEqual([
+      ['REFUND-TEN-CRF-1-1', 100000, 'paid', 'RF-CRF-1'], ['REFUND-TEN-CRF-1-2', 30000, 'paid', 'RF-CRF-2'], ['REFUND-TEN-CRF-1-3', 20000, 'owed', null]]);
+    expect(mine[0].paidAt).not.toBeNull();
+    expect(mine[1].paidAt).not.toBeNull();
+    expect(mine[2].paidAt).toBeNull();
+    expect(mine).toEqual(await refunds('TEN-CRF-1', landlord));
+    // Only public codes and the contract fields reach the tenant: no private key, recorder or tenant identity.
+    for (const r of mine) expect(Object.keys(r).sort()).toEqual(['amountCentavos', 'createdAt', 'currency', 'paidAt', 'refundCode', 'status', 'tenancyCode', 'transactionReference']);
+    expect((await statement('FINAL-CYC-CRF-A3-TEN-CRF-1', tenant)).creditRefundOwedCentavos).toBe(20000);
+    // Paging keeps creation order for the tenant too.
+    const second = await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds?page=2&limit=2', { Cookie: tenant.cookie });
+    expect(((await second.json()) as { items: Refund[] }).items.map(r => r.refundCode)).toEqual(['REFUND-TEN-CRF-1-3']);
+    // A stay of the tenant's own with no refund is an empty page, not 404.
+    expect(await refunds('TEN-CRF-2', tenant2)).toEqual([]);
+  });
+
+  it('TC-FR-007-APP-10 scope denial: another tenant\'s stay, an unknown stay and a staff-only payout stay closed to a tenant', async () => {
+    const other = await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: tenant2.cookie }), 404, 'NOT_FOUND');
+    const unknown = await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-NOPE/credit-refunds', { Cookie: tenant2.cookie }), 404, 'NOT_FOUND');
+    // The hidden stay and the unknown one answer alike: nothing tells the tenant the other stay exists.
+    const strip = (p: Record<string, unknown>) => ({ ...p, instance: undefined });
+    expect(strip(other)).toEqual(strip(unknown));
+    expect(JSON.stringify(other)).not.toContain('REFUND-TEN-CRF-1');
+    await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-2/credit-refunds', { Cookie: tenant.cookie }), 404, 'NOT_FOUND');
+    // A tenant cannot reach its refunds through a seeded stay of another property either.
+    await expectProblem(await get(h, '/v1/tenancies/TEN-1205-01/credit-refunds', { Cookie: tenant.cookie }), 404, 'NOT_FOUND');
+    // Staff scope is unchanged: the out-of-scope landlord still gets 404.
+    await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: outsider.cookie }), 404, 'NOT_FOUND');
+    // The payout stays staff only, for the tenant's own owed refund too, with no write.
+    const before = await count(h.fixtures, 'SELECT count(*) AS n FROM credit_refund_payout');
+    await expectProblem(await payout(tenant, 'REFUND-TEN-CRF-1-3', 'RF-CRF-T3'), 403, 'FORBIDDEN_ROLE');
+    expect(await count(h.fixtures, 'SELECT count(*) AS n FROM credit_refund_payout')).toBe(before);
+    expect((await refunds('TEN-CRF-1', tenant)).map(r => r.status)).toEqual(['paid', 'paid', 'owed']);
   });
 });

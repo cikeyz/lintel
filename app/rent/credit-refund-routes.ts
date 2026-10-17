@@ -1,13 +1,18 @@
-// Lintel Ledger credit refunds (FR-003, FR-007, FR-024; BR-PAY-06; ADR0022;
-// contract 1.4.0 wire-rules.md "Rulings applied in 1.4.0"; migration 016).
+// Lintel Ledger credit refunds (FR-003, FR-005, FR-007, FR-008, FR-024; BR-PAY-06;
+// ADR0022; contract 1.4.0 and 1.5.0 wire-rules.md "Rulings applied in 1.4.0" and
+// "in 1.5.0"; migration 016).
 // Leftover credit at move-out is the tenant's: the database offsets it against
 // the tenancy's unpaid bills at close (ADR0022 D2) and, once the ended
 // tenancy's deposit pool carries its settlement marker, records what is left
 // as a credit_refund owed (D4). These routes read the refunds and record the
 // payout (D5); neither computes money: v_credit_refund derives owed or paid.
 //
-// GET /v1/tenancies/{id}/credit-refunds: the tenancy resolves under staff scope
-// (404 first); refunds page in creation order (created_at, refund_id).
+// GET /v1/tenancies/{id}/credit-refunds (contract 1.5.0, property_or_self): staff
+// resolve the tenancy through its property under current grants; a tenant-role
+// account resolves it only among the tenancies of its own tenant record (the
+// security matrix row "Read statements/balance: own tenancy only"). An unknown,
+// out-of-scope or other tenant's tenancy is the same 404, answered first.
+// Refunds page in creation order (created_at, refund_id); owed and paid alike.
 //
 // POST /v1/credit-refunds/{id}/payout: the refund resolves by refundCode under
 // staff scope in the same statement (404 first); then a transactionReference
@@ -25,7 +30,7 @@ import { pageHeaders } from '../core/admin-routes.ts';
 import { mount, readBody, readQuery, respond, type Deps, type Env } from '../core/http.ts';
 import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
 import { HttpProblem, problems } from '../core/problem.ts';
-import { staffPropertyPredicate } from '../core/scope.ts';
+import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
 import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
 
@@ -33,6 +38,16 @@ interface CreditRefundPayout { transactionReference: string }
 
 const duplicateReference = () => problems.duplicate('transactionReference', 'A refund payout with this transaction reference already exists.');
 const alreadyPaid = () => new HttpProblem(409, 'ALREADY_PAID', 'This refund is already paid out.');
+
+/** The tenancy a caller may read refunds of: staff by property scope, a tenant only its own (404 otherwise). */
+async function readableTenancyId(deps: Deps, actor: Actor, code: string): Promise<string> {
+  if (actor.role !== 'tenant') return scopedTenancyId(deps, actor, code);
+  if (actor.tenantId === null) throw problems.notFound();
+  const own = await deps.database.db.execute<{ tenancy_id: string }>(sql`
+    SELECT t.tenancy_id::text AS tenancy_id FROM tenancy t WHERE t.tenancy_code = ${code} AND t.tenant_id = ${String(actor.tenantId)}`);
+  if (!own.rows[0]) throw problems.notFound();
+  return own.rows[0].tenancy_id;
+}
 
 function pgError(error: unknown): { code?: string; constraint?: string } | null {
   for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
@@ -48,7 +63,7 @@ export function mountCreditRefundRoutes(app: Hono<Env>, deps: Deps): void {
   mount(app, deps, 'GET', '/v1/tenancies/{id}/credit-refunds', async c => {
     const code = pathCode(c, 'id');
     const q = readQuery<PageQuery>(c);
-    const tenancyId = await scopedTenancyId(deps, c.get('actor'), code);
+    const tenancyId = await readableTenancyId(deps, c.get('actor'), code);
     const rows = await db.execute<{ refund_code: string; amount_centavos: string; status: 'owed' | 'paid'; transaction_reference: string | null; paid_at: string | null; created_at: string }>(sql`
       SELECT r.refund_code, ${centavos(sql`r.amount`)} AS amount_centavos, r.status, r.transaction_reference,
              CASE WHEN r.paid_at IS NULL THEN NULL ELSE ${iso(sql`r.paid_at`)} END AS paid_at, ${iso(sql`r.created_at`)} AS created_at
