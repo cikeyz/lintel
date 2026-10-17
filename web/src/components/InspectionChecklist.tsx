@@ -84,7 +84,9 @@ export function InspectionChecklist({
     : requiredRows.length === 0
       ? 'No registered asset applies to this stay, so the checklist is empty. The inspection can be marked performed as it is.'
       : complete
-        ? `All ${plural(requiredRows.length, 'asset')} on the checklist have a recorded condition.`
+        ? requiredRows.length === 1
+          ? 'The 1 asset on the checklist has a recorded condition.'
+          : `All ${plural(requiredRows.length, 'asset')} on the checklist have a recorded condition.`
         : `${done} of ${plural(requiredRows.length, 'asset')} recorded. Record the condition of each asset, then mark the inspection performed.`;
 
   const action = (r: Row) =>
@@ -159,7 +161,7 @@ export function InspectionChecklist({
               </Table>
             )
           ) : null}
-          <div className="flex flex-col gap-12 border-t border-concrete p-16 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-12 border-t border-concrete p-16 md:flex-row md:items-center md:justify-between">
             <p className="text-md text-ink">{status}</p>
             <Button variant="primary" disabled={!complete} onClick={() => setPerforming(true)}>
               Mark inspection performed
@@ -272,6 +274,8 @@ function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: In
           hint="For example good or damaged."
           autoComplete="off"
           list={listId}
+          // The suggestions open as the condition is typed; no select arrow, since any wording is accepted.
+          className="[&::-webkit-calendar-picker-indicator]:hidden"
           value={state}
           error={local ?? refusal?.field}
           onChange={e => {
@@ -355,7 +359,7 @@ function PerformDialog({
       description={
         <>
           {moveOut ? 'Move-out' : 'Move-in'} inspection <span className="whitespace-nowrap">{code}</span> of stay{' '}
-          <span className="whitespace-nowrap">{inspection.tenancyCode}</span>, requested {formatDayOf(inspection.requestedAt)}. Its {plural(records.length, 'condition record')} become final and
+          <span className="whitespace-nowrap">{inspection.tenancyCode}</span>, requested {formatDayOf(inspection.requestedAt)}. Its {plural(records.length, 'condition record')} {records.length === 1 ? 'becomes' : 'become'} final and
           cannot be changed afterwards.
         </>
       }

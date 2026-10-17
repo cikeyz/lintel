@@ -59,7 +59,8 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Reference UI-PAYOUT'],
   ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Reference UI-PAYOUT'],
   // Staff inspections and the ADR0023 damage charge (contract 1.6.0). INSP-OUT-TEN-1205-02 is made
-  // chargeable by web/e2e/seed-inspections.ts; charge-submit and charge-stale each write one charge
+  // chargeable by web/e2e/seed-inspections.ts (reports filed in SQL; the condition recorded and the
+  // inspection performed through the API as ui.landlord); charge-submit and charge-stale each write one charge
   // there, so each runs on a fresh copy of the database (LINTEL_ONLY selects the run).
   ['inspections', 'landlord', '/inspections', ALL, 'INSP-OUT-TEN-1205-02'],
   ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', ALL, 'match these filters'],
@@ -76,7 +77,7 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['inspection-recorded', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Charged on the final bill'],
   ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', TENANT, 'Not available'],
   // The ADR0024 perform write (contract 1.7.0) on the seeds' pending INSP-OUT-TEN-1205-02, run on a fresh
-  // database without seed-inspections.ts: the checklist, Record condition, Mark inspection performed, and
+  // database after seed-inspections.ts --reports-only (its damage reports filed, still pending): the checklist, Record condition, Mark inspection performed, and
   // the damage charge panel that follows without a reload. cond-submit and perform-submit each write, so
   // the shots run in this order; perform-stale runs on its own fresh copy (LINTEL_ONLY selects the run).
   // A pending move-in: web/e2e/seed-move-in.ts assigns TEN-1205-07 through POST /v1/tenancies first.
@@ -86,8 +87,8 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['condition-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-open', [1280, 375], 'A recorded condition cannot be changed'],
   ['condition-missing', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-empty', [1280], 'Describe the condition'],
   ['condition-submit', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#cond-submit', [1280], 'Condition recorded'],
-  ['inspection-checklist-complete', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'have a recorded condition'],
-  ['perform-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-open', [1280, 375], 'become final'],
+  ['inspection-checklist-complete', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'has a recorded condition'],
+  ['perform-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-open', [1280, 375], 'becomes final'],
   ['perform-submit', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-submit', [1280], 'Inspection performed'],
   ['inspection-performed', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Condition at move-in and move-out'],
   ['perform-stale', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-stale', [1280], 'marked performed while the page was open'],
@@ -226,6 +227,8 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       await page.screenshot({ path: join(out, `${name}-${width}-not-ready.png`) });
       throw error;
     }
+    // A panel still loading its list is not the state under review: wait for every Loading status to go.
+    await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
