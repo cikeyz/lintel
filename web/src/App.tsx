@@ -7,6 +7,8 @@ import { Loading, ToastHost, TooltipProvider } from './components/ui';
 import { AccountPage } from './pages/Account';
 import { BillDetailPage } from './pages/BillDetail';
 import { BillsPage } from './pages/Bills';
+import { InspectionDetailPage } from './pages/InspectionDetail';
+import { InspectionsPage } from './pages/Inspections';
 import { NotAllowedPage, NotFoundPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
 import { PropertiesPage } from './pages/Properties';
@@ -83,6 +85,8 @@ const router = createBrowserRouter([
           { path: 'occupancy', element: <OccupancyPage /> },
           { path: 'bills', element: <BillsPage /> },
           { path: 'bills/:billNumber', element: <BillDetailPage /> },
+          { path: 'inspections', element: <InspectionsPage /> },
+          { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
         ],
       },
       {

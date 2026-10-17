@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client';
 import { Wordmark } from '../components/Mark';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '../components/ui';
+import { useNarrow } from '../lib/media';
 import { useSession } from '../session/session';
 import { homeFor, navFor, sectionOf } from './nav';
 
@@ -14,9 +15,12 @@ export function AppShell() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
+  const narrow = useNarrow();
   if (!me) return null;
   const items = navFor(me.user.role);
   const active = sectionOf(items, pathname);
+  // On a phone the staff sections move into the account menu; a tenant's one link stays in the beam.
+  const inMenu = narrow && items.length > 1;
 
   async function signOut() {
     try {
@@ -39,7 +43,12 @@ export function AppShell() {
             <Wordmark />
           </NavLink>
           <nav aria-label="Sections" className="flex min-w-0 flex-1 items-stretch gap-4">
-            {items.map(item => (
+            {inMenu && active ? (
+              <span className="relative flex items-center whitespace-nowrap px-8 text-md font-label text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:bg-brick">
+                {active.label}
+              </span>
+            ) : null}
+            {(inMenu ? [] : items).map(item => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -55,12 +64,23 @@ export function AppShell() {
           </nav>
           <Menu>
             <MenuTrigger className="my-auto flex h-32 max-w-[40vw] items-center gap-8 rounded-control px-8 text-sm text-on-beam-2 hover:text-on-beam data-[state=open]:text-on-beam">
-              <span className="truncate">{me.user.email}</span>
+              <span className="truncate">{inMenu ? 'Menu' : me.user.email}</span>
               <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" fill="none">
                 <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
               </svg>
             </MenuTrigger>
-            <MenuContent label="Account">
+            <MenuContent label={inMenu ? 'Sections and account' : 'Account'}>
+              {inMenu ? (
+                <>
+                  {items.map(item => (
+                    <MenuItem key={item.to} current={active === item} onSelect={() => navigate(item.to)}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                  <MenuSeparator />
+                  <MenuLabel>{me.user.email}</MenuLabel>
+                </>
+              ) : null}
               <MenuLabel>{ROLE_LABEL[me.user.role]}</MenuLabel>
               <MenuItem onSelect={() => navigate('/account')}>Account</MenuItem>
               <MenuSeparator />

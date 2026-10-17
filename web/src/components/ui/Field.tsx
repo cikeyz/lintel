@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { cx } from './cx';
 
 interface FieldShellProps {
@@ -48,6 +48,30 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   return (
     <FieldShell id={id} label={label} hint={hint} error={error}>
       <input ref={ref} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy} className={cx(controlClass, className)} {...rest} />
+    </FieldShell>
+  );
+});
+
+export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+}
+
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea({ label, hint, error, className, rows = 3, ...rest }, ref) {
+  const id = useId();
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error}>
+      <textarea
+        ref={ref}
+        id={id}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={cx(controlClass.replace('h-36 ', ''), 'min-h-72 resize-y py-8', className)}
+        {...rest}
+      />
     </FieldShell>
   );
 });
