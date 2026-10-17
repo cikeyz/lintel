@@ -23,8 +23,13 @@ export function Th({ numeric, className, ...rest }: ThHTMLAttributes<HTMLTableCe
   );
 }
 
-export function Td({ numeric, className, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
-  return <td className={cx('border-b border-concrete/70 px-12 py-8 align-middle text-sm text-ink', numeric && 'text-right tabular-nums', className)} {...rest} />;
+export function Td({ numeric, size = 'sm', className, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean; size?: 'sm' | 'md' }) {
+  return (
+    <td
+      className={cx('border-b border-concrete/70 px-12 py-8 align-middle text-ink', size === 'md' ? 'text-md' : 'text-sm', numeric && 'text-right tabular-nums', className)}
+      {...rest}
+    />
+  );
 }
 
 export function Tr({ className, interactive, ...rest }: HTMLAttributes<HTMLTableRowElement> & { interactive?: boolean }) {

@@ -49,7 +49,7 @@ export function StatementsPage() {
                         {s.billNumber}
                       </Link>
                       <span className="mt-2 block md:hidden">
-                        <BillStatus value={s.status} />
+                        <BillStatus value={s.status} plain />
                       </span>
                     </Td>
                     <Td className="hidden md:table-cell">
@@ -62,7 +62,7 @@ export function StatementsPage() {
                       <Money centavos={s.totalDueCentavos} />
                     </Td>
                     <Td className="hidden md:table-cell">
-                      <BillStatus value={s.status} />
+                      <BillStatus value={s.status} plain />
                     </Td>
                   </Tr>
                 ))}
@@ -91,7 +91,7 @@ export function StatementDetailPage() {
   if (!q.data) return <Loading label="Loading statement" />;
   return (
     <>
-      <PageHeader title={`Statement ${q.data.billNumber}`} crumbs={crumbs} />
+      <PageHeader title={q.data.billNumber} crumbs={crumbs} />
       <StatementView s={q.data} />
     </>
   );

@@ -69,7 +69,7 @@ export function BillsPage() {
                         <Money centavos={b.balanceCentavos} />
                       </Td>
                       <Td>
-                        <BillStatus value={b.status} />
+                        <BillStatus value={b.status} plain />
                       </Td>
                     </Tr>
                   ))}

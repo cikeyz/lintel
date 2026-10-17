@@ -32,9 +32,13 @@ export function BillDetailPage() {
   return (
     <>
       <PageHeader
-        title={`Bill ${b.billNumber}`}
+        title={b.billNumber}
         crumbs={crumbs}
-        actions={
+      />
+      <StatementView
+        s={b}
+        showCodes
+        action={
           <Dialog open={open} onOpenChange={setOpen}>
             <Button variant="primary" onClick={() => setOpen(true)}>
               Record payment
@@ -43,7 +47,6 @@ export function BillDetailPage() {
           </Dialog>
         }
       />
-      <StatementView s={b} />
       <div className="mt-24 lg:ml-[calc((100%+24px)/3)]">
         <Panel title="Payments on this bill" flush>
           {payments.isPending ? <Loading label="Loading payments" /> : null}
@@ -69,7 +72,7 @@ export function BillDetailPage() {
                   <tr key={p.transactionReference}>
                     <Td>{p.transactionReference}</Td>
                     <Td className="tabular-nums">{formatDateTime(p.paidAt)}</Td>
-                    <Td numeric className="text-md">
+                    <Td numeric size="md">
                       <Money centavos={p.amountCentavos} />
                     </Td>
                   </tr>
@@ -150,6 +153,7 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
             setLocal(l => ({ ...l, amount: undefined }));
           }}
         />
+        {save.error && fieldProblem ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
         <div className="flex items-center justify-end gap-8 pt-8">
           <DialogClose asChild>
             <Button variant="quiet">Cancel</Button>

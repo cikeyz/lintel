@@ -28,6 +28,15 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['account-tenant', 'tenant', '/account', TENANT, 'T-0003'],
   ['not-found', 'landlord', '/units/U-9999', DESKTOP, 'Nothing with that code'],
   ['not-allowed-tenant', 'tenant', '/properties', TENANT, 'Not available'],
+  ['statements', 'tenant', '/statements', TENANT, 'BILL-TEN-1205-03'],
+  ['statement-detail', 'tenant', '/statements/BILL-TEN-1205-03', TENANT, 'Lines and totals'],
+  ['statement-not-found', 'tenant', '/statements/BILL-TEN-1205-04', [375], 'Statement not found'],
+  ['bills', 'landlord', '/bills', DESKTOP, 'BILL-TEN-1205-01'],
+  ['bills-overdue', 'landlord', '/bills?status=overdue', [1280], 'BILL-TEN-1205-01'],
+  ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', DESKTOP, 'Payments on this bill'],
+  ['payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04#pay-open', DESKTOP, 'Still due on this bill'],
+  ['payment-too-much', 'landlord', '/bills/BILL-TEN-1205-04#pay-over', [1280], 'still due. Lower the amount'],
+  ['payment-recorded', 'landlord', '/bills/BILL-TEN-1205-04#pay-ok', [1280], 'Payment recorded'],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
@@ -59,6 +68,16 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     const [clean, hash] = path.split('#');
     await page.goto(`${base}${clean}`);
+    if (hash?.startsWith('pay')) {
+      // Payment dialog states on a disposable database; pay-ok writes one payment.
+      await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: 15000 });
+      await page.getByRole('button', { name: 'Record payment' }).first().click();
+      if (hash === 'pay-over' || hash === 'pay-ok') {
+        await page.getByLabel('Transaction reference').fill(`UI-${hash}-${Date.now().toString(36).toUpperCase()}`);
+        await page.getByLabel('Amount in pesos').fill(hash === 'pay-over' ? '99,999.00' : '2,550.00');
+        await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
+      }
+    }
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
       await page.getByLabel('Password').fill('not-the-password-for-this');
@@ -67,7 +86,8 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
-    await page.screenshot({ path: file, fullPage: true });
+    // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
+    await page.screenshot({ path: file, fullPage: !hash?.startsWith('pay') || hash === 'pay-ok' });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {
       const docW = document.documentElement.scrollWidth;

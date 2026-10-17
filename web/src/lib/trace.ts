@@ -5,7 +5,7 @@ import { formatCentavos, plural } from './format';
 
 type Utility = Extract<BillItem, { kind: 'utility' }>;
 
-export function allocationTrace(item: Utility): string {
+export function allocationTrace(item: Utility, withCodes = true): string {
   const a = item.allocation;
   const i = a.inputs;
   const base = (() => {
@@ -24,5 +24,5 @@ export function allocationTrace(item: Utility): string {
         return 'Included in rent';
     }
   })();
-  return `${base}, charge ${a.chargeCode}, rule ${a.ruleCode}`;
+  return withCodes ? `${base}, charge ${a.chargeCode}, rule ${a.ruleCode}` : base;
 }
