@@ -1,0 +1,13 @@
+# Before the change: main c8ab477 app code with this branch's new test file
+   × FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-21 a landlord records two partial payments that reach the full due; each is 201 with audit; replay is zero-write; a changed body is KEY_REUSE 12ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-22 an amount above the remaining due (billed minus payments minus deposit_apply) is 409 ALREADY_PAID on amountCentavos with zero writes, also on a fully paid bill 3ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-23 a duplicate transactionReference is 409 DUPLICATE_RESOURCE before the amount check; out-of-scope and unknown bills are 404 first; role and body errors write nothing 2ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 commit one; a concurrent duplicate reference on two bills commits one 6ms
+     → expected [ 404, 404 ] to deeply equal [ 201, 201 ]
+   × NFR-SEC-005 payments bucket > TC-NFR-SEC-005-APP-12 POST /v1/payments allows 30 per minute per user, then 429 with Retry-After and no write; another user is unaffected; the window resets 162ms
+     → expected 429 RATE_LIMITED, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/payments","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)

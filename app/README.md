@@ -70,7 +70,8 @@ Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
 rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
-`POST /v1/tenancies/{id}/close`, and the
+`POST /v1/tenancies/{id}/close`, the Ledger payment create in
+rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -445,6 +446,25 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
+  domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
+  authenticated user before the body is read. The bill resolves by billNumber
+  under staff scope through tenancy and space leg (unknown or out of scope is
+  the same 404 before any conflict); the bill row is locked FOR UPDATE
+  (BR-PAY-03); a taken transactionReference (unique across all bills, BR-PAY-02)
+  is 409 DUPLICATE_RESOURCE naming transactionReference, answered before the
+  amount check; an amount above billed minus payments minus deposit_apply
+  (computed in centavos in SQL) is 409 ALREADY_PAID with details path
+  amountCentavos. Both refusals write and cache nothing, so the same key with a
+  corrected body then succeeds. The insert runs in a savepoint:
+  uq_payment_transaction_reference maps a concurrent duplicate on another bill
+  to 409 DUPLICATE_RESOURCE and guard_payment's "FR-003 payment exceeds
+  remaining due" maps to 409 ALREADY_PAID. paid_at is the database time (the
+  contract body has no paid time). Audit PAYMENT_CREATE with the bill's
+  property and before/after (remaining due before and after, in centavos);
+  MutationResult resultId is the transactionReference, resource payment, code
+  CREATED (201).
+
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
   code of a posted cycle (open, unknown and out-of-scope cycles are the same
@@ -475,8 +495,6 @@ ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
-  forward (BR-PAY-06) stays deferred: no document defines a credit store.
 - Inspection, maintenance and recurring reads with CareQuery or
   MaintenanceQuery (D7) and the verified-charge read (D8).
 
@@ -513,9 +531,17 @@ Open for the Ledger write routes and not covered by ADR0020:
   overlapping stay).
 - Close accepts a moveOut outside the named cycle's period; no document ties
   moveOut to the cycle that carries the final bill.
-- NFR-SEC-005 names a 30/min payments/tenancy/rules bucket; it is not built
-  for the rate, rule and tenancy writes (the remaining route buckets are not built; see
-  Not built here).
+- NFR-SEC-005 names a 30/min payments/tenancy/rules bucket. It is built for
+  `POST /v1/payments` only (bucket `writes`, keyed per authenticated user, the
+  users/grants precedent); no document says whether payments, tenancy and rule
+  writes share one 30/min budget or hold one each, so the rate, rule and
+  tenancy writes do not use it yet (the remaining route buckets are not built;
+  see Not built here).
+- Payment create: credit forward of an overpayment (BR-PAY-06) is deferred by
+  ADR0020 D5 (no document defines a credit store). No document says whether a
+  payment may be recorded on a bill of an open (not yet posted) cycle or on a
+  final bill before move-out settlement; the route accepts any in-scope bill
+  with a remaining due.
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -548,5 +574,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes and tenancy assign and close, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

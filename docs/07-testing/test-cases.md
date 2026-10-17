@@ -135,6 +135,7 @@ TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep
 TC-FR-005-APP-02..04, TC-NFR-SEC-005-APP-02 and TC-FR-006-APP-05 cover the statement, bill and billing history reads ([statement evidence](evidence/2026-10-17-ledger-statement-reads/README.md));
 TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation rule create and patch ([rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md));
 TC-FR-002-APP-15..18 and TC-FR-007-APP-01..02 cover tenancy assign and close ([tenancy write evidence](evidence/2026-10-17-ledger-tenancy-assign-close/README.md));
+TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 cover payment create ([payment evidence](evidence/2026-10-17-ledger-payment-create/README.md));
 TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
@@ -177,6 +178,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-002-APP-16 | FR-002 | assign: tenant, rate or space out of scope 404 first; a rate of another space or an inactive rate 400 on rateCode; duplicate code 409; tenant role 403; nothing written | Executed on local PG16; passes |
 | TC-FR-002-APP-17 | FR-002 | guards answer 409 with zero partial rows: full room CAPACITY_EXCEEDED, same bed or same tenant OVERLAP_REJECTED, restricted room SPACE_RESTRICTED, unit without rooms CAPACITY_EXCEEDED | Executed on local PG16; passes |
 | TC-FR-002-APP-18 | FR-002 | two concurrent assignments into the last slot of a room commit exactly one stay; the other is 409 CAPACITY_EXCEEDED | Executed on local PG16; passes |
+| TC-FR-003-APP-21 | FR-003 | a landlord records two partial payments that reach the full due; each is 201 with audit; replay is zero-write; a changed body is KEY_REUSE | Executed on local PG16; passes |
+| TC-FR-003-APP-22 | FR-003 | an amount above the remaining due (billed minus payments minus deposit_apply) is 409 ALREADY_PAID on amountCentavos with zero writes, also on a fully paid bill (ADR0020 D5) | Executed on local PG16; passes |
+| TC-FR-003-APP-23 | FR-003 | a duplicate transactionReference is 409 DUPLICATE_RESOURCE before the amount check; out-of-scope and unknown bills are 404 first; role and body errors write nothing | Executed on local PG16; passes |
+| TC-FR-003-APP-24 | FR-003 | concurrent payments serialize on the bill lock (3000 + 2550 = 5550); two 3000 payments on 5550 commit one; a concurrent duplicate reference on two bills commits one | Executed on local PG16; passes |
 | TC-FR-007-APP-01 | FR-007 | close: 200 CLOSED; stay ends at moveOut with move_out history, pending move-out inspection and final bill header in one write; replay zero-write; second close 409 ALREADY_ENDED; bed free from moveOut | Executed on local PG16; passes |
 | TC-FR-007-APP-02 | FR-007 | close: tenancy or cycle out of scope 404 first; a cycle of another property 400; moveOut not after moveIn 400; tenant 403; nothing written | Executed on local PG16; passes |
 | TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
@@ -261,6 +266,7 @@ UAT remain unexecuted. Observed output is in the
 | TC-NFR-API-002-APP-03 | NFR-API-002 | unhandled failures are 500 INTERNAL with no SQL text | Executed on local PG16; passes |
 | TC-NFR-AVAIL-003-APP-01 | NFR-AVAIL-003 | health is ok only when the database answers as lintel_app | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-01 | NFR-SEC-005 | the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-12 | NFR-SEC-005 | POST /v1/payments allows 30 per minute per user, then 429 with Retry-After and no write; another user is unaffected; the window resets | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-11 | NFR-SEC-005 | token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets (ADR0020 D10) | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-01 | NFR-SEC-006 | success, problem and unauthenticated /v1 responses carry the full header set | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-02 | NFR-SEC-006 | HSTS is sent only when production TLS is configured | Executed on local PG16; passes |
