@@ -208,9 +208,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Statement.safeParse({ ...statement, creditRefundOwedCentavos: -1 }).success).toBe(false);
     expect(loadContract().components.schemas.Statement.required).toContain('creditRefundOwedCentavos');
   });
-  it('TC-NFR-API-001-CONTRACT-08 publishes version 1.5.0 with the tenant credit refund read', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.5.0');
+  it('TC-NFR-API-001-CONTRACT-08 keeps the tenant credit refund read published in 1.5.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.5.0', 'property_or_self', 'its own tenant record', 'same 404', 'payout stays staff only']) {
       expect(rules).toContain(phrase);
@@ -230,5 +228,36 @@ describe('requirement-backed contract regression checks', () => {
     // The tenant reads the same CreditRefund: public codes, amount, state, payout reference and date; no private key or recorder.
     expect(Object.keys(document.components.schemas.CreditRefund.properties).sort()).toEqual(['amountCentavos', 'createdAt', 'currency', 'paidAt', 'refundCode', 'status', 'tenancyCode', 'transactionReference']);
     expect(schemas.CreditRefund.safeParse({ refundCode: 'REFUND-TEN-1205-03-1', tenancyCode: 'TEN-1205-03', amountCentavos: 160000, currency: 'PHP', status: 'paid', transactionReference: 'RF-1', paidAt: 'Sat 2026-10-17 5:00 AM PST (UTC+08:00)', createdAt: 'Sat 2026-10-17 4:00 AM PST (UTC+08:00)', refundId: 7 }).success).toBe(false);
+  });
+  it('TC-NFR-API-001-CONTRACT-09 publishes version 1.6.0 with the ADR0023 verified-charge write rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.6.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.6.0', 'ADR0023', '10,000,000', '400 INVALID_INPUT on tenancyCode', '409 DUPLICATE_RESOURCE naming inspectionCode',
+      'move-out inspection not performed', 'tenancy not ended', 'no performed move-in baseline', 'no verified tenant-caused damage report', 'final bill not issued',
+      'resultId the inspectionCode, resource verified-charge, code CREATED', 'An unknown code is the same 422, not 404', 'stored as given', 'A refusal writes nothing', 'every report linked to the charge']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin', () => {
+    const body = { tenancyCode: 'TEN-1205-01', amountCentavos: 150000, currency: 'PHP', evidenceRefs: ['EV-00000000-0000-4000-8000-000000000001'], reportCodes: ['REPORT-MOVEOUT-01', 'REPORT-MOVEOUT-02'] };
+    expect(schemas.PostVerifiedCharge.safeParse(body).success).toBe(true);
+    expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCentavos: 10_000_000 }).success).toBe(true);
+    expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCentavos: 10_000_001 }).success).toBe(false);
+    expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCentavos: 0 }).success).toBe(false);
+    expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCentavos: 1500.5 }).success).toBe(false);
+    expect(schemas.PostVerifiedCharge.safeParse({ ...body, reportCodes: [] }).success).toBe(false);
+    const document = loadContract();
+    expect(document.components.schemas.PostVerifiedCharge.properties.amountCentavos).toEqual({ type: 'integer', minimum: 1, maximum: 10000000 });
+    // The read keeps the general money bound: charges written before 1.6.0 or by the database stay readable.
+    expect(document.components.schemas.VerifiedCharge.properties.amountCentavos.maximum).toBe(999999999999);
+    const write = document.paths['/v1/inspections/{inspectionCode}/verified-charge'].post;
+    expect(write['x-roles']).toEqual(['admin', 'landlord']);
+    expect(write['x-property-scope']).toBe('property');
+    expect(write['x-idempotency']).toBe('committed-domain-key');
+    expect(write['x-origin-required']).toBe(true);
+    expect(write.responses['201'].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
+    for (const status of ['400', '404', '409', '422']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
+    expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'verified-charge', code: 'CREATED' }).success).toBe(true);
   });
 });

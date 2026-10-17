@@ -1,9 +1,10 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.5.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.6.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
+- API contract 1.6.0 (ADR0023): `PostVerifiedCharge.amountCentavos` is bounded to 10,000,000 (PHP 100,000) and wire-rules.md publishes the verified-charge write answers (scope 404, 400 on tenancyCode, 409 `DUPLICATE_RESOURCE` naming inspectionCode, 422 for each guard refusal, each report code and a missing final bill), resultId = inspectionCode and the read's reportCodes over every linked report. No path, field, schema or Problem code added or removed.
 - Add migration 017 for ADR0023: append-only `verified_charge_report` links one verified charge to every report it charges in sent order (position 1 is `verified_charge.report_id`, linked by a trigger for every new charge and backfilled for existing ones); each linked report must be a verified tenant-caused report of the charged inspection and tenancy. Verify gains the ADR0023 care assertion and the Drizzle mirror the table.
 - Add ADR0023 (decided by Hark under delegation from CK 2026-10-17): the verified-charge write links one charge per inspection to every sent report through a new append-only join table, answers 400 on a differing tenancyCode, 422 for each guard refusal (with the reason) and for a missing final bill, 409 `DUPLICATE_RESOURCE` naming inspectionCode for a second charge, returns resultId = inspectionCode (201 `CREATED`), stores evidenceRefs as given (SR-29 gap) and bounds the amount to PHP 100,000; supersedes ADR0020 D8 in part.
 - Record v0.12.0 in CHANGELOG.md and docs/releases.md.

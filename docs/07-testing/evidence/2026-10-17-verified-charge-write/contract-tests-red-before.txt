@@ -1,0 +1,82 @@
+npm --prefix contracts test with the new regressions against the 1.5.0 contract files (zod, YAML, routes, wire rules restored from main):
+
+
+ RUN  v3.2.4 contracts
+
+ ❯ tests/contract.test.ts (30 tests | 2 failed) 5639ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-01 encodes exactly one requested space grain 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-01 cannot store overdue as a task status 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-01 accepts opaque evidence refs and rejects URLs/paths 1ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-002-CONTRACT-01 requires the violated rule on a 422 problem 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-02 preserves individual-scope recipient shape 1ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  738ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  632ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  872ms
+   ✓ requirement-backed contract regression checks > TC-FR-019-CONTRACT-01 restricts and clears only persisted room or bed targets 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-02 allows the empty checklist when no registered assets apply 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard 216ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  445ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  473ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  405ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field 200ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  405ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-01 allows a ready verified charge without a bill number and keeps reportCodes an array 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode 199ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-05 keeps the ADR0020 wire rulings published in 1.2.0 1ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-06 keeps the ADR0021 overpayment credit rulings published in 1.3.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers 221ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0 200ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund 201ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-08 keeps the tenant credit refund read published in 1.5.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only 201ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-09 publishes version 1.6.0 with the ADR0023 verified-charge write rulings 209ms
+     → expected '1.5.0' to be '1.6.0' // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin 2ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-09 publishes version 1.6.0 with the ADR0023 verified-charge write rulings
+AssertionError: expected '1.5.0' to be '1.6.0' // Object.is equality
+
+Expected: "1.6.0"
+Received: "1.5.0"
+
+ ❯ tests/contract.test.ts:234:35
+    232|   it('TC-NFR-API-001-CONTRACT-09 publishes version 1.6.0 with the ADR0…
+    233|     const document = loadContract();
+    234|     expect(document.info.version).toBe('1.6.0');
+       |                                   ^
+    235|     const rules = readFileSync(new URL('../wire-rules.md', import.meta…
+    236|     for (const phrase of ['## Rulings applied in 1.6.0', 'ADR0023', '1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/contract.test.ts:246:99
+    244|     expect(schemas.PostVerifiedCharge.safeParse(body).success).toBe(tr…
+    245|     expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCenta…
+    246|     expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCenta…
+       |                                                                                                   ^
+    247|     expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCenta…
+    248|     expect(schemas.PostVerifiedCharge.safeParse({ ...body, amountCenta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  07:33:25
+   Duration  6.67s (transform 167ms, setup 0ms, collect 605ms, tests 5.64s, environment 0ms, prepare 182ms)
+
