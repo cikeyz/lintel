@@ -4,7 +4,10 @@ Status: Accepted 2026-10-17 (decided by CK 2026-10-17). CK's ruling, in his
 words: an overpayment should "become credit on the next bill". The storage,
 consumption and wire details below are designed by Hark from the existing
 documents to carry out that ruling; no independent review is recorded by this
-ADR.
+ADR. The first two open items below (credit left at tenancy close, and the
+order of credit and deposit) are resolved by
+[ADR0022](0022-credit-refund-at-move-out.md) (decided by CK 2026-10-17); every
+ruling here stays in force.
 
 Supersedes, in part: ADR0020 D5, for the overpayment answer only. A payment
 larger than the bill's remaining due is no longer 409 ALREADY_PAID. The rest of
