@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { homeFor, navFor, sectionOf } from '../src/shell/nav';
 
-describe('navigation by role', () => {
+describe('TC-FR-008-WEB-01 navigation by role', () => {
   it('gives tenants no staff sections', () => {
     expect(navFor('tenant').map(i => i.to)).toEqual([]);
     expect(homeFor('tenant')).toBe('/account');

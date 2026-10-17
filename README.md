@@ -50,7 +50,7 @@ Lintel is a developing prototype at version 0.9.0.
 | Database | 14 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
-| Not built | Billing engine, remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI, UAT |
+| Not built | Billing engine, remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
 
 Formal G1/G2 sign-off is not recorded, and no independent approving review
 is recorded on PR3 through PR12. Grading compliance is not
@@ -69,7 +69,7 @@ take place because of a schedule conflict; see the
 | Schema and ORM | Ordered SQL migrations are authoritative; Drizzle ORM is a checked mirror |
 | Contract | OpenAPI YAML plus runtime Zod schemas |
 | Tests | Vitest contract and application suites; Python unittest database suites on real PostgreSQL 16 |
-| Frontend | React + Vite SPA with React Query, Zustand and Tailwind (planned; not built) |
+| Frontend | React + Vite SPA with TanStack Query, Zustand and Tailwind in `web/` (foundation: shell, sign-in, Ledger space screens) |
 
 ## Quick Start
 
@@ -160,6 +160,7 @@ lintel/
 |   |-- core/             Config, HTTP, sessions, scope, audit, replay, admin routes
 |   |-- rent/             Lintel Ledger routes
 |   `-- tests/            Vitest suite on real PostgreSQL 16
+|-- web/                  React + Vite SPA (see web/README.md)
 |-- contracts/            OpenAPI 1.2.0, Zod schemas, route inventory, checker
 |-- db/                   Migrations, seeds, verify SQL, Drizzle mirror, tests
 |-- scripts/              Document and model consistency checker

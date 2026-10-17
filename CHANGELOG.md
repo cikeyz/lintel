@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add the web SPA foundation in `web/` (React + Vite, TanStack Query, Zustand, Tailwind through Lintel tokens only): the design language and token plan (docs/04-ui/design-language.md), the shared component set, the beam shell with role-aware navigation, sign-in, and the property, unit, room and bed-space screens with derived availability and the room occupancy view, typed from contracts/openapi.yaml and checked against contracts/zod at runtime; a `web` CI job runs the contract type drift check, typecheck, tests and build.
 - Record v0.11.0 in CHANGELOG.md and docs/releases.md.
 
 ## [0.11.0] - 2026-10-17

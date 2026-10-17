@@ -19,7 +19,7 @@ function offenders(pattern: RegExp) {
   return sources.filter(s => pattern.test(s.text)).map(s => s.path.slice(root.length + 1));
 }
 
-describe('UI source guards', () => {
+describe('TC-NFR-SEC-006-WEB-01 UI source guards', () => {
   it('never injects raw HTML', () => {
     expect(offenders(/dangerouslySetInnerHTML|\.innerHTML\s*=|outerHTML\s*=/)).toEqual([]);
   });
