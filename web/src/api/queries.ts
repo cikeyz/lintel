@@ -1,7 +1,7 @@
 // TanStack Query hooks over the contract routes this UI reads.
 import { useQuery } from '@tanstack/react-query';
 import { api } from './client';
-import type { Occupancy, Payment, Property, Statement, Unit } from './types';
+import type { CreditRefund, Occupancy, Payment, Property, Statement, Unit } from './types';
 
 const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -62,6 +62,7 @@ export const billingKeys = {
   bills: (status: string) => ['bills', status] as const,
   bill: (billNumber: string) => ['bill', billNumber] as const,
   payments: (billNumber: string) => ['payments', billNumber] as const,
+  creditRefunds: (tenancyCode: string) => ['credit-refunds', tenancyCode] as const,
 };
 
 export type BillStatus = 'paid' | 'partial' | 'unpaid' | 'overdue';
@@ -95,5 +96,14 @@ export function usePayments(billNumber: string) {
   return useQuery({
     queryKey: billingKeys.payments(billNumber),
     queryFn: () => allPages<Payment>(page => api.get('/v1/payments', 'PaymentPage', { billId: billNumber, page, limit: LIMIT })),
+  });
+}
+
+/** Credit refunds of a stay (GET /v1/tenancies/{id}/credit-refunds, staff; ADR0022). */
+export function useCreditRefunds(tenancyCode: string, enabled: boolean) {
+  return useQuery({
+    queryKey: billingKeys.creditRefunds(tenancyCode),
+    queryFn: () => allPages<CreditRefund>(page => api.get(`/v1/tenancies/${enc(tenancyCode)}/credit-refunds`, 'CreditRefundPage', { page, limit: LIMIT })),
+    enabled,
   });
 }

@@ -1,0 +1,149 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium), lintel-ui-quality banned list",
+ "rounds": {
+  "round1": "Earlier pass on this branch (before the round-2 fixes); only the staff final bill score was carried forward, its screenshots were not kept",
+  "before": "Round 3 start: branch with the round-2 fixes (163dfa7), screenshots in before/",
+  "after": "Round 4: branch at the fix commit after 163dfa7, screenshots in after/"
+ },
+ "screens": [
+  {
+   "screen": "Staff final bill with a refund owed",
+   "shots": [
+    "bill-refund-owed-1280",
+    "bill-refund-owed-1024"
+   ],
+   "round1": 91.5,
+   "before": 97,
+   "after": 98.5,
+   "before_findings": [
+    "Medium: Record payment offered on a settled final bill of a closed stay",
+    "Medium: empty payments copy invites a payment on a closed stay"
+   ],
+   "after_findings": [
+    "Medium: Record payment still offered (outline) on a settled final bill; kept because ADR0021 accepts a payment there as credit"
+   ]
+  },
+  {
+   "screen": "Staff final bill after the payout",
+   "shots": [
+    "bill-refund-paid-1280",
+    "bill-refund-paid-1024"
+   ],
+   "before": {
+    "1280": 93,
+    "1024": 89
+   },
+   "after": 98.5,
+   "before_findings": [
+    "High (1024): REFUND-TEN-1205-03-1 and the payout reference wrapped mid-code",
+    "High: Record payment became the filled primary on a bill with nothing due",
+    "Medium: empty action column after the payout",
+    "Medium: empty payments copy on a closed stay"
+   ],
+   "after_findings": [
+    "Medium: Record payment offered (outline) on a settled final bill"
+   ]
+  },
+  {
+   "screen": "Refund payout recorded (toast)",
+   "shots": [
+    "refund-payout-recorded-1280"
+   ],
+   "before": 93,
+   "after": 98.5,
+   "before_findings": [
+    "High: Record payment filled primary with nothing due",
+    "Medium: empty action column",
+    "Medium: empty payments copy"
+   ],
+   "after_findings": [
+    "Medium: Record payment offered (outline) on a settled final bill"
+   ]
+  },
+  {
+   "screen": "Final bill without a refund",
+   "shots": [
+    "bill-no-refund-1280"
+   ],
+   "before": 94.5,
+   "after": 98.5,
+   "before_findings": [
+    "High: Record payment filled primary with nothing due",
+    "Medium: Record payment offered on a settled final bill"
+   ],
+   "after_findings": [
+    "Medium: Record payment offered (outline) on a settled final bill"
+   ]
+  },
+  {
+   "screen": "Payout dialog",
+   "shots": [
+    "refund-payout-dialog-1280",
+    "refund-payout-dialog-1024"
+   ],
+   "before": 100,
+   "after": 100,
+   "before_findings": [],
+   "after_findings": []
+  },
+  {
+   "screen": "Payout dialog, reference missing",
+   "shots": [
+    "refund-payout-missing-1280"
+   ],
+   "before": 100,
+   "after": 100,
+   "before_findings": [],
+   "after_findings": []
+  },
+  {
+   "screen": "Tenant statement with a refund owed",
+   "shots": [
+    "statement-refund-1280",
+    "statement-refund-1024",
+    "statement-refund-375"
+   ],
+   "before": 98.5,
+   "after": 98.5,
+   "before_findings": [
+    "Medium (375, existing header): signed-in email truncated with an ellipsis"
+   ],
+   "after_findings": [
+    "Medium (375, existing header): signed-in email truncated with an ellipsis"
+   ]
+  },
+  {
+   "screen": "Tenant statement after the payout, 375",
+   "shots": [
+    "statement-refund-paid-375"
+   ],
+   "before": 97,
+   "after": 97,
+   "before_findings": [
+    "Medium: the paid refund leaves no trace for the tenant (the contract gives tenants no refund read)",
+    "Medium (existing header): email truncated"
+   ],
+   "after_findings": [
+    "Medium: the paid refund leaves no trace for the tenant (the contract gives tenants no refund read)",
+    "Medium (existing header): email truncated"
+   ]
+  },
+  {
+   "screen": "Regression: bill with money due, tenant statement",
+   "shots": [
+    "bill-detail-1280",
+    "bill-detail-1024",
+    "statement-detail-1280",
+    "statement-detail-1024",
+    "statement-detail-375"
+   ],
+   "before": "100 / 98.5 (earlier records)",
+   "after": "100 / 98.5",
+   "after_findings": [
+    "Record payment stays the filled primary when a balance is due"
+   ]
+  }
+ ],
+ "critical_any_round": 0,
+ "min_after": 97
+}

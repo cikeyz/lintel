@@ -14,12 +14,17 @@ const KIND = { regular: 'Regular', final: 'Final' } as const;
  * Credit (contract 1.3.0, ADR0021) is shown only when present: what this
  * bill's payments carried forward and what earlier credit this bill used;
  * both are already inside the server's balance.
+ * A refund owed (contract 1.4.0, ADR0022) is money the landlord owes the
+ * tenant once a stay's bills and deposit are settled; it is shown apart from
+ * the total due and never subtracted from it. Tenants see it here; staff see
+ * it in the bill page's refund panel, where the payout is recorded, so the
+ * figure is not repeated.
  * When the lines do not add up to the billed total the page says so instead
  * of presenting a total (NFR-USE-003 mismatch rule).
  * Staff see the charge and rule codes behind each utility share; tenants see
  * the share in words.
  */
-export function StatementView({ s, showCodes = false, action }: { s: Statement; showCodes?: boolean; action?: ReactNode }) {
+export function StatementView({ s, showCodes = false, viewer = 'tenant', action }: { s: Statement; showCodes?: boolean; viewer?: 'tenant' | 'staff'; action?: ReactNode }) {
   const lineSum = s.items.reduce((n, i) => n + i.amountCentavos, 0);
   const mismatch = lineSum !== s.billedCentavos;
   return (
@@ -53,6 +58,17 @@ export function StatementView({ s, showCodes = false, action }: { s: Statement; 
           <dt className="text-ink-2">Kind</dt>
           <dd>{KIND[s.kind]}</dd>
         </dl>
+        {viewer === 'tenant' && s.creditRefundOwedCentavos > 0 ? (
+          <section aria-labelledby="refund-owed" className="mt-24 border-t border-concrete pt-16">
+            <h3 id="refund-owed" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
+              Refund owed to you
+            </h3>
+            <p className="mt-2 text-lg font-strong tabular-nums text-ink">{formatCentavos(s.creditRefundOwedCentavos)}</p>
+            <p className="mt-4 text-sm text-ink-2">
+              Credit left after this stay's bills and deposit were settled. The landlord pays it back to you; it is not part of the total due.
+            </p>
+          </section>
+        ) : null}
       </div>
       <div className="lg:col-span-8">
         <Panel title="Lines and totals" flush>

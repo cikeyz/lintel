@@ -3,8 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { fieldErrors } from '../api/problems';
-import { billingKeys, useBill, usePayments } from '../api/queries';
-import type { MutationResult, Payment, Statement } from '../api/types';
+import { billingKeys, useBill, useCreditRefunds, usePayments } from '../api/queries';
+import type { CreditRefund, MutationResult, Payment, Statement } from '../api/types';
 import { StatementView } from '../components/StatementView';
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, Loading, Money, Panel, ProblemNotice, Table, Td, TextField, Th, useToasts } from '../components/ui';
 import { formatCentavos, formatDateTime, parsePesos } from '../lib/format';
@@ -15,6 +15,15 @@ export function BillDetailPage() {
   const bill = useBill(billNumber);
   const payments = usePayments(billNumber);
   const [open, setOpen] = useState(false);
+  // ADR0022: refunds exist only for an ended stay; read them on its final bill or when one is owed.
+  const refundsWanted = !!bill.data && (bill.data.kind === 'final' || bill.data.creditRefundOwedCentavos > 0);
+  const refunds = useCreditRefunds(bill.data?.tenancyCode ?? '', refundsWanted);
+  const [paying, setPaying] = useState<CreditRefund | null>(null);
+  // One focal point: on a bill with nothing due and a refund owed, the payout is the next action, not a payment.
+  const refundFocus = !!bill.data && bill.data.balanceCentavos === 0 && bill.data.creditRefundOwedCentavos > 0;
+  const firstOwed = refunds.data?.find(r => r.status === 'owed')?.refundCode;
+  // With nothing left due, recording a payment is not the next action, so it is never the filled button.
+  const paymentFocus = !!bill.data && bill.data.balanceCentavos > 0;
   const crumbs = [{ to: '/bills', label: 'Bills' }];
 
   if (bill.error) {
@@ -29,6 +38,73 @@ export function BillDetailPage() {
   if (!bill.data) return <Loading label="Loading bill" />;
   const b = bill.data;
 
+  const refundPanel = refundsWanted ? (
+    <div className={refundFocus ? 'mb-24' : 'mt-24'}>
+            <Panel title="Credit refunds for this stay" flush>
+              {refunds.isPending ? <Loading label="Loading credit refunds" /> : null}
+              {refunds.error ? (
+                <div className="p-16">
+                  <ProblemNotice problem={refunds.error as ApiProblem} />
+                </div>
+              ) : null}
+              {refunds.data && refunds.data.length === 0 ? (
+                <EmptyState
+                  title="No credit refund"
+                  body="A refund appears here when credit is still left after the stay's bills are paid and the deposit settlement is posted."
+                />
+              ) : null}
+              {refunds.data && refunds.data.length > 0 ? (
+                <Table caption={`Credit refunds of ${b.tenancyCode}`}>
+                  <thead>
+                    <tr>
+                      <Th>Refund</Th>
+                      <Th>Payout</Th>
+                      <Th numeric className="w-[136px]">Amount</Th>
+                      {firstOwed ? (
+                        <Th className="w-[152px]">
+                          <span className="sr-only">Action</span>
+                        </Th>
+                      ) : null}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {refunds.data.map(r => (
+                      <tr key={r.refundCode}>
+                        <Td className="whitespace-nowrap">{r.refundCode}</Td>
+                        <Td>
+                          {r.status === 'paid' && r.paidAt ? (
+                            <>
+                              Paid, reference <span className="whitespace-nowrap">{r.transactionReference}</span>
+                              <span className="mt-2 block text-sm tabular-nums text-ink-2">{formatDateTime(r.paidAt)}</span>
+                            </>
+                          ) : (
+                            <span className="text-ink">Owed to the tenant</span>
+                          )}
+                        </Td>
+                        <Td numeric size="md">
+                          <Money centavos={r.amountCentavos} />
+                        </Td>
+                        {firstOwed ? (
+                        <Td className="text-right">
+                          {r.status === 'owed' ? (
+                            <Button size="sm" variant={refundFocus && r.refundCode === firstOwed ? 'primary' : 'secondary'} onClick={() => setPaying(r)}>
+                              Record payout
+                            </Button>
+                          ) : null}
+                        </Td>
+                        ) : null}
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </Panel>
+            <Dialog open={paying !== null} onOpenChange={next => (next ? null : setPaying(null))}>
+              {paying ? <PayoutDialog refund={paying} billNumber={b.billNumber} onDone={() => setPaying(null)} /> : null}
+            </Dialog>
+    </div>
+  ) : null;
+
   return (
     <>
       <PageHeader
@@ -38,9 +114,10 @@ export function BillDetailPage() {
       <StatementView
         s={b}
         showCodes
+        viewer="staff"
         action={
           <Dialog open={open} onOpenChange={setOpen}>
-            <Button variant="primary" onClick={() => setOpen(true)}>
+            <Button variant={paymentFocus ? 'primary' : 'secondary'} onClick={() => setOpen(true)}>
               Record payment
             </Button>
             {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}
@@ -48,6 +125,7 @@ export function BillDetailPage() {
         }
       />
       <div className="mt-24 lg:ml-[calc((100%+24px)/3)]">
+        {refundFocus ? refundPanel : null}
         <Panel title="Payments on this bill" flush>
           {payments.isPending ? <Loading label="Loading payments" /> : null}
           {payments.error ? (
@@ -85,8 +163,90 @@ export function BillDetailPage() {
             </Table>
           ) : null}
         </Panel>
+        {refundFocus ? null : refundPanel}
       </div>
     </>
+  );
+}
+
+/**
+ * POST /v1/credit-refunds/{id}/payout (contract 1.4.0, ADR0022 D5): the whole
+ * refund is paid back and recorded with the transfer reference. One
+ * Idempotency-Key per dialog; a refused attempt writes nothing, so the
+ * corrected retry reuses it. A reference already used for a refund payout is
+ * DUPLICATE_RESOURCE on the field; ALREADY_PAID means another user recorded it.
+ */
+function PayoutDialog({ refund, billNumber, onDone }: { refund: CreditRefund; billNumber: string; onDone(): void }) {
+  const [reference, setReference] = useState('');
+  const [local, setLocal] = useState<string | undefined>();
+  const [key] = useState(newIdempotencyKey);
+  const queryClient = useQueryClient();
+  const push = useToasts(s => s.push);
+  const save = useMutation<MutationResult, ApiProblem, string>({
+    mutationFn: ref => api.post(`/v1/credit-refunds/${encodeURIComponent(refund.refundCode)}/payout`, 'MutationResult', { transactionReference: ref }, key),
+    onSuccess: async (_result, ref) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: billingKeys.creditRefunds(refund.tenancyCode) }),
+        queryClient.invalidateQueries({ queryKey: billingKeys.bill(billNumber) }),
+        queryClient.invalidateQueries({ queryKey: ['bills'] }),
+        queryClient.invalidateQueries({ queryKey: ['statement'] }),
+        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
+      ]);
+      push('Refund payout recorded', `${formatCentavos(refund.amountCentavos)} paid back for ${refund.tenancyCode}, reference ${ref}.`);
+      onDone();
+    },
+  });
+  const duplicate = save.error?.code === 'DUPLICATE_RESOURCE';
+  const referenceError = local ?? (duplicate ? 'This reference is already recorded for a refund payout. Enter the reference of this transfer.' : undefined);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const ref = reference.trim();
+    const next = ref ? undefined : 'Enter the reference of the transfer or receipt.';
+    setLocal(next);
+    if (next) return;
+    save.mutate(ref);
+  }
+
+  return (
+    <DialogContent
+      title="Record refund payout"
+      description={
+        <>
+          Refund <span className="whitespace-nowrap">{refund.refundCode}</span> of {formatCentavos(refund.amountCentavos)} to the tenant of{' '}
+          <span className="whitespace-nowrap">{refund.tenancyCode}</span>. Pay back the whole amount, then record the transfer here.
+        </>
+      }
+    >
+      <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
+        {save.error?.code === 'ALREADY_PAID' ? (
+          <p role="alert" className="text-md font-strong text-danger">
+            This refund is already paid out. Close this dialog to see the recorded payout.
+          </p>
+        ) : null}
+        {save.error && !duplicate && save.error.code !== 'ALREADY_PAID' ? <ProblemNotice problem={save.error} /> : null}
+        <TextField
+          label="Transaction reference"
+          hint="The reference of the transfer or receipt. Each reference is recorded once."
+          autoComplete="off"
+          value={reference}
+          error={referenceError}
+          onChange={e => {
+            setReference(e.target.value);
+            setLocal(undefined);
+          }}
+        />
+        {save.error && (duplicate || save.error.code === 'ALREADY_PAID') ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
+        <div className="flex items-center justify-end gap-8 pt-8">
+          <DialogClose asChild>
+            <Button variant="quiet">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" variant="primary" loading={save.isPending} loadingLabel="Recording payout">
+            Record payout
+          </Button>
+        </div>
+      </form>
+    </DialogContent>
   );
 }
 
