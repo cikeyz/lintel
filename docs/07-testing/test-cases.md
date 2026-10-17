@@ -81,12 +81,14 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-003-PG16-01 | FR-003 | seed replay changes no domain rows | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-02 | FR-003 | real bill lock blocks second payment writer | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-03 | FR-003 | app role can lock and pay but never change bill | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-04 | FR-003 | overpayment becomes credit on the next bill (ADR0021): full payment kept, excess stored, consumed by later lines up to their due, open when no later bill | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-05 | FR-003 | oldest credit first; deposit apply reads the credit-aware remaining due | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-01 | FR-004 | golden allocation and statement | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-02 | FR-004 | transaction failure leaves no partial money | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-03 | FR-004 | nan is not money | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-04 | FR-004 | posted cycle accepts no new unallocated charge | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-05 | FR-004 | posted charge cannot move to open cycle | Executed on isolated PG16; passes |
-| TC-FR-005-PG16-01 | FR-005 | payment view avoids joined sum fanout | Executed on isolated PG16; passes |
+| TC-FR-005-PG16-01 | FR-005 | payment view avoids joined sum fanout; a payment on a fully paid bill is carried forward as credit (ADR0021) | Executed on isolated PG16; passes |
 | TC-FR-005-PG16-02 | FR-005 | posted regular rent accepts no new line | Executed on isolated PG16; passes |
 | TC-FR-006-PG16-01 | FR-006 | named catalog and foreign key actions match | Executed on isolated PG16; passes |
 | TC-FR-006-PG16-02 | FR-006 | money and history are append only | Executed on isolated PG16; passes |

@@ -12,7 +12,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 |---|---|---|
 | PM P1-P6 | Technically reviewed; PR3 merged | PM validation; one-turn admin exception; no team sign-off claimed |
 | PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
-| Schema/dictionary/catalog | Reviewed PR4 model; isolated PG16 foundation proposed | SR-01..SR-34; 30 tables/293 columns/68 FKs match native SQL; formal freeze pending |
+| Schema/dictionary/catalog | Reviewed PR4 model; isolated PG16 foundation proposed | SR-01..SR-34; 32 tables/302 columns/72 FKs match native SQL (015 adds the ADR0021 credit tables); formal freeze pending |
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored; DB commands/probes exercised | Native evidence is linked; application controls, UI and UAT remain pending |
@@ -41,6 +41,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Upkeep inspection, verified-charge and maintenance reads | GET /v1/inspections (+detail, verified charge), /v1/maintenance-schedules, /v1/maintenance-tasks, /v1/recurring-maintenance (ADR0020 D7/D8) on native PG16 | 157 app cases pass ([evidence](07-testing/evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md)) |
 | Ledger deposit settlements and bill adjustments | POST /v1/tenancies/{id}/deposit-settlements and POST /v1/bills/{id}/adjustments on native PG16 | 161 app cases pass; conservation failures are 422 FR-007 and negative adjustments are unbounded (gap) ([evidence](07-testing/evidence/2026-10-17-ledger-deposit-adjustment/README.md)) |
 | Ledger tenant registration and utility charge create | POST /v1/tenants and POST /v1/utility-charges on native PG16 | 166 app cases pass; a posted cycle is 422 FR-004 ([evidence](07-testing/evidence/2026-10-17-ledger-tenant-charge-create/README.md)) |
+| Credit forward database (ADR0021) | Migration 015: payment_credit, credit_application, credit columns on v_bill_paid, credit-aware payment and deposit guards on native PG16 | 28 native cases, 13/24 verify assertions, Drizzle mirror clean ([evidence](07-testing/evidence/2026-10-17-credit-forward-db/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
