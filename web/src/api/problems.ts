@@ -16,7 +16,7 @@ const COPY: Record<ApiProblem['code'], string> = {
   OVERLAP_REJECTED: 'Those dates overlap another stay on the same place. Change the dates or the place.',
   SPACE_RESTRICTED: 'That place is restricted. Clear the restriction first or pick another place.',
   ALREADY_ENDED: 'This stay has already ended.',
-  ALREADY_PAID: 'The amount is more than what is still due on this bill. Lower the amount.',
+  ALREADY_PAID: 'The amount is more than what is still due on the final bill. Lower the amount.',
   LAST_ADMIN: 'This is the last active administrator. Add another administrator first.',
   DUPLICATE_RESOURCE: 'That code or reference is already used. Choose a different one.',
   UNPROCESSABLE: 'The server refused this change under a business rule.',

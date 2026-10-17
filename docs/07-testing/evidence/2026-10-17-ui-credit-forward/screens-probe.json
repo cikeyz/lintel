@@ -1,0 +1,182 @@
+[
+  {
+    "name": "statement-detail",
+    "role": "tenant",
+    "width": 1280,
+    "file": "statement-detail-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-detail",
+    "role": "tenant",
+    "width": 1024,
+    "file": "statement-detail-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-detail",
+    "role": "tenant",
+    "width": 375,
+    "file": "statement-detail-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-detail",
+    "role": "landlord",
+    "width": 1280,
+    "file": "bill-detail-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-detail",
+    "role": "landlord",
+    "width": 1024,
+    "file": "bill-detail-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-dialog",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-dialog-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-dialog",
+    "role": "landlord",
+    "width": 1024,
+    "file": "payment-dialog-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-over",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-over-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-over",
+    "role": "landlord",
+    "width": 1024,
+    "file": "payment-over-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-credit-forwarded",
+    "role": "landlord",
+    "width": 1280,
+    "file": "bill-credit-forwarded-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-credit-forwarded",
+    "role": "landlord",
+    "width": 1024,
+    "file": "bill-credit-forwarded-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-nothing-due",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-nothing-due-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-credit-final",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-credit-final-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-credit-applied",
+    "role": "landlord",
+    "width": 1280,
+    "file": "bill-credit-applied-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-credit-applied",
+    "role": "landlord",
+    "width": 1024,
+    "file": "bill-credit-applied-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-credit-tenant",
+    "role": "landlord",
+    "width": 1280,
+    "file": "payment-credit-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-credit",
+    "role": "tenant",
+    "width": 1280,
+    "file": "statement-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-credit",
+    "role": "tenant",
+    "width": 1024,
+    "file": "statement-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-credit",
+    "role": "tenant",
+    "width": 375,
+    "file": "statement-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]

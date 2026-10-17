@@ -1,0 +1,8 @@
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/index-Ca01ngo7.css                                25.95 kB │ gzip:   6.24 kB
+dist/assets/index-D65IzZtH.js                                594.21 kB │ gzip: 181.82 kB
+
+✓ built in 580ms

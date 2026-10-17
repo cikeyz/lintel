@@ -625,8 +625,10 @@ Open for the Ledger write routes and not covered by ADR0020:
   writes share one 30/min budget or hold one each, so the rate, rule and
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
-- Payment create: credit forward of an overpayment (BR-PAY-06) is deferred by
-  ADR0020 D5 (no document defines a credit store). No document says whether a
+- Payment create: contract 1.3.0 (ADR0021) answers an overpayment 201 with
+  credit on the next bill; until the app/rent change lands, the route still
+  answers 409 ALREADY_PAID (ADR0020 D5). The payment, payment history and
+  statement reads already carry the credit figures from migration 015. No document says whether a
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill
   with a remaining due.

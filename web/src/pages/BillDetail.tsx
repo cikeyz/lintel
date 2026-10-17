@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { fieldErrors } from '../api/problems';
 import { billingKeys, useBill, usePayments } from '../api/queries';
-import type { MutationResult, Statement } from '../api/types';
+import type { MutationResult, Payment, Statement } from '../api/types';
 import { StatementView } from '../components/StatementView';
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, Loading, Money, Panel, ProblemNotice, Table, Td, TextField, Th, useToasts } from '../components/ui';
 import { formatCentavos, formatDateTime, parsePesos } from '../lib/format';
@@ -65,6 +65,7 @@ export function BillDetailPage() {
                   <Th>Reference</Th>
                   <Th>Recorded</Th>
                   <Th numeric className="w-[136px]">Amount</Th>
+                  <Th numeric className="w-[176px]">Carried forward</Th>
                 </tr>
               </thead>
               <tbody>
@@ -74,6 +75,9 @@ export function BillDetailPage() {
                     <Td className="tabular-nums">{formatDateTime(p.paidAt)}</Td>
                     <Td numeric size="md">
                       <Money centavos={p.amountCentavos} />
+                    </Td>
+                    <Td numeric size="md">
+                      <Money centavos={p.creditForwardedCentavos} />
                     </Td>
                   </tr>
                 ))}
@@ -86,7 +90,13 @@ export function BillDetailPage() {
   );
 }
 
-/** POST /v1/payments. One Idempotency-Key per dialog: a refused attempt writes nothing, so the corrected retry reuses it. */
+/**
+ * POST /v1/payments. One Idempotency-Key per dialog: a refused attempt writes
+ * nothing, so the corrected retry reuses it. Contract 1.3.0 (ADR0021): an
+ * amount above the remaining due is accepted and the excess becomes credit on
+ * the same stay's next bill. The dialog says so before sending, and the
+ * confirmation reads the carried-forward figure back from the server.
+ */
 function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
   const [reference, setReference] = useState('');
   const [amount, setAmount] = useState('');
@@ -102,18 +112,35 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
         queryClient.invalidateQueries({ queryKey: billingKeys.bill(bill.billNumber) }),
         queryClient.invalidateQueries({ queryKey: billingKeys.payments(bill.billNumber) }),
         queryClient.invalidateQueries({ queryKey: ['bills'] }),
+        queryClient.invalidateQueries({ queryKey: ['statement'] }),
+        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
       ]);
-      push('Payment recorded', `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${reference.trim()}.`);
+      const ref = reference.trim();
+      const saved = queryClient.getQueryData<Payment[]>(billingKeys.payments(bill.billNumber))?.find(p => p.transactionReference === ref);
+      const credit = saved?.creditForwardedCentavos ?? 0;
+      push(
+        'Payment recorded',
+        credit > 0
+          ? `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${ref}. ${formatCentavos(credit)} carried forward as credit to the next bill.`
+          : `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${ref}.`,
+      );
       onDone();
     },
   });
 
   const server = fieldErrors(save.error);
-  const fieldProblem = save.error && (save.error.code === 'DUPLICATE_RESOURCE' || save.error.code === 'ALREADY_PAID');
+  const fieldProblem = save.error?.code === 'DUPLICATE_RESOURCE';
   const referenceError =
     local.reference ?? (save.error?.code === 'DUPLICATE_RESOURCE' ? 'This reference is already recorded on a bill. Check the receipt and enter its own reference.' : server.transactionReference);
-  const amountError =
-    local.amount ?? (save.error?.code === 'ALREADY_PAID' ? `This is more than the ${formatCentavos(bill.balanceCentavos)} still due. Lower the amount.` : server.amountCentavos);
+  const amountError = local.amount ?? server.amountCentavos;
+  const entered = parsePesos(amount);
+  const excess = entered !== null && entered > bill.balanceCentavos ? entered - bill.balanceCentavos : 0;
+  const creditNote =
+    excess > 0 && !amountError
+      ? bill.balanceCentavos > 0
+        ? `${formatCentavos(excess)} above the ${formatCentavos(bill.balanceCentavos)} still due. It will be carried forward as credit to the next bill of this stay.`
+        : `Nothing is due on this bill. The full amount will be carried forward as credit to the next bill of this stay.`
+      : null;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -153,6 +180,9 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
             setLocal(l => ({ ...l, amount: undefined }));
           }}
         />
+        <p role="status" className="text-sm text-ink empty:hidden">
+          {creditNote}
+        </p>
         {save.error && fieldProblem ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
         <div className="flex items-center justify-end gap-8 pt-8">
           <DialogClose asChild>

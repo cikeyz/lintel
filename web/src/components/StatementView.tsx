@@ -11,6 +11,9 @@ const KIND = { regular: 'Regular', final: 'Final' } as const;
 /**
  * One statement: the total due is the single large figure; lines carry their
  * own trace; every figure is the server's (SUM-derived, ADR0020 D4).
+ * Credit (contract 1.3.0, ADR0021) is shown only when present: what this
+ * bill's payments carried forward and what earlier credit this bill used;
+ * both are already inside the server's balance.
  * When the lines do not add up to the billed total the page says so instead
  * of presenting a total (NFR-USE-003 mismatch rule).
  * Staff see the charge and rule codes behind each utility share; tenants see
@@ -88,7 +91,13 @@ export function StatementView({ s, showCodes = false, action }: { s: Statement; 
             <tbody className="border-t-2 border-concrete">
               <TotalRow label="Billed" centavos={s.billedCentavos} />
               <TotalRow label="Paid" centavos={-s.paidCentavos} />
+              {s.creditForwardedCentavos ? (
+                <TotalRow label="Carried forward as credit" centavos={s.creditForwardedCentavos} hint="Paid above this bill's due, for the next bill of this stay" />
+              ) : null}
               {s.depositAppliedCentavos ? <TotalRow label="Deposit applied" centavos={-s.depositAppliedCentavos} /> : null}
+              {s.creditAppliedCentavos ? (
+                <TotalRow label="Credit applied" centavos={-s.creditAppliedCentavos} hint="From earlier payments of this stay" />
+              ) : null}
               <TotalRow label="Balance of this bill" centavos={s.balanceCentavos} strong />
               <TotalRow label="Previous balance" centavos={s.previousBalanceCentavos} hint="Unpaid balance of earlier bills of this stay, shown for the total only" />
               <TotalRow label="Total due" centavos={s.totalDueCentavos} strong last />

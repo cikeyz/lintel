@@ -60,7 +60,7 @@ Billing runs. A run is the single posting of a billing cycle. GET /v1/billing/ru
 
 Statements. The previous balance (previousBalanceCentavos) is the summed balance of the same tenancy's bills issued earlier than the statement's bill (issue date, then creation order); totalDueCentavos is balanceCentavos plus previousBalanceCentavos. It is display-only and is never stored.
 
-Payments. A payment amount larger than the bill's remaining due (billed minus payments minus deposit_apply), including any payment on a fully paid bill, is 409 ALREADY_PAID with details[].path amountCentavos and no write. A duplicate transactionReference is 409 DUPLICATE_RESOURCE and is answered before the amount check. Credit forward of an overpayment (BR-PAY-06) is not offered by this version.
+Payments. As published in 1.2.0, a payment amount larger than the bill's remaining due was 409 ALREADY_PAID; 1.3.0 replaces that answer (see Rulings applied in 1.3.0). A duplicate transactionReference is 409 DUPLICATE_RESOURCE and is answered before any amount handling.
 
 Duplicate conflicts on space writes. 409 DUPLICATE_RESOURCE also answers room create (roomCode, or roomLabel within the unit), bed-space create (spaceCode, or spaceLabel within the room), unit edit (unitCode), room edit (roomLabel) and bed-space edit (spaceLabel). A room capacity edit below the current stays is 409 CAPACITY_EXCEEDED. The property code is immutable after create, so a property edit never produces DUPLICATE_RESOURCE; this corrects the property edit wording of the 1.1.0 rulings.
 
@@ -68,8 +68,18 @@ Care filters. Inspections, condition records and damage reports keep CareQuery; 
 
 Verified charge. reportCodes holds the code of the stored damage report (empty when none is stored). billNumber is null while the charge is ready and names the final bill once its damage line exists.
 
+## Rulings applied in 1.3.0 (ADR0021, 2026-10-17)
+
+Decided by CK 2026-10-17 (an overpayment becomes credit on the next bill); ADR0021 gives the design and its open items.
+
+Overpayment credit. POST /v1/payments accepts an amount larger than the bill's remaining due (billed minus payments minus deposit_apply minus consumed credit), including a payment on a fully paid bill: the answer is 201 CREATED with the usual MutationResult, the payment keeps its full amount, and the part above the remaining due becomes credit of the bill's tenancy. A duplicate transactionReference stays 409 DUPLICATE_RESOURCE, answered first with no write. ALREADY_PAID is no longer returned by POST /v1/payments; it stays in the catalog for a deposit apply above the final bill's remaining due.
+
+Credit consumption. The tenancy's later bills (issue date, then creation order) consume the credit, oldest credit first, each up to its remaining due, when the credit arises and whenever such a bill gains a positive line. A credit with no later bill that has a due stays open; no route pays it out in this version.
+
+Credit on the wire. Payment.creditForwardedCentavos is the part of that payment carried forward as credit (0 when none). Statement.creditForwardedCentavos is the credit carried forward from the bill's payments and Statement.creditAppliedCentavos the credit the bill consumed; both are already inside balanceCentavos (billed minus paid plus credit forwarded minus deposit applied minus credit applied), so an overpaid bill reads 0 and paid, never negative. previousBalanceCentavos keeps its 1.2.0 meaning and counts a credit once.
+
 ## Deliberate deferrals and review
 
 CSV/audit export, public marketplace, external payment gateway, service/webhook/stub/reconcile endpoints and a fourth role are outside this contract. Print is a scoped frontend statement view, not an unauthenticated export. No live notification to a real recipient occurs in contract/tool tests.
 
-Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. 1.2.0 adds the ADR0020 rulings: one query schema (MaintenanceQuery) replacing CareQuery on three maintenance reads, a nullable VerifiedCharge billNumber and the semantics above; no path or Problem code is removed. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.
+Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. 1.2.0 adds the ADR0020 rulings: one query schema (MaintenanceQuery) replacing CareQuery on three maintenance reads, a nullable VerifiedCharge billNumber and the semantics above; no path or Problem code is removed. 1.3.0 applies ADR0021: overpayment is 201 with credit instead of 409 ALREADY_PAID, and Payment and Statement gain required credit fields; no path or Problem code is removed. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.

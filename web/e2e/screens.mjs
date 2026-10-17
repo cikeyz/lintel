@@ -35,9 +35,19 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['bills-overdue', 'landlord', '/bills?status=overdue', [1280], 'BILL-TEN-1205-01'],
   ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', DESKTOP, 'Payments on this bill'],
   ['payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04#pay-open', DESKTOP, 'Still due on this bill'],
-  ['payment-too-much', 'landlord', '/bills/BILL-TEN-1205-04#pay-over', [1280], 'still due. Lower the amount'],
-  ['payment-recorded', 'landlord', '/bills/BILL-TEN-1205-04#pay-ok', [1280], 'Payment recorded'],
+  // Contract 1.3.0 (ADR0021): an amount above the remaining due is accepted; the excess becomes credit.
+  ['payment-over', 'landlord', '/bills/BILL-TEN-1205-04#pay-hint-6,000.00', DESKTOP, 'It will be carried forward as credit'],
+  ['payment-credit', 'landlord', '/bills/BILL-TEN-1205-04#pay-submit-6,000.00', [1280], 'carried forward as credit to the next bill.'],
+  ['bill-credit-forwarded', 'landlord', '/bills/BILL-TEN-1205-04', DESKTOP, 'Carried forward as credit'],
+  ['payment-nothing-due', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01#pay-hint-200.00', [1280], 'Nothing is due on this bill'],
+  ['payment-credit-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01#pay-submit-200.00', [1280], 'carried forward as credit to the next bill.'],
+  ['bill-credit-applied', 'landlord', '/bills/BILL-TEN-1205-01', DESKTOP, 'Credit applied'],
+  ['payment-credit-tenant', 'landlord', '/bills/BILL-TEN-1205-03#pay-submit-5,800.00', [1280], 'carried forward as credit to the next bill.'],
+  ['statement-credit', 'tenant', '/statements/BILL-TEN-1205-03', TENANT, 'Carried forward as credit'],
 ];
+
+// LINTEL_ONLY=<regex> limits the run to the matching shot names.
+const only = process.env.LINTEL_ONLY ? new RegExp(process.env.LINTEL_ONLY) : null;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
 const log = [];
@@ -59,6 +69,7 @@ async function contextFor(role) {
 }
 
 for (const [name, role, path, widths, ready] of SHOTS) {
+  if (only && !only.test(name)) continue;
   const ctx = await contextFor(role);
   for (const width of widths) {
     const page = await ctx.newPage();
@@ -69,13 +80,15 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     const [clean, hash] = path.split('#');
     await page.goto(`${base}${clean}`);
     if (hash?.startsWith('pay')) {
-      // Payment dialog states on a disposable database; pay-ok writes one payment.
+      // Payment dialog states on a disposable database: pay-open, pay-hint-<amount>
+      // (typed, not sent) and pay-submit-<amount> (writes one synthetic payment).
+      const [, mode, pesos] = hash.split(/-(open|hint|submit)-?/);
       await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: 15000 });
       await page.getByRole('button', { name: 'Record payment' }).first().click();
-      if (hash === 'pay-over' || hash === 'pay-ok') {
-        await page.getByLabel('Transaction reference').fill(`UI-${hash}-${Date.now().toString(36).toUpperCase()}`);
-        await page.getByLabel('Amount in pesos').fill(hash === 'pay-over' ? '99,999.00' : '2,550.00');
-        await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
+      if (mode !== 'open') {
+        await page.getByLabel('Transaction reference').fill(`UI-${mode.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`);
+        await page.getByLabel('Amount in pesos').fill(pesos);
+        if (mode === 'submit') await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
       }
     }
     if (hash === 'bad') {
@@ -87,7 +100,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
-    await page.screenshot({ path: file, fullPage: !hash?.startsWith('pay') || hash === 'pay-ok' });
+    await page.screenshot({ path: file, fullPage: !hash?.startsWith('pay') || hash.startsWith('pay-submit') });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {
       const docW = document.documentElement.scrollWidth;

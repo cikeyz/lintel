@@ -2286,6 +2286,8 @@ export interface components {
             paidCentavos: number;
             depositAppliedCentavos: number;
             balanceCentavos: number;
+            creditAppliedCentavos: number;
+            creditForwardedCentavos: number;
             previousBalanceCentavos: number;
             totalDueCentavos: number;
             /** @constant */
@@ -2354,6 +2356,7 @@ export interface components {
             billNumber: string;
             transactionReference: string;
             amountCentavos: number;
+            creditForwardedCentavos: number;
             /** @constant */
             currency: "PHP";
             paidAt: string;
@@ -3197,6 +3200,8 @@ export interface components {
                 paidCentavos: number;
                 depositAppliedCentavos: number;
                 balanceCentavos: number;
+                creditAppliedCentavos: number;
+                creditForwardedCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */
@@ -3213,6 +3218,7 @@ export interface components {
                 billNumber: string;
                 transactionReference: string;
                 amountCentavos: number;
+                creditForwardedCentavos: number;
                 /** @constant */
                 currency: "PHP";
                 paidAt: string;
@@ -3629,6 +3635,8 @@ export interface components {
                 paidCentavos: number;
                 depositAppliedCentavos: number;
                 balanceCentavos: number;
+                creditAppliedCentavos: number;
+                creditForwardedCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */

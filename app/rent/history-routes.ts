@@ -101,15 +101,15 @@ export function mountHistoryRoutes(app: Hono<Env>, deps: Deps): void {
 
   mount(app, deps, 'GET', '/v1/history/payments', async c => {
     const q = readQuery<HistoryQuery>(c);
-    const from = sql`FROM payment py JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
+    const from = sql`FROM payment py LEFT JOIN payment_credit pc ON pc.payment_id = py.payment_id JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
     const where = sql.join([staffPropertyPredicate(c.get('actor'), sql`p.property_id`),
       ...await historyFilters(c, deps, q, manilaDate(sql`py.paid_at`), sql`bl.tenancy_id`, sql`p.property_code`)], sql` AND `);
-    const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; paid_at: string; created_at: string }>(sql`
-      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos,
+    const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; credit_centavos: string; paid_at: string; created_at: string }>(sql`
+      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`coalesce(pc.amount, 0)`)} AS credit_centavos,
              ${iso(sql`py.paid_at`)} AS paid_at, ${iso(sql`py.created_at`)} AS created_at
       ${from} WHERE ${where} ORDER BY py.created_at, py.payment_id ${pageSql(q)}`);
     const n = await total(from, where);
-    const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at }));
+    const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), creditForwardedCentavos: Number(r.credit_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at }));
     return respond(c, { items, page: q.page, limit: q.limit, total: n }, 200, pageHeaders(c.req.path, q, n, historyLinks(q)));
   });
 }
