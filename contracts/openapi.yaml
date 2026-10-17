@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.4.0
+  version: 1.5.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -6604,10 +6604,13 @@ paths:
       x-roles:
         - admin
         - landlord
-      x-property-scope: property
+        - tenant
+      x-property-scope: property_or_self
       x-requirements:
         - FR-003
+        - FR-005
         - FR-007
+        - FR-008
       x-idempotency: auth-lifecycle-or-read
       x-origin-required: false
       x-query-schema:

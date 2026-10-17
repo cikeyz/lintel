@@ -1,0 +1,1 @@
+contracts tsc --noEmit exit 0
