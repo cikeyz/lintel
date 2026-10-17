@@ -1,0 +1,53 @@
+test_FR_001_PG16_02_bad_capacity_and_restriction_triples_fail (test_database.DatabaseBehaviorTests.test_FR_001_PG16_02_bad_capacity_and_restriction_triples_fail) ... ok
+test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave (test_database.DatabaseBehaviorTests.test_FR_001_PG16_03_capacity_can_shrink_after_occupants_leave) ... ok
+test_FR_001_PG16_04_last_room_slot_serializes_two_bed_writers (test_database.DatabaseBehaviorTests.test_FR_001_PG16_04_last_room_slot_serializes_two_bed_writers) ... ok
+test_FR_002_PG16_01_overlap_and_cross_level_assignment_fail (test_database.DatabaseBehaviorTests.test_FR_002_PG16_01_overlap_and_cross_level_assignment_fail) ... ok
+test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays (test_database.DatabaseBehaviorTests.test_FR_002_PG16_02_transfer_retains_two_nonoverlapping_stays) ... ok
+test_FR_003_PG16_01_seed_replay_changes_no_domain_rows (test_database.DatabaseBehaviorTests.test_FR_003_PG16_01_seed_replay_changes_no_domain_rows) ... ok
+test_FR_003_PG16_02_real_bill_lock_blocks_second_payment_writer (test_database.DatabaseBehaviorTests.test_FR_003_PG16_02_real_bill_lock_blocks_second_payment_writer) ... ok
+test_FR_003_PG16_03_app_role_can_lock_and_pay_but_never_change_bill (test_database.DatabaseBehaviorTests.test_FR_003_PG16_03_app_role_can_lock_and_pay_but_never_change_bill) ... ok
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill (test_database.DatabaseBehaviorTests.test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill) ... ok
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit (test_database.DatabaseBehaviorTests.test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit) ... ok
+test_FR_004_PG16_01_golden_allocation_and_statement (test_database.DatabaseBehaviorTests.test_FR_004_PG16_01_golden_allocation_and_statement) ... ok
+test_FR_004_PG16_02_transaction_failure_leaves_no_partial_money (test_database.DatabaseBehaviorTests.test_FR_004_PG16_02_transaction_failure_leaves_no_partial_money) ... ok
+test_FR_004_PG16_03_nan_is_not_money (test_database.DatabaseBehaviorTests.test_FR_004_PG16_03_nan_is_not_money) ... ok
+test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge (test_database.DatabaseBehaviorTests.test_FR_004_PG16_04_posted_cycle_accepts_no_new_unallocated_charge) ... ok
+test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle (test_database.DatabaseBehaviorTests.test_FR_004_PG16_05_posted_charge_cannot_move_to_open_cycle) ... ok
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout (test_database.DatabaseBehaviorTests.test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout) ... ok
+test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line (test_database.DatabaseBehaviorTests.test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line) ... ok
+test_FR_006_PG16_02_money_and_history_are_append_only (test_database.DatabaseBehaviorTests.test_FR_006_PG16_02_money_and_history_are_append_only) ... ok
+test_FR_006_PG16_03_explicit_reverse_chain_on_scratch_only (test_database.DatabaseBehaviorTests.test_FR_006_PG16_03_explicit_reverse_chain_on_scratch_only) ... ok
+test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit (test_database.DatabaseBehaviorTests.test_FR_007_PG16_01_move_out_seed_preserves_regular_and_deposit_credit) ... ok
+test_FR_007_PG16_02_restriction_blocks_assignment_until_audited_clear (test_database.DatabaseBehaviorTests.test_FR_007_PG16_02_restriction_blocks_assignment_until_audited_clear) ... ok
+test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement) ... ok
+test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close) ... ok
+test_FR_007_PG16_05_settlement_before_close_refunds_at_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_05_settlement_before_close_refunds_at_close) ... ok
+test_FR_008_PG16_01_three_roles_and_real_scope_links_only (test_database.DatabaseBehaviorTests.test_FR_008_PG16_01_three_roles_and_real_scope_links_only) ... ok
+test_FR_008_PG16_02_current_staff_grant_is_required (test_database.DatabaseBehaviorTests.test_FR_008_PG16_02_current_staff_grant_is_required) ... ok
+test_FR_012_PG16_01_baseline_and_inspection_consistency (test_database.DatabaseBehaviorTests.test_FR_012_PG16_01_baseline_and_inspection_consistency) ... ok
+test_FR_012_PG16_02_incomplete_move_out_checklist_stays_pending (test_database.DatabaseBehaviorTests.test_FR_012_PG16_02_incomplete_move_out_checklist_stays_pending) ... ok
+test_FR_014_PG16_01_task_rerun_key_and_derived_overdue (test_database.DatabaseBehaviorTests.test_FR_014_PG16_01_task_rerun_key_and_derived_overdue) ... ok
+test_FR_018_PG16_01_new_charge_links_its_report_at_position_one (test_database.DatabaseBehaviorTests.test_FR_018_PG16_01_new_charge_links_its_report_at_position_one) ... ok
+test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection (test_database.DatabaseBehaviorTests.test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection) ... ok
+test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused (test_database.DatabaseBehaviorTests.test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused) ... ok
+test_FR_021_PG16_01_unverified_damage_and_duplicate_share_fail (test_database.DatabaseBehaviorTests.test_FR_021_PG16_01_unverified_damage_and_duplicate_share_fail) ... ok
+test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts (test_database.DatabaseBehaviorTests.test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts) ... ok
+test_FR_001_PG16_01_declared_tables_columns_and_fks_exist (test_database.DatabaseContractTests.test_FR_001_PG16_01_declared_tables_columns_and_fks_exist) ... ok
+test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match (test_database.DatabaseContractTests.test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match) ... ok
+test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user (test_pg_adapter.LiveUrlTargetTests.test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user) ... skipped 'Set DATABASE_URL_UNPOOLED to a reachable PostgreSQL 16 database to run the live case'
+test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase) ... ok
+test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url) ... ok
+test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order) ... ok
+test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret) ... ok
+test_NFR_MAIN_005_PG_05_no_target_is_still_refused (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_05_no_target_is_still_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 11.458s
+
+OK (skipped=1)
+
+Last-slot lock observation: [{"application_name":"lintel-slot-a","pid":7635,"state":"active","wait_event_type":"Timeout","wait_event":"PgSleep","blocking_pids":[]}, {"application_name":"lintel-slot-b","pid":7639,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blocking_pids":[7635]}]
+
+Last-slot result: {"shared_unit_lock_observed": true, "first_exit": 0, "second_exit": 3, "second_sqlstate": "23514"}
+
+Q5 lock observation: [{"application_name":"lintel-payment-a","pid":7695,"state":"active","wait_event_type":"Timeout","wait_event":"PgSleep","blocking_pids":[]}, {"application_name":"lintel-payment-b","pid":7699,"state":"active","wait_event_type":"Lock","wait_event":"transactionid","blocking_pids":[7695]}]

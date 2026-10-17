@@ -39,6 +39,19 @@ WITH care_errors AS (
    FROM audit_log WHERE target_type='room' AND target_id=(SELECT room_id::text FROM room WHERE room_code='U-1205-BR1') AND action IN('RESTRICT','CLEAR')
  UNION ALL SELECT 'Q7: verified care integrity mismatches',to_jsonb(count(*)),count(*)=0 FROM care_errors
  UNION ALL SELECT 'Q8: duplicate inspection charges or charge items',to_jsonb(count(*)),count(*)=0 FROM duplicates
+ UNION ALL SELECT 'ADR0023: charged reports are linked from position 1, contiguous, verified tenant-caused reports of the inspection',
+   jsonb_build_object('unlinkedReports',(SELECT count(*) FROM verified_charge v WHERE v.report_id IS NOT NULL AND NOT EXISTS(
+       SELECT 1 FROM verified_charge_report l WHERE l.verified_charge_id=v.verified_charge_id AND l.report_id=v.report_id AND l.position=1)),
+     'gappedPositions',(SELECT count(*) FROM (SELECT verified_charge_id FROM verified_charge_report GROUP BY verified_charge_id HAVING max(position)<>count(*)) g),
+     'foreignLinks',(SELECT count(*) FROM verified_charge_report l JOIN verified_charge v USING(verified_charge_id) JOIN damage_report r ON r.report_id=l.report_id
+       WHERE r.inspection_id IS DISTINCT FROM v.inspection_id OR r.tenancy_id IS DISTINCT FROM v.tenancy_id OR r.classification<>'tenant_caused' OR r.verified_by IS NULL),
+     'links',(SELECT count(*) FROM verified_charge_report)),
+   NOT EXISTS(SELECT 1 FROM verified_charge v WHERE v.report_id IS NOT NULL AND NOT EXISTS(
+       SELECT 1 FROM verified_charge_report l WHERE l.verified_charge_id=v.verified_charge_id AND l.report_id=v.report_id AND l.position=1))
+   AND NOT EXISTS(SELECT 1 FROM verified_charge_report GROUP BY verified_charge_id HAVING max(position)<>count(*))
+   AND NOT EXISTS(SELECT 1 FROM verified_charge_report l JOIN verified_charge v USING(verified_charge_id) JOIN damage_report r ON r.report_id=l.report_id
+       WHERE r.inspection_id IS DISTINCT FROM v.inspection_id OR r.tenancy_id IS DISTINCT FROM v.tenancy_id OR r.classification<>'tenant_caused' OR r.verified_by IS NULL)
+   AND (SELECT count(*) FROM verified_charge_report)=1
  UNION ALL SELECT 'Q9: restricted spaces without an open audited restriction',to_jsonb(count(*)),count(*)=0 FROM restriction_errors
  UNION ALL SELECT 'Q9: cleared room with retained restrict/clear history',jsonb_build_object('state',r.restriction_state,'history',
    (SELECT string_agg(event,',' ORDER BY history_id) FROM occupancy_history WHERE space_snapshot->>'roomCode'=r.room_code AND event IN('restrict','clear'))),

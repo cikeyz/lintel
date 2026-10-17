@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 77)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 79)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -167,6 +167,65 @@ class DatabaseBehaviorTests(unittest.TestCase):
         before = self.sql('SELECT count(*) FROM verified_charge UNION ALL SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM payment;')
         pg.seed('003_move_out', self.database)
         self.assertEqual(self.sql('SELECT count(*) FROM verified_charge UNION ALL SELECT count(*) FROM bill_item UNION ALL SELECT count(*) FROM payment;'), before)
+
+    def _second_report(self, code, classification, verified):
+        # Another report on the 003_move_out inspection, the same asset and baseline as REPORT-MOVEOUT-01.
+        self.sql(f"""INSERT INTO damage_report(report_code,unit_id,room_id,bed_space_id,tenancy_id,inspection_id,asset_id,issue_category_id,baseline_condition_id,description,reported_by)
+          SELECT '{code}',unit_id,room_id,bed_space_id,tenancy_id,inspection_id,asset_id,issue_category_id,baseline_condition_id,'Synthetic second finding',reported_by
+          FROM damage_report WHERE report_code='REPORT-MOVEOUT-01';""")
+        status = "status='VERIFIED',verified_by='00000000-0000-4000-8000-000000000001',verified_at=now()," if verified else ''
+        self.sql(f"UPDATE damage_report SET {status}classification='{classification}' WHERE report_code='{code}';")
+
+    def _link(self, code, position):
+        return f"""SET LOCAL ROLE lintel_app; INSERT INTO verified_charge_report(verified_charge_id,report_id,position)
+          SELECT v.verified_charge_id,r.report_id,{position} FROM verified_charge v JOIN tenancy t USING(tenancy_id), damage_report r
+          WHERE t.tenancy_code='TEN-1205-01' AND r.report_code='{code}';"""
+
+    def _links(self):
+        return self.sql("""SELECT string_agg(r.report_code||'@'||l.position,',' ORDER BY l.position) FROM verified_charge_report l
+          JOIN damage_report r USING(report_id) JOIN verified_charge v USING(verified_charge_id) JOIN tenancy t ON t.tenancy_id=v.tenancy_id
+          WHERE t.tenancy_code='TEN-1205-01';""")
+
+    def test_FR_018_PG16_01_new_charge_links_its_report_at_position_one(self):
+        # ADR0023 D11: the link trigger gives every charge with a report_id its position-1 link, whatever path wrote it.
+        self.assertEqual(self.sql('SELECT count(*) FROM verified_charge_report;'), '0')
+        pg.seed('003_move_out', self.database)
+        self.assertEqual(self._links(), 'REPORT-MOVEOUT-01@1')
+        self.assertEqual(self.sql('SELECT count(*) FROM verified_charge v LEFT JOIN verified_charge_report l ON l.verified_charge_id=v.verified_charge_id AND l.report_id=v.report_id AND l.position=1 WHERE l.report_id IS NULL;'), '0')
+        pg.seed('003_move_out', self.database)
+        self.assertEqual(self._links(), 'REPORT-MOVEOUT-01@1')
+
+    def test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection(self):
+        # ADR0023 D1: one charge, every sent report linked in order; each a verified tenant-caused report of the charged inspection.
+        pg.seed('003_move_out', self.database)
+        self._second_report('REPORT-MOVEOUT-02', 'tenant_caused', True)
+        self._second_report('REPORT-MOVEOUT-03', 'tenant_caused', False)
+        self._second_report('REPORT-MOVEOUT-04', 'normal_wear', True)
+        self._second_report('REPORT-MOVEOUT-05', 'tenant_caused', True)
+        self.sql('BEGIN; ' + self._link('REPORT-MOVEOUT-02', 2) + ' COMMIT;')
+        self.assertEqual(self._links(), 'REPORT-MOVEOUT-01@1,REPORT-MOVEOUT-02@2')
+        self.rejected(self._link('REPORT-MOVEOUT-03', 3), '23514')  # not verified
+        self.rejected(self._link('REPORT-MOVEOUT-04', 3), '23514')  # not tenant-caused
+        self.rejected(self._link('REPORT-MOVEOUT-02', 3), '23505')  # linked once
+        self.rejected(self._link('REPORT-MOVEOUT-05', 2), '23505')  # one report per position
+        self.rejected(self._link('REPORT-MOVEOUT-01', 3), '23514')  # report_id stays at position 1 (guard before the key)
+        self.rejected(self._link('REPORT-MOVEOUT-05', 0), '23514')  # position >= 1
+        self.assertEqual(self._links(), 'REPORT-MOVEOUT-01@1,REPORT-MOVEOUT-02@2')
+        # Append-only, like the charge itself.
+        self.rejected('UPDATE verified_charge_report SET position=position+10;', '55000')
+        self.rejected('DELETE FROM verified_charge_report;', '55000')
+        self.rejected('SET LOCAL ROLE lintel_app; UPDATE verified_charge_report SET position=position;', '42501')
+
+    def test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused(self):
+        # Position 1 is the charge's report_id only, and a verified tenant-caused report of the same tenancy filed
+        # outside the move-out inspection (inspection_id NULL) is not chargeable on it.
+        pg.seed('003_move_out', self.database)
+        self.sql("""INSERT INTO damage_report(report_code,unit_id,room_id,bed_space_id,tenancy_id,inspection_id,asset_id,issue_category_id,baseline_condition_id,description,reported_by)
+          SELECT 'REPORT-NOINSP-01',unit_id,room_id,bed_space_id,tenancy_id,NULL,asset_id,issue_category_id,baseline_condition_id,'Synthetic report outside the inspection',reported_by
+          FROM damage_report WHERE report_code='REPORT-MOVEOUT-01';
+          UPDATE damage_report SET status='VERIFIED',verified_by='00000000-0000-4000-8000-000000000001',verified_at=now(),classification='tenant_caused' WHERE report_code='REPORT-NOINSP-01';""")
+        self.rejected(self._link('REPORT-NOINSP-01', 2), '23514')
+        self.assertEqual(self._links(), 'REPORT-MOVEOUT-01@1')
 
     def test_FR_021_PG16_01_unverified_damage_and_duplicate_share_fail(self):
         self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'FORGED','damage','Synthetic forged charge',1500 FROM bill LIMIT 1;", '23514')

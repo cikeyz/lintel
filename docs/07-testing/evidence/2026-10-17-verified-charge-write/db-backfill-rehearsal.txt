@@ -1,0 +1,5 @@
+Backfill rehearsal: migrations 001-016, seeds 001_core1205 and 003_move_out, then migration 017 (native PG16 16.15 (Debian 16.15-1.pgdg13+2))
+before 017: verified_charge rows = 1
+017 applied
+after 017: links (report_code@position):
+REPORT-MOVEOUT-01@1

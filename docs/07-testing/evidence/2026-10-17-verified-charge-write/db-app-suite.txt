@@ -1,0 +1,6 @@
+npm --prefix app test (one process) on a template migrated through 017 and seeded with 001_core1205:
+ Test Files  30 passed (30)
+      Tests  178 passed (178)
+   Start at  07:29:40
+   Duration  73.28s (transform 920ms, setup 0ms, collect 19.52s, tests 44.03s, environment 5ms, prepare 4.41s)
+
