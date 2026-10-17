@@ -229,9 +229,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(Object.keys(document.components.schemas.CreditRefund.properties).sort()).toEqual(['amountCentavos', 'createdAt', 'currency', 'paidAt', 'refundCode', 'status', 'tenancyCode', 'transactionReference']);
     expect(schemas.CreditRefund.safeParse({ refundCode: 'REFUND-TEN-1205-03-1', tenancyCode: 'TEN-1205-03', amountCentavos: 160000, currency: 'PHP', status: 'paid', transactionReference: 'RF-1', paidAt: 'Sat 2026-10-17 5:00 AM PST (UTC+08:00)', createdAt: 'Sat 2026-10-17 4:00 AM PST (UTC+08:00)', refundId: 7 }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-09 publishes version 1.6.0 with the ADR0023 verified-charge write rulings', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.6.0');
+  it('TC-NFR-API-001-CONTRACT-09 keeps the ADR0023 verified-charge write rulings published in 1.6.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.6.0', 'ADR0023', '10,000,000', '400 INVALID_INPUT on tenancyCode', '409 DUPLICATE_RESOURCE naming inspectionCode',
       'move-out inspection not performed', 'tenancy not ended', 'no performed move-in baseline', 'no verified tenant-caused damage report', 'final bill not issued',
@@ -259,5 +257,32 @@ describe('requirement-backed contract regression checks', () => {
     expect(write.responses['201'].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
     for (const status of ['400', '404', '409', '422']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
     expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'verified-charge', code: 'CREATED' }).success).toBe(true);
+  });
+  it('TC-NFR-API-001-CONTRACT-10 publishes version 1.7.0 with the ADR0024 inspection perform write rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.7.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.7.0', 'ADR0024', 'POST /v1/inspections/{inspectionCode}/complete performs a pending inspection',
+      'conditionCodes must equal the inspection\'s condition records exactly', '400 INVALID_INPUT on conditionCodes', 'The inspection is already performed.',
+      '422 UNPROCESSABLE (rule FR-020)', 'is not a condition record of this inspection.', 'conditionCodes.<index>', 'resultId the inspectionCode, resource inspection, code UPDATED',
+      'does not require a performed move-in baseline', '409 DUPLICATE_RESOURCE naming assetCode', 'A refusal writes nothing']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409', () => {
+    const document = loadContract();
+    expect(Object.keys(document.components.schemas.CompleteInspection.properties)).toEqual(['conditionCodes']);
+    expect(schemas.CompleteInspection.safeParse({ conditionCodes: ['COND-IN-TEN-1205-01'], performedAt: '2026-10-17T09:00:00+08:00' }).success).toBe(false);
+    expect(schemas.CompleteInspection.safeParse({ conditionCodes: ['cond-lower'] }).success).toBe(false);
+    const write = document.paths['/v1/inspections/{inspectionCode}/complete'].post;
+    expect(write['x-roles']).toEqual(['admin', 'landlord']);
+    expect(write['x-property-scope']).toBe('property');
+    expect(write['x-idempotency']).toBe('committed-domain-key');
+    expect(write['x-origin-required']).toBe(true);
+    expect(write.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
+    expect(write.responses['201']).toBeUndefined();
+    for (const status of ['400', '404', '422']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
+    expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'inspection', code: 'UPDATED' }).success).toBe(true);
+    expect(document.paths['/v1/condition-records'].post.responses['409'].$ref).toBe('#/components/responses/Problem409');
   });
 });
