@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Record why `POST /v1/inspections/{inspectionCode}/verified-charge` (B3 seam) is not built: the write is not fully specified (reportCodes against one nullable report_id, refusal codes, duplicate answer, resultId, evidence refs, amount bounds); the gaps are listed in app/README.md.
 - Add `GET /v1/dashboard/summary` (per-unit capacity and current occupants, pending inspections and maintenance tasks, restricted rooms and beds by their own state, under the caller's grants) and the admin `GET /v1/audit-log` (creation order, half-open `[from, to)` instants, actor filter); trigger-written audit rows return their stored numeric target ids, a recorded gap. TC-FR-016-APP-01/02 and TC-FR-006-APP-08..10 added; TC-FR-008-APP-13 now uses the real audit-log route.
 - POST /v1/payments accepts an overpayment (ADR0021, contract 1.3.0): 201 `CREATED`, the payment keeps its full amount and the excess becomes credit consumed by the tenancy's later bills; the audit records the credit; a deposit apply reads the credit-aware remaining due. TC-FR-003-APP-22 is retired, TC-FR-003-APP-24 updated, TC-FR-003-APP-25/26 and TC-FR-007-APP-05 added.
 - Web for contract 1.3.0: payment entry accepts an amount above the remaining due and says how much is carried forward as credit to the next bill of the stay (read back from `Payment.creditForwardedCentavos`), the payments table shows the carried-forward figure, and statements show credit carried forward and credit applied when present.

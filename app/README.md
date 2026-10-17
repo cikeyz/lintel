@@ -654,6 +654,22 @@ Open for the Ledger write routes and not covered by ADR0020:
   writes share one 30/min budget or hold one each, so the rate, rule and
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
+- Verified-charge write (`POST /v1/inspections/{inspectionCode}/verified-charge`,
+  FR-018/FR-021, the B3 in-process seam; ADR0020 D8 settles only the read
+  shape) is not built because the write is not fully specified:
+  PostVerifiedCharge requires reportCodes with at least one code while
+  verified_charge holds one nullable report_id (D8), and no document says
+  which code is stored when several are sent or whether all must be verified
+  tenant-caused reports of the inspection; no document gives the status and
+  code for a body tenancyCode that differs from the inspection's tenancy, for
+  each guard_verified refusal (move-out not performed, tenancy not ended, no
+  performed move-in baseline, no verified tenant-caused report), for a missing
+  final bill header (lintel_post_verified_charge) or for a second charge on
+  the same inspection (bill_item item_key damage:<inspectionId>); the
+  MutationResult resultId for a resource with no public code is not named;
+  evidenceRefs cannot be checked because evidence storage is not built (see
+  below); and no document bounds the amount (for example against recorded
+  repair cost). Each needs a ruling before the route is built.
 - Audit-log targets: rows written by database triggers (ASSIGN and MOVE_OUT
   in migration 008, RESTRICT and CLEAR in 009, and the other trigger audits)
   store the private numeric row id in target_id, and some put a numeric
