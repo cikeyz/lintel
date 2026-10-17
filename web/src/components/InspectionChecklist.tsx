@@ -275,7 +275,7 @@ function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: In
           autoComplete="off"
           list={listId}
           // The suggestions open as the condition is typed; no select arrow, since any wording is accepted.
-          className="[&::-webkit-calendar-picker-indicator]:hidden"
+          className="[&::-webkit-calendar-picker-indicator]:hidden!"
           value={state}
           error={local ?? refusal?.field}
           onChange={e => {
