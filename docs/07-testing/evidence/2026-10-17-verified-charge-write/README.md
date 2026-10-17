@@ -56,6 +56,37 @@ Branch docs/contract-1.6.0-verified-charge with main 8915afe (migration 017, PR 
 Shape and drift only: no route, PostgreSQL behavior, role or concurrency is
 proved by these tests.
 
-Not covered by migration 017: the HTTP route (the route PR), and the graded
-diagram exports in docs/02-data/exports, which were not regenerated for the
-new table. No review, approval or gate is recorded by this evidence.
+## Route (POST /v1/inspections/{inspectionCode}/verified-charge)
+
+Branch feat/care-verified-charge-write with main 67a9eae (contract 1.6.0, PR #58) merged.
+
+| File | Command and observation |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The eight new cases before the route was mounted: all eight fail (every request answers 404) |
+| [app-green.txt](app-green.txt) | The new cases and the read cases after the route: 15 pass |
+| [app-suite.txt](app-suite.txt) | `npm --prefix app test` in one process, as CI: 31 files, 186 cases pass (178 before, 8 added) |
+| [app-typecheck.txt](app-typecheck.txt) | `npm --prefix app run typecheck`: exit 0 |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | 15 targeted mutations killed (M1 to M15: each refusal, the result id, the links, the read, evidence refs, repeated codes, the audit); M16 (the duplicate pre-check alone) survives as an equivalent mutant because the lock and the unique key give the same 409 |
+
+Coverage by case: TC-FR-018-APP-23 (success with two reports, the read in
+sent order, one canonical damage line, the audit row, replay 200 and
+KEY_REUSE 422), APP-24 (sequential duplicate 409 naming inspectionCode;
+out-of-scope 404 first), APP-25 (two concurrent posts: 201 and 409, one charge
+and one line; the 10,000,000 bound accepted), APP-26 (same 404 for unknown and
+out of scope, tenant 403, missing CSRF 403), APP-27 (tenancyCode 400 before the
+guard refusals, amount bound 400, empty and repeated reportCodes 400), APP-28
+(the five guard refusals, each with its reason), APP-29 (unknown, other
+inspection, other property, outside-the-inspection, unverified and normal-wear
+codes), TC-FR-021-APP-01 ("final bill not issued"). Every refusal case checks
+that the charge, link, damage line, audit and replay counts are unchanged.
+
+Two refusal states are built directly because the routes cannot produce them:
+a performed move-out inspection on an active tenancy and an ended tenancy with
+no final bill header.
+
+Limits: the graded diagram exports in docs/02-data/exports were not
+regenerated for verified_charge_report; no staff web screen records the charge
+(web/ has no staff inspection view; logged as a gap in app/README.md, so there
+is no Playwright critique for this work); evidence refs are stored as given
+because SR-29 evidence storage is not built. No review, approval or gate is
+recorded by this evidence.

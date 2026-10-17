@@ -10,9 +10,11 @@
 // CareQuery: propertyCode, tenancyCode, and assetCode matching inspections with
 // a condition record on that asset (D7). Schedules, tasks and recurring flags
 // take MaintenanceQuery (propertyCode, assetCode) and are scoped through the
-// asset's unit. The verified charge of an inspection (D8): reportCodes holds
-// the stored report's code (empty when report_id is null); billNumber is the
-// bill whose damage line references the charge, else null.
+// asset's unit. The verified charge of an inspection (D8 as superseded in part
+// by ADR0023 D11): reportCodes holds every report linked to the charge in
+// verified_charge_report position order (position 1 is the stored report_id;
+// empty when none is linked); billNumber is the bill whose damage line
+// references the charge, else null.
 //
 // Derived values, never stored: a task is overdue when it is pending and its
 // due_date is before the database current_date (FR-014, AC-D5: due_date < now
@@ -46,7 +48,7 @@ const inspectionSelect = sql`SELECT i.inspection_code, t.tenancy_code, i.kind, i
 const inspectionDto = (r: InspectionRow) => ({ inspectionCode: r.inspection_code, tenancyCode: r.tenancy_code, kind: r.kind, status: r.status, requestedAt: r.requested_at, performedAt: r.performed_at, performedBy: r.performed_by, createdAt: r.created_at });
 
 // ---- verified charge (FR-018/FR-021) ----
-type ChargeRow = { inspection_code: string; tenancy_code: string; report_code: string | null; amount_centavos: string; classification_snapshot: 'tenant_caused'; verified_by: string; verified_at: string; evidence_refs: string[]; state: 'ready' | 'billed'; bill_number: string | null; created_at: string };
+type ChargeRow = { inspection_code: string; tenancy_code: string; report_codes: string[]; amount_centavos: string; classification_snapshot: 'tenant_caused'; verified_by: string; verified_at: string; evidence_refs: string[]; state: 'ready' | 'billed'; bill_number: string | null; created_at: string };
 
 // ---- maintenance (FR-014) ----
 const assetScopeFrom = sql`JOIN property_asset a ON a.asset_id = x.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id JOIN property p ON p.property_id = u.property_id`;
@@ -83,17 +85,18 @@ export function mountInspectionMaintenanceRoutes(app: Hono<Env>, deps: Deps): vo
     const code = pathCode(c, 'inspectionCode');
     // One charge per (inspection, tenancy) (uq_verified_charge_inspection_tenancy); an inspection has one tenancy.
     const rows = await db.execute<ChargeRow>(sql`
-      SELECT i.inspection_code, t.tenancy_code, d.report_code, ${centavos(sql`vc.amount`)} AS amount_centavos, vc.classification_snapshot,
+      SELECT i.inspection_code, t.tenancy_code,
+             ARRAY(SELECT d.report_code FROM verified_charge_report l JOIN damage_report d ON d.report_id = l.report_id
+                   WHERE l.verified_charge_id = vc.verified_charge_id ORDER BY l.position) AS report_codes, ${centavos(sql`vc.amount`)} AS amount_centavos, vc.classification_snapshot,
              vc.verified_by::text AS verified_by, ${iso(sql`vc.verified_at`)} AS verified_at, vc.evidence_refs, vc.state,
              (SELECT bl.bill_number FROM bill_item bi JOIN bill bl ON bl.bill_id = bi.bill_id WHERE bi.verified_charge_id = vc.verified_charge_id) AS bill_number,
              ${iso(sql`vc.created_at`)} AS created_at
       FROM verified_charge vc JOIN inspection i ON i.inspection_id = vc.inspection_id JOIN tenancy t ON t.tenancy_id = vc.tenancy_id ${TENANCY_SPACE}
-      LEFT JOIN damage_report d ON d.report_id = vc.report_id
       WHERE i.inspection_code = ${code} AND ${staffPropertyPredicate(c.get('actor'), sql`p.property_id`)}`);
     const r = rows.rows[0];
     if (!r) throw problems.notFound();
     return respond(c, {
-      inspectionCode: r.inspection_code, tenancyCode: r.tenancy_code, reportCodes: r.report_code === null ? [] : [r.report_code],
+      inspectionCode: r.inspection_code, tenancyCode: r.tenancy_code, reportCodes: r.report_codes,
       amountCentavos: Number(r.amount_centavos), currency: 'PHP', classificationSnapshot: r.classification_snapshot, verifiedBy: r.verified_by,
       verifiedAt: r.verified_at, evidenceRefs: r.evidence_refs, state: r.state, billNumber: r.bill_number, createdAt: r.created_at,
     });
