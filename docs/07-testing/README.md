@@ -29,3 +29,4 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Ledger statement and bill read evidence](evidence/2026-10-17-ledger-statement-reads/README.md)
 - [Ledger payment create evidence](evidence/2026-10-17-ledger-payment-create/README.md)
 - [Upkeep damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md)
+- [Upkeep inspection, verified-charge and maintenance read evidence](evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md)
