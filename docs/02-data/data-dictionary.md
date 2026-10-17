@@ -518,6 +518,37 @@ Granularity: one row per task.
 
 Relationships: schedule_id -> maintenance_schedule.schedule_id; asset_id -> property_asset.asset_id
 
+## T26 payment_credit - Payment Credit
+
+Purpose: the credit forward of an overpayment (BR-PAY-06, ADR0021): the part of one payment above its bill's remaining due at insert time. Migration 015; written only by the payment trigger.
+
+Granularity: one row per overpaying payment.
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| payment_id | bigint | NO | - | PK; FK -> payment.payment_id | The overpaying payment; the payment row keeps the full amount received. |
+| tenancy_id | bigint | NO | - | FK -> tenancy.tenancy_id | Tenancy of the overpaid bill; only its later bills consume the credit. |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | Credit amount; finite money. |
+| created_at | timestamptz | NO | now() | - | Row creation time; oldest credit is consumed first. |
+
+Relationships: payment_id -> payment.payment_id; tenancy_id -> tenancy.tenancy_id
+
+## T27 credit_application - Credit Application
+
+Purpose: one consumption of a payment credit by a later bill of the same tenancy (ADR0021 D3). Append-only; a credit may be consumed in parts and by several bills.
+
+Granularity: one row per consumption step.
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| application_id | bigint | NO | identity | PK | Surrogate key. |
+| payment_id | bigint | NO | - | FK -> payment_credit.payment_id | Consumed credit; index (payment_id). |
+| bill_id | bigint | NO | - | FK -> bill.bill_id | Consuming bill, issued after the overpaid bill in statement order; index (bill_id). |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | Consumed amount, at most the bill's remaining due at that time. |
+| created_at | timestamptz | NO | now() | - | Row creation time. |
+
+Relationships: payment_id -> payment_credit.payment_id; bill_id -> bill.bill_id
+
 ## Infra tables (excluded from the conceptual ERD)
 
 ### I01 app_user - App User
@@ -635,7 +666,7 @@ Relationships: property_id -> property.property_id
 
 ### V1 v_bill_paid - Bill paid state
 
-Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = deposit_apply). Balance = billed - paid - deposit_applied. Do not join all three detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status. A deposit application is not a second payment row.
+Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = deposit_apply), credit_applied = SUM(credit_application.amount) on the consuming bill and credit_forwarded = SUM(payment_credit.amount) of the bill's payments (migration 015, ADR0021). Balance = billed - paid + credit_forwarded - deposit_applied - credit_applied, so an overpaid bill reads 0, never negative. Do not join all three detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status. A deposit application is not a second payment row.
 
 ### V2 v_tenant_balance - Tenant balance
 
@@ -651,8 +682,9 @@ For each table, primary/unique/composite keys, CHECKs, FK actions and indexes ar
 
 ## Applied foundation notes
 
-Migrations 001-014 reproduce the 30-table, 293-column, 68-FK model on isolated
-PG16. There are no new model fields or migration-ledger relation. Money checks
+Migrations 001-014 reproduced the 30-table, 293-column, 68-FK model on isolated
+PG16; migration 015 (ADR0021 credit forward) adds payment_credit and
+credit_application for 32 tables, 302 columns and 72 FKs. There are no new model fields or migration-ledger relation. Money checks
 retain their named inequalities and also reject PostgreSQL NaN in 011.
 Migrations 012/013 serialize bill-line creation with posting and preserve a
 charge's posted source cycle. Current capacity can shrink after occupants leave.

@@ -47,6 +47,15 @@ WITH room_occupancy AS (
    jsonb_build_object('tasks',count(*),'overdue',count(*) FILTER(WHERE due_date<'2026-09-30'::date AND t.status='pending')),
    count(*)=1 AND count(*) FILTER(WHERE due_date<'2026-09-30'::date AND t.status='pending')=1
    FROM maintenance_task t JOIN maintenance_schedule s USING(schedule_id) WHERE s.schedule_code='SCHED-EXTRA-01'
+ UNION ALL SELECT 'BR-PAY-06: credit consumption within each credit and each bill due (ADR0021)',
+   jsonb_build_object('overConsumedCredits',(SELECT count(*) FROM payment_credit c WHERE c.amount<(SELECT coalesce(sum(a.amount),0) FROM credit_application a WHERE a.payment_id=c.payment_id)),
+     'negativeBalances',(SELECT count(*) FROM v_bill_paid WHERE balance<0 AND (credit_applied>0 OR credit_forwarded>0)),
+     'creditsOnEarlierBills',(SELECT count(*) FROM credit_application a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
+       JOIN bill nb ON nb.bill_id=a.bill_id WHERE nb.tenancy_id<>sb.tenancy_id OR (nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id))),
+   NOT EXISTS(SELECT 1 FROM payment_credit c WHERE c.amount<(SELECT coalesce(sum(a.amount),0) FROM credit_application a WHERE a.payment_id=c.payment_id))
+   AND NOT EXISTS(SELECT 1 FROM v_bill_paid WHERE balance<0 AND (credit_applied>0 OR credit_forwarded>0))
+   AND NOT EXISTS(SELECT 1 FROM credit_application a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
+     JOIN bill nb ON nb.bill_id=a.bill_id WHERE nb.tenancy_id<>sb.tenancy_id OR (nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id))
  UNION ALL SELECT 'broader demo counts: units/rooms/beds/tenants',jsonb_build_array(
    (SELECT count(*) FROM rental_unit),(SELECT count(*) FROM room),(SELECT count(*) FROM bed_space),(SELECT count(*) FROM tenant)),
    (SELECT count(*) FROM rental_unit)=5 AND (SELECT count(*) FROM room)=9 AND (SELECT count(*) FROM bed_space)=20 AND (SELECT count(*) FROM tenant)=20

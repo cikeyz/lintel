@@ -1,0 +1,10 @@
+# Before the change: main's migrations 001-014 (no 015) against the two new cases and the changed FR-005 case
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill ... ERROR
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit ... ERROR
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout ... ERROR
+RuntimeError: PostgreSQL command failed (SQLSTATE 23514)
+RuntimeError: PostgreSQL command failed (SQLSTATE 23514)
+RuntimeError: PostgreSQL command failed (SQLSTATE 23514)
+Ran 3 tests in 8.915s
+FAILED (errors=3)
+
