@@ -137,7 +137,8 @@ TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation r
 TC-FR-002-APP-15..18 and TC-FR-007-APP-01..02 cover tenancy assign and close ([tenancy write evidence](evidence/2026-10-17-ledger-tenancy-assign-close/README.md));
 TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 cover payment create ([payment evidence](evidence/2026-10-17-ledger-payment-create/README.md));
 TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md));
-TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-21..22 cover the inspection, verified-charge, maintenance and recurring reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md)).
+TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-21..22 cover the inspection, verified-charge, maintenance and recurring reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md));
+TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting and bill adjustments ([deposit and adjustment evidence](evidence/2026-10-17-ledger-deposit-adjustment/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -192,6 +193,8 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-013-APP-21 | FR-013 | an asset and category with 3 or more reports in the trailing six months is flagged; fewer in the window is not; scope and filters apply | Executed on local PG16; passes |
 | TC-FR-007-APP-01 | FR-007 | close: 200 CLOSED; stay ends at moveOut with move_out history, pending move-out inspection and final bill header in one write; replay zero-write; second close 409 ALREADY_ENDED; bed free from moveOut | Executed on local PG16; passes |
 | TC-FR-007-APP-02 | FR-007 | close: tenancy or cycle out of scope 404 first; a cycle of another property 400; moveOut not after moveIn 400; tenant 403; nothing written | Executed on local PG16; passes |
+| TC-FR-007-APP-03 | FR-007 | hold 4000, apply 1500 to the final bill, refund 2500 and settle: each 201 POSTED with audit; replay and KEY_REUSE; apply above the remaining due 409 ALREADY_PAID; an outflow above the held balance, an unreconciled settlement and any write after settlement 422 UNPROCESSABLE FR-007 | Executed on local PG16; passes |
+| TC-FR-007-APP-04 | FR-007 | deposit settlement: tenancy or bill out of scope 404 first; a regular bill or another tenancy's final bill 400 on billNumber; zero, nonzero settlement or a refund with billNumber 400; tenant 403; nothing written | Executed on local PG16; passes |
 | TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
 | TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
 | TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
@@ -301,6 +304,8 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-005-APP-04 | FR-005 | bill list: staff only, billingCycleId resolves under scope, status is the derived status | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-02 | NFR-SEC-005 | statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After | Executed on local PG16; passes |
 | TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
+| TC-FR-006-APP-06 | FR-006 | adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line | Executed on local PG16; passes |
+| TC-FR-006-APP-07 | FR-006 | adjustment: out-of-scope or unknown bill the same 404; zero or fractional amount, empty reason or another currency 400; tenant 403; nothing written | Executed on local PG16; passes |
 
 ## Database adapter regressions
 
