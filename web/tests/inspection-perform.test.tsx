@@ -82,7 +82,7 @@ function serve(opts: { code: string; kind: Kind; records?: ReturnType<typeof rec
         expectedMoveOut: null, depositAmountCentavos: 0, currency: 'PHP', status: 'active', createdAt: REQUESTED });
     }
     if (path === '/v1/bed-spaces/U-1205-BR1-B2') return json(200, { spaceCode: 'U-1205-BR1-B2', roomCode: 'U-1205-BR1', spaceLabel: 'B2', restrictionState: 'clear', availability: 'occupied', createdAt: BEFORE });
-    if (path === '/v1/rooms/U-1205-BR1') return json(200, { roomCode: 'U-1205-BR1', unitCode: 'U-1205', roomLabel: 'Room 1', roomKind: 'bedroom', capacity: 4, hasAc: false, restrictionState: 'clear', createdAt: BEFORE });
+    if (path === '/v1/rooms/U-1205-BR1') return json(200, { roomCode: 'U-1205-BR1', unitCode: 'U-1205', roomLabel: 'Room 1', roomKind: 'bedroom', capacity: 4, hasAc: false, restrictionState: 'clear', createdAt: BEFORE, bedSpaces: [] });
     if (path === '/v1/assets') return page(ASSETS);
     return problem(404, 'NOT_FOUND', `unexpected ${url}`);
   }));

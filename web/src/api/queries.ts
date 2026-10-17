@@ -211,7 +211,7 @@ export function useStayAssets(tenancyCode: string | undefined, enabled: boolean)
       else {
         const spaceCode = stay.space.kind === 'bed' ? stay.space.spaceCode : null;
         const roomCode = stay.space.kind === 'room' ? stay.space.roomCode : (await api.get(`/v1/bed-spaces/${enc(spaceCode as string)}`, 'BedSpace')).roomCode;
-        const room = await api.get(`/v1/rooms/${enc(roomCode)}`, 'Room');
+        const room = await api.get(`/v1/rooms/${enc(roomCode)}`, 'RoomDetail');
         leg = { unitCode: room.unitCode, roomCode, spaceCode };
       }
       const assets = await allPages<Asset>(page => api.get('/v1/assets', 'AssetPage', { unitCode: leg.unitCode, page, limit: LIMIT }));
