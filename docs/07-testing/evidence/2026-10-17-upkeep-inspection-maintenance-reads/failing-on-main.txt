@@ -1,4 +1,4 @@
-# Before the change: main dfc8e3d app code with this branch's new test file
+# Before the change: main 78693d5 app code with this branch's new test file
    × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-21 inspections list by tenancy scope with CareQuery: propertyCode, tenancyCode and assetCode through a condition record; detail matches the contract 11ms
      → expected 404 to be 200 // Object.is equality
    × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-22 inspection reads: out-of-scope and unknown codes are the same 404; tenant role 403; tenancyCode is accepted and unknown query keys are 400 5ms
