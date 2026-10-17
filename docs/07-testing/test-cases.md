@@ -130,7 +130,8 @@ TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycl
 TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md));
 TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
 TC-FR-003-APP-07 and TC-FR-006-APP-02..04 cover the billing run reads and the occupancy and payment history reads ([history evidence](evidence/2026-10-17-ledger-history-run-reads/README.md));
-TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md)).
+TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md));
+TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation rule create and patch ([rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -162,6 +163,12 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-003-APP-04 | FR-003 | a landlord creates an open cycle on a granted property: 201, row and audit; the same key replays | Executed on local PG16; passes |
 | TC-FR-003-APP-05 | FR-003 | a duplicate cycle code or a second cycle for the same property and period start is 409 DUPLICATE_RESOURCE naming the field | Executed on local PG16; passes |
 | TC-FR-003-APP-06 | FR-003 | scope is 404 first; inconsistent dates are 400 field errors with no row; tenant 403 | Executed on local PG16; passes |
+| TC-FR-002-APP-12 | FR-002 | a landlord creates a rate on a granted bed, unit or room: 201, exact NUMERIC rent read back; same key replays, changed body is KEY_REUSE | Executed on local PG16; passes |
+| TC-FR-002-APP-13 | FR-002 | rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-002-APP-14 | FR-002 | rate patch toggles isActive on a pinned rate with before/after audit; no-change patch 400; out of scope 404 | Executed on local PG16; passes |
+| TC-FR-004-APP-03 | FR-004 | a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy of the unit; params stored and read back as sent; room_based needs room scope | Executed on local PG16; passes |
+| TC-FR-004-APP-04 | FR-004 | rule create: duplicate code 409 naming ruleCode; unit or share tenancy out of scope 404; outside the property or unit 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-004-APP-05 | FR-004 | rule patch with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 UNPROCESSABLE FR-004 and unchanged | Executed on local PG16; passes |
 | TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
 | TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
 | TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |

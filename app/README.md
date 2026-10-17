@@ -62,7 +62,10 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
 `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`,
 `GET /v1/history/occupancy` and `GET /v1/history/payments`, the Ledger
-writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, and the
+writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
+Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
+`PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
+`PATCH /v1/allocation-rules/{ruleCode}`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -190,6 +193,33 @@ value. Each is a reviewable choice, not a new business rule.
   analogy with the 1.1.0 password policy ruling (a field rule broken by the
   request is a 400 field error); no document names the code for these two
   CHECKs, so this is a reviewable choice.
+- Rate and rule writes (FR-002, FR-004) run in the domain replay store. The
+  body propertyCode, the space ref, unitCode and every fixed-share tenancyCode
+  resolve under staff scope in the same statement (BR-AUTH-05); an unknown or
+  out-of-scope code is the same 404 before any other answer. A code that
+  resolves in scope but sits in another property than propertyCode (or, for a
+  fixed share, outside the rule's unit) is 400 INVALID_INPUT on that field
+  (wire-rules.md: supplied refs must agree; ADR0020 D11 confirms the
+  occupancy 400). A duplicate rateCode or ruleCode is 409 DUPLICATE_RESOURCE
+  through ON CONFLICT DO NOTHING on uq_rental_rate_code and
+  uq_allocation_rule_code (wire-rules.md 1.1.0: a create that would collide
+  with an existing unique business key; see Gaps for the enumerated list).
+  Audit actions RATE_CREATE, RATE_UPDATE, RULE_CREATE and RULE_UPDATE;
+  resource labels rental_rate and allocation_rule with the public code as
+  resultId. Rent converts from centavos to NUMERIC(12,2) in SQL as
+  centavos::numeric / 100 (no floating point). A rate patch toggles isActive
+  only (PatchRate); BR-TEN-04 change = insert a new rate, then deactivate the
+  old one. A rule patch compares the resulting ruleName, method, params and
+  isActive with the stored row (canonical JSON) and rejects no change with 400.
+  ck_allocation_rule_room_based is answered as 400 on method, like the cycle
+  CHECKs. params is written as sent and read back as stored.
+- A rule consumed by a posted cycle (an allocation of a posted cycle names it;
+  guard_rule raises 55000 on any change) is answered as 422 UNPROCESSABLE with
+  rule FR-004 before the update, so the trigger never surfaces as 500. No
+  document names the status for this guard; this is a reviewable choice
+  (BR-BILL-10/BR-UTIL-17 make the row immutable; 409 has no fitting guard
+  code). guard_rule also blocks isActive on such a rule, so a consumed rule
+  can never be deactivated (see Gaps).
 - Upkeep rows are scoped by the property of the unit they hang off (asset,
   condition record through its asset, damage report, repair through its
   report). A tenant reads only the damage reports whose reported_by is its own
@@ -348,6 +378,28 @@ The rulings not yet implemented here are:
   a wrong current password counting toward lockout, and the two published
   rate buckets.
 
+Open for the Ledger write routes and not covered by ADR0020:
+
+- Duplicate rateCode and ruleCode answer 409 DUPLICATE_RESOURCE under the
+  general 1.1.0 sentence (a create that collides with an existing unique
+  business key), but the enumerated list in wire-rules.md names only user,
+  grant, property, unit, cycle and payment creates. A ruling should confirm
+  the general reading for rates, rules, tenants, tenancies and charges.
+- guard_rule (migration 004) blocks every change, including isActive=false, on
+  a rule that a posted cycle consumed, while BR-UTIL-15 needs exactly one
+  active matching rule per charge. A consumed rule can therefore never be
+  retired, and a new rule for the same (property, unit, utility type, scope)
+  makes later runs fail closed. No document says how a consumed rule is
+  superseded (a migration would be needed to let isActive change).
+- Rule writes do not validate the fixed shares beyond scope and ancestry:
+  BR-BILL-17 checks that amounts sum to the charge or percentages to 100 at
+  run time, and no document says whether a rule write should also reject
+  fixedShares on a non-fixed method, a mix of amount and percentage shares,
+  a repeated tenancyCode or a share sum other than 100 percent.
+- NFR-SEC-005 names a 30/min payments/tenancy/rules bucket; it is not built
+  for the rate and rule writes (the remaining route buckets are not built; see
+  Not built here).
+
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
 
@@ -368,5 +420,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create and the rate and rule writes, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
