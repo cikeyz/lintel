@@ -21,6 +21,15 @@ export function pgState(error: unknown): string | undefined {
   return undefined;
 }
 
+/** The requirement ID a care trigger message leads with ('FR-012 matching performed baseline required'). */
+export function pgRule(error: unknown): string | undefined {
+  for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    const m = /^(FR-\d{3})\b/.exec(String((e as { message?: unknown }).message ?? ''));
+    if (m && (e as { code?: unknown }).code !== undefined) return m[1];
+  }
+  return undefined;
+}
+
 /**
  * A database guard (CHECK or trigger, SQLSTATE 23514 or 55000) refused a care
  * write the service checks did not catch first. Answered as 422 UNPROCESSABLE
