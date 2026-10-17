@@ -166,9 +166,9 @@ describe('FR-003 payment reads', () => {
     const body = await res.json() as Page<Row>;
     expect(schemas.PaymentPage.safeParse(body).success).toBe(true);
     expect(body.items.map(({ createdAt, paidAt, ...r }) => r)).toEqual([
-      { billNumber: 'BILL-TEN-1205-01', transactionReference: 'TXN-BL-001', amountCentavos: 200025, currency: 'PHP' },
-      { billNumber: 'BILL-TEN-1205-01', transactionReference: 'TXN-BL-002', amountCentavos: 10000, currency: 'PHP' },
-      { billNumber: 'BILL-TEN-1205-02', transactionReference: 'TXN-BL-003', amountCentavos: 5000, currency: 'PHP' }]);
+      { billNumber: 'BILL-TEN-1205-01', transactionReference: 'TXN-BL-001', amountCentavos: 200025, creditForwardedCentavos: 0, currency: 'PHP' },
+      { billNumber: 'BILL-TEN-1205-01', transactionReference: 'TXN-BL-002', amountCentavos: 10000, creditForwardedCentavos: 0, currency: 'PHP' },
+      { billNumber: 'BILL-TEN-1205-02', transactionReference: 'TXN-BL-003', amountCentavos: 5000, creditForwardedCentavos: 0, currency: 'PHP' }]);
     expect(body.items[0].paidAt).toBe('2026-10-02T02:00:00.000Z');
     const byBill = await get(h, '/v1/payments?billId=BILL-TEN-1205-02', { Cookie: core.cookie });
     expect(((await byBill.json()) as Page<Row>).items.map(i => i.transactionReference)).toEqual(['TXN-BL-003']);

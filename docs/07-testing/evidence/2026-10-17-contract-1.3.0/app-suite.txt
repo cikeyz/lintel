@@ -1,0 +1,2 @@
+app strict tsc --noEmit exit 0
+Vitest on PostgreSQL 16 (local, migrations 001-015, core1205 template), six shards summed by script: 27 files, 166 passed, 0 failed

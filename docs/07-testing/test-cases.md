@@ -57,7 +57,9 @@ The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs 
 | TC-FR-008-CONTRACT-05 | none (added in contract 1.1.0) | allows the rotated session cookie on authenticated responses and detects its removal | Authoring regression only |
 | TC-FR-018-CONTRACT-01 | none (added in contract 1.2.0) | allows a ready verified charge without a bill number and keeps reportCodes an array | Authoring regression only |
 | TC-FR-014-CONTRACT-02 | none (added in contract 1.2.0) | maintenance reads filter by property and asset only; care reads keep tenancyCode | Authoring regression only |
-| TC-NFR-API-001-CONTRACT-05 | none (added in contract 1.2.0) | publishes version 1.2.0 with the ADR0020 wire rulings | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-05 | none (added in contract 1.2.0) | keeps the ADR0020 wire rulings published in 1.2.0 (the version assertion moved to CONTRACT-06 in 1.3.0) | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-06 | none (added in contract 1.3.0) | publishes version 1.3.0 with the ADR0021 overpayment credit rulings | Authoring regression only |
+| TC-FR-003-CONTRACT-01 | none (added in contract 1.3.0) | Payment and Statement carry the credit figures as required nonnegative integers | Authoring regression only |
 
 Observed results are in [PR review evidence](evidence/2026-10-13-pr-review/README.md). Application and database cases above remain specified and unexecuted.
 
