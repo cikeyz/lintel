@@ -20,7 +20,7 @@ acceptance are not recorded.
 | Argon2id hashing, two in flight, rehash on login | core/password.ts | BR-AUTH-07, NFR-SEC-001 |
 | Database sessions, CSRF, rotation (carried-cookie login and renewal after 60 minutes), eviction, uniform 401 | core/session.ts, core/http.ts | BR-AUTH-11..14, NFR-SEC-002, contract 1.1.0 |
 | Current property scope and the staff SQL predicate | core/scope.ts | BR-AUTH-02/03, SR-10 |
-| Login IP and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08 |
+| Login IP, token reset IP, self change per user and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08, ADR0020 D10 |
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 | Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
@@ -61,13 +61,17 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the billing
 run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
 `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`,
-`GET /v1/history/occupancy` and `GET /v1/history/payments`, the Ledger
+`GET /v1/history/occupancy` and `GET /v1/history/payments`, the statement and
+bill reads in rent/statement-routes.ts (ADR0020 D4): `GET /v1/statements`,
+`GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`,
+`GET /v1/bills/{id}` and `GET /v1/history/billing`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
 rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
-`POST /v1/tenancies/{id}/close`, and the
+`POST /v1/tenancies/{id}/close`, the Ledger payment create in
+rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -76,7 +80,11 @@ role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/damage-reports/{reportCode}/repairs`, and the Upkeep writes in
 care/asset-writes.ts: `POST /v1/issue-categories` (admin),
 `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and
-`POST /v1/condition-records`. Every other contract pair
+`POST /v1/condition-records`, and the damage workflow in
+care/report-writes.ts: `GET /v1/report-context`, `POST /v1/damage-reports`,
+`POST /v1/damage-reports/{reportCode}/verify`,
+`POST /v1/damage-reports/{reportCode}/transition` and
+`POST /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -125,12 +133,16 @@ value. Each is a reviewable choice, not a new business rule.
 - Oversized bodies return 400 INVALID_INPUT; the contract declares no 413.
 - revoke_reason values written: logout, rotated, evicted, expired,
   access_changed, password_changed (PATCH /v1/auth/me with a new password) and
-  password_reset (admin reset issued).
+  password_reset (admin reset issued, and reset token used).
 - Lockout window: failures are counted from LOGIN_FAILURE audit rows in the
   last 15 minutes because app_user has no failure timestamp column.
 - NFR-SEC-005 "5/15min per email" is applied as the BR-AUTH-08 account lockout;
-  "20/15min per IP" is the login IP bucket. Buckets without a published value
-  (me, logout) are not invented.
+  "20/15min per IP" is the login IP bucket. ADR0020 D10 publishes
+  POST /v1/auth/password-reset at 20 per 15 minutes per client IP and
+  PATCH /v1/auth/me at 20 per 15 minutes per user; both are hit before the body
+  is parsed (as login is), so any request, including a malformed one, uses
+  capacity and a 429 writes nothing. Buckets without a published value
+  (GET /v1/auth/me, logout) are not invented.
 - Audit actor for an unauthenticated login failure: actor_type user with a null
   actor_id and the target account; the attempted email is not stored.
 - Same-key requests are serialized with a transaction advisory lock before the
@@ -274,8 +286,9 @@ value. Each is a reviewable choice, not a new business rule.
   USER_CREATE audit row (role, status, tenantCode; no email or credential)
   commit in one transaction. resultId is the new user UUID, resource user.
 - Password policy matching: the email comparison ignores letter case because
-  app_user.email is citext; the common-list comparison is exact against the
-  bundled lines. Both are reviewable choices (see Gaps).
+  app_user.email is citext; the common-list comparison folds letter case
+  (ADR0020 D10; the bundled list has no upper-case entries, so the candidate is
+  lower-cased before the lookup).
 - Grant create locks the grantee row, writes granted_by as the acting admin,
   revokes the grantee's live sessions in the same transaction (a scope
   change, as for revocation) and audits GRANT_CREATE. resultId is
@@ -295,7 +308,17 @@ value. Each is a reviewable choice, not a new business rule.
   naming email, also when a concurrent writer wins the unique key). A patch
   that changes neither is 400. One post-commit auth row PASSWORD_CHANGE or
   EMAIL_CHANGE records meta.changed and meta.revokedSessions, never the email or
-  password.
+  password. ADR0020 D10: a locked account (BR-AUTH-08) answers 429
+  ACCOUNT_LOCKED before the current password is checked; a wrong current
+  password is 401 INVALID_CREDENTIALS and counts toward the lockout (the
+  lockout window counts LOGIN_FAILURE and CURRENT_PASSWORD_FAILURE audit rows;
+  the latter names the authenticated user as actor); a newPassword equal to
+  currentPassword is 400 INVALID_INPUT on newPassword, checked after the no-op
+  check and before the policy; a password change clears reset_token_hash and
+  reset_expires_at in the same UPDATE; an email-only change keeps sessions and
+  any pending reset token. A correct current password does not reset
+  failed_login_count (only a login success or a token reset does); no document
+  says it should.
 - Admin reset (POST /v1/auth/users/{id}/password-reset, BR-AUTH-10, CK ruling
   2026-10-17): the token is base64url of 32 random bytes with no prefix; only
   its SHA-256 hex is stored in app_user.reset_token_hash with
@@ -308,8 +331,12 @@ value. Each is a reviewable choice, not a new business rule.
   credential; no other code fits). The policy runs against the account email
   before the token is spent, so a rejected password leaves the token usable.
   The new hash and the cleared token are written in one conditional UPDATE, so
-  a concurrent second use finds no row. No session is issued; the user signs in.
-  PASSWORD_RESET_COMPLETE is a post-commit auth row.
+  a concurrent second use finds no row. ADR0020 D10: the same UPDATE sets
+  failed_login_count to 0 and locked_until to NULL, and the same transaction
+  revokes every live session of the user with revoke_reason password_reset
+  (sessions opened after the admin issue, with the old password). No session
+  is issued; the user signs in. PASSWORD_RESET_COMPLETE is a post-commit auth
+  row with meta.revokedSessions.
 
 - Renewal rotation (BR-AUTH-12; CK ruling 2026-10-17, contract 1.1.0): a guard
   mounted after the session, CSRF, role and Idempotency-Key guards on every
@@ -357,6 +384,44 @@ value. Each is a reviewable choice, not a new business rule.
   first) answer 422 UNPROCESSABLE with the rule the guard enforces (FR-012 for
   condition records, FR-009 for assets). No document names the status or code
   for these; 422 is the contract's code that carries a rule. Reviewable choice.
+  When the trigger message leads with a requirement ID (for example
+  'FR-012 matching performed baseline required'), that ID is the rule.
+- Damage filing (UC-05, BR-DMG-01, SR-12): a tenant files for its current
+  stay (status active, stay containing current_date; lintel_guard_tenancy
+  rules out a second overlapping stay). The server records the tenant's user
+  as reported_by and the stay as the tenancy; a tenancyCode other than that
+  stay, or a unit, room, bed or asset outside the stay's space (the condition
+  applicability rule above), a retired asset, or a tenant with no current stay
+  is the same 404 as an unknown code. Staff file inside their current property
+  scope; a tenancy or asset outside the reported space is 400. A report starts
+  REPORTED and undetermined; reportedAt defaults to the database time. Audit
+  REPORT_CREATE; resource damage_report with the report code as resultId.
+- GET /v1/report-context answers a tenant with a current stay: its codes, the
+  non-retired assets of the stay space in creation order and every issue
+  category. Staff, and a tenant with no current stay, get 404 (see Gaps).
+- Verification (FR-011, BR-DMG-04..09) moves REPORTED to VERIFIED only, with
+  verified_by the caller and verified_at the database time; a second
+  verification is 422 rule FR-011 (no document describes reclassification).
+  Body codes resolve under scope (404); a tenancy outside the reported space,
+  a tenancy other than the one already on the report, or an inspection of
+  another tenancy is 400. The report keeps the given inspection and baseline
+  links. tenant_caused without a tenancy is 422 FR-011; existing_damage
+  without baselineConditionCode is 422 FR-012; a chargeable class without the
+  matching performed move-in baseline is refused by lintel_guard_report (422
+  FR-012). Audit REPORT_VERIFY with before/after status, classification and
+  link codes.
+- Transitions (FR-010, BR-DMG-02/03) follow VERIFIED -> FOR_REPAIR or CLOSED,
+  FOR_REPAIR -> REPAIRED or CLOSED, REPAIRED -> CLOSED, under a row lock so
+  concurrent requests apply once. Any other move, including a repeat of the
+  current status, is 422 FR-010. REPAIRED needs a repair with repairedAt;
+  CLOSED needs one or a resolutionNote, which records resolved_by (the caller)
+  and resolved_at. A resolutionNote with any status other than CLOSED, or a
+  blank one, is 400. resultId is the report code; code CLOSED when closing,
+  otherwise UPDATED. Audit REPORT_TRANSITION.
+- Repair create (FR-015, BR-MNT-03) appends one repair row (cost from
+  centavos, recorded_by the caller) under the report lock; the repair has no
+  public code, so resultId is the report code with resource repair. Audit
+  REPAIR_CREATE on the report.
 
 - Unit and bed-space availability (ADR0020 D1) is computed in the read
   statement from current stays (status active, stay containing current_date).
@@ -381,6 +446,25 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
+  domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
+  authenticated user before the body is read. The bill resolves by billNumber
+  under staff scope through tenancy and space leg (unknown or out of scope is
+  the same 404 before any conflict); the bill row is locked FOR UPDATE
+  (BR-PAY-03); a taken transactionReference (unique across all bills, BR-PAY-02)
+  is 409 DUPLICATE_RESOURCE naming transactionReference, answered before the
+  amount check; an amount above billed minus payments minus deposit_apply
+  (computed in centavos in SQL) is 409 ALREADY_PAID with details path
+  amountCentavos. Both refusals write and cache nothing, so the same key with a
+  corrected body then succeeds. The insert runs in a savepoint:
+  uq_payment_transaction_reference maps a concurrent duplicate on another bill
+  to 409 DUPLICATE_RESOURCE and guard_payment's "FR-003 payment exceeds
+  remaining due" maps to 409 ALREADY_PAID. paid_at is the database time (the
+  contract body has no paid time). Audit PAYMENT_CREATE with the bill's
+  property and before/after (remaining due before and after, in centavos);
+  MutationResult resultId is the transactionReference, resource payment, code
+  CREATED (201).
+
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
   code of a posted cycle (open, unknown and out-of-scope cycles are the same
@@ -391,24 +475,28 @@ value. Each is a reviewable choice, not a new business rule.
   restrict/clear rows without a tenancy are listed; rows page in creation
   order (recorded_at, history_id; payment created_at, payment_id).
 
+- Statements (ADR0020 D4): one bill with its stored lines in creation order
+  and billed/paid/deposit_apply/balance/status from v_bill_paid;
+  previousBalanceCentavos sums v_bill_paid.balance over the same tenancy's
+  bills with an earlier (issue_date, bill_id); totalDueCentavos adds it to the
+  balance. Utility lines carry their allocation with the stored inputs;
+  damage lines carry the inspection code and evidence refs of their verified
+  charge. Staff see bills through the tenancy's property under current
+  grants; a tenant sees bills of its own tenant record only.
+  GET /v1/tenants/{id}/statements first requires the tenant to be visible
+  under SR-33, then lists that tenant's bills in scope. StatementQuery
+  from/to and the billing history filter on bill.issue_date, both inclusive.
+  The five statement and bill routes share the published statements bucket
+  (60 per minute per user, NFR-SEC-005); GET /v1/history/billing does not.
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- `GET /v1/history/billing` (D2, bill issue date) is served with the statement
-  reads.
-- Statement and bill reads with the earlier-bill previous balance (D4).
-- `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
-  forward (BR-PAY-06) stays deferred: no document defines a credit store.
 - Inspection, maintenance and recurring reads with CareQuery or
   MaintenanceQuery (D7) and the verified-charge read (D8).
-- Password/session adjustments (D10): case-folded common-password match, new
-  password equal to the current one rejected, reset-token use revoking
-  sessions and clearing lockout, self change clearing a pending reset token,
-  a wrong current password counting toward lockout, and the two published
-  rate buckets.
 
 Open for the Ledger write routes and not covered by ADR0020:
 
@@ -443,9 +531,17 @@ Open for the Ledger write routes and not covered by ADR0020:
   overlapping stay).
 - Close accepts a moveOut outside the named cycle's period; no document ties
   moveOut to the cycle that carries the final bill.
-- NFR-SEC-005 names a 30/min payments/tenancy/rules bucket; it is not built
-  for the rate, rule and tenancy writes (the remaining route buckets are not built; see
-  Not built here).
+- NFR-SEC-005 names a 30/min payments/tenancy/rules bucket. It is built for
+  `POST /v1/payments` only (bucket `writes`, keyed per authenticated user, the
+  users/grants precedent); no document says whether payments, tenancy and rule
+  writes share one 30/min budget or hold one each, so the rate, rule and
+  tenancy writes do not use it yet (the remaining route buckets are not built;
+  see Not built here).
+- Payment create: credit forward of an overpayment (BR-PAY-06) is deferred by
+  ADR0020 D5 (no document defines a credit store). No document says whether a
+  payment may be recorded on a bill of an open (not yet posted) cycle or on a
+  final bill before move-out settlement; the route accepts any in-scope bill
+  with a remaining due.
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -464,8 +560,19 @@ Upkeep gaps not covered by ADR0020:
 - No document says whether condition records may be added to an inspection
   of an ended tenancy while it is still pending, or whether conditionState is
   a closed set; neither is restricted beyond the schema.
+- CreateDamageReport makes reportCode optional, but no document defines a
+  server-generated report code (format, sequence or prefix), so a filing
+  without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
+- GET /v1/report-context takes no query and returns one required
+  tenancyCode. For admin and landlord callers no stay is theirs and none can be
+  named, so the route answers 404 for staff; whether staff should get a
+  context (and for which stay) is not documented.
+- No document says whether a repair may be recorded on a REPORTED (not yet
+  verified) or CLOSED report, or whether a verified report may be
+  reclassified; repairs are accepted in any status and reclassification is
+  refused (422 FR-011).
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes and tenancy assign and close, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

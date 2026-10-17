@@ -1,0 +1,45 @@
+# Mutation controls on app/care/report-writes.ts, care-common.ts and asset-writes.ts; each run is tests/care-report-writes.test.ts.
+# The last two are equivalent mutants: lintel_guard_report refuses the same request with the same 422 rule, so the service check is defense in depth.
+# Mutation control: the tenant stay-space check removed from the room code of a tenant filing
+   × FR-010 report context and tenant filing > TC-FR-010-APP-06 tenant filing refusals: another room, bed, stay, retired or foreign asset, other property and evidence refs are 404; verification fields 400; missing reportCode 400; no stay 404; staff-only routes 403; nothing written 12ms
+     → expected 404 NOT_FOUND, got 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"The supplied references do not share one space ancestry.","instance":"/v1/damage-reports","code":"INVALID_INPUT","retryable":false,"details":[{"path":"tenancyCode","message":"The reported space is outside the tenancy's space"}]}
+      Tests  1 failed | 7 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the service transition table bypassed (the report trigger answers instead)
+   × FR-010 transitions and FR-015 repairs > TC-FR-010-APP-08 the workflow runs VERIFIED -> FOR_REPAIR -> REPAIRED -> CLOSED; REPAIRED needs a completed repair; skipped, backward and unresolved closures are 422 FR-010 22ms
+     → expected 'FR-011' to be 'FR-010' // Object.is equality
+   × FR-010 transitions and FR-015 repairs > TC-FR-010-APP-09 a VERIFIED report closes without repair only with an authorized resolution note; the note is CLOSED-only and not blank; concurrent transitions apply once 340ms
+     → expected [ 200, 200 ] to deeply equal [ 200, 422 ]
+      Tests  2 failed | 6 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the report row lock (FOR UPDATE) dropped from the transition/verify/repair lookup
+   × FR-010 transitions and FR-015 repairs > TC-FR-010-APP-09 a VERIFIED report closes without repair only with an authorized resolution note; the note is CLOSED-only and not blank; concurrent transitions apply once 350ms
+     → expected [ 200, 200 ] to deeply equal [ 200, 422 ]
+      Tests  1 failed | 7 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: verification allowed on a report that is not REPORTED
+   × FR-011 verification and classification > TC-FR-011-APP-02 verification refusals: second verify, tenant-caused without tenancy, existing damage without baseline and no matching performed baseline are 422; disagreeing refs 400; out of scope 404 20ms
+     → expected 422 UNPROCESSABLE, got 200 {"resultId":"REPORT-DW-V1","resource":"damage_report","code":"UPDATED"}
+      Tests  1 failed | 7 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: a tenant without a current stay may name any tenancy
+   × FR-010 report context and tenant filing > TC-FR-010-APP-05 a tenant reads its report context and files a report for its own stay: server supplies reporter and tenancy, REPORTED and undetermined; replay writes nothing 111ms
+     → expected 404 NOT_FOUND, got 201 {"resultId":"REPORT-DW-T4","resource":"damage_report","code":"CREATED"}
+      Tests  1 failed | 7 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: care guard SQLSTATE mapping removed (guarded no longer turns 23514/55000 into 422)
+   × FR-011 verification and classification > TC-FR-011-APP-02 verification refusals: second verify, tenant-caused without tenancy, existing damage without baseline and no matching performed baseline are 422; disagreeing refs 400; out of scope 404 38ms
+     → expected 422 UNPROCESSABLE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/damage-reports/REPORT-DW-V5/verify","code":"INTERNAL","retryable":true}
+      Tests  1 failed | 7 passed (8)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the completed-repair check for REPAIRED removed (the report trigger answers instead)
+      Tests  8 passed (8)
+
+# Mutation control: the existing-damage baseline requirement removed from the service (the CHECK answers instead)
+      Tests  8 passed (8)

@@ -23,7 +23,7 @@ import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
 import { pathCode } from '../rent/common.ts';
 import { TENANCY_SPACE } from '../rent/tenancy-routes.ts';
-import { disagree, guardProblem, legAppliesToTenancy, pgState, requireNoEvidence, scopedAsset, scopedSpace, scopedTenancy, type TenancyRef } from './care-common.ts';
+import { disagree, guardProblem, legAppliesToTenancy, pgRule, pgState, requireNoEvidence, scopedAsset, scopedSpace, scopedTenancy, type TenancyRef } from './care-common.ts';
 
 /** Map a database guard that fired despite the service checks (a race or an unlisted path). */
 export async function guarded(rule: string, run: () => Promise<IdempotentResponse>): Promise<IdempotentResponse> {
@@ -31,7 +31,8 @@ export async function guarded(rule: string, run: () => Promise<IdempotentRespons
     return await run();
   } catch (error) {
     const state = pgState(error);
-    if (state === '23514' || state === '55000') throw guardProblem(rule, 'A care data guard refused the change.');
+    // Care trigger messages lead with the requirement they enforce (for example 'FR-012 ...').
+    if (state === '23514' || state === '55000') throw guardProblem(pgRule(error) ?? rule, 'A care data guard refused the change.');
     throw error;
   }
 }

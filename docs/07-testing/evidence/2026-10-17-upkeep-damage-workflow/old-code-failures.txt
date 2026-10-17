@@ -1,0 +1,19 @@
+# New damage workflow cases run with mountReportWriteRoutes removed from care-routes.ts (the routes as on main): every case fails
+   × FR-010 report context and tenant filing > TC-FR-010-APP-05 a tenant reads its report context and files a report for its own stay: server supplies reporter and tenancy, REPORTED and undetermined; replay writes nothing 13ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-010 report context and tenant filing > TC-FR-010-APP-06 tenant filing refusals: another room, bed, stay, retired or foreign asset, other property and evidence refs are 404; verification fields 400; missing reportCode 400; no stay 404; staff-only routes 403; nothing written 10ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/damage-reports","code":"NOT_FOUND","retryable":false}
+   × FR-010 report context and tenant filing > TC-FR-010-APP-07 staff file inside their property scope: codes 404 out of scope before ancestry 400 and duplicate reportCode 409 1ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-011 verification and classification > TC-FR-011-APP-01 staff verify REPORTED reports into each of the four classifications with verifier and time; chargeable classes need the matching performed baseline 1ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-011 verification and classification > TC-FR-011-APP-02 verification refusals: second verify, tenant-caused without tenancy, existing damage without baseline and no matching performed baseline are 422; disagreeing refs 400; out of scope 404 1ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/damage-reports/REPORT-DW-V1/verify","code":"NOT_FOUND","retryable":false}
+   × FR-010 transitions and FR-015 repairs > TC-FR-015-APP-02 staff record a repair against a report: cost in centavos, recorder, replay adds no second row; currency, cost and scope are checked 1ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-010 transitions and FR-015 repairs > TC-FR-010-APP-08 the workflow runs VERIFIED -> FOR_REPAIR -> REPAIRED -> CLOSED; REPAIRED needs a completed repair; skipped, backward and unresolved closures are 422 FR-010 1ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/damage-reports/REPORT-DW-T1/transition","code":"NOT_FOUND","retryable":false}
+   × FR-010 transitions and FR-015 repairs > TC-FR-010-APP-09 a VERIFIED report closes without repair only with an authorized resolution note; the note is CLOSED-only and not blank; concurrent transitions apply once 0ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/damage-reports/REPORT-DW-V3/transition","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  8 failed (8)
