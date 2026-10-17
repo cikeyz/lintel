@@ -22,7 +22,10 @@ line (billed 90000, paid 40000, balance 50000, partial), the next bill
 carrying 50000 as previous balance (total due 150000) while the same tenant's
 bill on another tenancy is not carried, a paid bill and an overdue bill, and
 the core September bill's five stored lines summing to 555000 with allocation
-inputs. A tenant sees only its own bills across properties; staff see bills by
+inputs; because the whole suite shares one database clone and
+billing-reads.test.ts records payments on that bill, its balance is checked as
+billed minus paid minus deposit applied rather than a fixed figure (CI on the
+first merged head failed on the fixed figure). A tenant sees only its own bills across properties; staff see bills by
 tenancy property; GET /v1/tenants/{id}/statements requires the tenant to be
 visible first; billingCycleId, tenancyId, status and issue-date filters; from
 after to 400; same 404 when hidden; bill list tenant 403; the 61st statement

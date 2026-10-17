@@ -14,7 +14,7 @@ let landlordB: Session; // PROP-ST-B only
 
 type Page<T> = { items: T[]; page: number; limit: number; total: number };
 type Stmt = { billNumber: string; tenancyCode: string; kind: string; items: { kind: string; itemKey: string; amountCentavos: number; allocation?: Record<string, unknown> }[];
-  billedCentavos: number; paidCentavos: number; balanceCentavos: number; previousBalanceCentavos: number; totalDueCentavos: number; status: string };
+  billedCentavos: number; paidCentavos: number; depositAppliedCentavos: number; balanceCentavos: number; previousBalanceCentavos: number; totalDueCentavos: number; status: string };
 
 const rent = (amount: string) => ({ key: 'rent', kind: 'rent' as const, description: 'Monthly rent', amount });
 
@@ -74,7 +74,11 @@ describe('FR-005 statements', () => {
     expect(schemas.Statement.safeParse(core).success).toBe(true);
     expect(core.items.length).toBe(5);
     expect(core.items.reduce((n, i) => n + i.amountCentavos, 0)).toBe(555000);
-    expect(core).toMatchObject({ billedCentavos: 555000, balanceCentavos: 555000, previousBalanceCentavos: 0, totalDueCentavos: 555000 });
+    // The whole suite shares one clone and billing-reads.test.ts records payments on this bill, so the paid
+    // amount depends on file order; assert the derivation instead of a fixed balance.
+    expect(core).toMatchObject({ billedCentavos: 555000, previousBalanceCentavos: 0 });
+    expect(core.balanceCentavos).toBe(core.billedCentavos - core.paidCentavos - core.depositAppliedCentavos);
+    expect(core.totalDueCentavos).toBe(core.balanceCentavos);
     const utility = core.items.filter(i => i.kind === 'utility');
     expect(utility.length).toBe(4);
     expect(utility.every(i => i.allocation?.tenancyCode === 'TEN-1205-01' && i.allocation?.amountCentavos === i.amountCentavos)).toBe(true);
