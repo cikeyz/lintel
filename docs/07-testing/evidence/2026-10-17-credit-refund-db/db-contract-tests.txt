@@ -1,0 +1,7 @@
+test_FR_001_PG16_01_declared_tables_columns_and_fks_exist (test_database.DatabaseContractTests.test_FR_001_PG16_01_declared_tables_columns_and_fks_exist) ... ok
+test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match (test_database.DatabaseContractTests.test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.106s
+
+OK

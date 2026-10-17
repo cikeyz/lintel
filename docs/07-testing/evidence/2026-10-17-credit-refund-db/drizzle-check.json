@@ -1,0 +1,12 @@
+
+{
+  "tables": 35,
+  "tableColumns": 314,
+  "views": 4,
+  "foreignKeys": 77,
+  "checks": 62,
+  "sqlOwnedExclusions": 3,
+  "explicitIndexes": 36,
+  "mismatches": [],
+  "limits": "Compares types, nullability, default presence, identities, key columns/actions, and check/index inventory. Native PG16 tests exercise selected behavior; SQL expression equivalence and exhaustive trigger/index semantics are not checked."
+}

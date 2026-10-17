@@ -97,6 +97,9 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-006-PG16-03 | FR-006 | explicit reverse chain on scratch only | Executed on isolated PG16; passes |
 | TC-FR-007-PG16-01 | FR-007 | move out seed preserves regular and deposit credit | Executed on isolated PG16; passes |
 | TC-FR-007-PG16-02 | FR-007 | restriction blocks assignment until audited clear | Executed on isolated PG16; passes |
+| TC-FR-007-PG16-03 | FR-007 | close offsets open credit against the tenancy's unpaid bills oldest first (ADR0022 D2); the rest becomes a refund owed only at the settlement marker (D4); a later overpayment becomes a further refund; staff payout makes it paid; second payout, reused reference and non-staff recorder refused; append-only | Executed on isolated PG16; passes |
+| TC-FR-007-PG16-04 | FR-007 | credit reaches the final bill's closing line before the deposit apply (ADR0022 D3); apply above the credit-aware due refused; no refund when no credit is left | Executed on isolated PG16; passes |
+| TC-FR-007-PG16-05 | FR-007 | a pool settled before the close: credit stays open while active and becomes a refund at the close (ADR0022 D4) | Executed on isolated PG16; passes |
 | TC-FR-008-PG16-01 | FR-008 | three roles and real scope links only | Executed on isolated PG16; passes |
 | TC-FR-008-PG16-02 | FR-008 | current staff grant is required | Executed on isolated PG16; passes |
 | TC-FR-012-PG16-01 | FR-012 | baseline and inspection consistency | Executed on isolated PG16; passes |

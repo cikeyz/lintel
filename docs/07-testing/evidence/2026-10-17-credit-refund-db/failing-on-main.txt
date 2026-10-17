@@ -1,0 +1,9 @@
+Migrations 001-015 (main before this PR), the three new cases:
+ERROR: test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close)
+RuntimeError: PostgreSQL command failed (SQLSTATE 42883)
+ERROR: test_FR_007_PG16_05_settlement_before_close_refunds_at_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_05_settlement_before_close_refunds_at_close)
+RuntimeError: PostgreSQL command failed (SQLSTATE 42P01)
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+AssertionError: '5550.00/0/0/0/5550.00/overdue' != '5550.00/0/0/5550.00/0.00/paid'
+Ran 3 tests in 3.939s
+FAILED (failures=1, errors=2)
