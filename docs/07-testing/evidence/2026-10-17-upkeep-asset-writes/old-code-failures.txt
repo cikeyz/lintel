@@ -1,0 +1,17 @@
+# New Upkeep write cases run against the main 3900fe6 care-routes.ts (writes not mounted): every case fails
+   × FR-010 issue category create > TC-FR-010-APP-04 an admin creates an issue category: 201, one row and one audit row; replay is 200 with no write; landlord 403; duplicate code 409 24ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-009 asset create and patch > TC-FR-009-APP-03 a landlord registers unit, room and bed assets on a granted property: 201, rows with the right legs, audit; a bed without roomCode takes its room; replay writes nothing 2ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-009 asset create and patch > TC-FR-009-APP-04 scope is 404 for every body code before ancestry 400 and duplicate 409; tenant 403; nothing is written 20ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/assets","code":"NOT_FOUND","retryable":false}
+   × FR-009 asset create and patch > TC-FR-009-APP-05 two concurrent creates of one asset code with different keys commit exactly one asset 6ms
+     → expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+   × FR-009 asset create and patch > TC-FR-009-APP-06 asset patch changes the description and retires or restores the asset with a before/after audit; a no-change patch is 400; scope 404 2ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-012 condition record create > TC-FR-012-APP-02 staff record inspection-linked, tenancy-linked and ad-hoc conditions: the inspection supplies its tenancy, recordedBy is the caller, audit row per record 1ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-012 condition record create > TC-FR-012-APP-03 refusals: out-of-scope or unknown codes and evidence refs 404; inspection/tenancy or asset/tenancy disagreement 400; a performed checklist 422 FR-012; duplicate 409; tenant 403; nothing written 2ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/condition-records","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed (7)
