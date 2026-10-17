@@ -28,6 +28,9 @@ openapi.yaml and endpoint-inventory.md from zod/index.ts and routes.json; the
 checker found no drift. Because the application validates every response
 against these schemas, the three payment and statement reads now project the
 migration 015 columns (the read side of the wire change only); the
-POST /v1/payments behavior change lands in the app/rent PR. Shape and drift
+POST /v1/payments behavior change lands in the app/rent PR. After
+merging main 6756795 (the web/ UI foundation), web/src/api/schema.d.ts was
+regenerated with `npm --prefix web run contract:types`: `contract:check`
+reports inSync, web tsc exits 0 and the web suite passes 27 cases. Shape and drift
 tests do not exercise routes. No review, approval or gate is recorded by this
 evidence.

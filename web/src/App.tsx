@@ -1,0 +1,100 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useEffect, type ReactNode } from 'react';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { ApiProblem, api, setSessionInvalidHandler } from './api/client';
+import type { Role } from './api/types';
+import { Loading, ToastHost, TooltipProvider } from './components/ui';
+import { AccountPage } from './pages/Account';
+import { NotAllowedPage, NotFoundPage } from './pages/Errors';
+import { OccupancyPage } from './pages/Occupancy';
+import { PropertiesPage } from './pages/Properties';
+import { PropertyDetailPage } from './pages/PropertyDetail';
+import { SignIn } from './pages/SignIn';
+import { UnitDetailPage } from './pages/UnitDetail';
+import { AppShell } from './shell/AppShell';
+import { homeFor } from './shell/nav';
+import { useSession } from './session/session';
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      // Problems are answers, not flaky transport: never retry a 4xx.
+      retry: (count, error) => !(error instanceof ApiProblem && error.status >= 400 && error.status < 500) && count < 1,
+    },
+  },
+});
+
+/** Resolve the session once from GET /v1/auth/me (cookie + fresh CSRF token). */
+function SessionGate({ children }: { children: ReactNode }) {
+  const { status, signedIn, signedOut } = useSession();
+  useEffect(() => {
+    setSessionInvalidHandler(() => {
+      queryClient.clear();
+      signedOut();
+    });
+    if (status !== 'unknown') return;
+    api.get('/v1/auth/me', 'Me').then(signedIn, () => signedOut());
+  }, [status, signedIn, signedOut]);
+  if (status === 'unknown') return <Loading label="Checking your session" />;
+  return <>{children}</>;
+}
+
+function RequireSession() {
+  const status = useSession(s => s.status);
+  const location = useLocation();
+  if (status !== 'signed-in') {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/sign-in?next=${next}`} replace />;
+  }
+  return <AppShell />;
+}
+
+function RequireRole({ roles }: { roles: Role[] }) {
+  const role = useSession(s => s.me?.user.role);
+  if (!role || !roles.includes(role)) return <NotAllowedPage />;
+  return <Outlet />;
+}
+
+function Home() {
+  const role = useSession(s => s.me?.user.role);
+  return <Navigate to={role ? homeFor(role) : '/sign-in'} replace />;
+}
+
+const STAFF: Role[] = ['admin', 'landlord'];
+
+const router = createBrowserRouter([
+  { path: '/sign-in', element: <SignIn /> },
+  {
+    element: <RequireSession />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'account', element: <AccountPage /> },
+      {
+        element: <RequireRole roles={STAFF} />,
+        children: [
+          { path: 'properties', element: <PropertiesPage /> },
+          { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
+          { path: 'units/:unitCode', element: <UnitDetailPage /> },
+          { path: 'occupancy', element: <OccupancyPage /> },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <ToastHost>
+          <SessionGate>
+            <RouterProvider router={router} />
+          </SessionGate>
+        </ToastHost>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}

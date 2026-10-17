@@ -42,6 +42,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger deposit settlements and bill adjustments | POST /v1/tenancies/{id}/deposit-settlements and POST /v1/bills/{id}/adjustments on native PG16 | 161 app cases pass; conservation failures are 422 FR-007 and negative adjustments are unbounded (gap) ([evidence](07-testing/evidence/2026-10-17-ledger-deposit-adjustment/README.md)) |
 | Ledger tenant registration and utility charge create | POST /v1/tenants and POST /v1/utility-charges on native PG16 | 166 app cases pass; a posted cycle is 422 FR-004 ([evidence](07-testing/evidence/2026-10-17-ledger-tenant-charge-create/README.md)) |
 | Credit forward database (ADR0021) | Migration 015: payment_credit, credit_application, credit columns on v_bill_paid, credit-aware payment and deposit guards on native PG16 | 28 native cases, 13/24 verify assertions, Drizzle mirror clean ([evidence](07-testing/evidence/2026-10-17-credit-forward-db/README.md)) |
+| Web SPA foundation | web/: tokens, shared components, beam shell with role-aware navigation, sign-in, property, unit, room/bed and occupancy screens on the real API | 27 web cases pass; every screen scores 98.5 or more with zero Critical in the critique loop ([evidence](07-testing/evidence/2026-10-17-ui-foundation/README.md), [design language](04-ui/design-language.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

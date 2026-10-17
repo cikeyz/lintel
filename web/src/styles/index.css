@@ -1,0 +1,114 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@fontsource-variable/work-sans/wght.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background: var(--lt-plaster);
+    color: var(--lt-ink);
+    font-family: var(--lt-face-text);
+    font-size: 15px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100vh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--lt-face-display);
+    font-variation-settings: 'wdth' var(--lt-display-width);
+    font-weight: 720;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 680;
+  }
+  table,
+  .lt-num,
+  input,
+  select {
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--lt-focus);
+  }
+  ::selection {
+    background: var(--lt-slate-tint);
+  }
+}
+
+@layer components {
+  .lt-display {
+    font-family: var(--lt-face-display);
+    font-variation-settings: 'wdth' var(--lt-display-width);
+  }
+  .lt-link {
+    color: var(--lt-slate);
+    font-weight: 560;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--lt-concrete);
+  }
+  .lt-link:hover {
+    text-decoration-color: var(--lt-slate);
+  }
+  .lt-float-in[data-state='open'] {
+    animation: lt-float-in var(--lt-dur-fast) var(--lt-ease);
+  }
+  .lt-toast[data-state='open'] {
+    animation: lt-fade-in var(--lt-dur-toast) var(--lt-ease);
+  }
+}
+
+@keyframes lt-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .lt-no-print {
+    display: none !important;
+  }
+}
