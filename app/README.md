@@ -65,7 +65,9 @@ run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
-`PATCH /v1/allocation-rules/{ruleCode}`, and the
+`PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
+rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
+`POST /v1/tenancies/{id}/close`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -213,6 +215,36 @@ value. Each is a reviewable choice, not a new business rule.
   isActive with the stored row (canonical JSON) and rejects no change with 400.
   ck_allocation_rule_room_based is answered as 400 on method, like the cycle
   CHECKs. params is written as sent and read back as stored.
+- Tenancy assign (FR-002, UC-01): the tenant (SR-33 staff scope), the rate
+  and the space resolve under scope first (404). A rate that resolves but is
+  inactive or pinned to another space is 400 on rateCode: guard_tenancy names
+  both "rate must match selected space" and no 409 code fits. A duplicate
+  tenancyCode is 409 DUPLICATE_RESOURCE (checked before the insert so a
+  clashing code is not masked by a guard answer, then arbitrated by
+  uq_tenancy_code). The insert runs in a savepoint inside the replay
+  transaction; guard_tenancy failures map to 409 by SQLSTATE and the
+  migration 003 message: 23P01 (same-tenant, same-space, cross-grain or
+  EXCLUDE overlap) OVERLAP_REJECTED; "FR-001 room capacity exceeded" and
+  "FR-001 unit has no derived capacity" (a unit with no rooms) CAPACITY_EXCEEDED;
+  "FR-019 space is restricted" SPACE_RESTRICTED. The guard takes the SR-10
+  locks, so a last-slot race commits one stay. lintel.actor_id is set for the
+  transaction so lintel_tenancy_effects attributes its ASSIGN or MOVE_OUT
+  audit row to the caller; the route also writes TENANCY_CREATE or
+  TENANCY_CLOSE with the replay fact (two audit rows per write: the
+  trigger's row carries the private tenancy id as target_id, as migration 008
+  defines). resultId is the tenancy code, resource tenancy. No deposit_hold
+  row is written: deposit settlement is its own route
+  (POST /v1/tenancies/{id}/deposit-settlements) and the seeds insert the hold
+  separately.
+- Tenancy close (FR-007, FR-020, UC-04): the tenancy and the billing cycle
+  resolve under scope (404); a cycle of another property is 400 on
+  billingCycleCode (otherwise lintel_tenancy_effects raises 23514); the SR-10
+  locks are taken in the 003_move_out seed order; a stay that is not active is
+  409 ALREADY_ENDED; moveOut on or before the move-in day is 400 on moveOut
+  (an empty half-open stay). The update sets the stay upper bound to moveOut
+  and closed_at, and the trigger writes move_out history, INSP-OUT-<code> and
+  the final bill header FINAL-<cycle>-<tenancy> (issue date moveOut, due date
+  the cycle due date) when absent. Response 200 code CLOSED.
 - A rule consumed by a posted cycle (an allocation of a posted cycle names it;
   guard_rule raises 55000 on any change) is answered as 422 UNPROCESSABLE with
   rule FR-004 before the update, so the trigger never surfaces as 500. No
@@ -396,8 +428,23 @@ Open for the Ledger write routes and not covered by ADR0020:
   run time, and no document says whether a rule write should also reject
   fixedShares on a non-fixed method, a mix of amount and percentage shares,
   a repeated tenancyCode or a share sum other than 100 percent.
+- Transfer (`POST /v1/tenancies/{id}/transfer`) is not built. BR-OCC-10 and
+  wire-rules.md require paired transfer_out/transfer_in history events, but
+  lintel_tenancy_effects (migration 008) writes move_out and assign rows for
+  the close and the insert, and occupancy_history is append-only, so a
+  transfer through the existing triggers would record move_out/assign (as the
+  004_transfer seed does) and adding transfer rows would double the history.
+  No document says which events a transfer records, whether the old stay's
+  final bill and move-out inspection are created, or how the deposit moves.
+- Assign accepts any moveIn date and any expectedMoveOut: no document bounds
+  expectedMoveOut against moveIn (planning data, SR-02) or says whether a
+  future moveIn may hold a slot (UC-01 says future reservation does not hold a
+  slot in this baseline, while guard_tenancy counts every non-cancelled
+  overlapping stay).
+- Close accepts a moveOut outside the named cycle's period; no document ties
+  moveOut to the cycle that carries the final bill.
 - NFR-SEC-005 names a 30/min payments/tenancy/rules bucket; it is not built
-  for the rate and rule writes (the remaining route buckets are not built; see
+  for the rate, rule and tenancy writes (the remaining route buckets are not built; see
   Not built here).
 
 Property code immutability (D9) and the confirmations in D11 match the
@@ -420,5 +467,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create and the rate and rule writes, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes and tenancy assign and close, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
