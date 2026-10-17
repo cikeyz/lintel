@@ -14,7 +14,7 @@ import { BillDetailPage } from '../src/pages/BillDetail';
 const bill = {
   billNumber: 'BILL-TEN-1205-04', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-04', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 555000, currency: 'PHP' }],
-  billedCentavos: 555000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 555000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 555000, currency: 'PHP', status: 'overdue',
+  billedCentavos: 555000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 555000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 555000, currency: 'PHP', status: 'overdue',
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
