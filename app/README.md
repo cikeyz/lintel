@@ -74,7 +74,9 @@ rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
 rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), the Ledger
 deposit settlement and bill adjustment posting in
 rent/deposit-adjustment-routes.ts: `POST /v1/tenancies/{id}/deposit-settlements`
-and `POST /v1/bills/{id}/adjustments`, and the
+and `POST /v1/bills/{id}/adjustments`, the Ledger tenant registration and
+utility charge create in rent/tenant-charge-write-routes.ts: `POST /v1/tenants`
+and `POST /v1/utility-charges`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -235,6 +237,24 @@ value. Each is a reviewable choice, not a new business rule.
   isActive with the stored row (canonical JSON) and rejects no change with 400.
   ck_allocation_rule_room_based is answered as 400 on method, like the cycle
   CHECKs. params is written as sent and read back as stored.
+- Tenant registration (FR-002, ADR0016): registrationPropertyCode resolves
+  under staff scope first (an ungranted or unknown code is the same 404). The
+  insert runs in a savepoint; uq_tenant_code and uq_tenant_email (partial, on a
+  non-null contact_email) answer 409 DUPLICATE_RESOURCE naming tenantCode or
+  contactEmail. Audit action TENANT_CREATE with fullName and contacts redacted;
+  resource label tenant with the tenantCode as resultId.
+- Utility charge create (FR-004): billingCycleCode, target.unitCode and, by
+  scope, target.roomCode or target.tenancyCode resolve under staff scope first
+  (404). Codes that resolve but disagree are 400 INVALID_INPUT naming the
+  field: a unit outside the cycle's property, a room outside the unit, a
+  tenancy outside the unit, or a tenancy whose stay does not overlap the cycle
+  period (guard_charge "FR-004 individual recipient mismatch"). The cycle row
+  is locked and a posted cycle is 422 UNPROCESSABLE rule FR-004 before the
+  insert (guard_charge 55000 "FR-004 posted charge is immutable"; the consumed
+  rule precedent). A duplicate chargeCode is 409 DUPLICATE_RESOURCE through ON
+  CONFLICT DO NOTHING on uq_utility_charge_code. created_by is the actor;
+  amountCentavos converts to NUMERIC(12,2) in SQL. Audit action CHARGE_CREATE,
+  resource label utility_charge with the chargeCode as resultId.
 - Tenancy assign (FR-002, UC-01): the tenant (SR-33 staff scope), the rate
   and the space resolve under scope first (404). A rate that resolves but is
   inactive or pinned to another space is 400 on rateCode: guard_tenancy names
@@ -615,6 +635,12 @@ Open for the Ledger write routes and not covered by ADR0020:
   defers for payments, BR-PAY-06); no document says whether adjustments are
   allowed on a bill of an open cycle or on a fully paid bill. The route
   accepts any in-scope bill and any nonzero amount.
+- Tenant registration and utility charge create do not use the NFR-SEC-005
+  30/min payments/tenancy/rules bucket (neither route is named in it). Cycle status is open or posted only (ck_billing_cycle_status), and
+  no document says whether a charge may be added to an open cycle while a
+  billing run for it is in progress; the route accepts any open cycle. No document defines a tenant update or
+  deactivation route, so a mistyped registration cannot be corrected through
+  the API.
 - Deposit settlement and bill adjustment do not use the NFR-SEC-005
   30/min payments/tenancy/rules bucket: no document names either route in
   that bucket (see the bucket gap above).
@@ -650,5 +676,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

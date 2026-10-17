@@ -1,0 +1,13 @@
+# Before the change: main's app/core/app.ts against the new cases
+ × tests/tenant-charge-writes.test.ts > FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-21 a landlord registers a tenant under a granted property: 201, readable through registration scope, audit redacts personal fields; replay is zero-write
+   → expected 404 to be 201 // Object.is equality
+ × tests/tenant-charge-writes.test.ts > FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-22 tenant registration: an ungranted or unknown property is 404 first; duplicate tenantCode or contactEmail is 409 naming the field; tenant role 403; nothing written
+   → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/tenants","code":"NOT_FOUND","retryable":false}
+ × tests/tenant-charge-writes.test.ts > FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-21 a landlord creates unit, room and individual charges on an open cycle: 201 with audit; each reads back through GET /v1/utility-charges; replay is zero-write
+   → expected 404 to be 201 // Object.is equality
+ × tests/tenant-charge-writes.test.ts > FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-22 charge create: out-of-scope or unknown cycle, unit, room and tenancy are 404 first; disagreeing refs are 400 on the field; duplicate code 409; tenant 403; nothing written
+   → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/utility-charges","code":"NOT_FOUND","retryable":false}
+ × tests/tenant-charge-writes.test.ts > FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-23 a charge on a posted cycle is 422 UNPROCESSABLE rule FR-004 with zero writes (posted charges are immutable)
+   → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/utility-charges","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)

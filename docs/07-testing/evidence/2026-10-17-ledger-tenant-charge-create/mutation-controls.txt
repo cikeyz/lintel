@@ -1,0 +1,30 @@
+# Mutation control: the staff property predicate dropped from the registration property lookup
+   × FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-22 tenant registration: an ungranted or unknown property is 404 first; duplicate tenantCode or contactEmail is 409 naming the field; tenant role 403; nothing written
+     → expected 404 NOT_FOUND, got 409 {"type":"about:blank","title":"Conflict","status":409,"detail":"A tenant with this code already exists.","instance":"/v1/tenants","code":"DUPLICATE_RESOURCE","retryable":false,"details":[{"path":"tenantCode","message":"Already exists"}]}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the posted-cycle refusal disabled (guard_charge answers instead)
+   × FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-23 a charge on a posted cycle is 422 UNPROCESSABLE rule FR-004 with zero writes (posted charges are immutable)
+     → expected 422 UNPROCESSABLE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/utility-charges","code":"INTERNAL","retryable":true}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the room-in-unit ancestry check removed
+   × FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-22 charge create: out-of-scope or unknown cycle, unit, room and tenancy are 404 first; disagreeing refs are 400 on the field; duplicate code 409; tenant 403; nothing written
+     → expected 400 INVALID_INPUT, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/utility-charges","code":"INTERNAL","retryable":true}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the uq_tenant_email conflict mapping removed
+   × FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-22 tenant registration: an ungranted or unknown property is 404 first; duplicate tenantCode or contactEmail is 409 naming the field; tenant role 403; nothing written
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/tenants","code":"INTERNAL","retryable":true}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: the staff property predicate dropped from the charge cycle lookup
+   × FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-22 charge create: out-of-scope or unknown cycle, unit, room and tenancy are 404 first; disagreeing refs are 400 on the field; duplicate code 409; tenant 403; nothing written
+     → expected 404 NOT_FOUND, got 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"The supplied references do not share one ancestry.","instance":"/v1/utility-charges","code":"INVALID_INPUT","retryable":false,"details":[{"path":"target.unitCode","message":"The unit is not in the cycle property"}]}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
