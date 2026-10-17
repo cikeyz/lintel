@@ -4,6 +4,10 @@ Status: Accepted 2026-10-17 (decided by Hark under delegation from CK).
 D5's overpayment answer (409 ALREADY_PAID, credit forward deferred) is
 superseded by [ADR0021](0021-overpayment-credit-forward.md) (decided by CK
 2026-10-17); the rest of D5 and every other ruling stay in force.
+D8's reportCodes wording is superseded in part by
+[ADR0023](0023-verified-charge-write.md) (decided by Hark under delegation
+from CK 2026-10-17): reportCodes holds every report linked to the charge; the
+billNumber half of D8 stays in force.
 CK delegated the open implementation decisions listed in app/README.md on
 2026-10-17 ("decide within the best capabilities with the given context").
 Each ruling below prefers what the business rules, schema rulings, applied DDL
