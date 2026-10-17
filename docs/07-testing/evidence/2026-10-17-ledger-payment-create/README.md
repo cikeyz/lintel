@@ -1,7 +1,7 @@
 # Ledger Payment Create Evidence - 2026-10-17
 
 Branch feat/ck-ledger-payment-create from main 73bb3da, merged with main
-f914f7e before capture (later main merges are checked by CI on the PR head).
+f914f7e and c8ab477 before capture (later main merges are checked by CI on the PR head).
 Executor: Debian 13 aarch64, Node 22, PostgreSQL 16.15 from the PGDG apt
 repository on a local port; the suite clones a local migrated core1205
 template. Values are synthetic. No secret, cookie, token or connection string
@@ -11,7 +11,7 @@ is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 22 files, 137 cases pass (four shards, totals summed by script), including TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 23 files, 142 cases pass (four shards, totals summed by script), including TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 |
 | [failing-on-main.txt](failing-on-main.txt) | The five new cases against main's app (the route unmounted): all five fail with 404 |
 | [mutation-controls.txt](mutation-controls.txt) | Seven controls, each failing its case: amount check and guard mapping removed (500), deposit_apply not counted with the guard mapping removed (500), duplicate check removed (ALREADY_PAID answers first), scope predicate dropped (out-of-scope bill reaches the conflict), route bill lock and guard mapping removed (the race surfaces as 500), unique-key race mapping removed (500), payments bucket removed |
 
