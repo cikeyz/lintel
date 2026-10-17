@@ -80,10 +80,10 @@ describe('TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contra
   it('shows a paid refund with its payout date and reference when nothing is owed any more', () => {
     render(<StatementView s={final} refunds={[paid]} />);
     expect(screen.getByRole('heading', { name: 'Refund paid to you' })).toBeTruthy();
-    const list = screen.getByRole('list', { name: 'Credit refunds of TEN-1205-03' });
-    expect(list.textContent).toContain('Paid to you on 17 Oct 2026, 13:00');
-    expect(list.textContent).toContain('Reference GCASH-0001');
-    expect(list.textContent).toContain('₱1,600.00');
+    expect(screen.getByText('₱1,600.00')).toBeTruthy();
+    expect(screen.getByText(/^Paid 17 Oct 2026/).textContent).toBe('Paid 17 Oct 2026Reference GCASH-0001');
+    // One paid refund is the figure itself; it is not listed again.
+    expect(screen.queryByRole('list', { name: 'Credit refunds of TEN-1205-03' })).toBeNull();
     // The total due stays the server's figure.
     expect(screen.getAllByText('₱0.00').length).toBeGreaterThan(0);
   });
@@ -93,6 +93,7 @@ describe('TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contra
     const list = screen.getByRole('list', { name: 'Credit refunds of TEN-1205-03' });
     expect(list.textContent).toContain('Owed to you');
     expect(list.textContent).toContain('Not paid out yet');
+    expect(list.textContent).toContain('Paid 17 Oct 2026');
     expect(list.textContent).toContain('Reference GCASH-0001');
     rerender(<StatementView s={{ ...final, creditRefundOwedCentavos: 20000 }} refunds={[owed]} />);
     expect(screen.queryByRole('list', { name: 'Credit refunds of TEN-1205-03' })).toBeNull();
@@ -101,9 +102,9 @@ describe('TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contra
   it('shows nothing about refunds when the stay has none, and nothing to staff', () => {
     const { rerender } = render(<StatementView s={final} refunds={[]} />);
     expect(screen.queryByRole('heading', { name: /Refund/ })).toBeNull();
-    rerender(<StatementView s={final} refunds={[paid]} viewer="staff" showCodes />);
+    rerender(<StatementView s={final} refunds={[paid, { ...paid, refundCode: 'REFUND-TEN-1205-03-2' }]} viewer="staff" showCodes />);
     expect(screen.queryByRole('heading', { name: /Refund/ })).toBeNull();
-    expect(screen.queryByText('Reference GCASH-0001')).toBeNull();
+    expect(screen.queryByText(/GCASH-0001/)).toBeNull();
   });
 });
 

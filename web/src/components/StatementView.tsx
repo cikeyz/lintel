@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { CreditRefund, Statement } from '../api/types';
 import { allocationTrace } from '../lib/trace';
-import { formatCentavos } from '../lib/format';
+import { formatCentavos, formatDayOf } from '../lib/format';
 import { BillStatus } from './BillStatus';
 import { RefundList } from './RefundList';
 import { DateText, Money, Panel, Table, Td, Th } from './ui';
@@ -62,28 +62,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           <dt className="text-ink-2">Kind</dt>
           <dd>{KIND[s.kind]}</dd>
         </dl>
-        {viewer === 'tenant' && (s.creditRefundOwedCentavos > 0 || (refunds?.length ?? 0) > 0) ? (
-          <section aria-labelledby="refund-owed" className="mt-24 border-t border-concrete pt-16">
-            <h3 id="refund-owed" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
-              {s.creditRefundOwedCentavos > 0 ? 'Refund owed to you' : refunds && refunds.length > 1 ? 'Refunds paid to you' : 'Refund paid to you'}
-            </h3>
-            {s.creditRefundOwedCentavos > 0 ? (
-              <>
-                <p className="mt-2 text-lg font-strong tabular-nums text-ink">{formatCentavos(s.creditRefundOwedCentavos)}</p>
-                <p className="mt-4 text-sm text-ink-2">
-                  Credit left after this stay's bills and deposit were settled. The landlord pays it back to you; it is not part of the total due.
-                </p>
-              </>
-            ) : (
-              <p className="mt-4 text-sm text-ink-2">Credit left after this stay's bills and deposit were settled, paid back to you. It is not part of the total due.</p>
-            )}
-            {refunds && refunds.length > 0 && (refunds.length > 1 || refunds[0].status === 'paid') ? (
-              <div className="mt-12">
-                <RefundList refunds={refunds} caption={`Credit refunds of ${s.tenancyCode}`} />
-              </div>
-            ) : null}
-          </section>
-        ) : null}
+        {viewer === 'tenant' ? <TenantRefunds s={s} refunds={refunds ?? []} /> : null}
       </div>
       <div className="lg:col-span-8">
         <Panel title="Lines and totals" flush>
@@ -151,5 +130,45 @@ function TotalRow({ label, centavos, strong, hint, last }: { label: string; cent
         <Money centavos={centavos} />
       </Td>
     </tr>
+  );
+}
+
+/**
+ * The tenant's refund section: an owed figure is the focus while anything is
+ * owed; once a single refund is paid its figure stays, with the payout day and
+ * reference; several refunds are listed. A single owed refund is not listed
+ * again under its own figure.
+ */
+function TenantRefunds({ s, refunds }: { s: Statement; refunds: CreditRefund[] }) {
+  const owed = s.creditRefundOwedCentavos;
+  if (owed === 0 && refunds.length === 0) return null;
+  const onePaid = owed === 0 && refunds.length === 1 ? refunds[0] : null;
+  const heading = owed > 0 ? 'Refund owed to you' : refunds.length > 1 ? 'Refunds paid to you' : 'Refund paid to you';
+  const listed = refunds.length > 1 || (owed > 0 && refunds.some(r => r.status === 'paid'));
+  return (
+    <section aria-labelledby="refund-owed" className="mt-24 border-t border-concrete pt-16">
+      <h3 id="refund-owed" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
+        {heading}
+      </h3>
+      {owed > 0 || onePaid ? <p className="mt-2 text-lg font-strong tabular-nums text-ink">{formatCentavos(owed > 0 ? owed : (onePaid as CreditRefund).amountCentavos)}</p> : null}
+      {onePaid ? (
+        <p className="mt-2 text-md">
+          Paid {onePaid.paidAt ? formatDayOf(onePaid.paidAt) : null}
+          <span className="mt-2 block text-sm text-ink-2">
+            Reference <span className="whitespace-nowrap">{onePaid.transactionReference}</span>
+          </span>
+        </p>
+      ) : null}
+      <p className="mt-4 text-sm text-ink-2">
+        {owed > 0
+          ? "Credit left after this stay's bills and deposit were settled. The landlord pays it back to you; it is not part of the total due."
+          : "Credit left after this stay's bills and deposit were settled, paid back to you. It is not part of the total due."}
+      </p>
+      {listed ? (
+        <div className="mt-12">
+          <RefundList refunds={refunds} caption={`Credit refunds of ${s.tenancyCode}`} />
+        </div>
+      ) : null}
+    </section>
   );
 }

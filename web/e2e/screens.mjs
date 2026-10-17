@@ -55,8 +55,8 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['refund-payout-missing', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-empty', [1280], 'Enter the reference of the transfer'],
   ['refund-payout-recorded', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-submit', [1280], 'Refund payout recorded'],
   ['bill-refund-paid', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Paid, reference'],
-  ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Refund paid to you'],
-  ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Paid to you on'],
+  ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Reference UI-PAYOUT'],
+  ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Reference UI-PAYOUT'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
