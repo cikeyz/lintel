@@ -1,0 +1,146 @@
+# npm --prefix app run typecheck
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+exit 0
+
+# TEST_DATABASE_URL=<local template> npm --prefix app test -- --reporter=verbose --shard=k/3 (k = 1, 2, 3; the
+# executor caps one command at 120 s, so the suite runs as three shards; totals below are summed by script)
+## shard 1/3
+ ✓ tests/care-asset-writes.test.ts > FR-010 issue category create > TC-FR-010-APP-04 an admin creates an issue category: 201, one row and one audit row; replay is 200 with no write; landlord 403; duplicate code 409
+ ✓ tests/care-asset-writes.test.ts > FR-009 asset create and patch > TC-FR-009-APP-03 a landlord registers unit, room and bed assets on a granted property: 201, rows with the right legs, audit; a bed without roomCode takes its room; replay writes nothing
+ ✓ tests/care-asset-writes.test.ts > FR-009 asset create and patch > TC-FR-009-APP-04 scope is 404 for every body code before ancestry 400 and duplicate 409; tenant 403; nothing is written
+ ✓ tests/care-asset-writes.test.ts > FR-009 asset create and patch > TC-FR-009-APP-05 two concurrent creates of one asset code with different keys commit exactly one asset
+ ✓ tests/care-asset-writes.test.ts > FR-009 asset create and patch > TC-FR-009-APP-06 asset patch changes the description and retires or restores the asset with a before/after audit; a no-change patch is 400; scope 404
+ ✓ tests/care-asset-writes.test.ts > FR-012 condition record create > TC-FR-012-APP-02 staff record inspection-linked, tenancy-linked and ad-hoc conditions: the inspection supplies its tenancy, recordedBy is the caller, audit row per record
+ ✓ tests/care-asset-writes.test.ts > FR-012 condition record create > TC-FR-012-APP-03 refusals: out-of-scope or unknown codes and evidence refs 404; inspection/tenancy or asset/tenancy disagreement 400; a performed checklist 422 FR-012; duplicate 409; tenant 403; nothing written
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once
+ ✓ tests/session-cleanup.test.ts > FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing
+ ✓ tests/user-admin.test.ts > FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403
+ ✓ tests/user-admin.test.ts > FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct
+ ✓ tests/user-admin.test.ts > NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing
+ ✓ tests/user-admin.test.ts > BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin
+ ✓ tests/session-rotation.test.ts > FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-33 the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token
+ ✓ tests/session-rotation.test.ts > FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-34 an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not
+ ✓ tests/session-rotation.test.ts > FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-01 same key and same body replays the original result as 200 with zero new writes
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-02 same key with a different body is 422 KEY_REUSE with a rule and no writes
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-05 the key is required and scoped to the authenticated actor
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-06 replay authenticates and authorizes first; failed checks never reach the store
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-08 replay survives an application restart: a new app instance and pool return the original result
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-07 replay facts hold digests and minimal result IDs only, and the business audit is redacted
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-01 success, problem and unauthenticated /v1 responses carry the full header set
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-02 HSTS is sent only when production TLS is configured
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-01 unknown routes and undeclared methods are 404 NOT_FOUND problems
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-02 unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text
+ ✓ tests/http-core.test.ts > NFR-AVAIL-003 health > TC-NFR-AVAIL-003-APP-01 health is ok only when the database answers as lintel_app
+ ✓ tests/http-core.test.ts > NFR-API-001 contract-bound routing > TC-NFR-API-001-APP-01 only contract routes mount, with guards taken from routes.json
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-14 the staff predicate limits reads and writes to current grants in the same SQL
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-01 redaction masks credentials, tokens, cookies and personal contact fields at any depth
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-02 the app connection is lintel_app: audit rows insert redacted and never update or delete
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-01 configuration requires env secrets and rejects a short SESSION_SECRET
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-02 the unhandled-error log line carries no driver message, SQL or parameters
+ ✓ tests/ledger-create.test.ts > FR-001 unit create > TC-FR-001-APP-09 a landlord creates a unit on a granted property: 201, one row, one audit row; the same key replays with no new write
+ ✓ tests/ledger-create.test.ts > FR-001 unit create > TC-FR-001-APP-10 a duplicate unit code is 409 DUPLICATE_RESOURCE naming unitCode only, after the 404 scope check
+ ✓ tests/ledger-create.test.ts > FR-001 unit create > TC-FR-001-APP-11 two concurrent creates of one unit code with different keys commit exactly one unit
+ ✓ tests/ledger-create.test.ts > FR-003 billing cycle create > TC-FR-003-APP-04 a landlord creates an open cycle on a granted property: 201, row and audit; the same key replays
+ ✓ tests/ledger-create.test.ts > FR-003 billing cycle create > TC-FR-003-APP-05 a duplicate cycle code or a second cycle for the same property and period start is 409 DUPLICATE_RESOURCE naming the field
+ ✓ tests/ledger-create.test.ts > FR-003 billing cycle create > TC-FR-003-APP-06 scope is 404 first; inconsistent dates are 400 field errors with no row; tenant 403
+ Test Files  7 passed (7)
+      Tests  48 passed (48)
+## shard 2/3
+ ✓ tests/tenancy-writes.test.ts > FR-002 tenancy assign > TC-FR-002-APP-15 a landlord assigns a tenant to a bed: 201, active stay, assign history, pending move-in inspection and audit in one write; same key replays, changed body is KEY_REUSE
+ ✓ tests/tenancy-writes.test.ts > FR-002 tenancy assign > TC-FR-002-APP-16 assign: tenant, rate or space out of scope 404 first; a rate of another space or an inactive rate 400 on rateCode; duplicate code 409; tenant role 403; nothing written
+ ✓ tests/tenancy-writes.test.ts > FR-002 tenancy assign > TC-FR-002-APP-17 guards answer 409 with zero partial rows: full room CAPACITY_EXCEEDED, same bed or same tenant OVERLAP_REJECTED, restricted room SPACE_RESTRICTED, a unit without rooms CAPACITY_EXCEEDED
+ ✓ tests/tenancy-writes.test.ts > FR-002 tenancy assign > TC-FR-002-APP-18 two concurrent assignments into the last slot of a room commit exactly one stay; the other is 409 CAPACITY_EXCEEDED
+ ✓ tests/tenancy-writes.test.ts > FR-007/FR-020 tenancy close > TC-FR-007-APP-01 a landlord closes a stay: 200 CLOSED; the stay ends at moveOut with move_out history, a pending move-out inspection and the final bill header in one write; replay is zero-write; a second close is 409 ALREADY_ENDED; the bed is free from moveOut
+ ✓ tests/tenancy-writes.test.ts > FR-007/FR-020 tenancy close > TC-FR-007-APP-02 close: tenancy or cycle out of scope 404 first; a cycle of another property 400; moveOut not after moveIn 400; tenant 403; nothing written
+ ✓ tests/password-routes.test.ts > FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-29 a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session
+ ✓ tests/password-routes.test.ts > FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-30 an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400
+ ✓ tests/password-routes.test.ts > FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-31 issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time
+ ✓ tests/password-routes.test.ts > FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-32 the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401
+ ✓ tests/create-routes.test.ts > FR-008 user creation > TC-FR-008-APP-25 an admin creates landlord and tenant users who can sign in; the audit row carries no credential
+ ✓ tests/create-routes.test.ts > FR-008 user creation > TC-FR-008-APP-26 a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409
+ ✓ tests/create-routes.test.ts > FR-008 user creation > TC-FR-008-APP-27 the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason
+ ✓ tests/create-routes.test.ts > FR-008 property grant creation > TC-FR-008-APP-28 a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409
+ ✓ tests/create-routes.test.ts > FR-001 property create and patch > TC-FR-001-APP-07 an admin creates a property; a duplicate code is 409 DUPLICATE_RESOURCE naming propertyCode; concurrent creates give one 201
+ ✓ tests/create-routes.test.ts > FR-001 property create and patch > TC-FR-001-APP-08 patch: admin any and landlord on a grant change name/address/city; ungranted equals unknown 404; no-change 400; the code cannot change
+ ✓ tests/billing-reads.test.ts > FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope
+ ✓ tests/billing-reads.test.ts > FR-004 allocation rule reads > TC-FR-004-APP-01 rules list by property scope with scope, method, utility type, stored params and active flag
+ ✓ tests/billing-reads.test.ts > FR-003 billing cycle reads > TC-FR-003-APP-01 cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status
+ ✓ tests/billing-reads.test.ts > FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope
+ ✓ tests/billing-reads.test.ts > FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs
+ ✓ tests/billing-reads.test.ts > FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope
+ ✓ tests/billing-reads.test.ts > FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-04 a landlord lists only tenancies in granted properties, in creation order, with the space leg, stay bounds and deposit in centavos
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-05 propertyCode, status, unitCode and tenantId filters apply after scope and are kept in Link
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenancy reads > TC-FR-002-APP-06 tenancy detail: in scope 200, ungranted and unknown codes the same 404, tenant 403, no session 401
+ ✓ tests/tenancy-reads.test.ts > FR-006 tenancy occupancy history > TC-FR-006-APP-01 history lists the stay events in order with the stored public snapshot and no private ids
+ ✓ tests/tenancy-reads.test.ts > FR-007 deposit settlements > TC-FR-002-APP-10 deposit settlements list hold, apply with its final bill and refund in centavos, scoped through the tenancy
+ ✓ tests/tenancy-reads.test.ts > FR-007 deposit settlements > TC-FR-002-APP-07 a revoked grant removes the tenancy, its history and its settlements from the next read on the existing session
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-08 a landlord lists tenants registered at, or with a stay in, a granted property; the propertyCode filter uses the same rule
+ ✓ tests/tenancy-reads.test.ts > FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-09 tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404
+ ✓ tests/space-writes.test.ts > FR-001 room and bed-space create > TC-FR-001-APP-17 a landlord creates a room in a granted unit: 201, stored fields, hasAc default false, one audit row; the same key replays
+ ✓ tests/space-writes.test.ts > FR-001 room and bed-space create > TC-FR-001-APP-18 a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403
+ ✓ tests/space-writes.test.ts > FR-001 room and bed-space create > TC-FR-001-APP-19 bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed
+ ✓ tests/space-writes.test.ts > FR-001 unit, room and bed-space patches > TC-FR-001-APP-20 a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one
+ ✓ tests/space-writes.test.ts > FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400
+ ✓ tests/history-run-reads.test.ts > FR-003 billing run reads > TC-FR-003-APP-07 runs are posted cycles: open cycles are excluded from the list and 404 on detail; scope and role as for cycles
+ ✓ tests/history-run-reads.test.ts > FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property
+ ✓ tests/history-run-reads.test.ts > FR-006 occupancy and payment history > TC-FR-006-APP-03 payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope
+ ✓ tests/history-run-reads.test.ts > FR-006 occupancy and payment history > TC-FR-006-APP-04 history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400
+ Test Files  7 passed (7)
+      Tests  40 passed (40)
+## shard 3/3
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-01 login issues a hashed-only session, contract body and strict dev cookie
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-02 wrong password, unknown email and disabled account give one uniform 401
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-03 five failures in 15 minutes lock the account with Retry-After; success resets
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-04 every invalid session state is the same 401 SESSION_INVALID
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-05 me returns current scope from grants or tenant link, and the session CSRF token
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-06 unsafe requests need the exact Origin and the session CSRF token
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-07 a sixth live session evicts the oldest and audits the eviction
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-08 carried-cookie login rotates the session with a 60-second grace
+ ✓ tests/auth-session.test.ts > FR-008 login, me and logout > TC-FR-008-APP-09 login is rate limited per IP at 20 per 15 minutes with no writes on 429
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-10 hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-11 login rehashes a stored hash whose parameters differ from the locked set
+ ✓ tests/auth-session.test.ts > FR-008 password hashing parameters > TC-FR-008-APP-12 cookies are host-prefixed and Secure in production
+ ✓ tests/rate-rule-writes.test.ts > FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+ ✓ tests/rate-rule-writes.test.ts > FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+ ✓ tests/rate-rule-writes.test.ts > FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+ ✓ tests/rate-rule-writes.test.ts > FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+ ✓ tests/rate-rule-writes.test.ts > FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+ ✓ tests/rate-rule-writes.test.ts > FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+ ✓ tests/care-reads.test.ts > FR-010 issue category lookup > TC-FR-010-APP-01 every role reads the issue category lookup in creation order
+ ✓ tests/care-reads.test.ts > FR-009 asset reads > TC-FR-009-APP-01 assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode
+ ✓ tests/care-reads.test.ts > FR-009 asset reads > TC-FR-009-APP-02 asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos
+ ✓ tests/care-reads.test.ts > FR-012 condition record reads > TC-FR-012-APP-01 condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope
+ ✓ tests/care-reads.test.ts > FR-010 damage report reads > TC-FR-010-APP-02 staff list damage reports by property scope with codes for every link, verification and attachments
+ ✓ tests/care-reads.test.ts > FR-010 damage report reads > TC-FR-010-APP-03 a tenant reads only its own submissions; another tenant on the same stay unit sees none
+ ✓ tests/care-reads.test.ts > FR-010 damage report reads > TC-FR-015-APP-01 repairs of a report list in order with cost in centavos; scope comes from current grants
+ ✓ tests/space-availability.test.ts > FR-001 unit reads with derived availability > TC-FR-001-APP-12 units list in creation order with summed capacity, current occupants at every grain and derived availability
+ ✓ tests/space-availability.test.ts > FR-001 unit reads with derived availability > TC-FR-001-APP-13 unit detail embeds rooms in creation order and each room its bed spaces with availability
+ ✓ tests/space-availability.test.ts > FR-001 unit reads with derived availability > TC-FR-001-APP-14 unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400
+ ✓ tests/space-availability.test.ts > FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-15 a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant
+ ✓ tests/space-availability.test.ts > FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-16 room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-01 admin lists every property and a landlord only current grants, in creation order with paging headers
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-02 the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-03 property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403
+ ✓ tests/property-reads.test.ts > FR-001 property reads > TC-FR-001-APP-04 a revoked grant removes the property from the next read on the existing landlord session
+ ✓ tests/space-reads.test.ts > FR-001 room reads > TC-FR-001-APP-05 a unit lists its rooms in creation order with stored capacity, AC and restriction state, paged with headers
+ ✓ tests/space-reads.test.ts > FR-001 room reads > TC-FR-001-APP-06 rooms of an ungranted or unknown unit are the same 404; tenant 403, no session 401, malformed code 400
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-01 occupancy counts current active stays at room or bed grain against stored room capacity
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-02 occupancy by roomCode returns that room; unitCode and roomCode must agree
+ ✓ tests/space-reads.test.ts > FR-001/FR-002 occupancy reads > TC-FR-002-APP-03 out-of-scope refs are 404 before the agreement check, and scope follows current grants
+ Test Files  6 passed (6)
+      Tests  39 passed (39)
+## summed
+ Test Files  20 passed (20)
+      Tests  127 passed (127)
