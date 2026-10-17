@@ -4,7 +4,7 @@ Branch feat/rent-credit-refund after merging main b42f2c8 (contract 1.4.0
 and the web refund screens, #50). Executor: Debian 13 aarch64, Node 22, the
 locked application dependencies and PostgreSQL 16.15 from the PGDG apt
 repository on a local port, with a core-seeded template database (migrations
-001 to 016) cloned per test file. Values are synthetic. No secret, cookie,
+001 to 016) cloned once per vitest run. Values are synthetic. No secret, cookie,
 token, password or connection string is recorded.
 
 ## Files
@@ -15,13 +15,20 @@ token, password or connection string is recorded.
 | [app-credit-green.txt](app-credit-green.txt) | The same file on this branch: 3 passed |
 | [mutations.json](mutations.json) | Six mutations of app/rent/credit-refund-routes.ts and app/rent/statement-routes.ts, each run against the file and restored: 6 killed |
 | [typecheck.txt](typecheck.txt) | npm --prefix app run typecheck: tsc exit 0 |
-| [app-suite.txt](app-suite.txt) | Full application suite in four groups for the sandbox time limit: 30 files, 176 passed |
+| [app-suite.txt](app-suite.txt) | Full application suite in one vitest process, as CI runs it: 30 files, 176 passed |
+
+The first CI run of this PR failed: the fixture codes of
+app/tests/credit-refund.test.ts (PROP-CR-A, TEN-CR-1) collided with
+care-reads.test.ts, because the whole suite shares one clone and the local
+runs had split the two files into separate processes. The fixtures now use the
+CRF prefix, and every file below was captured after the rename, with the suite
+run in one process.
 
 ## Cases
 
 - TC-FR-007-APP-06: the close offsets open credit against the stay's unpaid
   earlier bill (ADR0022 D2); no refund before the settlement marker; at the
-  marker the credit left is REFUND-TEN-CR-1-1, owed, listed for staff and shown
+  marker the credit left is REFUND-TEN-CRF-1-1, owed, listed for staff and shown
   as Statement.creditRefundOwedCentavos to staff and tenant, outside balance
   and total due; tenant 403, out-of-scope 404 and unknown tenancy 404 on the
   list.
@@ -31,7 +38,7 @@ token, password or connection string is recorded.
   422 KEY_REUSE; a second payout 409 ALREADY_PAID; a taken reference 409
   DUPLICATE_RESOURCE on transactionReference, answered before the paid check;
   tenant 403; out-of-scope and unknown refund 404; a later overpayment on the
-  settled, ended stay is a further refund (REFUND-TEN-CR-1-2) in creation
+  settled, ended stay is a further refund (REFUND-TEN-CRF-1-2) in creation
   order.
 - TC-FR-007-APP-08: credit reaches the final bill before the deposit (D3):
   a deposit apply above the credit-aware due is 409 ALREADY_PAID, the exact
