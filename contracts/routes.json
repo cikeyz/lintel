@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "authored-review-pending",
   "baselinePairs": 50,
   "routes": [
@@ -1431,6 +1431,51 @@
         "FR-007"
       ],
       "body": "CreateDepositSettlement",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/tenancies/{id}/credit-refunds",
+      "operationId": "get_v1_tenancies_id_credit_refunds",
+      "response": "CreditRefundPage",
+      "requirements": [
+        "FR-003",
+        "FR-007"
+      ],
+      "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": "PageQuery",
+      "success": 200,
+      "idempotent": false,
+      "csrf": false,
+      "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/credit-refunds/{id}/payout",
+      "operationId": "post_v1_credit_refunds_id_payout",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-003",
+        "FR-007",
+        "FR-024"
+      ],
+      "body": "CreditRefundPayout",
       "roles": [
         "admin",
         "landlord"

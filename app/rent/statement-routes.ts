@@ -1,5 +1,5 @@
 // Lintel Ledger statement and bill reads (FR-005, FR-006, FR-008; BR-PAY-04/05,
-// BR-STMT-01/03, BR-BILL-06/07; SR-17, SR-26; ADR0020 D2 and D4; ADR0021; contract 1.3.0
+// BR-STMT-01/03, BR-BILL-06/07; SR-17, SR-26; ADR0020 D2 and D4; ADR0021; ADR0022; contract 1.4.0
 // wire-rules.md). A statement is one bill with its stored lines and derived
 // money: billed, paid, deposit_apply, the ADR0021 credit applied and credit
 // forwarded, and balance come from v_bill_paid (migration 015; independent
@@ -7,7 +7,9 @@
 // (BR-PAY-05). previousBalanceCentavos is the summed balance of the same
 // tenancy's bills issued earlier (issue_date, then creation order) and
 // totalDueCentavos = balanceCentavos + previousBalanceCentavos; neither is
-// stored (D4). Staff read bills through the tenancy's property under current
+// stored (D4). creditRefundOwedCentavos is the total of the bill's tenancy
+// refunds still owed (v_credit_refund status owed, migration 016, ADR0022); it
+// is money owed to the tenant and is outside balance and total due. Staff read bills through the tenancy's property under current
 // grants; a tenant-role account reads only bills of its own tenant record
 // (property_or_self). The legacy {id}, tenancyId and billingCycleId parameters
 // carry public codes; an out-of-scope or unknown code is the same 404.
@@ -31,7 +33,7 @@ type BillQuery = PageQuery & { tenancyId?: string; billingCycleId?: string; stat
 
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
-  billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; status: string;
+  billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; refund_owed: string; status: string;
 };
 type ItemRow = {
   bill_id: string; item_key: string; kind: 'rent' | 'utility' | 'damage' | 'adjustment'; description: string; amount: string;
@@ -50,6 +52,7 @@ const SELECT = sql`
          ${centavos(sql`v.balance`)} AS balance, ${centavos(sql`v.credit_applied`)} AS credit_applied, ${centavos(sql`v.credit_forwarded`)} AS credit_forwarded,
          ${centavos(sql`coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id
            AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)`)} AS previous,
+         ${centavos(sql`coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)`)} AS refund_owed,
          v.status
   ${FROM}`;
 
@@ -98,6 +101,7 @@ async function statements(deps: Deps, headers: HeaderRow[]) {
       items: items.rows.filter(i => i.bill_id === h.bill_id).map(item),
       billedCentavos: Number(h.billed), paidCentavos: Number(h.paid), depositAppliedCentavos: Number(h.deposit_applied), balanceCentavos: balance,
       creditAppliedCentavos: Number(h.credit_applied), creditForwardedCentavos: Number(h.credit_forwarded),
+      creditRefundOwedCentavos: Number(h.refund_owed),
       previousBalanceCentavos: previous, totalDueCentavos: balance + previous, currency: 'PHP', status: h.status,
     };
   });

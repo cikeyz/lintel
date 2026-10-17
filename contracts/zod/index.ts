@@ -50,7 +50,7 @@ const item = z.discriminatedUnion('kind', [
   O({ kind: z.literal('adjustment'), itemKey: T, description: T, amountCentavos: signed, currency })]);
 const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(['regular', 'final']), issueDate: D, dueDate: D,
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
-  creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']) });
+  creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']) });
 const publicSnapshot = O({ propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), restrictionState: z.enum(['clear', 'restricted']), restrictedAt: DT.nullable(), restrictionReason: T.nullable() });
 const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128) };
 
@@ -94,6 +94,8 @@ export const schemas: Record<string, z.ZodType> = {
   DepositSettlement: O({ tenancyCode: C, billNumber: C.nullable(), kind: z.enum(['deposit_hold', 'deposit_apply', 'refund', 'settlement']), amountCentavos: money, currency, status: z.enum(['open', 'settled']), createdAt: DT }),
   CreateDepositSettlement: z.discriminatedUnion('kind', [O({ kind: z.literal('deposit_hold'), amountCentavos: positive, currency }), O({ kind: z.literal('deposit_apply'), billNumber: C, amountCentavos: positive, currency }), O({ kind: z.literal('refund'), amountCentavos: positive, currency }), O({ kind: z.literal('settlement'), amountCentavos: z.literal(0), currency })]),
   Adjustment: O({ amountCentavos: signed, currency, reason: T }),
+  CreditRefund: O({ refundCode: C, tenancyCode: C, amountCentavos: positive, currency, status: z.enum(['owed', 'paid']), transactionReference: T.nullable(), paidAt: DT.nullable(), createdAt: DT }),
+  CreditRefundPayout: O({ transactionReference: T }),
   OccupancyHistory: O({ tenancyCode: C.nullable(), event: z.enum(['assign', 'transfer_out', 'transfer_in', 'move_out', 'restrict', 'clear']), spaceSnapshot: publicSnapshot, recordedAt: DT }),
   AuditEntry: O({ action: T, actorType: z.enum(['user', 'system']), actorId: z.string().nullable(), propertyCode: C.nullable(), targetType: z.string().nullable(), targetCode: z.string().nullable(), before: jsonObject.nullable(), after: jsonObject.nullable(), meta: jsonObject, createdAt: DT }),
   PropertyGrant: O({ userId: U, propertyCode: C, grantedAt: DT }), CreatePropertyGrant: O({ propertyCode: C }),
@@ -137,7 +139,7 @@ for (const [name, shape] of Object.entries(filters)) schemas[name] = page.extend
 schemas.RoomDetail = (schemas.Room as z.ZodObject<any>).extend({ bedSpaces: z.array(schemas.BedSpace) });
 schemas.UnitDetail = (schemas.Unit as z.ZodObject<any>).extend({ rooms: z.array(schemas.RoomDetail) });
 schemas.OccupancyQuery = z.union([page.extend({ unitCode: C, roomCode: C.optional() }), page.extend({ roomCode: C, unitCode: C.optional() })]);
-for (const name of ['User', 'Property', 'Unit', 'Room', 'BedSpace', 'Occupancy', 'Tenant', 'Rate', 'Tenancy', 'BillingCycle', 'UtilityCharge', 'Statement', 'Payment', 'Allocation', 'AllocationRule', 'DepositSettlement', 'OccupancyHistory', 'AuditEntry', 'PropertyGrant', 'Asset', 'IssueCategory', 'Inspection', 'ConditionRecord', 'DamageReport', 'Repair', 'VerifiedCharge', 'MaintenanceSchedule', 'MaintenanceTask', 'RecurringFlag']) {
+for (const name of ['User', 'Property', 'Unit', 'Room', 'BedSpace', 'Occupancy', 'Tenant', 'Rate', 'Tenancy', 'BillingCycle', 'UtilityCharge', 'Statement', 'Payment', 'Allocation', 'AllocationRule', 'DepositSettlement', 'CreditRefund', 'OccupancyHistory', 'AuditEntry', 'PropertyGrant', 'Asset', 'IssueCategory', 'Inspection', 'ConditionRecord', 'DamageReport', 'Repair', 'VerifiedCharge', 'MaintenanceSchedule', 'MaintenanceTask', 'RecurringFlag']) {
   schemas[`${name}Page`] = O({ items: z.array(schemas[name]), page: z.int().positive(), limit: z.int().min(1).max(100), total: z.int().nonnegative() });
 }
 schemas.GoldenScenario = O({ cycleCode: C, currency, charges: z.array(O({ chargeCode: C, target, amountCentavos: positive, method, allocations: z.array(allocation) })),

@@ -149,9 +149,7 @@ describe('requirement-backed contract regression checks', () => {
       expect(rules).toContain(phrase);
     }
   });
-  it('TC-NFR-API-001-CONTRACT-06 publishes version 1.3.0 with the ADR0021 overpayment credit rulings', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.3.0');
+  it('TC-NFR-API-001-CONTRACT-06 keeps the ADR0021 overpayment credit rulings published in 1.3.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.3.0', '201 CREATED', 'oldest credit first', 'creditForwardedCentavos', 'creditAppliedCentavos', 'DUPLICATE_RESOURCE, answered first']) {
       expect(rules).toContain(phrase);
@@ -166,7 +164,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse(noCredit).success).toBe(false);
     expect(schemas.Payment.safeParse({ ...payment, creditForwardedCentavos: -1 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05', items: [],
-      billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000,
+      billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0,
       previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid' };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['creditAppliedCentavos', 'creditForwardedCentavos'] as const) {
@@ -177,5 +175,39 @@ describe('requirement-backed contract regression checks', () => {
     const yaml = loadContract().components.schemas;
     expect(yaml.Payment.required).toContain('creditForwardedCentavos');
     expect(yaml.Statement.required).toEqual(expect.arrayContaining(['creditAppliedCentavos', 'creditForwardedCentavos']));
+  });
+  it('TC-NFR-API-001-CONTRACT-07 publishes version 1.4.0 with the ADR0022 credit refund rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.4.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.4.0', 'REFUND-<tenancyCode>-<n>', 'settlement marker', 'oldest first', 'ALREADY_PAID', 'DUPLICATE_RESOURCE naming transactionReference', 'creditRefundOwedCentavos', 'Not legal advice']) {
+      expect(rules).toContain(phrase);
+    }
+    const listing = document.paths['/v1/tenancies/{id}/credit-refunds'].get;
+    expect(listing['x-roles']).toEqual(['admin', 'landlord']);
+    expect(listing.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/CreditRefundPage');
+    const payout = document.paths['/v1/credit-refunds/{id}/payout'].post;
+    expect(payout['x-roles']).toEqual(['admin', 'landlord']);
+    expect(payout['x-idempotency']).toBe('committed-domain-key');
+    expect(payout.requestBody.content['application/json'].schema.$ref).toBe('#/components/schemas/CreditRefundPayout');
+  });
+  it('TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund', () => {
+    const owed = { refundCode: 'REFUND-TEN-1205-01-1', tenancyCode: 'TEN-1205-01', amountCentavos: 35000, currency: 'PHP', status: 'owed', transactionReference: null, paidAt: null, createdAt: '2026-10-17T04:00:00Z' };
+    expect(schemas.CreditRefund.safeParse(owed).success).toBe(true);
+    expect(schemas.CreditRefund.safeParse({ ...owed, status: 'paid', transactionReference: 'RF-1', paidAt: '2026-10-17T05:00:00+08:00' }).success).toBe(true);
+    expect(schemas.CreditRefund.safeParse({ ...owed, status: 'forfeited' }).success).toBe(false);
+    expect(schemas.CreditRefund.safeParse({ ...owed, amountCentavos: 0 }).success).toBe(false);
+    expect(schemas.CreditRefund.safeParse({ ...owed, refundCode: 'refund-1' }).success).toBe(false);
+    expect(schemas.CreditRefundPayout.safeParse({ transactionReference: 'RF-1' }).success).toBe(true);
+    expect(schemas.CreditRefundPayout.safeParse({ transactionReference: '' }).success).toBe(false);
+    expect(schemas.CreditRefundPayout.safeParse({ transactionReference: 'RF-1', amountCentavos: 35000 }).success).toBe(false);
+    const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 35000,
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid' };
+    expect(schemas.Statement.safeParse(statement).success).toBe(true);
+    const { creditRefundOwedCentavos: _, ...missing } = statement;
+    expect(schemas.Statement.safeParse(missing).success).toBe(false);
+    expect(schemas.Statement.safeParse({ ...statement, creditRefundOwedCentavos: -1 }).success).toBe(false);
+    expect(loadContract().components.schemas.Statement.required).toContain('creditRefundOwedCentavos');
   });
 });

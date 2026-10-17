@@ -97,8 +97,8 @@ describe('NFR-AVAIL-003 health', () => {
 
 describe('NFR-API-001 contract-bound routing', () => {
   it('TC-NFR-API-001-APP-01 only contract routes mount, with guards taken from routes.json', () => {
-    expect(CONTRACT_VERSION).toBe('1.3.0');
-    expect(CONTRACT_ROUTES.length).toBe(106);
+    expect(CONTRACT_VERSION).toBe('1.4.0');
+    expect(CONTRACT_ROUTES.length).toBe(108);
     for (const key of mounted) {
       const [method, path] = key.split(' ');
       expect(CONTRACT_ROUTES.some(r => r.method === method && r.path === path)).toBe(true);
