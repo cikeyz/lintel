@@ -47,13 +47,16 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   // Contract 1.4.0 (ADR0022): credit left after a closed stay's bills and deposit settlement is a refund owed.
   // The scenario (overpayment, close, deposit refund and settlement of TEN-1205-03) is posted through the API first.
   ['statement-refund', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Refund owed to you'],
+  // Contract 1.5.0: the tenant reads its own stays' refunds, owed and paid.
+  ['statements-refund', 'tenant', '/statements', TENANT, 'Not paid out yet'],
   ['bill-no-refund', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01', [1280], 'No credit refund'],
   ['bill-refund-owed', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Owed to the tenant'],
   ['refund-payout-dialog', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-open', DESKTOP, 'Record refund payout'],
   ['refund-payout-missing', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-empty', [1280], 'Enter the reference of the transfer'],
   ['refund-payout-recorded', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-submit', [1280], 'Refund payout recorded'],
   ['bill-refund-paid', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Paid, reference'],
-  ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', [375], 'Lines and totals'],
+  ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Refund paid to you'],
+  ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Paid to you on'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
