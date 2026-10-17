@@ -10,7 +10,7 @@ synthetic. No secret, cookie, token or connection string is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 16 files, 105 cases pass, including TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 17 files, 110 cases pass, including TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 |
 | [failing-on-main.txt](failing-on-main.txt) | The six new cases against main's app (the four routes unmounted): all six fail with 404 |
 | [mutation-controls.txt](mutation-controls.txt) | Dropping the staff predicate from the bed lookup fails TC-FR-002-APP-13 (400 instead of 404); removing ON CONFLICT from the rate insert fails the duplicate case (500); disabling the consumed-rule check fails TC-FR-004-APP-05 (guard_rule surfaces as 500); disabling the room_based check fails two cases (the CHECK surfaces as 500); disabling the fixed-share ancestry check fails TC-FR-004-APP-04 |
 
