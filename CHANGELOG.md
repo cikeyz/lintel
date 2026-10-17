@@ -4,6 +4,12 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Record v0.12.0 in CHANGELOG.md and docs/releases.md.
+
+## [0.12.0] - 2026-10-17
+
+Source: `c0c7a6b`. Changes: #40 to #54.
+
 - Web for contract 1.5.0: tenant statements keep showing credit refunds once paid. The statement shows the refund owed or the refund paid with its payout day and transfer reference, and lists several refunds; the statements page adds a credit refunds table. TC-FR-007-WEB-03/04 added.
 - A tenant reads the credit refunds of its own stays on `GET /v1/tenancies/{id}/credit-refunds` (contract 1.5.0): the tenancy resolves only among the tenancies of the caller's tenant record, another tenant's or an unknown stay is the same 404, and the payout stays staff only. TC-FR-007-APP-06 updated, TC-FR-007-APP-09/10 added; app/README drops the tenant-view gap.
 - API contract 1.5.0: a tenant reads the credit refunds of its own stays, owed and paid with the payout reference and date, on `GET /v1/tenancies/{id}/credit-refunds` (roles admin, landlord and tenant; scope `property_or_self`); another tenant's or an unknown tenancy is 404 and the payout stays staff only. No path, field or schema added.
