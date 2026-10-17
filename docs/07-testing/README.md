@@ -35,5 +35,6 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Credit forward database evidence (migration 015)](evidence/2026-10-17-credit-forward-db/README.md)
 - [Credit refund database evidence (migration 016)](evidence/2026-10-17-credit-refund-db/README.md)
 - [Verified-charge write evidence (ADR0023: migration 017, contract 1.6.0, route)](evidence/2026-10-17-verified-charge-write/README.md)
+- [Inspection perform write evidence (ADR0024: contract 1.7.0, route, web)](evidence/2026-10-17-inspection-perform/README.md)
 - [Tenant credit refund read evidence (contract 1.5.0)](evidence/2026-10-17-tenant-refund-read/README.md)
 - [API contract 1.3.0 evidence](evidence/2026-10-17-contract-1.3.0/README.md)
