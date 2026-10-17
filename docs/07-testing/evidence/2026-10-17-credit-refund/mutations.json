@@ -1,0 +1,62 @@
+[
+ {
+  "mutation": "M1-payout-skips-scope",
+  "change": "payout lookup drops the staff property predicate (an out-of-scope landlord reaches the refund)",
+  "file": "app/rent/credit-refund-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-07"
+  ],
+  "status": "killed"
+ },
+ {
+  "mutation": "M2-paid-check-first",
+  "change": "ALREADY_PAID answered before the taken-reference check (ADR0021 D6 order reversed)",
+  "file": "app/rent/credit-refund-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-07"
+  ],
+  "status": "killed"
+ },
+ {
+  "mutation": "M3-list-newest-first",
+  "change": "refund list ordered newest first instead of creation order",
+  "file": "app/rent/credit-refund-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-07"
+  ],
+  "status": "killed"
+ },
+ {
+  "mutation": "M4-statement-counts-paid",
+  "change": "Statement.creditRefundOwedCentavos sums paid refunds too",
+  "file": "app/rent/statement-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-07"
+  ],
+  "status": "killed"
+ },
+ {
+  "mutation": "M5-audit-before-paid",
+  "change": "CREDIT_REFUND_PAYOUT audit records status paid before the payout",
+  "file": "app/rent/credit-refund-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-07"
+  ],
+  "status": "killed"
+ },
+ {
+  "mutation": "M6-list-skips-scope-check",
+  "change": "the list reads refunds by tenancy code without the staff scope check",
+  "file": "app/rent/credit-refund-routes.ts",
+  "result": "Tests  1 failed | 2 passed (3)",
+  "killed_by": [
+   "TC-FR-007-APP-06"
+  ],
+  "status": "killed"
+ }
+]

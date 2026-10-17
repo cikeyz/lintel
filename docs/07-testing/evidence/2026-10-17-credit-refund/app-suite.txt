@@ -1,0 +1,11 @@
+Branch feat/rent-credit-refund at 8131dd2 (main b42f2c8 merged). Application strict TypeScript: tsc exit 0.
+Application suite on PostgreSQL 16.15 (core-seeded template, migrations 001 to 016), run in four vitest groups for the 120 s sandbox limit:
+group 1:  Test Files  7 passed (7)
+group 1:       Tests  53 passed (53)
+group 2:  Test Files  8 passed (8)
+group 2:       Tests  49 passed (49)
+group 3:  Test Files  8 passed (8)
+group 3:       Tests  32 passed (32)
+group 4:  Test Files  7 passed (7)
+group 4:       Tests  42 passed (42)
+Total: 30 files, 176 passed, 0 failed.

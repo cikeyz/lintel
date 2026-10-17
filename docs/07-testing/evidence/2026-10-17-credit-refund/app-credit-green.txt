@@ -1,0 +1,5 @@
+ ✓ tests/credit-refund.test.ts > ADR0022 leftover credit at move-out > TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and shown on statements; tenant 403 and out-of-scope 404 on the list 198ms
+ ✓ tests/credit-refund.test.ts > ADR0022 leftover credit at move-out > TC-FR-007-APP-07 payout: 201 POSTED makes the refund paid with its reference; replay is zero-write and a changed body is KEY_REUSE; a taken reference is 409 DUPLICATE_RESOURCE first, a paid refund 409 ALREADY_PAID; unknown or out-of-scope 404; tenant 403; a later overpayment is a further refund 106ms
+ ✓ tests/credit-refund.test.ts > ADR0022 leftover credit at move-out > TC-FR-007-APP-08 credit reaches the final bill before the deposit: an apply above the credit-aware due is 409 ALREADY_PAID, the exact due is 201, and a settlement with no credit left writes no refund 116ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
