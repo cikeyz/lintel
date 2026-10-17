@@ -26,6 +26,7 @@ import { mountTenantChargeWriteRoutes } from '../rent/tenant-charge-write-routes
 import { mountCareRoutes } from '../care/care-routes.ts';
 import { mountInspectionMaintenanceRoutes } from '../care/inspection-maintenance-routes.ts';
 import { mountVerifiedChargeRoutes } from '../care/verified-charge-routes.ts';
+import { mountInspectionPerformRoutes } from '../care/inspection-perform-routes.ts';
 import { mountDashboardRoutes } from '../care/dashboard-routes.ts';
 
 export interface AppOptions {
@@ -96,6 +97,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountCareRoutes(app, deps);
   mountInspectionMaintenanceRoutes(app, deps);
   mountVerifiedChargeRoutes(app, deps);
+  mountInspectionPerformRoutes(app, deps);
   mountDashboardRoutes(app, deps);
   options.extend?.(app, deps);
 

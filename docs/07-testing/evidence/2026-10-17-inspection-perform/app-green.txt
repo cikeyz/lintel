@@ -1,0 +1,10 @@
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit row and the replay
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-32 move-out end to end with no SQL perform: baseline performed, stay closed through the API, the charge refused until the move-out inspection is performed, then recorded
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-33 staff only: unknown and out-of-scope inspections are the same 404; tenant 403; a missing CSRF token 403; nothing is written
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-34 body: a code sent twice is 400 on conditionCodes; a missing array, an extra field and a malformed code are 400; nothing is written
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-35 already performed is 422 rule FR-012; a move-out inspection on a stay that has not ended is 422 rule FR-020; nothing is written
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 with the reason; assets registered after the request or retired before it are not required
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outside the inspection is unaffected; two records built directly are 422 at perform
+ ✓ tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row
+ Test Files  32 passed (32)
+      Tests  194 passed (194)

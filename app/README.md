@@ -98,7 +98,9 @@ care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
 `GET /v1/maintenance-schedules`, `GET /v1/maintenance-tasks` and
 `GET /v1/recurring-maintenance`, and the verified-charge write in
 care/verified-charge-routes.ts (ADR0023, the B3 seam):
-`POST /v1/inspections/{inspectionCode}/verified-charge`. Every other contract pair
+`POST /v1/inspections/{inspectionCode}/verified-charge`, and the inspection
+perform write in care/inspection-perform-routes.ts (ADR0024):
+`POST /v1/inspections/{inspectionCode}/complete`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -559,6 +561,35 @@ value. Each is a reviewable choice, not a new business rule.
   report codes, amount, evidence refs and bill number after. Any ADR0022 D2
   credit offset of the new damage line runs in the same transaction.
 
+- Inspection perform (POST /v1/inspections/{inspectionCode}/complete, FR-012,
+  FR-020, FR-024, ADR0024, contract 1.7.0) is staff only with Origin, CSRF and
+  the Idempotency-Key replay store. It records no condition: the checklist is
+  entered first through POST /v1/condition-records with inspectionCode, and
+  conditionCodes must name exactly the inspection's records. Order of answers:
+  core guards (role 403, CSRF/Origin 403, body 400), a code sent twice 400 on
+  conditionCodes; then in the transaction the inspection under staff scope
+  (unknown or out of scope is the same 404), locked FOR UPDATE and re-read;
+  already performed 422 rule FR-012 "The inspection is already performed."; a
+  move-out inspection whose tenancy has not ended 422 rule FR-020; each sent
+  code in sent order that is not a record of this inspection and its tenancy
+  422 rule FR-012 with details[].path conditionCodes.<index>; a record of the
+  inspection that was not sent; an asset with two records; the applicable
+  assets without a record (the lintel_guard_inspection rule at requested_at:
+  the stay's space, registered by then and not retired by then), one details
+  entry per asset in creation order. A move-out perform does not need a
+  performed move-in baseline (lintel_guard_report and guard_verified require
+  it where it matters). The update sets performed_by = the caller and
+  performed_at = now(); guard_inspection rechecks it (55000 maps to the
+  already-performed 422, 23514 to 422 with its rule). 200 MutationResult
+  resultId = inspectionCode, resource inspection, code UPDATED; audit
+  INSPECTION_PERFORM on target inspection (target id the inspection code) with
+  before status pending and after status, performedAt, kind, tenancyCode and
+  conditionCodes. A concurrent second perform waits on the lock and answers the
+  already-performed 422. A refusal writes nothing. Condition record create
+  (ADR0024 D4) refuses a second record of one asset on one inspection with 409
+  DUPLICATE_RESOURCE naming assetCode, under the same inspection lock; a record
+  with no inspection is unaffected.
+
 - Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
   domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
   authenticated user before the body is read. The bill resolves by billNumber
@@ -770,9 +801,19 @@ Upkeep gaps not covered by ADR0020:
   append-only and no route corrects or reverses one (a wrong amount needs a
   reversal design no document gives); the NFR-SEC-005 30/min write bucket is
   not applied to it (no document names a bucket for care writes).
-- No document says whether condition records may be added to an inspection
-  of an ended tenancy while it is still pending, or whether conditionState is
-  a closed set; neither is restricted beyond the schema.
+- conditionState is free text (the data dictionary freezes no vocabulary);
+  it is not restricted beyond the schema. A pending inspection takes condition
+  records whatever its tenancy's status (a move-out inspection only exists
+  after the close; ADR0024 D5).
+- Inspection perform (ADR0024 open items): a wrong entry on a pending
+  checklist cannot be corrected through the API (condition records are
+  append-only and a second record of the asset is 409); no route reads an
+  inspection's applicable asset list (the web derives it and the server
+  rechecks); the NFR-SEC-005 30/min bucket is not applied (no document names a
+  bucket for care writes); performedBy has no readable name on the wire.
+- The contract documents an X-Idempotent-Replay response header, but no route
+  in app/ sends it; a replay is told by its body code DUPLICATE_IGNORED (as
+  recorded above). App-wide, unchanged by the inspection perform write.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
@@ -787,5 +828,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes and the verified-charge write, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
