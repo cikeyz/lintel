@@ -770,10 +770,6 @@ Upkeep gaps not covered by ADR0020:
   append-only and no route corrects or reverses one (a wrong amount needs a
   reversal design no document gives); the NFR-SEC-005 30/min write bucket is
   not applied to it (no document names a bucket for care writes).
-- Staff web screen for the verified charge is not built: web/ has no staff
-  inspection view (no inspection list or detail screen, no damage-report
-  picker), so recording the charge from the UI needs a new surface; the route
-  is reachable only through the API until one is designed.
 - No document says whether condition records may be added to an inspection
   of an ended tenancy while it is still pending, or whether conditionState is
   a closed set; neither is restricted beyond the schema.

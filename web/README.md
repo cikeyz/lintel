@@ -52,6 +52,8 @@ apply as in production, where the SPA and the API share one origin.
 | /occupancy | admin, landlord | GET /v1/properties/{id}/units, GET /v1/occupancy per unit |
 | /bills | admin, landlord | GET /v1/bills (status filter) |
 | /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments, POST /v1/payments |
+| /inspections | admin, landlord | GET /v1/inspections (CareQuery propertyCode, tenancyCode, assetCode) |
+| /inspections/:inspectionCode | admin, landlord | GET /v1/inspections/{inspectionCode}, GET /v1/condition-records and GET /v1/damage-reports by tenancyCode, GET /v1/inspections?tenancyCode (move-in baseline), GET and POST /v1/inspections/{inspectionCode}/verified-charge (move-out only) |
 | /statements | tenant | GET /v1/statements (own bills only) |
 | /statements/:billNumber | tenant | GET /v1/statements/{id} |
 | /account | every role | the session from GET /v1/auth/me |
@@ -66,3 +68,32 @@ apply as in production, where the SPA and the API share one origin.
 - ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.
+- Inspection screens (ADR0023, contract 1.6.0; evidence in
+  docs/07-testing/evidence/2026-10-17-ui-inspections):
+  - CareQuery has no inspectionCode filter on GET /v1/condition-records or
+    GET /v1/damage-reports, so the detail page reads the stay's lists
+    (tenancyCode) and narrows them to the inspection; a stay with many
+    reports reads every page. No contract change was made.
+  - No route performs an inspection or lists an inspection's checklist
+    items (POST /v1/inspections/{inspectionCode}/complete answers 404), so
+    a pending move-out inspection cannot reach "ready to charge" from the UI;
+    the screenshot fixture performs one in SQL on a disposable database.
+  - Inspection.performedBy and VerifiedCharge.verifiedBy are user UUIDs with
+    no readable name on the wire, so the screens do not show who performed or
+    verified.
+  - Evidence references are free text checked against the contract pattern
+    only: SR-29 evidence storage is not built, so nothing can be uploaded,
+    resolved or previewed, and the server stores the references as given
+    (ADR0023 D7).
+  - GET /v1/inspections/{inspectionCode}/verified-charge answers 404 for "no
+    charge yet"; the panel reads it that way only after the inspection itself
+    resolved, and the browser logs the 404.
+  - A recorded charge cannot be corrected or reversed (ADR0023 open items),
+    so the dialog says so before sending; there is no repair-cost bound.
+  - The eligible-report filter (verified, tenant-caused, of this inspection
+    and stay) mirrors ADR0023 D1 for the choice list only; the server checks
+    it again and its answer wins.
+- Staff screens other than inspections were built for 1024 and above; at 375
+  the bills table wraps bill codes mid-code (seen in the shell regression
+  shot). The shell itself now moves staff sections into the account menu
+  below 768px.

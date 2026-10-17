@@ -99,7 +99,7 @@ The shell is a doorway. A full-width slate beam (48px) carries the mark, the sec
 
 The capacity meter is the one bold element of the Ledger screens: one square cell per place a room or unit can hold, filled slate when taken, outlined in `--lt-line-strong` when vacant, amber-hatched with an amber-ink edge when restricted. It is drawn as inline SVG (a pattern fill, not a CSS gradient). It encodes the derived capacity and occupants the API returns (ADR0020 D1) and has a text equivalent ("6 of 6 taken") for assistive technology. Above 12 places it switches to a single proportional bar so the cell row never wraps.
 
-Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Archivo 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
+Staff screens below 768px keep the beam to the mark, the current section and a Menu trigger; the other sections move into that menu with the account items, and dense tables become labelled row lists (one block per row, the same fields). Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Archivo 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
 
 ## Components (built once, tokens only)
 
