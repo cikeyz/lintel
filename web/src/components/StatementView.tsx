@@ -1,0 +1,124 @@
+import type { ReactNode } from 'react';
+import type { Statement } from '../api/types';
+import { allocationTrace } from '../lib/trace';
+import { formatCentavos } from '../lib/format';
+import { BillStatus } from './BillStatus';
+import { DateText, Money, Panel, Table, Td, Th } from './ui';
+import { cx } from './ui/cx';
+
+const KIND = { regular: 'Regular', final: 'Final' } as const;
+
+/**
+ * One statement: the total due is the single large figure; lines carry their
+ * own trace; every figure is the server's (SUM-derived, ADR0020 D4).
+ * Credit (contract 1.3.0, ADR0021) is shown only when present: what this
+ * bill's payments carried forward and what earlier credit this bill used;
+ * both are already inside the server's balance.
+ * When the lines do not add up to the billed total the page says so instead
+ * of presenting a total (NFR-USE-003 mismatch rule).
+ * Staff see the charge and rule codes behind each utility share; tenants see
+ * the share in words.
+ */
+export function StatementView({ s, showCodes = false, action }: { s: Statement; showCodes?: boolean; action?: ReactNode }) {
+  const lineSum = s.items.reduce((n, i) => n + i.amountCentavos, 0);
+  const mismatch = lineSum !== s.billedCentavos;
+  return (
+    <div className="grid grid-cols-1 gap-24 lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <p className="text-sm text-ink-2">Total due</p>
+        {mismatch ? (
+          <p role="alert" className="mt-4 text-md font-strong text-danger">
+            The lines add up to {formatCentavos(lineSum)} but the bill says {formatCentavos(s.billedCentavos)}. Do not rely on or print this statement; tell the administrator.
+          </p>
+        ) : (
+          <p className="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink">{formatCentavos(s.totalDueCentavos)}</p>
+        )}
+        <div className="mt-8">
+          <BillStatus value={s.status} />
+        </div>
+        {action ? <div className="mt-16">{action}</div> : null}
+        <dl className="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md">
+          <dt className="text-ink-2">Due</dt>
+          <dd>
+            <DateText date={s.dueDate} />
+          </dd>
+          <dt className="text-ink-2">Issued</dt>
+          <dd>
+            <DateText date={s.issueDate} />
+          </dd>
+          <dt className="text-ink-2">Billing cycle</dt>
+          <dd>{s.cycleCode}</dd>
+          <dt className="text-ink-2">Stay</dt>
+          <dd>{s.tenancyCode}</dd>
+          <dt className="text-ink-2">Kind</dt>
+          <dd>{KIND[s.kind]}</dd>
+        </dl>
+      </div>
+      <div className="lg:col-span-8">
+        <Panel title="Lines and totals" flush>
+          <Table caption={`Lines and totals of ${s.billNumber}`}>
+            <thead>
+              <tr>
+                <Th>Line</Th>
+                <Th numeric className="w-[136px]">
+                  Amount
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {s.items.map(item => {
+                const note =
+                  item.kind === 'utility'
+                    ? allocationTrace(item, showCodes)
+                    : item.kind === 'damage'
+                      ? `Damage charge, inspection ${item.inspectionCode}`
+                      : item.kind === 'adjustment'
+                        ? 'Adjustment'
+                        : null;
+                return (
+                  <tr key={item.itemKey}>
+                    <Td size="md">
+                      {item.description}
+                      {note ? <span className="mt-2 block text-sm text-ink-2">{note}</span> : null}
+                    </Td>
+                    <Td numeric size="md" className="align-top">
+                      <Money centavos={item.amountCentavos} />
+                    </Td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tbody className="border-t-2 border-concrete">
+              <TotalRow label="Billed" centavos={s.billedCentavos} />
+              <TotalRow label="Paid" centavos={-s.paidCentavos} />
+              {s.creditForwardedCentavos ? (
+                <TotalRow label="Carried forward as credit" centavos={s.creditForwardedCentavos} hint="Paid above this bill's due, for the next bill of this stay" />
+              ) : null}
+              {s.depositAppliedCentavos ? <TotalRow label="Deposit applied" centavos={-s.depositAppliedCentavos} /> : null}
+              {s.creditAppliedCentavos ? (
+                <TotalRow label="Credit applied" centavos={-s.creditAppliedCentavos} hint="From earlier payments of this stay" />
+              ) : null}
+              <TotalRow label="Balance of this bill" centavos={s.balanceCentavos} strong />
+              <TotalRow label="Previous balance" centavos={s.previousBalanceCentavos} hint="Unpaid balance of earlier bills of this stay, shown for the total only" />
+              <TotalRow label="Total due" centavos={s.totalDueCentavos} strong last />
+            </tbody>
+          </Table>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+function TotalRow({ label, centavos, strong, hint, last }: { label: string; centavos: number; strong?: boolean; hint?: string; last?: boolean }) {
+  return (
+    <tr>
+      <Td size="md" className={cx(strong && 'font-strong', last && 'border-b-0')}>
+        {label}
+        {hint ? <span className="mt-2 block text-sm font-regular text-ink-2">{hint}</span> : null}
+      </Td>
+      <Td numeric size="md" className={cx('w-[136px] align-top', strong && 'font-strong', last && 'border-b-0')}>
+        <Money centavos={centavos} />
+      </Td>
+    </tr>
+  );
+}

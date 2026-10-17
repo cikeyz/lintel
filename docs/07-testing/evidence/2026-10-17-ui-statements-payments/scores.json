@@ -1,0 +1,210 @@
+{
+  "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+  "gate": "every screen >= 90 with zero Critical",
+  "screens": [
+    {
+      "screen": "statements",
+      "widths": [
+        1280,
+        1024,
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: status as a badge inside list rows"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "statement-detail",
+      "widths": [
+        1280,
+        1024,
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 4,
+        "score": 90.0,
+        "issues": [
+          "High: charge and rule codes shown to the tenant and wrapping at 375",
+          "Medium: amounts set smaller than their line descriptions",
+          "Medium: rent line repeats \"Rent\" under its own description",
+          "Medium: lines and totals in two identical stacked panels",
+          "Medium: title repeats the word Statement before the bill number"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium (kept): billing cycle and stay are shown as their codes; the contract carries codes only and a period label would be invented"
+        ]
+      }
+    },
+    {
+      "screen": "statement-not-found",
+      "widths": [
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "bills",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "score": 96.0,
+        "issues": [
+          "High: a column of identical Overdue chips (six of eight rows)"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "bills-overdue",
+      "widths": [
+        1280
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "score": 96.0,
+        "issues": [
+          "High: every row carries the same Overdue chip"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "bill-detail",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 3,
+        "score": 91.5,
+        "issues": [
+          "High: three identical stacked panels",
+          "Medium: the primary action sits in the header corner, away from the total it acts on",
+          "Medium: amounts set smaller than descriptions",
+          "Medium: title repeats Bill before the bill number"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "payment-dialog",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "payment-too-much",
+      "widths": [
+        1280
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "score": 96.0,
+        "issues": [
+          "High: the field error hides the server reason (NFR-USE-002 asks for the reason verbatim plus a fix)"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "payment-recorded",
+      "widths": [
+        1280
+      ],
+      "before": null,
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium (kept): the confirmation toast covers the lower right of the page for six seconds; standard toast placement, dismissible"
+        ]
+      }
+    }
+  ]
+}

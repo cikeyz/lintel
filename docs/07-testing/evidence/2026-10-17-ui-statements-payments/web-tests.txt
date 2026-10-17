@@ -1,0 +1,46 @@
+
+ RUN  v5.0.5 /workspace/work/lintel-ui/web
+
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > maps ALREADY_PAID to the amount field, keeps the values and retries with the same key 341ms
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > checks the fields before sending anything 53ms
+ ✓ tests/components.test.tsx > CapacityMeter > draws one cell per place with a text equivalent 115ms
+ ✓ tests/components.test.tsx > CapacityMeter > names a restricted room 7ms
+ ✓ tests/components.test.tsx > CapacityMeter > switches to one bar above 12 places so the row never wraps 4ms
+ ✓ tests/components.test.tsx > Availability > uses the one badge only for restricted 7ms
+ ✓ tests/components.test.tsx > Button > disables itself and keeps the verb while loading 12ms
+ ✓ tests/components.test.tsx > TextField > wires the label and the error to the control 6ms
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > maps a 409 ALREADY_PAID to a fix and keeps the server reason 6ms
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > has copy for every contract problem code 1ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows the server total due as the one large figure 44ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows charge and rule codes to staff only 1ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > refuses to present a total when the lines do not add up 94ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > describes every allocation method from stored inputs 1ms
+ ✓ tests/statement.test.tsx > BillStatus > badges overdue on a single bill and keeps lists plain 5ms
+ ✓ tests/client.test.ts > request > parses a contract-valid body 26ms
+ ✓ tests/client.test.ts > request > refuses a body that drifts from the contract 2ms
+ ✓ tests/client.test.ts > request > turns a problem document into an ApiProblem 1ms
+ ✓ tests/client.test.ts > request > sends the CSRF token and the Idempotency-Key on unsafe requests only 2ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > never injects raw HTML 2ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > uses no Tailwind default palette class 1ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > draws no gradients, glass or glow 0ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > has no emoji, em dash, arrow suffix or middle-dot meta string 1ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > sets no monospace face and no all-caps tracking 1ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > animates no property with transition-all 0ms
+ ✓ tests/format.test.ts > formatCentavos > renders the 5550 statement total exactly 2ms
+ ✓ tests/format.test.ts > formatCentavos > keeps centavos without floating point drift 1ms
+ ✓ tests/format.test.ts > parsePesos > reads peso text into integer centavos 0ms
+ ✓ tests/format.test.ts > parsePesos > rejects malformed amounts 1ms
+ ✓ tests/format.test.ts > dates > renders a contract Date as the same calendar day 1ms
+ ✓ tests/format.test.ts > dates > renders a DateTime on the Asia/Manila clock 0ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives tenants their statements and no staff sections 2ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives landlords and admins the Ledger space and bill sections 1ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > marks Properties active on a unit page 0ms
+
+ Test Files  7 passed (7)
+      Tests  34 passed (34)
+   Start at  03:04:46
+   Duration  10.54s (environment 65%, import 23%, tests 8%, transform 2%, setup 1%)
+
+    Isolate  7 workers spawned · ~1.02s startup each (spawn + environment, per file)
+             at least ~6.14s faster with isolate: false — reuses workers across files instead of one per file
+

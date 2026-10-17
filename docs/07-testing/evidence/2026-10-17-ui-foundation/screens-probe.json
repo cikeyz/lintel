@@ -1,0 +1,215 @@
+[
+  {
+    "name": "sign-in",
+    "role": null,
+    "width": 1280,
+    "file": "after/sign-in-1280.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "sign-in",
+    "role": null,
+    "width": 1024,
+    "file": "after/sign-in-1024.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "sign-in",
+    "role": null,
+    "width": 375,
+    "file": "after/sign-in-375.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "sign-in-error",
+    "role": null,
+    "width": 1280,
+    "file": "after/sign-in-error-1280.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "properties",
+    "role": "landlord",
+    "width": 1280,
+    "file": "after/properties-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "properties",
+    "role": "landlord",
+    "width": 1024,
+    "file": "after/properties-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "property-detail",
+    "role": "landlord",
+    "width": 1280,
+    "file": "after/property-detail-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "property-detail",
+    "role": "landlord",
+    "width": 1024,
+    "file": "after/property-detail-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "unit-detail",
+    "role": "landlord",
+    "width": 1280,
+    "file": "after/unit-detail-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "unit-detail",
+    "role": "landlord",
+    "width": 1024,
+    "file": "after/unit-detail-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "occupancy",
+    "role": "landlord",
+    "width": 1280,
+    "file": "after/occupancy-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "occupancy",
+    "role": "landlord",
+    "width": 1024,
+    "file": "after/occupancy-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "account-admin",
+    "role": "admin",
+    "width": 1280,
+    "file": "after/account-admin-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "account-admin",
+    "role": "admin",
+    "width": 1024,
+    "file": "after/account-admin-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "account-tenant",
+    "role": "tenant",
+    "width": 1280,
+    "file": "after/account-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "account-tenant",
+    "role": "tenant",
+    "width": 1024,
+    "file": "after/account-tenant-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "account-tenant",
+    "role": "tenant",
+    "width": 375,
+    "file": "after/account-tenant-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "not-found",
+    "role": "landlord",
+    "width": 1280,
+    "file": "after/not-found-1280.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "not-found",
+    "role": "landlord",
+    "width": 1024,
+    "file": "after/not-found-1024.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "not-allowed-tenant",
+    "role": "tenant",
+    "width": 1280,
+    "file": "after/not-allowed-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "not-allowed-tenant",
+    "role": "tenant",
+    "width": 1024,
+    "file": "after/not-allowed-tenant-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "not-allowed-tenant",
+    "role": "tenant",
+    "width": 375,
+    "file": "after/not-allowed-tenant-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]

@@ -1,0 +1,140 @@
+# Lintel Design Language
+
+Date: 2026-10-17. Status: authored with the UI foundation (web/); independent review pending. Sources: [brand guide](../06-brand/brand-guide.md) (locked 2026-10-02), [page map](page-map.md), [flow specs](flow-specs.md), [role visibility](role-visibility.md), the [security matrix](../03-architecture/security-privacy.md), Anthropic frontend-design guidance (https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) and the AHD slop taxonomy (https://github.com/Ad-Astra-Computing/ahd/blob/main/docs/SLOP_TAXONOMY.md). Tokens live in one file: [web/src/styles/tokens.css](../../web/src/styles/tokens.css).
+
+## Subject, audience, job
+
+Lintel runs shared condominium units near a university in Manila. One unit (U-1205) holds rooms, a room holds bed spaces, and each bed space carries one stay at a time. The people at the screen are a landlord or administrator who needs to know which places are taken, which are restricted and what is owed, and a tenant who needs to see an exact statement on a phone. The primary job of every staff screen is "who is where, and what is left", read from the server; the primary job of the tenant screen is "what do I owe and why".
+
+The vernacular of the subject is the building itself: a beam carrying a load, room numbers on doors, a ledger book of peso amounts. Visual choices come from there and not from a SaaS kit.
+
+## Palette
+
+The six base colors are the locked brand palette. Text and control steps are derived from them to pass WCAG AA; the derivations are named so nobody reaches for a framework default.
+
+| Token | Hex | Role and reason |
+|---|---|---|
+| `--lt-slate` (Deep slate blue) | #2F4156 | The beam: the top bar, primary buttons, focus ring, the wordmark. Building steel, calm, the brand primary. |
+| `--lt-plaster` (Off-white plaster) | #F6F3EE | Page ground. Brand background. Used only behind panels, never as a panel fill. |
+| `--lt-concrete` (Warm concrete gray) | #C8C3BA | Hairlines between table rows and panel edges. Brand secondary. |
+| `--lt-brick` (Terracotta / brick) | #C2603F | The lintel beam in the mark and the beam under the active section. Nowhere else. |
+| `--lt-sage` (Muted sage) | #6B8F71 | Vacant places and paid bills, through its text step `--lt-sage-ink`. |
+| `--lt-amber` (Amber) | #D9A441 | Restricted places and overdue bills: meter hatch (with an amber-ink edge) and, through its tint, the one badge ground. |
+
+Derived steps (contrast measured against `--lt-surface` #FFFFFF and plaster):
+
+| Token | Hex | Use | Contrast |
+|---|---|---|---|
+| `--lt-ink` | #1E2B38 | Body text; slate deepened, not a tinted black | 14.4:1 on white |
+| `--lt-ink-2` | #4A5663 | Secondary text, column heads | 7.5:1 on white, 6.8:1 on plaster |
+| `--lt-surface` | #FFFFFF | Panel and table fill (the working sheet) | n/a |
+| `--lt-line-strong` | #857E73 | Input and select borders (non-text UI, 3:1 minimum) | 4.0:1 on white |
+| `--lt-sage-ink` | #3F5F45 | "Vacant", "Paid" words | 7.2:1 on white |
+| `--lt-amber-ink` | #6E4C0E | "Restricted", "Overdue" words | 7.8:1 on white; 6.4:1 on the amber tint |
+| `--lt-amber-tint` | #F6E7C6 | The one badge ground (restricted, overdue) | n/a |
+| `--lt-danger` | #A23A26 | Error text and destructive confirmation; brick deepened | 6.6:1 on white |
+| `--lt-slate-hover` | #243446 | Primary button hover | n/a |
+| `--lt-slate-tint` | #E4E8ED | Selected row, hover row | n/a |
+
+Tailwind's default palette is removed at the theme layer (`--color-*: initial`); a class such as `bg-indigo-500` produces nothing.
+
+## Type
+
+| Role | Face | Setting |
+|---|---|---|
+| Display: page titles, the wordmark, panel titles | Archivo (variable, width axis) | width 84 (semi-condensed), weight 640 to 760, tracking -0.01em at 24px and above |
+| Text and data: body, tables, forms, buttons | Work Sans (variable) | weight 400 body, 560 labels and buttons, 640 emphasis; `font-variant-numeric: tabular-nums` on every number |
+
+Why: Work Sans is on the brand's suggested list and carries real tabular figures (checked: the `tnum` feature exists in the shipped woff2). Archivo condensed reads like the stencilled signage on a condominium directory board and gives titles a sturdier voice than the body without changing genre. Both are self-hosted (`@fontsource-variable/*`), so the CSP stays at 'self'.
+
+Scale (px / line height), set per size instead of one 1.5 everywhere:
+
+| Step | Size | Line | Use |
+|---|---|---|---|
+| `--lt-text-xs` | 12 | 16 | Table footnotes, helper text |
+| `--lt-text-sm` | 13 | 18 | Table cells, secondary lines |
+| `--lt-text-md` | 15 | 22 | Body, form controls, buttons |
+| `--lt-text-lg` | 18 | 24 | Panel titles (Archivo) |
+| `--lt-text-xl` | 24 | 28 | Page titles (Archivo) |
+| `--lt-text-2xl` | 32 | 36 | The one money figure on a statement, the sign-in title (Archivo) |
+
+Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented word in a heading, no monospace for unit, room or bed codes (they are set in Work Sans with tabular figures, weight 560).
+
+## Space, radius, elevation
+
+Spacing is a 4px base with a deliberate compressed step for dense tables: 2, 4, 6, 8, 12, 16, 24, 32, 48. Table rows use 6/12 (vertical/horizontal) padding; forms use 8/12; page gutters 24 at 1024 and above and 16 below.
+
+| Radius token | Value | Applies to |
+|---|---|---|
+| `--lt-radius-control` | 4px | Buttons, inputs, selects, the badge |
+| `--lt-radius-panel` | 6px | Panels, dialogs, menus, toasts |
+| none | 0 | Tables inside panels, the top beam, meter cells |
+
+Shadows are for layers that float over content only: menus, select popovers, dialogs and toasts share `--lt-shadow-float`. Static panels carry a 1px concrete border and no shadow.
+
+## Motion
+
+Motion only answers an action: a dialog or menu opens (opacity and a 4px translate, 140ms), a toast enters (opacity, 160ms). No entrance animation on page load, no hover lift, no `transition: all`. Every transition is disabled under `prefers-reduced-motion: reduce`.
+
+## Layout concept
+
+The shell is a doorway. A full-width slate beam (48px) carries the mark, the section links and the account menu; the page below is the opening. The active section is marked by a 3px brick bar under its link, the same beam as in the mark. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
+
+```
++--------------------------------------------------------------------------+
+| [mark] lintel   Properties  Occupancy  Statements  Payments    you@ v    |  slate beam
+|                 ==========                                               |  brick bar under active
++--------------------------------------------------------------------------+
+  Properties / PROP-001                                                        breadcrumb only when nested
+  Synthetic Lintel Property                                                    page title (Archivo 24)
+  18 of 22 places are taken across 5 units. 1 unit has a restricted place.     one sentence from the API
+  +----------------------------------------------------------------------+
+  | Unit    Capacity  Occupants  Places                      Availability |  table header
+  |----------------------------------------------------------------------|
+  | U-1205       6         6     [######]                    Occupied    |  capacity meter
+  | U-2101       4         3     [###.]                      Occupied    |
+  | U-2104       2         0     [//]                        Restricted  |  amber hatch, one badge
+  +----------------------------------------------------------------------+
+```
+
+The capacity meter is the one bold element of the Ledger screens: one square cell per place a room or unit can hold, filled slate when taken, outlined in `--lt-line-strong` when vacant, amber-hatched with an amber-ink edge when restricted. It is drawn as inline SVG (a pattern fill, not a CSS gradient). It encodes the derived capacity and occupants the API returns (ADR0020 D1) and has a text equivalent ("6 of 6 taken") for assistive technology. Above 12 places it switches to a single proportional bar so the cell row never wraps.
+
+Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Archivo 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
+
+## Components (built once, tokens only)
+
+Button (primary filled slate, secondary outlined, quiet text), text input, select (Radix), menu (Radix dropdown), tooltip (Radix), tabs (Radix), table, dialog (Radix), form field (label, hint, error), toast (Radix), empty state, status badge, money, date, capacity meter. Each has default, hover, focus-visible (2px slate ring with 2px offset), active, disabled, loading and error states where the state applies; the [component gallery](../../web/src/components/ui/README.md) lists them. Radix supplies keyboard and focus behavior only; all styling comes from tokens.
+
+Rules: one filled primary button per screen; no icon in front of buttons; one badge per row at most, and in long lists an exception state is colored text, not a badge, so a page of overdue bills is not a column of chips; links never end in an arrow; meta lines are separate cells or sentences, never "A · B · C".
+
+## Copy
+
+Plain, sentence case, active voice, the same verb through a flow ("Record payment" button, "Payment recorded" toast). Every number on screen comes from the API. Money is PHP with two decimals and tabular figures (`PHP 5,550.00` is written `₱5,550.00`); dates are shown in Asia/Manila as `17 Oct 2026`. API problem codes map to human copy that says what happened and how to fix it (web/src/api/problems.ts); the server `detail` is shown under it so the reason is never hidden (NFR-USE-002).
+
+| Code | Copy |
+|---|---|
+| INVALID_CREDENTIALS | That email and password do not match an active account. Check both and sign in again. |
+| SESSION_INVALID | Your session ended. Sign in again to continue. |
+| ACCOUNT_LOCKED | Too many failed sign-ins. Wait until the time shown, then try again. |
+| FORBIDDEN, FORBIDDEN_ROLE | Your account cannot do this. Ask an administrator if you need access. |
+| CSRF_ORIGIN, CSRF_TOKEN | The page lost its security token. Reload the page and repeat the action. |
+| NOT_FOUND | Nothing with that code is in your properties. Check the code or go back to the list. |
+| DUPLICATE_RESOURCE | That code or reference is already used. Choose a different one. |
+| ALREADY_PAID | The amount is more than what is still due on this bill. Lower the amount. |
+| CAPACITY_EXCEEDED | The room is full for those dates. Pick another place or other dates. |
+| RATE_LIMITED | Too many requests in a short time. Wait a moment, then repeat the action. |
+
+## Plan review: would this be produced for any similar app?
+
+The plan was written, then checked against the two sources' default clusters and a thought experiment ("design an admin UI for a rental app"). What changed:
+
+1. Cream ground with a terracotta accent. The locked brand pairs plaster #F6F3EE with brick #C2603F, which is the first cluster the frontend-design guidance names. The brand is binding, so the colors stay; the default is broken by proportion and role instead: slate is the dominant color (beam, buttons, text derived from it), white working sheets sit on the plaster, brick appears only as the beam in the mark and the active-section bar, and there is no serif anywhere. First draft used brick for primary buttons (the brand table allows "key actions"); revised to slate so brick never becomes a call-to-action color.
+2. Left sidebar with icon per item. The first wireframe was the generic admin sidebar with an icon on every link. Revised to the beam: section links in the top bar, no icons, which ties the shell to the product name and leaves the full width to tables.
+3. Dashboard stat row. The first property screen had four big-number tiles (units, places, occupied, restricted). Replaced by one sentence built from the same API numbers and the table with the capacity meter, which carries the per-unit detail the tiles hid.
+4. Status pills. The first unit table had a colored pill per availability value. Revised: vacant and occupied are plain words (sage ink for vacant), and only restricted gets the amber badge, so a row carries one badge at most and the exception is what stands out.
+5. Monospace codes. Unit and bed codes were first set in a monospace face. Revised to Work Sans 560 with tabular figures; codes are names people say aloud, not terminal output.
+6. One radius everywhere. The first token draft had 8px on all surfaces. Revised to the three-step scale above (4 controls, 6 panels, 0 tables and the beam).
+
+## Critique loop
+
+Every screen is screenshot with headless Chromium (playwright-core) against the real API on a PostgreSQL 16 database built from the four seeds, at 1280 and 1024 wide, and 375 for tenant screens. Each screen is scored 100 minus (8 x Critical + 4 x High + 1.5 x Medium) against the banned list; a screen ships at 90 or more with zero Critical. Scores and screenshots live under docs/07-testing/evidence/ per slice.

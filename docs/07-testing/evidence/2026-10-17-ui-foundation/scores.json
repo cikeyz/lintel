@@ -1,0 +1,247 @@
+{
+  "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+  "gate": "every screen >= 90 with zero Critical",
+  "screens": [
+    {
+      "screen": "sign-in",
+      "widths": [
+        1280,
+        1024,
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: primary button disabled until both fields are filled, with no reason shown"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium (kept): at 1280 the form column leaves the right side empty; deliberate left alignment, no decoration added to fill it"
+        ]
+      }
+    },
+    {
+      "screen": "sign-in-error",
+      "widths": [
+        1280
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: same disabled-primary pattern after an error"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "properties",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: every code cell in label weight, reading as a second heading column"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "property-detail",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: numeric columns spread evenly, figures detached from their headers"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "unit-detail",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 4,
+        "score": 90.0,
+        "issues": [
+          "High: no active section in the beam on a unit page (wayfinding lost)",
+          "Medium: breadcrumb shows the property code instead of its name",
+          "Medium: lone \"Occupied\" floating at the header edge with no label",
+          "Medium: \"Bed space\" repeated in the kind column of every bed row",
+          "Medium: every code in label weight"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium (kept): room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1); the room carries its meter and a restriction badge instead"
+        ]
+      }
+    },
+    {
+      "screen": "occupancy",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 3,
+        "score": 95.5,
+        "issues": [
+          "Medium: columns spread evenly, figures detached from headers",
+          "Medium: room codes in label weight",
+          "Medium: \"Clear\" repeated on every row"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium (kept): \"Clear\" repeated on every row; it states the restriction value explicitly per flow-specs.md, in secondary ink"
+        ]
+      }
+    },
+    {
+      "screen": "account-admin",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "account-tenant",
+      "widths": [
+        1280,
+        1024,
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "score": 98.5,
+        "issues": [
+          "Medium: at 375 every label and value has the same gap, so pairs do not group"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "not-found",
+      "widths": [
+        1280,
+        1024
+      ],
+      "before": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "score": 94.5,
+        "issues": [
+          "High: no active section in the beam",
+          "Medium: page title is the raw code instead of saying what is missing"
+        ]
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    },
+    {
+      "screen": "not-allowed-tenant",
+      "widths": [
+        1280,
+        1024,
+        375
+      ],
+      "before": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      },
+      "after": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "score": 100.0,
+        "issues": []
+      }
+    }
+  ]
+}

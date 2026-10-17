@@ -1,0 +1,25 @@
+# Shared components
+
+Built once, styled through tokens only (../../styles/tokens.css). Radix
+primitives supply focus and keyboard behavior where named.
+
+| Component | File | States covered |
+|---|---|---|
+| Button (primary, secondary, quiet, danger; md, sm) | Button.tsx | default, hover, focus-visible ring, active, disabled, loading (aria-busy, same verb) |
+| Text field with label, hint and error | Field.tsx | default, hover, focus-visible, disabled, error (aria-invalid, aria-describedby) |
+| Select (Radix) | Select.tsx | default, hover, focus-visible, open, highlighted, checked, disabled, error |
+| Menu (Radix dropdown) | Menu.tsx | closed, open, highlighted item, disabled item |
+| Tooltip (Radix) | Tooltip.tsx | hover and focus open after 300 ms |
+| Tabs (Radix) | Tabs.tsx | default, hover, active, focus-visible |
+| Table, Th, Td, Tr | Table.tsx | numeric alignment, interactive row hover, screen-reader caption |
+| Dialog (Radix) | Dialog.tsx | open with overlay, focus trapped, Escape closes |
+| Toast (Radix) | Toast.tsx | enter, auto dismiss after 6 s, swipe dismiss |
+| Empty state | EmptyState.tsx | title, next-step body, optional action |
+| Badge | Badge.tsx | the one exception badge per row (restricted, overdue) |
+| Problem notice and loading line | Notice.tsx | problem copy plus server reason (role alert); loading (role status) |
+| Money and date | Money.tsx | PHP centavos, Asia/Manila calendar days |
+| Panel | Panel.tsx | with or without a title bar; border, no shadow |
+
+Motion: menus, selects, tooltips and dialogs open with a 140 ms opacity and
+4px move; toasts fade in over 160 ms; everything is off under
+prefers-reduced-motion.

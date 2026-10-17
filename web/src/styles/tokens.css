@@ -1,0 +1,116 @@
+/*
+ * Lintel design tokens: the single source of color, type, space, radius,
+ * elevation and motion for web/. Plan and reasons: docs/04-ui/design-language.md.
+ * Components use these tokens only, through the Tailwind theme below or var().
+ */
+
+:root {
+  /* Base palette: the locked brand colors (docs/06-brand/brand-guide.md). */
+  --lt-slate: #2f4156;
+  --lt-plaster: #f6f3ee;
+  --lt-concrete: #c8c3ba;
+  --lt-brick: #c2603f;
+  --lt-sage: #6b8f71;
+  --lt-amber: #d9a441;
+
+  /* Derived steps for text and controls (WCAG AA, measured in the plan). */
+  --lt-ink: #1e2b38;
+  --lt-ink-2: #4a5663;
+  --lt-surface: #ffffff;
+  --lt-line-strong: #857e73;
+  --lt-sage-ink: #3f5f45;
+  --lt-amber-ink: #6e4c0e;
+  --lt-amber-tint: #f6e7c6;
+  --lt-danger: #a23a26;
+  --lt-danger-tint: #f7e3de;
+  --lt-slate-hover: #243446;
+  --lt-slate-tint: #e4e8ed;
+  --lt-on-slate: #f6f3ee;
+  --lt-on-slate-2: #c8c3ba;
+
+  /* Type. */
+  --lt-face-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --lt-face-text: 'Work Sans Variable', 'Segoe UI', sans-serif;
+  --lt-display-width: 84;
+
+  /* Elevation: floating layers only. */
+  --lt-shadow-float: 0 1px 2px rgb(30 43 56 / 0.18), 0 8px 24px rgb(30 43 56 / 0.16);
+
+  /* Motion: answers an action, never decoration. */
+  --lt-ease: cubic-bezier(0.2, 0, 0, 1);
+  --lt-dur-fast: 140ms;
+  --lt-dur-toast: 160ms;
+
+  /* Focus ring. */
+  --lt-focus: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-slate);
+}
+
+@theme {
+  /* Remove every Tailwind default so only Lintel tokens resolve. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --animate-*: initial;
+  --blur-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+
+  /* 1 unit = 1px, so p-12 is 12px. The scale in use is 2 4 6 8 12 16 24 32 48. */
+  --spacing: 1px;
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-beam: var(--lt-slate);
+  --color-beam-hover: var(--lt-slate-hover);
+  --color-beam-tint: var(--lt-slate-tint);
+  --color-plaster: var(--lt-plaster);
+  --color-concrete: var(--lt-concrete);
+  --color-brick: var(--lt-brick);
+  --color-sage: var(--lt-sage);
+  --color-sage-ink: var(--lt-sage-ink);
+  --color-amber: var(--lt-amber);
+  --color-amber-ink: var(--lt-amber-ink);
+  --color-amber-tint: var(--lt-amber-tint);
+  --color-ink: var(--lt-ink);
+  --color-ink-2: var(--lt-ink-2);
+  --color-surface: var(--lt-surface);
+  --color-line-strong: var(--lt-line-strong);
+  --color-danger: var(--lt-danger);
+  --color-danger-tint: var(--lt-danger-tint);
+  --color-on-beam: var(--lt-on-slate);
+  --color-on-beam-2: var(--lt-on-slate-2);
+
+  --font-display: var(--lt-face-display);
+  --font-text: var(--lt-face-text);
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-md: 15px;
+  --text-md--line-height: 22px;
+  --text-lg: 18px;
+  --text-lg--line-height: 24px;
+  --text-xl: 24px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 32px;
+  --text-2xl--line-height: 36px;
+
+  --font-weight-regular: 400;
+  --font-weight-label: 560;
+  --font-weight-strong: 640;
+  --font-weight-heavy: 720;
+
+  --radius-control: 4px;
+  --radius-panel: 6px;
+
+  --shadow-float: var(--lt-shadow-float);
+}
