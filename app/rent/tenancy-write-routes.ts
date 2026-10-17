@@ -1,0 +1,173 @@
+// Lintel Ledger tenancy assign and close (FR-002, FR-007, FR-012, FR-020,
+// FR-024; UC-01, UC-04; BR-OCC-03..06/12, BR-TEN-01..03, BR-RES-01,
+// BR-INT-03, BR-INSP-01; SR-02/10/33; wire-rules.md). Both are domain
+// mutations under the Idempotency-Key store: admin on any property, a
+// landlord on a current grant.
+//
+// Assign (POST /v1/tenancies): the tenant (SR-33 staff scope), the rate and the
+// space resolve under scope first; an unknown or out-of-scope code is the same
+// 404 before any capacity, overlap or restriction answer. A rate that resolves
+// but is inactive or pinned to another space is 400 on rateCode (guard_tenancy
+// treats both as "rate must match selected space"). The insert fires
+// guard_tenancy (unit/room/bed locks in SR-10 order, rate, tenant overlap,
+// restriction, cross-grain overlap, room capacity) and lintel_tenancy_effects
+// (assign history snapshot, pending move-in inspection INSP-IN-<code> and the
+// ASSIGN audit row) in the same transaction. Guard failures map to the 409
+// domain codes: overlapping stay (SQLSTATE 23P01) OVERLAP_REJECTED (NFR-CONC-002),
+// capacity CAPACITY_EXCEEDED (BR-OCC-03, NFR-CONC-003), restriction
+// SPACE_RESTRICTED (BR-RES-01); every row of the attempt rolls back. A
+// duplicate tenancyCode is 409 DUPLICATE_RESOURCE (checked before the insert
+// and arbitrated by uq_tenancy_code).
+//
+// Close (POST /v1/tenancies/{id}/close): the tenancy and the billing cycle
+// resolve under scope (404); the cycle must belong to the tenancy's property
+// (400 on billingCycleCode); a tenancy that is not active is 409
+// ALREADY_ENDED; moveOut must be after the move-in day (400). The update ends
+// the stay at moveOut (half-open, BR-OCC-12) with closed_at, and
+// lintel_tenancy_effects writes the move_out history, the unique move-out
+// inspection INSP-OUT-<code> and the final bill header
+// FINAL-<cycle>-<tenancy> if absent, in the same transaction (BR-INT-03,
+// BR-INSP-01). The regular bill is not edited.
+import { sql } from 'drizzle-orm';
+import type { Hono } from 'hono';
+import type { Executor } from '../core/db.ts';
+import { mount, readBody, respond, type Deps, type Env } from '../core/http.ts';
+import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
+import { HttpProblem, problems } from '../core/problem.ts';
+import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
+import { pathCode } from './common.ts';
+import { money, resolveSpace, type SpaceRef } from './space-ref.ts';
+import { TENANCY_SPACE } from './tenancy-routes.ts';
+import { tenantScope } from './tenant-routes.ts';
+
+interface CreateTenancy {
+  tenancyCode: string; tenantCode: string; rateCode: string; space: SpaceRef;
+  moveIn: string; expectedMoveOut?: string | null; depositAmountCentavos: number; currency: 'PHP';
+}
+interface CloseTenancy { moveOut: string; billingCycleCode: string }
+
+const conflict = (code: 'CAPACITY_EXCEEDED' | 'OVERLAP_REJECTED' | 'SPACE_RESTRICTED' | 'ALREADY_ENDED', detail: string) =>
+  new HttpProblem(409, code, detail);
+
+/** Map a guard_tenancy rejection to its 409 domain code; anything else is rethrown. */
+function guardProblem(error: unknown): HttpProblem | null {
+  for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    const pg = e as { code?: string; message?: string };
+    if (pg.code === '23P01') return conflict('OVERLAP_REJECTED', 'The stay overlaps an existing stay of this space or tenant.');
+    if (pg.code === '23514' && typeof pg.message === 'string') {
+      if (pg.message.startsWith('FR-001 room capacity exceeded') || pg.message.startsWith('FR-001 unit has no derived capacity')) {
+        return conflict('CAPACITY_EXCEEDED', 'The space has no free capacity for this stay.');
+      }
+      if (pg.message.startsWith('FR-019 space is restricted')) return conflict('SPACE_RESTRICTED', 'The space is restricted and cannot be assigned.');
+    }
+  }
+  return null;
+}
+
+async function setActor(tx: Executor, actor: Actor): Promise<void> {
+  // lintel_tenancy_effects attributes its ASSIGN/MOVE_OUT audit row to this actor.
+  await tx.execute(sql`SELECT set_config('lintel.actor_id', ${actor.userId}, true)`);
+}
+
+export function mountTenancyWriteRoutes(app: Hono<Env>, deps: Deps): void {
+  mount(app, deps, 'POST', '/v1/tenancies', async c => {
+    const body = await readBody<CreateTenancy>(c);
+    const actor = c.get('actor');
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const tenant = await tx.execute<{ tenant_id: string }>(sql`
+          SELECT tn.tenant_id::text AS tenant_id FROM tenant tn WHERE tn.tenant_code = ${body.tenantCode} AND ${tenantScope(actor)}`);
+        if (!tenant.rows[0]) throw problems.notFound();
+        const rate = await tx.execute<{ rate_id: string; property_id: string; unit_id: string | null; room_id: string | null; bed_space_id: string | null; is_active: boolean }>(sql`
+          SELECT rr.rate_id::text AS rate_id, rr.property_id::text AS property_id, rr.unit_id::text AS unit_id, rr.room_id::text AS room_id,
+                 rr.bed_space_id::text AS bed_space_id, rr.is_active
+          FROM rental_rate rr WHERE rr.rate_code = ${body.rateCode} AND ${staffPropertyPredicate(actor, sql`rr.property_id`)}`);
+        if (!rate.rows[0]) throw problems.notFound();
+        const space = await resolveSpace(tx, actor, body.space);
+        const r = rate.rows[0];
+        if (r.property_id !== space.propertyId || r.unit_id !== space.unitLeg || r.room_id !== space.roomLeg || r.bed_space_id !== space.bedLeg) {
+          throw problems.invalidInput('The rate is not pinned to the selected space.', [{ path: 'rateCode', message: 'Rate does not match the selected space' }]);
+        }
+        if (!r.is_active) throw problems.invalidInput('The rate is not active.', [{ path: 'rateCode', message: 'Rate is not active' }]);
+        const taken = await tx.execute(sql`SELECT 1 FROM tenancy WHERE tenancy_code = ${body.tenancyCode}`);
+        if (taken.rows.length) throw problems.duplicate('tenancyCode', 'A tenancy with this code already exists.');
+        await setActor(tx, actor);
+        let inserted;
+        try {
+          // A savepoint keeps the replay transaction usable when the guard rejects.
+          inserted = await tx.transaction(async sp => sp.execute<{ tenancy_id: string }>(sql`
+            INSERT INTO tenancy (tenancy_code, tenant_id, rate_id, unit_id, room_id, bed_space_id, stay, deposit_amount, expected_move_out)
+            VALUES (${body.tenancyCode}, ${tenant.rows[0].tenant_id}, ${r.rate_id}, ${space.unitLeg}, ${space.roomLeg}, ${space.bedLeg},
+                    daterange(${body.moveIn}::date, NULL, '[)'), ${money(body.depositAmountCentavos)}, ${body.expectedMoveOut ?? null})
+            ON CONFLICT (tenancy_code) DO NOTHING RETURNING tenancy_id::text AS tenancy_id`));
+        } catch (error) {
+          const mapped = guardProblem(error);
+          if (mapped) throw mapped;
+          throw error;
+        }
+        if (!inserted.rows[0]) throw problems.duplicate('tenancyCode', 'A tenancy with this code already exists.');
+        return {
+          result: { resultId: body.tenancyCode, resource: 'tenancy', code: 'CREATED' },
+          status: 201,
+          audit: {
+            action: 'TENANCY_CREATE', targetType: 'tenancy', targetId: body.tenancyCode, propertyId: BigInt(space.propertyId),
+            before: null,
+            after: { ...body, expectedMoveOut: body.expectedMoveOut ?? null, status: 'active', moveInInspectionCode: `INSP-IN-${body.tenancyCode}` },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'POST', '/v1/tenancies/{id}/close', async c => {
+    const code = pathCode(c, 'id');
+    const body = await readBody<CloseTenancy>(c);
+    const actor = c.get('actor');
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const found = await tx.execute<{ tenancy_id: string; tenant_id: string; property_id: string; unit_id: string; status: string; move_in: string }>(sql`
+          SELECT t.tenancy_id::text AS tenancy_id, t.tenant_id::text AS tenant_id, p.property_id::text AS property_id,
+                 u.unit_id::text AS unit_id, t.status, lower(t.stay)::text AS move_in
+          FROM tenancy t ${TENANCY_SPACE}
+          WHERE t.tenancy_code = ${code} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+        const t = found.rows[0];
+        if (!t) throw problems.notFound();
+        const cycle = await tx.execute<{ cycle_id: string; property_id: string }>(sql`
+          SELECT bc.cycle_id::text AS cycle_id, bc.property_id::text AS property_id FROM billing_cycle bc
+          WHERE bc.cycle_code = ${body.billingCycleCode} AND ${staffPropertyPredicate(actor, sql`bc.property_id`)}`);
+        if (!cycle.rows[0]) throw problems.notFound();
+        if (cycle.rows[0].property_id !== t.property_id) {
+          throw problems.invalidInput('The billing cycle is not in the tenancy property.', [{ path: 'billingCycleCode', message: 'Cycle is outside the tenancy property' }]);
+        }
+        // SR-10 lock order (tenant, unit, rooms, beds, then the stay), as the booking guard takes it.
+        await tx.execute(sql`SELECT 1 FROM tenant WHERE tenant_id = ${t.tenant_id} FOR UPDATE`);
+        await tx.execute(sql`SELECT 1 FROM rental_unit WHERE unit_id = ${t.unit_id} FOR UPDATE`);
+        await tx.execute(sql`SELECT 1 FROM room WHERE unit_id = ${t.unit_id} ORDER BY room_id FOR UPDATE`);
+        await tx.execute(sql`SELECT 1 FROM bed_space WHERE room_id IN (SELECT room_id FROM room WHERE unit_id = ${t.unit_id}) ORDER BY bed_space_id FOR UPDATE`);
+        const locked = await tx.execute<{ status: string }>(sql`SELECT status FROM tenancy WHERE tenancy_id = ${t.tenancy_id} FOR UPDATE`);
+        if (locked.rows[0].status !== 'active') throw conflict('ALREADY_ENDED', 'The tenancy is not active.');
+        if (!(body.moveOut > t.move_in)) {
+          throw problems.invalidInput('moveOut must be after the move-in day (the stay is half-open).', [{ path: 'moveOut', message: 'moveOut must be after moveIn' }]);
+        }
+        await setActor(tx, actor);
+        await tx.execute(sql`SELECT set_config('lintel.billing_cycle_id', ${cycle.rows[0].cycle_id}, true)`);
+        await tx.execute(sql`
+          UPDATE tenancy SET status = 'ended', stay = daterange(lower(stay), ${body.moveOut}::date, '[)'), closed_at = now()
+          WHERE tenancy_id = ${t.tenancy_id} AND status = 'active'`);
+        return {
+          result: { resultId: code, resource: 'tenancy', code: 'CLOSED' },
+          status: 200,
+          audit: {
+            action: 'TENANCY_CLOSE', targetType: 'tenancy', targetId: code, propertyId: BigInt(t.property_id),
+            before: { status: 'active' },
+            after: { status: 'ended', moveOut: body.moveOut, billingCycleCode: body.billingCycleCode, moveOutInspectionCode: `INSP-OUT-${code}`, finalBillNumber: `FINAL-${body.billingCycleCode}-${code}` },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
+  });
+}

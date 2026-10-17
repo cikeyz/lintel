@@ -4,6 +4,8 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add tenancy assign (`POST /v1/tenancies`) and close (`POST /v1/tenancies/{id}/close`) under the Idempotency-Key store: assign writes the stay, assign history and pending move-in inspection in one transaction and answers full rooms, overlaps and restricted spaces with 409 `CAPACITY_EXCEEDED`, `OVERLAP_REJECTED` and `SPACE_RESTRICTED`; close ends the stay with the move-out inspection and final bill header, and a closed stay is 409 `ALREADY_ENDED`.
+- Add rental rate and allocation rule writes: `POST /v1/rental-rates`, `PATCH /v1/rental-rates/{rateCode}` (isActive), `POST /v1/allocation-rules` and `PATCH /v1/allocation-rules/{ruleCode}` under the Idempotency-Key store; a duplicate rate or rule code is 409 `DUPLICATE_RESOURCE`, a rule consumed by a posted cycle is 422 `UNPROCESSABLE` (FR-004).
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.
 - Add ADR0020 with the rulings for the open application gaps (decided by Hark under delegation from CK) and two published rate values in NFR-SEC-005.
 - API contract 1.2.0 (ADR0020): `MaintenanceQuery` (propertyCode, assetCode) replaces `CareQuery` on the maintenance schedule, task and recurring reads; `VerifiedCharge.billNumber` is nullable until billed; wire rules state overpayment as 409 `ALREADY_PAID`, `DUPLICATE_RESOURCE` on room/bed create and space edits, an immutable property code, derived availability, Asia/Manila inclusive history dates, billing runs as cycle postings and the statement previous balance.

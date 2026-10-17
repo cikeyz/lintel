@@ -1,9 +1,9 @@
 # Ledger Statement and Bill Read Evidence - 2026-10-17
 
-Branch feat/ck-ledger-statement-reads, merged with main 2c09a8a before
+Branch feat/ck-ledger-statement-reads, merged with main 73bb3da before
 capture. Executor: Debian 13 aarch64 (2 CPUs shared with other work), Node 22,
-PostgreSQL 16.15 from the PGDG apt repository on 127.0.0.1:5432; the suite
-clones a local migrated core1205 template and runs in four file batches.
+PostgreSQL 16 from the PGDG apt repository on a local port; the suite
+clones a local migrated core1205 template and runs as three Vitest shards.
 Values are synthetic. No secret, cookie, token or connection string is
 recorded.
 
@@ -12,7 +12,7 @@ recorded.
 | File | Command and observation |
 |---|---|
 | [red-before.txt](red-before.txt) | The new suite with the routes unmounted (main's app/rent/billing-routes.ts): 5 failed of 5 |
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose in four batches: 19 files, 120 cases pass, including TC-FR-005-APP-02..04, TC-NFR-SEC-005-APP-02 and TC-FR-006-APP-05 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose in three shards: 21 files, 132 cases pass, including TC-FR-005-APP-02..04, TC-NFR-SEC-005-APP-02 and TC-FR-006-APP-05 |
 | [mutation-controls.txt](mutation-controls.txt) | Four controls, each failing at least one new case: previous balance across every earlier bill, the tenant self predicate replaced by TRUE, totalDue without the previous balance, and the statements bucket removed |
 
 ## Coverage and limits
