@@ -1,0 +1,12 @@
+   × FR-001 room and bed-space create > TC-FR-001-APP-17 a landlord creates a room in a granted unit: 201, stored fields, hasAc default false, one audit row; the same key replays
+     → expected 404 to be 201 // Object.is equality
+   × FR-001 room and bed-space create > TC-FR-001-APP-18 a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/units/U-SW-A2/rooms","code":"NOT_FOUND","retryable":false}
+   × FR-001 room and bed-space create > TC-FR-001-APP-19 bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed
+     → expected 404 to be 201 // Object.is equality
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-20 a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one
+     → expected 404 to be 200 // Object.is equality
+   × FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400
+     → expected 404 to be 200 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)
