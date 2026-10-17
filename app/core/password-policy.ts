@@ -11,9 +11,12 @@ export const PASSWORD_POLICY = Object.freeze({ minLength: 12, maxLength: 128 });
 
 const LIST_FILE = new URL('./data/seclists-10k-most-common.txt', import.meta.url);
 
-/** The bundled list, one entry per line, loaded once and matched exactly. */
+/**
+ * The bundled list, one entry per line, loaded once. Entries are stored with
+ * letter case folded (ADR0020 D10: the common-password comparison folds case).
+ */
 export const COMMON_PASSWORDS: ReadonlySet<string> = new Set(
-  readFileSync(LIST_FILE, 'utf8').split('\n').filter(line => line.length > 0),
+  readFileSync(LIST_FILE, 'utf8').split('\n').filter(line => line.length > 0).map(line => line.toLowerCase()),
 );
 
 export const POLICY_REASONS = Object.freeze({
@@ -25,13 +28,13 @@ export const POLICY_REASONS = Object.freeze({
 /**
  * Return the policy problem for a candidate password, or null when it passes.
  * The email comparison ignores case because app_user.email is citext; the list
- * comparison is exact against the bundled lines.
+ * comparison folds letter case (ADR0020 D10).
  */
 export function passwordPolicyProblem(password: string, email: string, field: string): HttpProblem | null {
   let reason: string | null = null;
   if (password.length < PASSWORD_POLICY.minLength || password.length > PASSWORD_POLICY.maxLength) reason = POLICY_REASONS.length;
   else if (password.toLowerCase() === email.toLowerCase()) reason = POLICY_REASONS.email;
-  else if (COMMON_PASSWORDS.has(password)) reason = POLICY_REASONS.common;
+  else if (COMMON_PASSWORDS.has(password.toLowerCase())) reason = POLICY_REASONS.common;
   return reason === null ? null : problems.invalidInput('The password does not meet the password policy.', [{ path: field, message: reason }]);
 }
 

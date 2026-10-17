@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Apply the ADR0020 D10 password and session adjustments: the common-password check folds letter case, a new password equal to the current one is 400 `INVALID_INPUT`, using a reset token revokes every live session and clears the lockout, a self password change clears a pending reset token, a wrong current password on `PATCH /v1/auth/me` counts toward the lockout (429 `ACCOUNT_LOCKED` there when locked), and the token reset (20/15 min per IP) and self change (20/15 min per user) buckets are enforced.
 - Add tenancy assign (`POST /v1/tenancies`) and close (`POST /v1/tenancies/{id}/close`) under the Idempotency-Key store: assign writes the stay, assign history and pending move-in inspection in one transaction and answers full rooms, overlaps and restricted spaces with 409 `CAPACITY_EXCEEDED`, `OVERLAP_REJECTED` and `SPACE_RESTRICTED`; close ends the stay with the move-out inspection and final bill header, and a closed stay is 409 `ALREADY_ENDED`.
 - Add rental rate and allocation rule writes: `POST /v1/rental-rates`, `PATCH /v1/rental-rates/{rateCode}` (isActive), `POST /v1/allocation-rules` and `PATCH /v1/allocation-rules/{ruleCode}` under the Idempotency-Key store; a duplicate rate or rule code is 409 `DUPLICATE_RESOURCE`, a rule consumed by a posted cycle is 422 `UNPROCESSABLE` (FR-004).
 - Record v0.10.0 in CHANGELOG.md and docs/releases.md.

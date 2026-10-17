@@ -124,6 +124,7 @@ TC-FR-002-APP-04..10 and TC-FR-006-APP-01 cover the Ledger tenancy, tenant, hist
 TC-FR-001-APP-07..08 and TC-FR-008-APP-25..28 cover user, grant and property creation with DUPLICATE_RESOURCE and the password policy ([create evidence](evidence/2026-10-17-duplicate-create-routes/README.md));
 TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([password evidence](evidence/2026-10-17-password-change-reset/README.md));
 TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence](evidence/2026-10-17-session-renewal-rotation/README.md));
+TC-FR-008-APP-36..39 and TC-NFR-SEC-005-APP-11 cover the ADR0020 D10 password and session adjustments ([D10 evidence](evidence/2026-10-17-auth-d10-adjustments/README.md));
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
 TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
@@ -233,6 +234,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-33 | FR-008 | the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token | Executed on local PG16; passes |
 | TC-FR-008-APP-34 | FR-008 | an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not | Executed on local PG16; passes |
 | TC-FR-008-APP-35 | FR-008 | concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie | Executed on local PG16; passes |
+| TC-FR-008-APP-36 | FR-008 | the common-password comparison folds letter case on user create, password change and token reset (ADR0020 D10) | Executed on local PG16; passes |
+| TC-FR-008-APP-37 | FR-008 | a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions | Executed on local PG16; passes |
+| TC-FR-008-APP-38 | FR-008 | using a reset token revokes every live session and clears the lockout; a self password change clears a pending reset token | Executed on local PG16; passes |
+| TC-FR-008-APP-39 | FR-008 | a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login | Executed on local PG16; passes |
 | TC-FR-024-APP-01 | FR-024 | same key and same body replays the original result as 200 with zero new writes | Executed on local PG16; passes |
 | TC-FR-024-APP-02 | FR-024 | same key with a different body is 422 KEY_REUSE with a rule and no writes | Executed on local PG16; passes |
 | TC-FR-024-APP-03 | FR-024 | concurrent requests with one key commit exactly one business row and one fact | Executed on local PG16; passes |
@@ -247,6 +252,7 @@ UAT remain unexecuted. Observed output is in the
 | TC-NFR-API-002-APP-03 | NFR-API-002 | unhandled failures are 500 INTERNAL with no SQL text | Executed on local PG16; passes |
 | TC-NFR-AVAIL-003-APP-01 | NFR-AVAIL-003 | health is ok only when the database answers as lintel_app | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-01 | NFR-SEC-005 | the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-11 | NFR-SEC-005 | token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets (ADR0020 D10) | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-01 | NFR-SEC-006 | success, problem and unauthenticated /v1 responses carry the full header set | Executed on local PG16; passes |
 | TC-NFR-SEC-006-APP-02 | NFR-SEC-006 | HSTS is sent only when production TLS is configured | Executed on local PG16; passes |
 | TC-NFR-SEC-007-APP-01 | NFR-SEC-007 | redaction masks credentials, tokens, cookies and personal contact fields at any depth | Executed on local PG16; passes |
