@@ -133,7 +133,7 @@ describe('FR-003 payment create (POST /v1/payments)', () => {
     expect((await pay(admin, body('BILL-PW-B', 'REF-PW-B1', 100))).status).toBe(201);
   });
 
-  it('TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 commit one; a concurrent duplicate reference commits one', async () => {
+  it('TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 commit one; a concurrent duplicate reference on two bills commits one', async () => {
     const q5 = await Promise.all([pay(landlord, body('BILL-PW-4', 'REF-PW-4A', 300000)), pay(admin, body('BILL-PW-4', 'REF-PW-4B', 255000))]);
     expect(q5.map(r => r.status)).toEqual([201, 201]);
     expect(await paid('BILL-PW-4')).toBe(5550);
@@ -144,7 +144,8 @@ describe('FR-003 payment create (POST /v1/payments)', () => {
     await expectProblem(loser, 409, 'ALREADY_PAID');
     expect(await paid('BILL-PW-6')).toBe(3000);
 
-    const dup = await Promise.all([pay(landlord, body('BILL-PW-5', 'REF-PW-5A', 1000)), pay(admin, body('BILL-PW-5', 'REF-PW-5A', 2000))]);
+    // Two different bills (no shared bill lock): uq_payment_transaction_reference arbitrates.
+    const dup = await Promise.all([pay(landlord, body('BILL-PW-5', 'REF-PW-5A', 1000)), pay(admin, body('BILL-PW-6', 'REF-PW-5A', 2000))]);
     expect(dup.map(r => r.status).sort()).toEqual([201, 409]);
     await expectProblem(dup.find(r => r.status === 409) as Response, 409, 'DUPLICATE_RESOURCE');
     expect(await count(h.fixtures, `SELECT count(*) AS n FROM payment WHERE transaction_reference='REF-PW-5A'`)).toBe(1);
