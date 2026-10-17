@@ -11,6 +11,7 @@ import { HttpProblem, problems, toProblemResponse } from './problem.ts';
 import { RATE_LIMITS, RateLimiter } from './rate-limit.ts';
 import { mountAuthRoutes } from './auth-routes.ts';
 import { mountAdminRoutes } from './admin-routes.ts';
+import { mountAuditLogRoutes } from './audit-log-routes.ts';
 import { mountPropertyRoutes } from '../rent/property-routes.ts';
 import { mountSpaceRoutes } from '../rent/space-routes.ts';
 import { mountTenancyRoutes } from '../rent/tenancy-routes.ts';
@@ -23,6 +24,7 @@ import { mountPaymentWriteRoutes } from '../rent/payment-write-routes.ts';
 import { mountTenantChargeWriteRoutes } from '../rent/tenant-charge-write-routes.ts';
 import { mountCareRoutes } from '../care/care-routes.ts';
 import { mountInspectionMaintenanceRoutes } from '../care/inspection-maintenance-routes.ts';
+import { mountDashboardRoutes } from '../care/dashboard-routes.ts';
 
 export interface AppOptions {
   config: AppConfig;
@@ -77,6 +79,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   });
   mountAuthRoutes(app, deps);
   mountAdminRoutes(app, deps);
+  mountAuditLogRoutes(app, deps);
   mountPropertyRoutes(app, deps);
   mountSpaceRoutes(app, deps);
   mountTenancyRoutes(app, deps);
@@ -89,6 +92,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountTenantChargeWriteRoutes(app, deps);
   mountCareRoutes(app, deps);
   mountInspectionMaintenanceRoutes(app, deps);
+  mountDashboardRoutes(app, deps);
   options.extend?.(app, deps);
 
   app.notFound(c => toProblemResponse(c, problems.notFound()));
