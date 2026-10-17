@@ -24,4 +24,5 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0018 | Fused internal HTTP contract | Accepted for internal authoring; G2 review pending | [0018-internal-http-contract.md](0018-internal-http-contract.md) |
 | 0019 | PG16 foundation and evidence boundaries | Accepted for internal implementation; formal gates pending | [0019-pg16-foundation.md](0019-pg16-foundation.md) |
 | 0020 | Rulings for the open application gaps | Accepted 2026-10-17 (decided by Hark under delegation from CK); D5's overpayment answer is superseded by 0021 | [0020-delegated-gap-rulings.md](0020-delegated-gap-rulings.md) |
-| 0021 | Overpayment becomes credit on the next bill | Accepted 2026-10-17 (decided by CK 2026-10-17); supersedes 0020 D5 in part | [0021-overpayment-credit-forward.md](0021-overpayment-credit-forward.md) |
+| 0021 | Overpayment becomes credit on the next bill | Accepted 2026-10-17 (decided by CK 2026-10-17); supersedes 0020 D5 in part; its first two open items are resolved by 0022 | [0021-overpayment-credit-forward.md](0021-overpayment-credit-forward.md) |
+| 0022 | Leftover credit at move-out is refunded to the tenant | Accepted 2026-10-17 (decided by CK 2026-10-17, legal basis researched by Hark); resolves two 0021 open items | [0022-credit-refund-at-move-out.md](0022-credit-refund-at-move-out.md) |
