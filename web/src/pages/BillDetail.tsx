@@ -19,6 +19,9 @@ export function BillDetailPage() {
   const refundsWanted = !!bill.data && (bill.data.kind === 'final' || bill.data.creditRefundOwedCentavos > 0);
   const refunds = useCreditRefunds(bill.data?.tenancyCode ?? '', refundsWanted);
   const [paying, setPaying] = useState<CreditRefund | null>(null);
+  // One focal point: on a bill with nothing due and a refund owed, the payout is the next action, not a payment.
+  const refundFocus = !!bill.data && bill.data.balanceCentavos === 0 && bill.data.creditRefundOwedCentavos > 0;
+  const firstOwed = refunds.data?.find(r => r.status === 'owed')?.refundCode;
   const crumbs = [{ to: '/bills', label: 'Bills' }];
 
   if (bill.error) {
@@ -33,65 +36,8 @@ export function BillDetailPage() {
   if (!bill.data) return <Loading label="Loading bill" />;
   const b = bill.data;
 
-  return (
-    <>
-      <PageHeader
-        title={b.billNumber}
-        crumbs={crumbs}
-      />
-      <StatementView
-        s={b}
-        showCodes
-        viewer="staff"
-        action={
-          <Dialog open={open} onOpenChange={setOpen}>
-            <Button variant="primary" onClick={() => setOpen(true)}>
-              Record payment
-            </Button>
-            {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}
-          </Dialog>
-        }
-      />
-      <div className="mt-24 lg:ml-[calc((100%+24px)/3)]">
-        <Panel title="Payments on this bill" flush>
-          {payments.isPending ? <Loading label="Loading payments" /> : null}
-          {payments.error ? (
-            <div className="p-16">
-              <ProblemNotice problem={payments.error as ApiProblem} />
-            </div>
-          ) : null}
-          {payments.data && payments.data.length === 0 ? (
-            <EmptyState title="No payments recorded" body="Record a payment when the tenant pays. The balance updates from the payments recorded here." />
-          ) : null}
-          {payments.data && payments.data.length > 0 ? (
-            <Table caption={`Payments on ${b.billNumber}`}>
-              <thead>
-                <tr>
-                  <Th>Reference</Th>
-                  <Th>Recorded</Th>
-                  <Th numeric className="w-[136px]">Amount</Th>
-                  <Th numeric className="w-[176px]">Carried forward</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.data.map(p => (
-                  <tr key={p.transactionReference}>
-                    <Td>{p.transactionReference}</Td>
-                    <Td className="tabular-nums">{formatDateTime(p.paidAt)}</Td>
-                    <Td numeric size="md">
-                      <Money centavos={p.amountCentavos} />
-                    </Td>
-                    <Td numeric size="md">
-                      <Money centavos={p.creditForwardedCentavos} />
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          ) : null}
-        </Panel>
-        {refundsWanted ? (
-          <div className="mt-24">
+  const refundPanel = refundsWanted ? (
+    <div className={refundFocus ? 'mb-24' : 'mt-24'}>
             <Panel title="Credit refunds for this stay" flush>
               {refunds.isPending ? <Loading label="Loading credit refunds" /> : null}
               {refunds.error ? (
@@ -136,7 +82,7 @@ export function BillDetailPage() {
                         </Td>
                         <Td className="text-right">
                           {r.status === 'owed' ? (
-                            <Button size="sm" onClick={() => setPaying(r)}>
+                            <Button size="sm" variant={refundFocus && r.refundCode === firstOwed ? 'primary' : 'secondary'} onClick={() => setPaying(r)}>
                               Record payout
                             </Button>
                           ) : null}
@@ -150,8 +96,68 @@ export function BillDetailPage() {
             <Dialog open={paying !== null} onOpenChange={next => (next ? null : setPaying(null))}>
               {paying ? <PayoutDialog refund={paying} billNumber={b.billNumber} onDone={() => setPaying(null)} /> : null}
             </Dialog>
-          </div>
-        ) : null}
+    </div>
+  ) : null;
+
+  return (
+    <>
+      <PageHeader
+        title={b.billNumber}
+        crumbs={crumbs}
+      />
+      <StatementView
+        s={b}
+        showCodes
+        viewer="staff"
+        action={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <Button variant={refundFocus ? 'secondary' : 'primary'} onClick={() => setOpen(true)}>
+              Record payment
+            </Button>
+            {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}
+          </Dialog>
+        }
+      />
+      <div className="mt-24 lg:ml-[calc((100%+24px)/3)]">
+        {refundFocus ? refundPanel : null}
+        <Panel title="Payments on this bill" flush>
+          {payments.isPending ? <Loading label="Loading payments" /> : null}
+          {payments.error ? (
+            <div className="p-16">
+              <ProblemNotice problem={payments.error as ApiProblem} />
+            </div>
+          ) : null}
+          {payments.data && payments.data.length === 0 ? (
+            <EmptyState title="No payments recorded" body="Record a payment when the tenant pays. The balance updates from the payments recorded here." />
+          ) : null}
+          {payments.data && payments.data.length > 0 ? (
+            <Table caption={`Payments on ${b.billNumber}`}>
+              <thead>
+                <tr>
+                  <Th>Reference</Th>
+                  <Th>Recorded</Th>
+                  <Th numeric className="w-[136px]">Amount</Th>
+                  <Th numeric className="w-[176px]">Carried forward</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.data.map(p => (
+                  <tr key={p.transactionReference}>
+                    <Td>{p.transactionReference}</Td>
+                    <Td className="tabular-nums">{formatDateTime(p.paidAt)}</Td>
+                    <Td numeric size="md">
+                      <Money centavos={p.amountCentavos} />
+                    </Td>
+                    <Td numeric size="md">
+                      <Money centavos={p.creditForwardedCentavos} />
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          ) : null}
+        </Panel>
+        {refundFocus ? null : refundPanel}
       </div>
     </>
   );
@@ -199,7 +205,12 @@ function PayoutDialog({ refund, billNumber, onDone }: { refund: CreditRefund; bi
   return (
     <DialogContent
       title="Record refund payout"
-      description={`${refund.refundCode}: ${formatCentavos(refund.amountCentavos)} owed to the tenant of ${refund.tenancyCode}. Pay back the whole amount, then record the transfer here.`}
+      description={
+        <>
+          Refund <span className="whitespace-nowrap">{refund.refundCode}</span> of {formatCentavos(refund.amountCentavos)} to the tenant of{' '}
+          <span className="whitespace-nowrap">{refund.tenancyCode}</span>. Pay back the whole amount, then record the transfer here.
+        </>
+      }
     >
       <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {save.error?.code === 'ALREADY_PAID' ? (

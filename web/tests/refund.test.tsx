@@ -61,9 +61,9 @@ describe('TC-FR-007-WEB-02 record a credit refund payout', () => {
       json(201, { resultId: 'REFUND-TEN-1205-04-1', resource: 'credit_refund_payout', code: 'POSTED' }),
     ]);
     renderBill();
-    expect(await screen.findByRole('heading', { name: 'Refund owed to the tenant' })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'Credit refunds of TEN-1205-04' });
     expect(within(table).getByText('Owed to the tenant')).toBeTruthy();
+    expect(within(table).getByText('₱350.00')).toBeTruthy();
     fireEvent.click(within(table).getByRole('button', { name: 'Record payout' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payout' }).at(-1) as HTMLElement);
     expect(await screen.findByText('Enter the reference of the transfer or receipt.')).toBeTruthy();
@@ -78,7 +78,7 @@ describe('TC-FR-007-WEB-02 record a credit refund payout', () => {
     await waitFor(() => expect(screen.getByText('Refund payout recorded')).toBeTruthy());
     expect(posts[1].key).toBe(posts[0].key);
     expect(await screen.findByText('Paid, reference GCASH-2')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Refund owed to the tenant' })).toBeNull();
+    expect(within(await screen.findByRole('table', { name: 'Credit refunds of TEN-1205-04' })).queryByRole('button', { name: 'Record payout' })).toBeNull();
   });
 
   it('says the refund is already paid when another payout was recorded first', async () => {

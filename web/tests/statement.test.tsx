@@ -56,7 +56,7 @@ describe('TC-FR-005-WEB-01 statement view', () => {
 });
 
 describe('TC-FR-007-WEB-01 refund owed on the statement (ADR0022)', () => {
-  it('shows the refund owed apart from the total due, worded for the tenant or for staff, and nothing when none is owed', () => {
+  it('shows the tenant the refund owed apart from the total due, nothing when none is owed, and leaves staff to the refund panel', () => {
     const final = { ...statement, kind: 'final' as const, billedCentavos: 0, items: [], balanceCentavos: 0, totalDueCentavos: 0, status: 'paid' as const };
     const { rerender } = render(<StatementView s={final} />);
     expect(screen.queryByText('Refund owed to you')).toBeNull();
@@ -67,8 +67,9 @@ describe('TC-FR-007-WEB-01 refund owed on the statement (ADR0022)', () => {
     // The total due stays the server's figure; the refund is never subtracted from it.
     expect(screen.getAllByText('₱0.00').length).toBeGreaterThan(0);
     rerender(<StatementView s={{ ...final, creditRefundOwedCentavos: 100000 }} viewer="staff" showCodes />);
-    expect(screen.getByRole('heading', { name: 'Refund owed to the tenant' })).toBeTruthy();
-    expect(screen.getByText(/Record the payout once it is paid back/)).toBeTruthy();
+    // Staff read the same figure in the bill page's refund panel; it is not repeated here.
+    expect(screen.queryByRole('heading', { name: 'Refund owed to you' })).toBeNull();
+    expect(screen.queryByText('₱1,000.00')).toBeNull();
   });
 });
 

@@ -5,7 +5,7 @@ export const Dialog = RD.Root;
 export const DialogTrigger = RD.Trigger;
 export const DialogClose = RD.Close;
 
-export function DialogContent({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+export function DialogContent({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
     <RD.Portal>
       <RD.Overlay className="fixed inset-0 z-40 bg-ink/40" />
