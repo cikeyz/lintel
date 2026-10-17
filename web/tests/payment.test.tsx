@@ -82,11 +82,11 @@ describe('TC-FR-003-WEB-01 record payment', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Record payment' }));
     fireEvent.change(screen.getByLabelText('Transaction reference'), { target: { value: 'OR-9' } });
     fireEvent.change(screen.getByLabelText('Amount in pesos'), { target: { value: '6,000' } });
-    expect(screen.getByText(/The extra ₱450.00 will be carried forward as credit to the next bill of this stay/)).toBeTruthy();
+    expect(screen.getByText('₱450.00 above the ₱5,550.00 still due. It will be carried forward as credit to the next bill of this stay.')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
     await waitFor(() => expect(screen.getByText('Payment recorded')).toBeTruthy());
     expect(posts[0]).toEqual({ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-9', amountCentavos: 600000, currency: 'PHP' });
-    expect(screen.getByText(/₱450.00 is carried forward as credit to the next bill of this stay/)).toBeTruthy();
+    expect(screen.getByText(/₱450.00 carried forward as credit to the next bill\./)).toBeTruthy();
     expect(screen.queryByText(/Lower the amount/)).toBeNull();
   });
 

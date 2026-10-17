@@ -1,0 +1,2 @@
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}
+tsc exit 0

@@ -121,7 +121,7 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
       push(
         'Payment recorded',
         credit > 0
-          ? `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${ref}. ${formatCentavos(credit)} is carried forward as credit to the next bill of this stay.`
+          ? `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${ref}. ${formatCentavos(credit)} carried forward as credit to the next bill.`
           : `${formatCentavos(centavos)} on ${bill.billNumber}, reference ${ref}.`,
       );
       onDone();
@@ -135,12 +135,12 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
   const amountError = local.amount ?? server.amountCentavos;
   const entered = parsePesos(amount);
   const excess = entered !== null && entered > bill.balanceCentavos ? entered - bill.balanceCentavos : 0;
-  const amountHint =
-    excess > 0
+  const creditNote =
+    excess > 0 && !amountError
       ? bill.balanceCentavos > 0
-        ? `${formatCentavos(excess)} more than the ${formatCentavos(bill.balanceCentavos)} still due. The extra ${formatCentavos(excess)} will be carried forward as credit to the next bill of this stay.`
-        : `Nothing is due on this bill. The full ${formatCentavos(excess)} will be carried forward as credit to the next bill of this stay.`
-      : undefined;
+        ? `${formatCentavos(excess)} above the ${formatCentavos(bill.balanceCentavos)} still due. It will be carried forward as credit to the next bill of this stay.`
+        : `Nothing is due on this bill. The full amount will be carried forward as credit to the next bill of this stay.`
+      : null;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -174,13 +174,15 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
           inputMode="decimal"
           autoComplete="off"
           value={amount}
-          hint={amountHint}
           error={amountError}
           onChange={e => {
             setAmount(e.target.value);
             setLocal(l => ({ ...l, amount: undefined }));
           }}
         />
+        <p role="status" className="text-sm text-ink empty:hidden">
+          {creditNote}
+        </p>
         {save.error && fieldProblem ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
         <div className="flex items-center justify-end gap-8 pt-8">
           <DialogClose asChild>

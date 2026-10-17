@@ -92,11 +92,11 @@ export function StatementView({ s, showCodes = false, action }: { s: Statement; 
               <TotalRow label="Billed" centavos={s.billedCentavos} />
               <TotalRow label="Paid" centavos={-s.paidCentavos} />
               {s.creditForwardedCentavos ? (
-                <TotalRow label="Carried forward as credit" centavos={s.creditForwardedCentavos} hint="Paid above this bill's due, credited to the next bill of this stay" />
+                <TotalRow label="Carried forward as credit" centavos={s.creditForwardedCentavos} hint="Paid above this bill's due, for the next bill of this stay" />
               ) : null}
               {s.depositAppliedCentavos ? <TotalRow label="Deposit applied" centavos={-s.depositAppliedCentavos} /> : null}
               {s.creditAppliedCentavos ? (
-                <TotalRow label="Credit applied" centavos={-s.creditAppliedCentavos} hint="Credit carried forward from earlier payments of this stay" />
+                <TotalRow label="Credit applied" centavos={-s.creditAppliedCentavos} hint="From earlier payments of this stay" />
               ) : null}
               <TotalRow label="Balance of this bill" centavos={s.balanceCentavos} strong />
               <TotalRow label="Previous balance" centavos={s.previousBalanceCentavos} hint="Unpaid balance of earlier bills of this stay, shown for the total only" />
