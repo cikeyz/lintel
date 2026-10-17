@@ -129,7 +129,8 @@ TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-0
 TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
 TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md));
 TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
-TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md)).
+TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md));
+TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -178,10 +179,18 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-010-APP-02 | FR-010 | staff list damage reports by property scope with codes for every link, verification and attachments | Executed on local PG16; passes |
 | TC-FR-010-APP-03 | FR-010 | a tenant reads only its own submissions; another tenant on the same stay unit sees none | Executed on local PG16; passes |
 | TC-FR-010-APP-04 | FR-010 | an admin creates an issue category with audit and replay; landlord and tenant 403; duplicate categoryCode 409 | Executed on local PG16; passes |
+| TC-FR-010-APP-05 | FR-010 | a tenant reads its report context and files for its own stay; the server supplies reporter and tenancy; REPORTED and undetermined; replay writes nothing | Executed on local PG16; passes |
+| TC-FR-010-APP-06 | FR-010 | tenant filing refusals: space, stay, asset and evidence outside its stay 404; verification fields 400; missing reportCode 400; staff-only routes 403 | Executed on local PG16; passes |
+| TC-FR-010-APP-07 | FR-010 | staff file inside property scope: 404 before ancestry 400 and duplicate reportCode 409 | Executed on local PG16; passes |
+| TC-FR-010-APP-08 | FR-010 | VERIFIED -> FOR_REPAIR -> REPAIRED -> CLOSED; REPAIRED needs a completed repair; skipped, backward and unresolved closures 422 FR-010 | Executed on local PG16; passes |
+| TC-FR-010-APP-09 | FR-010 | closure without repair only with a resolution note (CLOSED-only, not blank); a held-lock concurrent transition applies once | Executed on local PG16; passes |
+| TC-FR-011-APP-01 | FR-011 | staff verify into each of the four classifications with verifier and time; chargeable classes against the performed baseline | Executed on local PG16; passes |
+| TC-FR-011-APP-02 | FR-011 | verification refusals: second verify and chargeable classes without tenancy or baseline 422; disagreeing refs 400; scope 404 | Executed on local PG16; passes |
 | TC-FR-012-APP-01 | FR-012 | condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope | Executed on local PG16; passes |
 | TC-FR-012-APP-02 | FR-012 | staff record inspection-linked (tenancy from the inspection), tenancy-linked and ad-hoc conditions; recordedBy is the caller; audit per record | Executed on local PG16; passes |
 | TC-FR-012-APP-03 | FR-012 | condition refusals: out-of-scope codes and evidence refs 404, inspection/tenancy and asset/tenancy disagreement 400, performed checklist 422 FR-012, duplicate 409, tenant 403 | Executed on local PG16; passes |
 | TC-FR-015-APP-01 | FR-015 | repairs of a report list in order with cost in centavos; scope comes from current grants | Executed on local PG16; passes |
+| TC-FR-015-APP-02 | FR-015 | staff record a repair with centavo cost and recorder; replay adds no row; currency, cost and scope checked | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
 | TC-FR-008-APP-03 | FR-008 | five failures in 15 minutes lock the account with Retry-After; success resets | Executed on local PG16; passes |
