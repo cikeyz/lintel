@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 72)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 77)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -356,6 +356,83 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.rejected("INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,981,'deposit_apply' FROM bill b WHERE bill_number='NEXT-2';", '23514')
         self.sql("INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,980,'deposit_apply' FROM bill b WHERE bill_number='NEXT-2';")
         self.assertEqual(self._money('NEXT-2'), '1100.00/0/0/120.00/0.00/paid')
+
+    def _close(self, code='TEN-1205-01'):
+        # The close route's write as the application role: the caller-selected cycle, then the status change.
+        self.sql(f"""BEGIN; SET LOCAL ROLE lintel_app;
+          SELECT set_config('lintel.billing_cycle_id',(SELECT cycle_id::text FROM billing_cycle WHERE cycle_code='CYC-2026-09'),true);
+          UPDATE tenancy SET status='ended',stay=daterange(lower(stay),'2026-09-30','[)'),closed_at=now() WHERE tenancy_code='{code}' AND status='active'; COMMIT;""")
+
+    def _deposit(self, kind, amount, bill=None):
+        link = f"(SELECT bill_id FROM bill WHERE bill_number='{bill}')" if bill else 'NULL'
+        status = 'settled' if kind == 'settlement' else 'open'
+        self.sql(f"""SET ROLE lintel_app; INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind,status)
+          SELECT tenancy_id,{link},{amount},'{kind}','{status}' FROM tenancy WHERE tenancy_code='TEN-1205-01';""")
+
+    def _refunds(self):
+        return self.sql("SELECT coalesce(string_agg(refund_code||'='||amount::text||'/'||status,',' ORDER BY refund_id),'') FROM v_credit_refund;")
+
+    def test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement(self):
+        # ADR0022 D2/D4: an overpaid later bill leaves credit while the earlier bill is unpaid (ADR0021 D3);
+        # the close offsets it against the earlier bill, and only the settlement marker turns the rest into a refund.
+        regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self._next_bill('FINAL-X', 1, [('adj:1', 100)])
+        self.sql("SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'OVER-FINAL' FROM bill WHERE bill_number='FINAL-X';")
+        self.assertEqual(self._money('FINAL-X'), '100.00/6000.00/5900.00/0/0.00/paid')
+        self.assertEqual(self._money(regular), '5550.00/0/0/0/5550.00/overdue')
+        self._close()
+        self.assertEqual(self._money(regular), '5550.00/0/0/5550.00/0.00/paid')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '350.00')
+        self.assertEqual(self._refunds(), '')
+        # The deposit pot is separate: a full deposit refund and the settlement marker, then the credit refund.
+        self._deposit('refund', 4000)
+        self.assertEqual(self._refunds(), '')
+        self._deposit('settlement', 0)
+        self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/owed')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '0.00')
+        self.assertEqual(self.sql("SELECT sum(amount)::text FROM deposit_settlement d JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND d.kind='refund';"), '4000.00')
+        # A later overpayment on the settled, ended tenancy becomes a further refund at once.
+        self.sql("SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,200,'LATE-OVER' FROM bill WHERE bill_number='FINAL-X';")
+        self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/owed,REFUND-TEN-1205-01-2=200.00/owed')
+        # Payout: staff with a reference; owed -> paid by an appended row; one payout per refund; a reference once.
+        admin = '00000000-0000-4000-8000-000000000001'
+        self.sql(f"""SET ROLE lintel_app; INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by)
+          SELECT refund_id,'RF-1','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-1';""")
+        self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/paid,REFUND-TEN-1205-01-2=200.00/owed')
+        self.rejected(f"INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-2','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-1';", '23505')
+        self.rejected(f"INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-1','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-2';", '23505')
+        self.rejected("INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-3','00000000-0000-4000-8000-000000000003' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-2';", '42501')
+        self.rejected('UPDATE credit_refund SET amount=amount+1;', '55000')
+        self.rejected('DELETE FROM credit_refund_part;', '55000')
+        self.rejected('UPDATE credit_refund_payout SET transaction_reference=transaction_reference;', '55000')
+
+    def test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close(self):
+        # ADR0022 D3: credit reaches the final bill's damage line before the deposit apply.
+        regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self.sql(f"SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'OVER-REG' FROM bill WHERE bill_number='{regular}';")
+        self._close()
+        final = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='final';")
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '450.00')
+        self.sql(f"SET ROLE lintel_app; INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic closing line',1500 FROM bill WHERE bill_number='{final}';")
+        self.assertEqual(self._money(final), '1500.00/0/0/450.00/1050.00/partial')
+        self.rejected(f"INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,1051,'deposit_apply' FROM bill b WHERE bill_number='{final}';", '23514')
+        self._deposit('deposit_apply', 1050, final)
+        self._deposit('refund', 2950)
+        self._deposit('settlement', 0)
+        self.assertEqual(self._money(final), '1500.00/0/0/450.00/0.00/paid')
+        self.assertEqual(self._refunds(), '')
+
+    def test_FR_007_PG16_05_settlement_before_close_refunds_at_close(self):
+        # ADR0022 D4, the other order: the pool is settled while the stay is active; the credit stays open
+        # (ADR0021 D3) and becomes a refund only when the close finds nothing left to offset.
+        regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self._deposit('refund', 4000)
+        self._deposit('settlement', 0)
+        self.sql(f"SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'OVER-REG' FROM bill WHERE bill_number='{regular}';")
+        self.assertEqual(self._refunds(), '')
+        self._close()
+        self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=450.00/owed')
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_refund r JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code<>'TEN-1205-01';"), '0')
 
     def test_FR_006_PG16_03_explicit_reverse_chain_on_scratch_only(self):
         pg.reverse(self.database)

@@ -1,0 +1,27 @@
+== M1 an ended tenancy keeps the ADR0021 later-bills-only consumption (no close-time offset of earlier bills)
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+FAIL: test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close)
+Ran 5 tests in 7.771s
+FAILED (failures=2)
+== M2 the refund ignores the settlement marker (refund at close)
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+FAIL: test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close)
+Ran 5 tests in 7.940s
+FAILED (failures=2)
+== M3 open credit does not subtract refunded parts
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+Ran 5 tests in 8.133s
+FAILED (failures=1)
+== M4 the payout guard does not require a staff grant
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+Ran 5 tests in 8.163s
+FAILED (failures=1)
+== M5 the close does not offset or refund (credit_close trigger absent)
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+FAIL: test_FR_007_PG16_05_settlement_before_close_refunds_at_close (test_database.DatabaseBehaviorTests.test_FR_007_PG16_05_settlement_before_close_refunds_at_close)
+Ran 5 tests in 7.792s
+FAILED (failures=2)
+== M6 a late overpayment on a settled ended tenancy is not refunded
+FAIL: test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement)
+Ran 5 tests in 8.270s
+FAILED (failures=1)

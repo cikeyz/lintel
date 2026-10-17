@@ -42,7 +42,7 @@ def main():
         for name in files:
             checks.extend(json.loads(pg.sql((pg.ROOT / 'db/verify' / name).read_text())))
         mismatches = [row['probe'] for row in checks if row['ok'] is not True]
-        expected = 24 if args.stage == 'care' else 13
+        expected = 25 if args.stage == 'care' else 14
         if len(checks) != expected or len({row['probe'] for row in checks}) != expected:
             mismatches.append('Incomplete assertion set')
         print(json.dumps({'stage': args.stage, 'checks': checks, 'mismatches': mismatches}, indent=2))

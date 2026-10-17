@@ -543,11 +543,56 @@ Granularity: one row per consumption step.
 |---|---|---|---|---|---|
 | application_id | bigint | NO | identity | PK | Surrogate key. |
 | payment_id | bigint | NO | - | FK -> payment_credit.payment_id | Consumed credit; index (payment_id). |
-| bill_id | bigint | NO | - | FK -> bill.bill_id | Consuming bill, issued after the overpaid bill in statement order; index (bill_id). |
+| bill_id | bigint | NO | - | FK -> bill.bill_id | Consuming bill, issued after the overpaid bill in statement order; once the tenancy has ended, any bill of it with a remaining due (ADR0022 D2); index (bill_id). |
 | amount | numeric(12,2) | NO | - | CHECK > 0 | Consumed amount, at most the bill's remaining due at that time. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
 Relationships: payment_id -> payment_credit.payment_id; bill_id -> bill.bill_id
+
+## T28 credit_refund - Credit Refund
+
+Purpose: a refund owed to the tenant (ADR0022 D4): the open credit of an ended tenancy left after the close-time offset (ADR0022 D2), recorded when the tenancy's deposit pool carries its settlement marker. Migration 016; written only by the credit functions. Status owed or paid is derived in v_credit_refund, never stored.
+
+Granularity: one row per refund event of a tenancy.
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| refund_id | bigint | NO | identity | PK | Surrogate key. |
+| refund_code | text | NO | - | UNIQUE | Public code REFUND-<tenancyCode>-<n>; n counts the tenancy's refunds from 1. |
+| tenancy_id | bigint | NO | - | FK -> tenancy.tenancy_id | The ended tenancy the credit belonged to; index (tenancy_id). |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | Refund amount; equals the sum of its credit_refund_part rows. |
+| created_at | timestamptz | NO | now() | - | Row creation time. |
+
+Relationships: tenancy_id -> tenancy.tenancy_id
+
+## T29 credit_refund_part - Credit Refund Part
+
+Purpose: the part of one payment credit that a refund takes, so the open credit of a payment_credit stays derived (amount minus credit_application minus credit_refund_part). Append-only.
+
+Granularity: one row per (refund, payment credit).
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| refund_id | bigint | NO | - | PK part; FK -> credit_refund.refund_id | The refund. |
+| payment_id | bigint | NO | - | PK part; FK -> payment_credit.payment_id | The credit it draws on, of the same tenancy; index (payment_id). |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | The credit's open amount at refund time. |
+
+Relationships: refund_id -> credit_refund.refund_id; payment_id -> payment_credit.payment_id
+
+## T30 credit_refund_payout - Credit Refund Payout
+
+Purpose: the payout of a whole refund, recorded by staff with a transaction reference (ADR0022 D5). Its existence makes the refund paid. Append-only; the recorder must hold a current staff grant on the tenancy's property (guard_credit_refund_payout, lintel_require_staff).
+
+Granularity: at most one row per refund.
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| refund_id | bigint | NO | - | PK; FK -> credit_refund.refund_id | The refund paid out. |
+| transaction_reference | text | NO | - | UNIQUE | Reference of the payout transfer; a reference is used once. |
+| recorded_by | uuid | NO | - | FK -> app_user.id | Staff user who recorded the payout. |
+| paid_at | timestamptz | NO | now() | - | Database time of the record. |
+
+Relationships: refund_id -> credit_refund.refund_id; recorded_by -> app_user.id
 
 ## Infra tables (excluded from the conceptual ERD)
 
@@ -676,6 +721,10 @@ Aggregate v_bill_paid by tenancy. The regular and final bill have different kind
 
 Join repair -> damage_report -> property_asset, retaining source IDs and chronological order. History is preserved by RESTRICT and no hard-delete route. Recurring detection remains a query over asset/category/reported_at, fixed at 3 reports in 6 months.
 
+### V4 v_credit_refund - Credit refund state
+
+One row per credit_refund with its payout, if any: status is paid when a credit_refund_payout row exists, otherwise owed (migration 016, ADR0022). transaction_reference, paid_at and recorded_by are null while owed. Nothing is stored or updated to change the status.
+
 ## Reproducibility and lineage
 
 For each table, primary/unique/composite keys, CHECKs, FK actions and indexes are named in constraints-index.md. The seed catalog fixes the golden data without claiming it has run. schema-rulings.md maps every current choice to its prior issue and requirement. normalization.md explains the deliberate snapshots and redundant scope legs.
@@ -684,7 +733,7 @@ For each table, primary/unique/composite keys, CHECKs, FK actions and indexes ar
 
 Migrations 001-014 reproduced the 30-table, 293-column, 68-FK model on isolated
 PG16; migration 015 (ADR0021 credit forward) adds payment_credit and
-credit_application for 32 tables, 302 columns and 72 FKs. There are no new model fields or migration-ledger relation. Money checks
+credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views. There are no new model fields or migration-ledger relation. Money checks
 retain their named inequalities and also reject PostgreSQL NaN in 011.
 Migrations 012/013 serialize bill-line creation with posting and preserve a
 charge's posted source cycle. Current capacity can shrink after occupants leave.

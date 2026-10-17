@@ -671,6 +671,44 @@ export const credit_application = pgTable('credit_application', {
   index('ix_credit_application_bill_id').on(t.bill_id),
 ]);
 
+export const credit_refund = pgTable('credit_refund', {
+  refund_id: bigint('refund_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
+  refund_code: text('refund_code').notNull(),
+  tenancy_id: bigint('tenancy_id', { mode: 'bigint' }).notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_credit_refund', columns: [t.refund_id] }),
+  unique('uq_credit_refund_code').on(t.refund_code),
+  foreignKey({ name: 'fk_credit_refund_tenancy', columns: [t.tenancy_id], foreignColumns: [tenancy.tenancy_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_credit_refund_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
+  index('ix_credit_refund_tenancy_id').on(t.tenancy_id),
+]);
+
+export const credit_refund_part = pgTable('credit_refund_part', {
+  refund_id: bigint('refund_id', { mode: 'bigint' }).notNull(),
+  payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+}, t => [
+  primaryKey({ name: 'pk_credit_refund_part', columns: [t.refund_id, t.payment_id] }),
+  foreignKey({ name: 'fk_credit_refund_part_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_refund_part_credit', columns: [t.payment_id], foreignColumns: [payment_credit.payment_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_credit_refund_part_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
+  index('ix_credit_refund_part_payment_id').on(t.payment_id),
+]);
+
+export const credit_refund_payout = pgTable('credit_refund_payout', {
+  refund_id: bigint('refund_id', { mode: 'bigint' }).notNull(),
+  transaction_reference: text('transaction_reference').notNull(),
+  recorded_by: uuid('recorded_by').notNull(),
+  paid_at: timestamp('paid_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_credit_refund_payout', columns: [t.refund_id] }),
+  unique('uq_credit_refund_payout_reference').on(t.transaction_reference),
+  foreignKey({ name: 'fk_credit_refund_payout_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_refund_payout_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
+]);
+
 export const v_bill_paid = pgView('v_bill_paid', {
   bill_id: bigint('bill_id', {mode:'bigint'}), bill_number:text('bill_number'),cycle_id:bigint('cycle_id',{mode:'bigint'}),
   tenancy_id:bigint('tenancy_id',{mode:'bigint'}),kind:text('kind'),issue_date:date('issue_date',{mode:'string'}),due_date:date('due_date',{mode:'string'}),
@@ -679,3 +717,4 @@ export const v_bill_paid = pgView('v_bill_paid', {
 }).existing();
 export const v_tenant_balance = pgView('v_tenant_balance', {tenancy_id:bigint('tenancy_id',{mode:'bigint'}),billed:numeric('billed'),paid:numeric('paid'),deposit_applied:numeric('deposit_applied'),balance:numeric('balance')}).existing();
 export const v_repair_history = pgView('v_repair_history', {repair_id:bigint('repair_id',{mode:'bigint'}),report_id:bigint('report_id',{mode:'bigint'}),asset_id:bigint('asset_id',{mode:'bigint'}),asset_code:text('asset_code'),report_code:text('report_code'),action:text('action'),cost:numeric('cost',{precision:12,scale:2}),repaired_at:timestamp('repaired_at',{withTimezone:true,mode:'string'}),recorded_by:uuid('recorded_by'),created_at:timestamp('created_at',{withTimezone:true,mode:'string'})}).existing();
+export const v_credit_refund = pgView('v_credit_refund', {refund_id:bigint('refund_id',{mode:'bigint'}),refund_code:text('refund_code'),tenancy_id:bigint('tenancy_id',{mode:'bigint'}),amount:numeric('amount',{precision:12,scale:2}),created_at:timestamp('created_at',{withTimezone:true,mode:'string'}),status:text('status'),transaction_reference:text('transaction_reference'),paid_at:timestamp('paid_at',{withTimezone:true,mode:'string'}),recorded_by:uuid('recorded_by')}).existing();
