@@ -7,13 +7,8 @@
 // lookup readable by every role and are not private care history. An
 // out-of-scope or unknown code is the same 404 with no fields.
 //
-// Not mounted here: GET /v1/inspections, /v1/maintenance-schedules,
-// /v1/maintenance-tasks and /v1/recurring-maintenance take CareQuery filters
-// (assetCode on an inspection, tenancyCode on a schedule, task or recurring
-// flag) that name no column of the row, and GET
-// /v1/inspections/{inspectionCode}/verified-charge returns reportCodes[] and a
-// required billNumber that a ready charge does not yet have (app/README.md,
-// Gaps).
+// The inspection, verified-charge, maintenance schedule, maintenance task and
+// recurring flag reads (ADR0020 D7/D8) live in inspection-maintenance-routes.ts.
 import { sql, type SQL } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
