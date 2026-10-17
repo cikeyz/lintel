@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add ADR0021 (decided by CK 2026-10-17): an overpayment becomes credit on the same tenancy's next bill instead of 409 `ALREADY_PAID`, superseding ADR0020 D5's overpayment answer; a duplicate `transactionReference` stays 409 `DUPLICATE_RESOURCE`, answered first. Open items (credit left at tenancy close, deposit interplay) are recorded, not invented.
 - Record v0.11.0 in CHANGELOG.md and docs/releases.md.
 
 ## [0.11.0] - 2026-10-17
