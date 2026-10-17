@@ -80,7 +80,12 @@ role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/damage-reports/{reportCode}/repairs`, and the Upkeep writes in
 care/asset-writes.ts: `POST /v1/issue-categories` (admin),
 `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and
-`POST /v1/condition-records`. Every other contract pair
+`POST /v1/condition-records`, and the Upkeep reads in
+care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
+`GET /v1/inspections/{inspectionCode}`,
+`GET /v1/inspections/{inspectionCode}/verified-charge`,
+`GET /v1/maintenance-schedules`, `GET /v1/maintenance-tasks` and
+`GET /v1/recurring-maintenance`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -404,6 +409,32 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Inspection, verified-charge and maintenance reads (ADR0020 D7/D8) are staff
+  only. Inspections are scoped through tenancy and space leg; schedules, tasks
+  and recurring flags through the asset's unit. CareQuery and MaintenanceQuery
+  code filters narrow the page after scope (a code that matches nothing gives
+  an empty page, as on the other care lists); the inspection assetCode filter
+  matches inspections with a condition record on that asset. Inspections page
+  in creation order, schedules in creation order, tasks by due date then
+  creation, recurring flags by asset then category creation order. A task's
+  overdue is computed as status pending and due_date before the database
+  current_date (FR-014 AC-D5 says due_date < now; a task due today is not yet
+  overdue, by the date grain of the ADR0020 D1 current_date predicate). A
+  recurring flag is an (asset, issue category) pair with 3 or more damage
+  reports whose reported_at lies in [now() - 6 months, now()] (BR-MNT-01,
+  SR-15, the db/verify Q10 query); asOf is that now() and windowStart is asOf
+  minus six months. The trailing-window anchor at the read time is a
+  reviewable choice: no document says whether the window trails the read time
+  or any past six-month span. Reports of every status count, as in Q10. The
+  verified charge of an inspection follows D8: reportCodes holds the stored
+  report's code (empty when report_id is null) and billNumber is the bill of
+  the damage line that references the charge. lintel_post_verified_charge
+  (migration 009) posts the line and sets state billed in the inserting
+  transaction, so a stored charge always reads billed with a bill number;
+  ready with a null billNumber is reachable only if that trigger changes. An
+  inspection without a charge, a move-in inspection and an out-of-scope
+  inspection are the same 404.
+
 - Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
   domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
   authenticated user before the body is read. The bill resolves by billNumber
@@ -453,8 +484,6 @@ ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- Inspection, maintenance and recurring reads with CareQuery or
-  MaintenanceQuery (D7) and the verified-charge read (D8).
 
 Open for the Ledger write routes and not covered by ADR0020:
 
@@ -521,5 +550,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

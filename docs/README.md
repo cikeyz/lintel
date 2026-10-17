@@ -37,6 +37,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | ADR0020 D10 password and session adjustments | Case-folded common list, new-equals-current 400, reset token revokes sessions and clears lockout, self change clears a pending token, lockout counts PATCH /v1/auth/me failures, token reset and self change buckets on native PG16 | 132 app cases pass ([evidence](07-testing/evidence/2026-10-17-auth-d10-adjustments/README.md)) |
 | Ledger statement and bill reads | Statements and bills with derived balances and previous balance, tenant self scope, billing history on native PG16 | 137 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-statement-reads/README.md)) |
 | Ledger payment create | POST /v1/payments with 409 ALREADY_PAID (ADR0020 D5), 409 DUPLICATE_RESOURCE and the payments bucket on native PG16 | 142 app cases pass; credit forward deferred ([evidence](07-testing/evidence/2026-10-17-ledger-payment-create/README.md)) |
+| Upkeep inspection, verified-charge and maintenance reads | GET /v1/inspections (+detail, verified charge), /v1/maintenance-schedules, /v1/maintenance-tasks, /v1/recurring-maintenance (ADR0020 D7/D8) on native PG16 | 149 app cases pass ([evidence](07-testing/evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

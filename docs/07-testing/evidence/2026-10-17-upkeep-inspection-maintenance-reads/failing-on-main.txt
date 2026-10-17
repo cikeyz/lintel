@@ -1,0 +1,17 @@
+# Before the change: main dfc8e3d app code with this branch's new test file
+   × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-21 inspections list by tenancy scope with CareQuery: propertyCode, tenancyCode and assetCode through a condition record; detail matches the contract 11ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-22 inspection reads: out-of-scope and unknown codes are the same 404; tenant role 403; tenancyCode is accepted and unknown query keys are 400 5ms
+     → expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections","code":"NOT_FOUND","retryable":false}
+   × FR-018/FR-021 verified-charge read (ADR0020 D8) > TC-FR-018-APP-21 the verified charge of an inspection carries reportCodes (the stored report, or empty) and the billNumber of its damage line 1ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-018/FR-021 verified-charge read (ADR0020 D8) > TC-FR-018-APP-22 verified-charge read: no charge, a move-in inspection, out-of-scope and unknown inspections are the same 404; tenant 403 4ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-21 schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored 1ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-22 maintenance reads reject tenancyCode (MaintenanceQuery) and the tenant role; the paging headers carry the filters 1ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-schedules","code":"NOT_FOUND","retryable":false}
+   × FR-013 recurring flags (BR-MNT-01) > TC-FR-013-APP-21 an asset and category with 3 or more reports in the trailing six months is flagged; fewer in the window is not; scope and filters apply 1ms
+     → expected 404 to be 200 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed (7)
