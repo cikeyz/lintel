@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+// Statement view (FR-005): server figures only, the trace in words, the
+// mismatch rule (NFR-USE-003), and the bill status rendering.
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { Statement } from '../src/api/types';
+import { BillStatus } from '../src/components/BillStatus';
+import { StatementView } from '../src/components/StatementView';
+import { allocationTrace } from '../src/lib/trace';
+
+const inputs = { occupantCount: 6, daysPresent: null, daysTotal: null, fixedAmountCentavos: null, fixedPctBasisPoints: null };
+const water = {
+  kind: 'utility' as const, itemKey: 'util:1', description: 'Water', amountCentavos: 20000, currency: 'PHP' as const,
+  allocation: { chargeCode: 'CHG-WA-UNIT', tenancyCode: 'TEN-1205-03', ruleCode: 'RULE-UNIT', method: 'equal' as const, amountCentavos: 20000, currency: 'PHP' as const, inputs },
+};
+const statement: Statement = {
+  billNumber: 'BILL-TEN-1205-03', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-03', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
+  items: [{ kind: 'rent', itemKey: 'rent', description: 'Pinned September rent', amountCentavos: 400000, currency: 'PHP' }, water],
+  billedCentavos: 420000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 420000, previousBalanceCentavos: 0, totalDueCentavos: 420000, currency: 'PHP', status: 'overdue',
+};
+
+describe('TC-FR-005-WEB-01 statement view', () => {
+  it('shows the server total due as the one large figure', () => {
+    render(<StatementView s={statement} />);
+    expect(screen.getAllByText('₱4,200.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Equal share among 6 occupants')).toBeTruthy();
+  });
+  it('shows charge and rule codes to staff only', () => {
+    expect(allocationTrace(water)).toBe('Equal share among 6 occupants, charge CHG-WA-UNIT, rule RULE-UNIT');
+    expect(allocationTrace(water, false)).toBe('Equal share among 6 occupants');
+  });
+  it('refuses to present a total when the lines do not add up', () => {
+    render(<StatementView s={{ ...statement, billedCentavos: 555000 }} />);
+    expect(screen.getByRole('alert').textContent).toContain('Do not rely on or print this statement');
+  });
+  it('describes every allocation method from stored inputs', () => {
+    const at = (method: 'room_based' | 'occupancy_day' | 'fixed' | 'included', extra = {}) =>
+      allocationTrace({ ...water, allocation: { ...water.allocation, method, inputs: { ...inputs, ...extra } } }, false);
+    expect(at('room_based')).toBe('Room share among 6 occupants');
+    expect(at('occupancy_day', { daysPresent: 12, daysTotal: 30 })).toBe('Share for 12 of 30 days present');
+    expect(at('fixed', { fixedAmountCentavos: 90000 })).toBe('Fixed amount of ₱900.00');
+    expect(at('fixed', { fixedPctBasisPoints: 2500 })).toBe('Fixed 25% of the charge');
+    expect(at('included')).toBe('Included in rent');
+  });
+});
+
+describe('BillStatus', () => {
+  it('badges overdue on a single bill and keeps lists plain', () => {
+    const { rerender } = render(<BillStatus value="overdue" />);
+    expect(screen.getByText('Overdue').className).toContain('bg-amber-tint');
+    rerender(<BillStatus value="overdue" plain />);
+    expect(screen.getByText('Overdue').className).not.toContain('bg-amber-tint');
+    rerender(<BillStatus value="partial" />);
+    expect(screen.getByText('Partly paid')).toBeTruthy();
+  });
+});

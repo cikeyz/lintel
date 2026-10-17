@@ -105,7 +105,7 @@ Tenant screens at 375px are a single column: the beam shrinks to the mark and tw
 
 Button (primary filled slate, secondary outlined, quiet text), text input, select (Radix), menu (Radix dropdown), tooltip (Radix), tabs (Radix), table, dialog (Radix), form field (label, hint, error), toast (Radix), empty state, status badge, money, date, capacity meter. Each has default, hover, focus-visible (2px slate ring with 2px offset), active, disabled, loading and error states where the state applies; the [component gallery](../../web/src/components/ui/README.md) lists them. Radix supplies keyboard and focus behavior only; all styling comes from tokens.
 
-Rules: one filled primary button per screen; no icon in front of buttons; one badge per row at most; links never end in an arrow; meta lines are separate cells or sentences, never "A · B · C".
+Rules: one filled primary button per screen; no icon in front of buttons; one badge per row at most, and in long lists an exception state is colored text, not a badge, so a page of overdue bills is not a column of chips; links never end in an arrow; meta lines are separate cells or sentences, never "A · B · C".
 
 ## Copy
 

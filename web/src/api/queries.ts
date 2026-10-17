@@ -1,7 +1,7 @@
 // TanStack Query hooks over the contract routes this UI reads.
 import { useQuery } from '@tanstack/react-query';
 import { api } from './client';
-import type { Occupancy, Property, Unit } from './types';
+import type { Occupancy, Payment, Property, Statement, Unit } from './types';
 
 const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -54,4 +54,46 @@ export function fetchOccupancy(unitCode: string) {
 
 export function useOccupancy(unitCode: string) {
   return useQuery({ queryKey: keys.occupancy(unitCode), queryFn: () => fetchOccupancy(unitCode) });
+}
+
+export const billingKeys = {
+  statements: ['statements'] as const,
+  statement: (billNumber: string) => ['statement', billNumber] as const,
+  bills: (status: string) => ['bills', status] as const,
+  bill: (billNumber: string) => ['bill', billNumber] as const,
+  payments: (billNumber: string) => ['payments', billNumber] as const,
+};
+
+export type BillStatus = 'paid' | 'partial' | 'unpaid' | 'overdue';
+
+/** Statements visible to the caller: a tenant's own, staff by scope (GET /v1/statements). */
+export function useStatements() {
+  return useQuery({
+    queryKey: billingKeys.statements,
+    queryFn: () => allPages<Statement>(page => api.get('/v1/statements', 'StatementPage', { page, limit: LIMIT })),
+  });
+}
+
+export function useStatement(billNumber: string) {
+  return useQuery({ queryKey: billingKeys.statement(billNumber), queryFn: () => api.get(`/v1/statements/${enc(billNumber)}`, 'Statement') });
+}
+
+/** Staff bill list (GET /v1/bills) with the optional derived-status filter. */
+export function useBills(status: BillStatus | 'all') {
+  return useQuery({
+    queryKey: billingKeys.bills(status),
+    queryFn: () =>
+      allPages<Statement>(page => api.get('/v1/bills', 'StatementPage', { page, limit: LIMIT, status: status === 'all' ? undefined : status })),
+  });
+}
+
+export function useBill(billNumber: string) {
+  return useQuery({ queryKey: billingKeys.bill(billNumber), queryFn: () => api.get(`/v1/bills/${enc(billNumber)}`, 'Statement') });
+}
+
+export function usePayments(billNumber: string) {
+  return useQuery({
+    queryKey: billingKeys.payments(billNumber),
+    queryFn: () => allPages<Payment>(page => api.get('/v1/payments', 'PaymentPage', { billId: billNumber, page, limit: LIMIT })),
+  });
 }
