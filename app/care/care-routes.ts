@@ -22,6 +22,7 @@ import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from '../rent/common.ts';
 import { centavos } from '../rent/tenancy-routes.ts';
+import { mountAssetWriteRoutes } from './asset-writes.ts';
 
 type AssetQuery = PageQuery & { unitCode?: string; roomCode?: string };
 type CareQuery = PageQuery & { propertyCode?: string; tenancyCode?: string; assetCode?: string };
@@ -80,6 +81,7 @@ const repairDto = (r: RepairRow) => ({ reportCode: r.report_code, action: r.acti
 
 export function mountCareRoutes(app: Hono<Env>, deps: Deps): void {
   const { db } = deps.database;
+  mountAssetWriteRoutes(app, deps);
 
   mount(app, deps, 'GET', '/v1/issue-categories', async c => {
     const q = readQuery<PageQuery>(c);
