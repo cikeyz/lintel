@@ -36,3 +36,5 @@ The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review f
 The [Ledger unit and bed-space reads](2026-10-17-ledger-unit-bed-reads/README.md) record captures the ADR0020 D1 availability suite with red-before output and four mutation controls.
 
 The [Ledger space writes](2026-10-17-ledger-space-writes/README.md) record captures room and bed-space create and the space patches with DUPLICATE_RESOURCE, CAPACITY_EXCEEDED, races and four mutation controls.
+
+The [Ledger history and run reads](2026-10-17-ledger-history-run-reads/README.md) record captures the billing run, occupancy history and payment history suite with Manila date boundaries and four mutation controls.
