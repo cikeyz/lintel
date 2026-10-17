@@ -1,0 +1,8 @@
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2     34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/index-DkUwjs5n.css                                26.81 kB │ gzip:   6.40 kB
+dist/assets/index-DR-X3pVE.js                                603.51 kB │ gzip: 183.62 kB
+✓ built in 603ms

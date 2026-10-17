@@ -1,5 +1,5 @@
 // TanStack Query hooks over the contract routes this UI reads.
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { api } from './client';
 import type { CreditRefund, Occupancy, Payment, Property, Statement, Unit } from './types';
 
@@ -99,11 +99,26 @@ export function usePayments(billNumber: string) {
   });
 }
 
-/** Credit refunds of a stay (GET /v1/tenancies/{id}/credit-refunds, staff; ADR0022). */
+/** Credit refunds of a stay (GET /v1/tenancies/{id}/credit-refunds; ADR0022): staff by scope, a tenant its own stays (contract 1.5.0). */
 export function useCreditRefunds(tenancyCode: string, enabled: boolean) {
   return useQuery({
     queryKey: billingKeys.creditRefunds(tenancyCode),
     queryFn: () => allPages<CreditRefund>(page => api.get(`/v1/tenancies/${enc(tenancyCode)}/credit-refunds`, 'CreditRefundPage', { page, limit: LIMIT })),
     enabled,
+  });
+}
+
+/** Credit refunds of several stays at once (a tenant's ended stays on the statements page), in the order given. */
+export function useStaysCreditRefunds(tenancyCodes: string[]) {
+  return useQueries({
+    queries: tenancyCodes.map(code => ({
+      queryKey: billingKeys.creditRefunds(code),
+      queryFn: () => allPages<CreditRefund>(page => api.get(`/v1/tenancies/${enc(code)}/credit-refunds`, 'CreditRefundPage', { page, limit: LIMIT })),
+    })),
+    combine: results => ({
+      data: results.every(r => r.data) ? results.flatMap(r => r.data ?? []) : undefined,
+      error: results.find(r => r.error)?.error ?? null,
+      isPending: results.some(r => r.isPending),
+    }),
   });
 }

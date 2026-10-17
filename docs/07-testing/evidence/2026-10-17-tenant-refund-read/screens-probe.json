@@ -1,0 +1,638 @@
+{
+ "note": "Final run: every shot of web/e2e/screens.mjs after a reset of the disposable database (70 shots), then the single-paid flow (LINTEL_SHOTS override: payout recorded, then the tenant statement and statements list, 7 shots). Expected console errors only: the signed-out 401 on /v1/auth/me and the 404 of the not-found screens.",
+ "shots": [
+  {
+   "name": "sign-in",
+   "role": null,
+   "width": 1280,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "sign-in",
+   "role": null,
+   "width": 1024,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "sign-in",
+   "role": null,
+   "width": 375,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "sign-in-error",
+   "role": null,
+   "width": 1280,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "properties",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "properties",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "property-detail",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "property-detail",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "unit-detail",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "unit-detail",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "occupancy",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "occupancy",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "account-admin",
+   "role": "admin",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "account-admin",
+   "role": "admin",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "account-tenant",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "account-tenant",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "account-tenant",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "not-found",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "not-found",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "not-allowed-tenant",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "not-allowed-tenant",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "not-allowed-tenant",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-detail",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-detail",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-detail",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-not-found",
+   "role": "tenant",
+   "width": 375,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bills",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bills",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bills-overdue",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-detail",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-detail",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-dialog",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-dialog",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-over",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-over",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-credit",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-credit-forwarded",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-credit-forwarded",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-nothing-due",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-credit-final",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-credit-applied",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-credit-applied",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "payment-credit-tenant",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-credit",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-credit",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-credit",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-no-refund",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-refund-owed",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-refund-owed",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "refund-payout-dialog",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "refund-payout-dialog",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "refund-payout-missing",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "refund-payout-recorded",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-refund-paid",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "bill-refund-paid",
+   "role": "landlord",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "refund-payout-recorded",
+   "role": "landlord",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid-single",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid-single",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statement-refund-paid-single",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid-single",
+   "role": "tenant",
+   "width": 1280,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid-single",
+   "role": "tenant",
+   "width": 1024,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "statements-refund-paid-single",
+   "role": "tenant",
+   "width": 375,
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  }
+ ]
+}

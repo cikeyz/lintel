@@ -1,0 +1,19 @@
+   ✓ TC-FR-005-WEB-01 statement view (5)
+     ✓ shows the server total due as the one large figure
+     ✓ shows charge and rule codes to staff only
+     ✓ refuses to present a total when the lines do not add up
+     ✓ TC-FR-005-WEB-02 shows credit carried forward and credit applied only when present
+     ✓ describes every allocation method from stored inputs
+   ✓ TC-FR-007-WEB-01 refund owed on the statement (ADR0022) (1)
+     ✓ shows the tenant the refund owed apart from the total due, nothing when none is owed, and leaves staff to the refund panel
+     × shows a paid refund with its payout date and reference when nothing is owed any more
+     × keeps the owed figure as the focus and lists paid and owed refunds together, but never lists a single owed refund twice
+     ✓ shows nothing about refunds when the stay has none, and nothing to staff
+   ✓ BillStatus (1)
+     ✓ badges overdue on a single bill and keeps lists plain
+     × lists a paid refund with its payout date and reference after nothing is owed
+     × names the refund owed in the summary and lists owed and paid refunds
+     ✓ reads no refunds while no stay has a final statement or a refund owed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  4 failed | 9 passed (13)

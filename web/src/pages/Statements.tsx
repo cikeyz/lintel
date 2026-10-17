@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
-import { useStatement, useStatements } from '../api/queries';
+import { useCreditRefunds, useStatement, useStatements, useStaysCreditRefunds } from '../api/queries';
 import { BillStatus } from '../components/BillStatus';
+import { RefundTable } from '../components/RefundList';
 import { StatementView } from '../components/StatementView';
 import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, Table, Td, Th, Tr } from '../components/ui';
 import { formatCentavos, formatDate, plural } from '../lib/format';
@@ -14,6 +15,9 @@ export function StatementsPage() {
   const list = [...(q.data ?? [])].sort((a, b) => b.issueDate.localeCompare(a.issueDate) || b.billNumber.localeCompare(a.billNumber));
   const open = list.filter(s => s.status !== 'paid');
   const latest = list[0];
+  // Contract 1.5.0: credit refunds of the tenant's stays that have a final statement or a refund owed, owed and paid.
+  const stays = [...new Set(list.filter(s => s.kind === 'final' || s.creditRefundOwedCentavos > 0).map(s => s.tenancyCode))].sort();
+  const refunds = useStaysCreditRefunds(stays);
   const summary = q.data
     ? list.length === 0
       ? undefined
@@ -71,6 +75,19 @@ export function StatementsPage() {
           )}
         </Panel>
       ) : null}
+      {refunds.data && refunds.data.length > 0 ? (
+        <div className="mt-24">
+          <Panel title="Credit refunds" flush>
+            <p className="px-16 pt-12 pb-4 text-sm text-ink-2">Credit left after a stay's bills and deposit are settled is paid back to you. It is not part of any total due.</p>
+            <RefundTable refunds={refunds.data} caption="Your credit refunds" showStay={stays.length > 1} />
+          </Panel>
+        </div>
+      ) : null}
+      {refunds.error ? (
+        <div className="mt-24">
+          <ProblemNotice problem={refunds.error as ApiProblem} />
+        </div>
+      ) : null}
     </>
   );
 }
@@ -78,6 +95,9 @@ export function StatementsPage() {
 export function StatementDetailPage() {
   const { billNumber = '' } = useParams();
   const q = useStatement(billNumber);
+  // Contract 1.5.0: a final statement, or one whose stay has a refund owed, reads the stay's refunds, owed and paid.
+  const refundsWanted = !!q.data && (q.data.kind === 'final' || q.data.creditRefundOwedCentavos > 0);
+  const refunds = useCreditRefunds(q.data?.tenancyCode ?? '', refundsWanted);
   const crumbs = [{ to: '/statements', label: 'Statements' }];
   if (q.error) {
     const problem = q.error as ApiProblem;
@@ -92,7 +112,7 @@ export function StatementDetailPage() {
   return (
     <>
       <PageHeader title={q.data.billNumber} crumbs={crumbs} />
-      <StatementView s={q.data} />
+      <StatementView s={q.data} refunds={refunds.data} />
     </>
   );
 }

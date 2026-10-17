@@ -1,0 +1,48 @@
+ ✓ tests/refund.test.tsx > TC-FR-007-WEB-02 record a credit refund payout > lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout
+ ✓ tests/refund.test.tsx > TC-FR-007-WEB-02 record a credit refund payout > says the refund is already paid when another payout was recorded first
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > TC-FR-003-WEB-02 accepts an overpayment and shows the credit carried forward instead of a refusal
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > checks the fields before sending anything
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > lists a paid refund with its payout date and reference after nothing is owed
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > lists owed and paid refunds together, in the server order
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > reads no refunds while no stay has a final statement or a refund owed
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > names the stay only when refunds of several stays share the table
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows the server total due as the one large figure
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows charge and rule codes to staff only
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > refuses to present a total when the lines do not add up
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > TC-FR-005-WEB-02 shows credit carried forward and credit applied only when present
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > describes every allocation method from stored inputs
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-01 refund owed on the statement (ADR0022) > shows the tenant the refund owed apart from the total due, nothing when none is owed, and leaves staff to the refund panel
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > shows a paid refund with its payout date and reference when nothing is owed any more
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > keeps the owed figure as the focus and lists paid and owed refunds together, but never lists a single owed refund twice
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > shows nothing about refunds when the stay has none, and nothing to staff
+ ✓ tests/statement.test.tsx > BillStatus > badges overdue on a single bill and keeps lists plain
+ ✓ tests/components.test.tsx > CapacityMeter > draws one cell per place with a text equivalent
+ ✓ tests/components.test.tsx > CapacityMeter > names a restricted room
+ ✓ tests/components.test.tsx > CapacityMeter > switches to one bar above 12 places so the row never wraps
+ ✓ tests/components.test.tsx > Availability > uses the one badge only for restricted
+ ✓ tests/components.test.tsx > Button > disables itself and keeps the verb while loading
+ ✓ tests/components.test.tsx > TextField > wires the label and the error to the control
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > maps a 409 ALREADY_PAID to a fix and keeps the server reason
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > has copy for every contract problem code
+ ✓ tests/client.test.ts > request > parses a contract-valid body
+ ✓ tests/client.test.ts > request > refuses a body that drifts from the contract
+ ✓ tests/client.test.ts > request > turns a problem document into an ApiProblem
+ ✓ tests/client.test.ts > request > sends the CSRF token and the Idempotency-Key on unsafe requests only
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > never injects raw HTML
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > uses no Tailwind default palette class
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > draws no gradients, glass or glow
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > has no emoji, em dash, arrow suffix or middle-dot meta string
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > sets no monospace face and no all-caps tracking
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > animates no property with transition-all
+ ✓ tests/format.test.ts > formatCentavos > renders the 5550 statement total exactly
+ ✓ tests/format.test.ts > formatCentavos > keeps centavos without floating point drift
+ ✓ tests/format.test.ts > parsePesos > reads peso text into integer centavos
+ ✓ tests/format.test.ts > parsePesos > rejects malformed amounts
+ ✓ tests/format.test.ts > dates > renders a contract Date as the same calendar day
+ ✓ tests/format.test.ts > dates > renders a DateTime on the Asia/Manila clock
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives tenants their statements and no staff sections
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives landlords and admins the Ledger space and bill sections
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > marks Properties active on a unit page
+ Test Files  9 passed (9)
+      Tests  46 passed (46)

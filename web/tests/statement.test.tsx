@@ -3,7 +3,7 @@
 // mismatch rule (NFR-USE-003), and the bill status rendering.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { Statement } from '../src/api/types';
+import type { CreditRefund, Statement } from '../src/api/types';
 import { BillStatus } from '../src/components/BillStatus';
 import { StatementView } from '../src/components/StatementView';
 import { allocationTrace } from '../src/lib/trace';
@@ -70,6 +70,41 @@ describe('TC-FR-007-WEB-01 refund owed on the statement (ADR0022)', () => {
     // Staff read the same figure in the bill page's refund panel; it is not repeated here.
     expect(screen.queryByRole('heading', { name: 'Refund owed to you' })).toBeNull();
     expect(screen.queryByText('₱1,000.00')).toBeNull();
+  });
+});
+
+describe('TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0)', () => {
+  const final = { ...statement, kind: 'final' as const, billedCentavos: 0, items: [], balanceCentavos: 0, totalDueCentavos: 0, status: 'paid' as const };
+  const paid: CreditRefund = { refundCode: 'REFUND-TEN-1205-03-1', tenancyCode: 'TEN-1205-03', amountCentavos: 160000, currency: 'PHP', status: 'paid', transactionReference: 'GCASH-0001', paidAt: '2026-10-17T05:00:00.000Z', createdAt: '2026-10-17T04:00:00.000Z' };
+  const owed: CreditRefund = { ...paid, refundCode: 'REFUND-TEN-1205-03-2', amountCentavos: 20000, status: 'owed', transactionReference: null, paidAt: null };
+  it('shows a paid refund with its payout date and reference when nothing is owed any more', () => {
+    render(<StatementView s={final} refunds={[paid]} />);
+    expect(screen.getByRole('heading', { name: 'Refund paid to you' })).toBeTruthy();
+    expect(screen.getByText('₱1,600.00')).toBeTruthy();
+    expect(screen.getByText(/^Paid 17 Oct 2026/).textContent).toBe('Paid 17 Oct 2026Reference GCASH-0001');
+    // One paid refund is the figure itself; it is not listed again.
+    expect(screen.queryByRole('list', { name: 'Credit refunds of TEN-1205-03' })).toBeNull();
+    // The total due stays the server's figure.
+    expect(screen.getAllByText('₱0.00').length).toBeGreaterThan(0);
+  });
+  it('keeps the owed figure as the focus and lists paid and owed refunds together, but never lists a single owed refund twice', () => {
+    const { rerender } = render(<StatementView s={{ ...final, creditRefundOwedCentavos: 20000 }} refunds={[paid, owed]} />);
+    expect(screen.getByRole('heading', { name: 'Refund owed to you' })).toBeTruthy();
+    const list = screen.getByRole('list', { name: 'Credit refunds of TEN-1205-03' });
+    expect(list.textContent).toContain('Owed to you');
+    expect(list.textContent).toContain('Not paid out yet');
+    expect(list.textContent).toContain('Paid 17 Oct 2026');
+    expect(list.textContent).toContain('Reference GCASH-0001');
+    rerender(<StatementView s={{ ...final, creditRefundOwedCentavos: 20000 }} refunds={[owed]} />);
+    expect(screen.queryByRole('list', { name: 'Credit refunds of TEN-1205-03' })).toBeNull();
+    expect(screen.getAllByText('₱200.00')).toHaveLength(1);
+  });
+  it('shows nothing about refunds when the stay has none, and nothing to staff', () => {
+    const { rerender } = render(<StatementView s={final} refunds={[]} />);
+    expect(screen.queryByRole('heading', { name: /Refund/ })).toBeNull();
+    rerender(<StatementView s={final} refunds={[paid, { ...paid, refundCode: 'REFUND-TEN-1205-03-2' }]} viewer="staff" showCodes />);
+    expect(screen.queryByRole('heading', { name: /Refund/ })).toBeNull();
+    expect(screen.queryByText(/GCASH-0001/)).toBeNull();
   });
 });
 

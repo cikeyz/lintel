@@ -35,6 +35,11 @@ export function formatDateTime(isoDateTime: string): string {
   return dateTimeFmt.format(new Date(isoDateTime));
 }
 
+/** The Asia/Manila calendar day of a contract DateTime. */
+export function formatDayOf(isoDateTime: string): string {
+  return dateFmt.format(new Date(isoDateTime));
+}
+
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
