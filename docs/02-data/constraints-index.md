@@ -168,8 +168,20 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | ck_payment_credit_amount | CHECK | payment_credit | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
 | pk_credit_application | PK | credit_application | 015 | application_id | - | - | - | bigint identity key. |
 | fk_credit_application_credit | FK | credit_application | 015 | payment_id | payment_credit.payment_id | D | INV-DERIV-001 | Consumption never exceeds the credit (trigger-computed; verify BR-PAY-06 assertion). |
-| fk_credit_application_bill | FK | credit_application | 015 | bill_id | bill.bill_id | D | INV-DERIV-001 | Consuming bill; at most its remaining due (ADR0021 D3). |
+| fk_credit_application_bill | FK | credit_application | 015 | bill_id | bill.bill_id | D | INV-DERIV-001 | Consuming bill; at most its remaining due (ADR0021 D3; any bill of an ended tenancy, ADR0022 D2). |
 | ck_credit_application_amount | CHECK | credit_application | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
+| pk_credit_refund | PK | credit_refund | 016 | refund_id | - | - | - | bigint identity key. |
+| uq_credit_refund_code | UNIQUE | credit_refund | 016 | refund_code | - | - | - | Public code REFUND-<tenancyCode>-<n> (ADR0022 D4). |
+| fk_credit_refund_tenancy | FK | credit_refund | 016 | tenancy_id | tenancy.tenancy_id | D | - | Only an ended tenancy with a settled deposit pool gets a refund (trigger-computed; verify ADR0022 assertion). |
+| ck_credit_refund_amount | CHECK | credit_refund | 016 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2); equals its parts (verify ADR0022 assertion). |
+| pk_credit_refund_part | PK | credit_refund_part | 016 | refund_id, payment_id | - | - | - | One part per credit per refund. |
+| fk_credit_refund_part_refund | FK | credit_refund_part | 016 | refund_id | credit_refund.refund_id | D | INV-DERIV-001 | Parts sum to the refund amount. |
+| fk_credit_refund_part_credit | FK | credit_refund_part | 016 | payment_id | payment_credit.payment_id | D | INV-DERIV-001 | Open credit = amount - applications - refund parts, never below zero. |
+| ck_credit_refund_part_amount | CHECK | credit_refund_part | 016 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
+| pk_credit_refund_payout | PK | credit_refund_payout | 016 | refund_id | - | - | - | One payout per refund; a second payout is a key conflict (ADR0022 D5). |
+| uq_credit_refund_payout_reference | UNIQUE | credit_refund_payout | 016 | transaction_reference | - | - | - | A payout reference is used once (ADR0022 D5). |
+| fk_credit_refund_payout_refund | FK | credit_refund_payout | 016 | refund_id | credit_refund.refund_id | D | INV-IMMUT-001 | The row makes the refund paid; status is derived (v_credit_refund). |
+| fk_credit_refund_payout_recorded_by | FK | credit_refund_payout | 016 | recorded_by | app_user.id | D | - | Staff with a current grant on the tenancy property (guard_credit_refund_payout). |
 | pk_app_user | PK | app_user | 005 | id | - | - | - | uuid PK (09:136; C01 1.4). |
 | uq_app_user_email | UNIQUE | app_user | 005 | email | - | - | - | citext unique login identifier (09:136). |
 | fk_app_user_tenant | FK | app_user | 005 | tenant_id | tenant.tenant_id | D | INV-AUTH-002 [CANDIDATE] | Nullable self-scope to a tenant row (09:136); only the INV-AUTH mapping is candidate. |
@@ -257,6 +269,8 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | payment_credit | (tenancy_id) | btree | Open credits of one tenancy, oldest first | ADR0021 consumption |
 | credit_application | (payment_id) | btree | Consumed part of one credit | ADR0021 consumption |
 | credit_application | (bill_id) | btree | Credit applied to one bill | v_bill_paid |
+| credit_refund | (tenancy_id) | btree | Refunds of one tenancy and the refund counter | ADR0022 refund |
+| credit_refund_part | (payment_id) | btree | Refunded part of one credit | ADR0022 open credit |
 | deposit_settlement | (tenancy_id) | btree | Settlement lookups per tenancy (move-out flow) | A5, settlement screen |
 | deposit_settlement | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Bill-linked settlement applications | A5, settlement screen |
 | utility_charge | (cycle_id) | btree | Charge list for the billing run | Q2, billing transaction |
