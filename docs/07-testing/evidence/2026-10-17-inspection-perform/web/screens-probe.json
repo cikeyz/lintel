@@ -1,0 +1,569 @@
+{
+ "checklist": [
+  {
+   "name": "inspection-tenant",
+   "role": "tenant",
+   "width": 1280,
+   "file": "inspection-tenant-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-tenant",
+   "role": "tenant",
+   "width": 1024,
+   "file": "inspection-tenant-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-tenant",
+   "role": "tenant",
+   "width": 375,
+   "file": "inspection-tenant-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-move-in",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-checklist-move-in-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-move-in",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-checklist-move-in-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-move-in",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-checklist-move-in-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-tenant-pending",
+   "role": "tenant",
+   "width": 1280,
+   "file": "inspection-tenant-pending-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-tenant-pending",
+   "role": "tenant",
+   "width": 1024,
+   "file": "inspection-tenant-pending-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-tenant-pending",
+   "role": "tenant",
+   "width": 375,
+   "file": "inspection-tenant-pending-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-checklist-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-checklist-1024.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-checklist-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "condition-dialog",
+   "role": "landlord",
+   "width": 1280,
+   "file": "condition-dialog-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "condition-dialog",
+   "role": "landlord",
+   "width": 375,
+   "file": "condition-dialog-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "condition-missing",
+   "role": "landlord",
+   "width": 1280,
+   "file": "condition-missing-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "condition-submit",
+   "role": "landlord",
+   "width": 1280,
+   "file": "condition-submit-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-complete",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-checklist-complete-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-complete",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-checklist-complete-1024.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-checklist-complete",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-checklist-complete-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "perform-dialog",
+   "role": "landlord",
+   "width": 1280,
+   "file": "perform-dialog-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "perform-dialog",
+   "role": "landlord",
+   "width": 375,
+   "file": "perform-dialog-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "perform-submit",
+   "role": "landlord",
+   "width": 1280,
+   "file": "perform-submit-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-performed",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-performed-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-performed",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-performed-1024.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-performed",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-performed-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "perform-stale",
+   "role": "landlord",
+   "width": 1280,
+   "file": "perform-stale-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "perform-stale-narrow",
+   "role": "landlord",
+   "width": 375,
+   "file": "perform-stale-narrow-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  }
+ ],
+ "pr60": [
+  {
+   "name": "inspections",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspections-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspections-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspections-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections-filtered",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspections-filtered-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections-filtered",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspections-filtered-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections-filtered",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspections-filtered-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections-empty",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspections-empty-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-move-in",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-move-in-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-move-in",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-move-in-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-move-in",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-move-in-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspections-admin",
+   "role": "admin",
+   "width": 1280,
+   "file": "inspections-admin-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-charged",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-charged-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-charged",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-charged-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-charged",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-charged-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-ready",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-ready-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-ready",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-ready-1024.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-ready",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-ready-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-dialog",
+   "role": "landlord",
+   "width": 1280,
+   "file": "charge-dialog-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-dialog",
+   "role": "landlord",
+   "width": 1024,
+   "file": "charge-dialog-1024.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-dialog",
+   "role": "landlord",
+   "width": 375,
+   "file": "charge-dialog-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-missing",
+   "role": "landlord",
+   "width": 1280,
+   "file": "charge-missing-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-missing",
+   "role": "landlord",
+   "width": 375,
+   "file": "charge-missing-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-submit",
+   "role": "landlord",
+   "width": 1280,
+   "file": "charge-submit-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-recorded",
+   "role": "landlord",
+   "width": 1280,
+   "file": "inspection-recorded-1280.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-recorded",
+   "role": "landlord",
+   "width": 1024,
+   "file": "inspection-recorded-1024.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "inspection-recorded",
+   "role": "landlord",
+   "width": 375,
+   "file": "inspection-recorded-375.png",
+   "errors": [],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-stale",
+   "role": "landlord",
+   "width": 1280,
+   "file": "charge-stale-1280.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  },
+  {
+   "name": "charge-stale-narrow",
+   "role": "landlord",
+   "width": 375,
+   "file": "charge-stale-narrow-375.png",
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+   ],
+   "horizontalOverflow": false,
+   "clipped": []
+  }
+ ]
+}

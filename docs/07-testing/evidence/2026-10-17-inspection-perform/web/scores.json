@@ -1,0 +1,548 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "checklist": [
+  {
+   "screen": "Pending move-in checklist (INSP-IN-TEN-1205-07)",
+   "shot": "inspection-checklist-move-in",
+   "round1": {
+    "1280": {
+     "score": 96,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      }
+     ]
+    },
+    "1024": {
+     "score": 96,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      }
+     ]
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Pending move-out checklist (INSP-OUT-TEN-1205-02)",
+   "shot": "inspection-checklist",
+   "round1": {
+    "1280": {
+     "score": 96,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      }
+     ]
+    },
+    "1024": {
+     "score": 96,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      }
+     ]
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Record condition dialog (condition entry)",
+   "shot": "condition-dialog",
+   "round1": {
+    "1280": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "The free-text Condition field (datalist) draws Chromium's select arrow, so it reads as a closed list though any wording is accepted."
+      }
+     ]
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "The free-text Condition field (datalist) draws Chromium's select arrow, so it reads as a closed list though any wording is accepted."
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Record condition, no condition entered (field error)",
+   "shot": "condition-missing",
+   "round1": {
+    "1280": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "The free-text Condition field (datalist) draws Chromium's select arrow, so it reads as a closed list though any wording is accepted."
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Condition recorded (toast)",
+   "shot": "condition-submit",
+   "round1": {
+    "1280": {
+     "score": 94.5,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      },
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'All 1 asset on the checklist have a recorded condition.'"
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Checklist complete, Mark inspection performed enabled",
+   "shot": "inspection-checklist-complete",
+   "round1": {
+    "1280": {
+     "score": 94.5,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      },
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'All 1 asset on the checklist have a recorded condition.'"
+      }
+     ]
+    },
+    "1024": {
+     "score": 94.5,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "The disabled Mark inspection performed button spans the whole panel at 1024 and above: the footer used sm: classes, and the Lintel tokens define only md, lg and xl, so it never went side by side."
+      },
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'All 1 asset on the checklist have a recorded condition.'"
+      }
+     ]
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'All 1 asset on the checklist have a recorded condition.'"
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Mark inspection performed dialog",
+   "shot": "perform-dialog",
+   "round1": {
+    "1280": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'Its 1 condition record become final'."
+      }
+     ]
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "Copy: 'Its 1 condition record become final'."
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Inspection performed (toast)",
+   "shot": "perform-submit",
+   "round1": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "After perform: comparison and damage charge panel with Record damage charge",
+   "shot": "inspection-performed",
+   "round1": {
+    "1280": {
+     "score": 96,
+     "findings": [
+      {
+       "severity": "High",
+       "finding": "Shot taken while Condition at move-in and move-out still said Loading condition records: the run took the panel title as ready."
+      }
+     ]
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Error: performed by another session while the dialog was open",
+   "shot": "perform-stale",
+   "round1": {
+    "1280": {
+     "score": 92,
+     "findings": [
+      {
+       "severity": "Critical",
+       "finding": "Performed by another session while the dialog was open: the 422 refetch turned the page into the performed view and unmounted the checklist with its dialog, so the refusal and its explanation vanished. The shot never reached its ready text (before/perform-stale-1280-not-ready.png)."
+      }
+     ]
+    },
+    "375": {
+     "score": 92,
+     "findings": [
+      {
+       "severity": "Critical",
+       "finding": "Performed by another session while the dialog was open: the 422 refetch turned the page into the performed view and unmounted the checklist with its dialog, so the refusal and its explanation vanished. The shot never reached its ready text (before/perform-stale-1280-not-ready.png)."
+      }
+     ]
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "At 375 the earlier Condition recorded toast sits over the content for its 6 seconds."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "screen": "Tenant on a pending inspection address (blocked)",
+   "shot": "inspection-tenant-pending",
+   "round1": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Tenant on a performed inspection address (blocked)",
+   "shot": "inspection-tenant",
+   "round1": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   },
+   "final": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  }
+ ],
+ "pr60_rerun": [
+  {
+   "screen": "Inspection list (all, filtered, empty, admin)",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "The full inspection list is long on a phone (unchanged from PR #60)."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "screen": "Move-in inspection",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Move-out inspection, ready to charge (performed through the API)",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Move-out inspection, charge recorded (seed and new)",
+   "scores": {
+    "1280": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (unchanged from PR #60)."
+      }
+     ]
+    },
+    "1024": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (unchanged from PR #60)."
+      }
+     ]
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (unchanged from PR #60)."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "screen": "Record damage charge dialog, fields missing",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "1024": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "Charge recorded (toast)",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    }
+   }
+  },
+  {
+   "screen": "409 while the dialog was open",
+   "scores": {
+    "1280": {
+     "score": 100,
+     "findings": []
+    },
+    "375": {
+     "score": 98.5,
+     "findings": [
+      {
+       "severity": "Medium",
+       "finding": "After a 409 at 375 the kept form below the notice needs a scroll (unchanged from PR #60)."
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

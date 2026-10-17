@@ -361,15 +361,20 @@ UAT remain unexecuted. Observed output is in the
 ## Web inspection and damage charge cases
 
 The cases below run in web/ with Vitest and jsdom against stubbed contract
-responses (web/tests/inspections.test.tsx, web/tests/inspection-guard.test.tsx
-and web/tests/nav.test.ts). Screens were also checked against the real API on
+responses (web/tests/inspections.test.tsx, web/tests/inspection-guard.test.tsx,
+web/tests/inspection-perform.test.tsx and web/tests/nav.test.ts). Screens were also checked against the real API on
 PostgreSQL 16 in the critique loop. Observed output is in the
-[UI inspection evidence](evidence/2026-10-17-ui-inspections/README.md).
+[UI inspection evidence](evidence/2026-10-17-ui-inspections/README.md) and,
+for TC-FR-012-WEB-03..06, the [inspection perform evidence](evidence/2026-10-17-inspection-perform/README.md).
 
 | Case ID | Parent | Assertion | State |
 |---|---|---|---|
 | TC-FR-012-WEB-01 | FR-012 | the staff inspection list shows the API's inspections, sends the CareQuery filters (codes trimmed and upper-cased, kept in the address), refuses a malformed code before any request and shows the empty state for no match | Executed in web/ (Vitest); passes |
 | TC-FR-012-WEB-02 | FR-012 | a move-out inspection shows each asset's move-in record beside its move-out record and lists only the reports filed on that inspection | Executed in web/ (Vitest); passes |
+| TC-FR-012-WEB-03 | FR-012 | a pending inspection shows staff a checklist of the applicable assets (unit-level items and the stay's own room or bed, registered by the request and not retired by then) with each one's state; Mark inspection performed stays off until each has a record; Record condition posts code COND-<inspectionCode>-<assetCode> with CSRF and an Idempotency-Key | Executed in web/ (Vitest); passes |
+| TC-FR-012-WEB-04 | FR-012 | Mark inspection performed posts every condition code of the inspection with CSRF and one key; the page shows the performed inspection without a reload, and on a move-out the damage charge action appears | Executed in web/ (Vitest); passes |
+| TC-FR-012-WEB-05 | FR-012 | each perform and record refusal (422 already performed, stay not ended, incomplete with the missing assets, unsent record; 404 scope; 409 second record of an asset) shows the server reason and the fix with no second send; a network failure keeps the action and reuses the key; when another session performs first, the page keeps the explanation above the performed view | Executed in web/ (Vitest); passes |
+| TC-FR-012-WEB-06 | FR-012 | a performed inspection shows its records with no checklist action, and a tenant session gets no checklist, record or perform action | Executed in web/ (Vitest); passes |
 | TC-FR-018-WEB-01 | FR-018 | a recorded charge shows its amount, linked report codes and final bill link and offers no second charge; a pending inspection or one without a verified tenant-caused report offers no record action | Executed in web/ (Vitest); passes |
 | TC-FR-018-WEB-02 | FR-018 | the record dialog offers only verified tenant-caused reports of the inspection and stay, checks reports, amount bound and evidence pattern before sending, then posts the contract body in listed order with CSRF and an Idempotency-Key | Executed in web/ (Vitest); passes |
 | TC-FR-018-WEB-03 | FR-018 | each refusal (404, 400 tenancyCode and field paths, 409 duplicate, 422 guard reasons, report code and FR-021 final bill) shows the server reason and the fix and keeps the entry; a 409 offers the recorded charge instead of a retry; the corrected retry reuses the key | Executed in web/ (Vitest); passes |

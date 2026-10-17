@@ -1,0 +1,92 @@
+
+ RUN  v5.0.5 web
+
+ ✓ tests/inspections.test.tsx > TC-FR-012-WEB-01 staff inspection list > lists the inspections the API returns and sends the CareQuery filters 255ms
+ ✓ tests/inspections.test.tsx > TC-FR-012-WEB-01 staff inspection list > refuses a malformed code before asking the API and shows the empty state for no match 49ms
+ ✓ tests/inspections.test.tsx > TC-FR-012-WEB-02 inspection detail > compares the move-in baseline with the move-out record and lists only this inspection's reports 87ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-01 recorded damage charge > shows the amount, the linked report codes and the final bill, and offers no second charge 47ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-01 recorded damage charge > offers no record action on a pending move-out inspection or without a chargeable report 26ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-01 recorded damage charge > says a verified tenant-caused report is needed when none is on the inspection 22ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-02 record damage charge > offers only the verified tenant-caused reports of this inspection, checks the fields first, then posts with CSRF and one key 164ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 404 out of scope: server reason, fix, values kept 77ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 400 tenancyCode: server reason, fix, values kept 83ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 not performed: server reason, fix, values kept 76ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 tenancy not ended: server reason, fix, values kept 66ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 no baseline: server reason, fix, values kept 63ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 no chargeable report: server reason, fix, values kept 103ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 final bill: server reason, fix, values kept 59ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 409 duplicate: says it was recorded meanwhile, offers the recorded charge instead of a retry 77ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 422 on a report code marks that report, and the corrected retry reuses the same key 82ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-03 refusals show the reason and the fix and keep the entry > 400 on the amount and on an evidence reference lands on the field 60ms
+ ✓ tests/inspections.test.tsx > TC-FR-018-WEB-05 a tenant never sees the damage charge > renders no charge panel and reads no charge for a tenant session 21ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-03 checklist of a pending inspection > applies the database rule: unit-level items and the own bed, registered by the request and not retired by then 3ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-03 checklist of a pending inspection > lists the applicable assets with their state, keeps Mark inspection performed off until each is recorded, and records one through POST /v1/condition-records 354ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-04 mark inspection performed > sends every condition code of the inspection with CSRF and one key; the page shows the performed inspection without a reload 92ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-04 mark inspection performed > on a move-out inspection the damage charge becomes available as soon as it is performed 121ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 422 already performed: copy, server reason, no second send 65ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 422 stay not ended: copy, server reason, no second send 62ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 422 incomplete: copy, server reason, no second send 63ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 422 unsent record: copy, server reason, no second send 61ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 404 scope: copy, server reason, no second send 57ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > performed by another session meanwhile: the page turns into the performed view and keeps the explanation 78ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > a network failure keeps the action so the same key can be sent again 110ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-05 perform and record refusals show the reason and the fix > 409 on a second record of the asset says it was recorded meanwhile and offers no second send 67ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-06 who sees the checklist > a performed inspection shows its records and no checklist action; a tenant session reads no checklist 31ms
+ ✓ tests/inspection-perform.test.tsx > TC-FR-012-WEB-06 who sees the checklist > for a tenant the pending inspection page offers no record or perform action 22ms
+ ✓ tests/inspection-guard.test.tsx > TC-FR-018-WEB-05 tenant route guard > shows a tenant "not available" on an inspection page and reads nothing from the inspection routes 810ms
+ ✓ tests/refund.test.tsx > TC-FR-007-WEB-02 record a credit refund payout > lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout 369ms
+ ✓ tests/refund.test.tsx > TC-FR-007-WEB-02 record a credit refund payout > says the refund is already paid when another payout was recorded first 90ms
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key 328ms
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > TC-FR-003-WEB-02 accepts an overpayment and shows the credit carried forward instead of a refusal 91ms
+ ✓ tests/payment.test.tsx > TC-FR-003-WEB-01 record payment > checks the fields before sending anything 58ms
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > lists a paid refund with its payout date and reference after nothing is owed 176ms
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > lists owed and paid refunds together, in the server order 32ms
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > reads no refunds while no stay has a final statement or a refund owed 23ms
+ ✓ tests/tenant-refund.test.tsx > TC-FR-007-WEB-04 tenant statements list the stay credit refunds > names the stay only when refunds of several stays share the table 19ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows the server total due as the one large figure 42ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > shows charge and rule codes to staff only 1ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > refuses to present a total when the lines do not add up 89ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > TC-FR-005-WEB-02 shows credit carried forward and credit applied only when present 24ms
+ ✓ tests/statement.test.tsx > TC-FR-005-WEB-01 statement view > describes every allocation method from stored inputs 1ms
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-01 refund owed on the statement (ADR0022) > shows the tenant the refund owed apart from the total due, nothing when none is owed, and leaves staff to the refund panel 33ms
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > shows a paid refund with its payout date and reference when nothing is owed any more 19ms
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > keeps the owed figure as the focus and lists paid and owed refunds together, but never lists a single owed refund twice 24ms
+ ✓ tests/statement.test.tsx > TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contract 1.5.0) > shows nothing about refunds when the stay has none, and nothing to staff 12ms
+ ✓ tests/statement.test.tsx > BillStatus > badges overdue on a single bill and keeps lists plain 3ms
+ ✓ tests/components.test.tsx > CapacityMeter > draws one cell per place with a text equivalent 102ms
+ ✓ tests/components.test.tsx > CapacityMeter > names a restricted room 8ms
+ ✓ tests/components.test.tsx > CapacityMeter > switches to one bar above 12 places so the row never wraps 4ms
+ ✓ tests/components.test.tsx > Availability > uses the one badge only for restricted 7ms
+ ✓ tests/components.test.tsx > Button > disables itself and keeps the verb while loading 11ms
+ ✓ tests/components.test.tsx > TextField > wires the label and the error to the control 6ms
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > maps a 409 ALREADY_PAID to a fix and keeps the server reason 5ms
+ ✓ tests/components.test.tsx > TC-NFR-USE-002-WEB-01 problems > has copy for every contract problem code 1ms
+ ✓ tests/client.test.ts > request > parses a contract-valid body 32ms
+ ✓ tests/client.test.ts > request > refuses a body that drifts from the contract 2ms
+ ✓ tests/client.test.ts > request > turns a problem document into an ApiProblem 1ms
+ ✓ tests/client.test.ts > request > sends the CSRF token and the Idempotency-Key on unsafe requests only 2ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > never injects raw HTML 2ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > uses no Tailwind default palette class 1ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > draws no gradients, glass or glow 0ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > has no emoji, em dash, arrow suffix or middle-dot meta string 2ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > sets no monospace face and no all-caps tracking 1ms
+ ✓ tests/slop-lint.test.ts > TC-NFR-SEC-006-WEB-01 UI source guards > animates no property with transition-all 0ms
+ ✓ tests/format.test.ts > formatCentavos > renders the 5550 statement total exactly 2ms
+ ✓ tests/format.test.ts > formatCentavos > keeps centavos without floating point drift 1ms
+ ✓ tests/format.test.ts > parsePesos > reads peso text into integer centavos 0ms
+ ✓ tests/format.test.ts > parsePesos > rejects malformed amounts 1ms
+ ✓ tests/format.test.ts > dates > renders a contract Date as the same calendar day 1ms
+ ✓ tests/format.test.ts > dates > renders a DateTime on the Asia/Manila clock 0ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives tenants their statements and no staff sections 2ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > gives landlords and admins the Ledger space, bill and inspection sections 1ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > marks Properties active on a unit page 0ms
+ ✓ tests/nav.test.ts > TC-FR-008-WEB-01 navigation by role > TC-FR-018-WEB-04 keeps Inspections out of the tenant navigation and marks it active on an inspection page 1ms
+
+ Test Files  12 passed (12)
+      Tests  80 passed (80)
+   Start at  10:07:34
+   Duration  30.39s (environment 60%, import 21%, tests 18%, transform 1%, setup 1%)
+
+    Isolate  12 workers spawned · ~1.55s startup each (spawn + environment, per file)
+             at least ~17.10s faster with isolate: false — reuses workers across files instead of one per file
+
