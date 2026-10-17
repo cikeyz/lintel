@@ -13,7 +13,8 @@
 // condition record names an asset and optionally the tenancy and the
 // inspection it belongs to (BR-COND-02/03, SR-14); a performed inspection's
 // checklist is immutable (lintel_guard_condition), answered 422 with rule
-// FR-012. Evidence refs cannot resolve until an evidence store exists
+// FR-012; a second record of one asset on one inspection is 409
+// DUPLICATE_RESOURCE naming assetCode (ADR0024 D4, contract 1.7.0). Evidence refs cannot resolve until an evidence store exists
 // (app/README.md, Gaps), so a non-empty attachmentRefs is 404.
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
@@ -149,6 +150,12 @@ export function mountAssetWriteRoutes(app: Hono<Env>, deps: Deps): void {
         if (inspection && tenancy && inspection.tenancy_code !== tenancy.tenancy_code) throw disagree('inspectionCode', 'The inspection belongs to another tenancy');
         if (tenancy && !legAppliesToTenancy(asset, tenancy)) throw disagree('assetCode', "The asset is outside the tenancy's space");
         if (inspection?.status === 'performed') throw guardProblem('FR-012', 'The inspection is performed; its checklist is immutable.');
+        // ADR0024 D4: one record per asset per inspection (guard_inspection refuses a checklist with two; records are append-only).
+        // Checked under the inspection row lock taken above, which the perform write takes too.
+        if (inspection) {
+          const taken = await tx.execute(sql`SELECT 1 FROM condition_record WHERE inspection_id = ${inspection.inspection_id} AND asset_id = ${asset.asset_id}`);
+          if (taken.rows.length) throw problems.duplicate('assetCode', 'A condition record of this asset already exists on this inspection.');
+        }
         const inserted = await tx.execute(sql`
           INSERT INTO condition_record (condition_code, asset_id, inspection_id, tenancy_id, condition_state, notes, attachment_refs, recorded_by)
           VALUES (${body.conditionCode}, ${asset.asset_id}, ${inspection?.inspection_id ?? null}, ${tenancy?.tenancy_id ?? null}, ${body.conditionState},

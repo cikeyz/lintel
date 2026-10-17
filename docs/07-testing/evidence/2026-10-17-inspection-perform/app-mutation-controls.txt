@@ -1,0 +1,70 @@
+# M1 no repeated-code 400: KILLED
+TC-FR-012-APP-34 body: a code sent twice is 400 on conditionCodes; a missing array, an extra field and a malformed code are 400; nothing is 
+Tests  1 failed | 7 passed (8)
+
+# M2 no move-out tenancy-ended check (FR-020): KILLED
+TC-FR-012-APP-35 already performed is 422 rule FR-012; a move-out inspection on a stay that has not ended is 422 rule FR-020; nothing is wri
+Tests  1 failed | 7 passed (8)
+
+# M3 no per-code provenance check: KILLED
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+Tests  1 failed | 7 passed (8)
+
+# M4 no unsent-record check: KILLED
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+Tests  1 failed | 7 passed (8)
+
+# M5 no two-records check: KILLED
+TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outs
+Tests  1 failed | 7 passed (8)
+
+# M11 no explicit performed check and 55000 not mapped: KILLED
+TC-FR-012-APP-35 already performed is 422 rule FR-012; a move-out inspection on a stay that has not ended is 422 rule FR-020; nothing is wri
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 134ms
+Tests  3 failed | 5 passed (8)
+
+# M6 no missing-asset check: KILLED
+TC-FR-012-APP-35 already performed is 422 rule FR-012; a move-out inspection on a stay that has not ended is 422 rule FR-020; nothing is wri
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 180ms
+Tests  3 failed | 5 passed (8)
+
+# M7 status 201 instead of 200: KILLED
+TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit r
+TC-FR-012-APP-32 move-out end to end with no SQL perform: baseline performed, stay closed through the API, the charge refused until the move
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 55ms
+Tests  4 failed | 4 passed (8)
+
+# M12 path index off by one: KILLED
+TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit r
+TC-FR-012-APP-32 move-out end to end with no SQL perform: baseline performed, stay closed through the API, the charge refused until the move
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 127ms
+Tests  4 failed | 4 passed (8)
+
+# M13 condition create: no one-record-per-asset check (D4): KILLED
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outs
+Tests  2 failed | 6 passed (8)
+
+# M8 code CREATED instead of UPDATED: KILLED
+TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 w
+TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outs
+Tests  2 failed | 6 passed (8)
+
+# M14 performer stored as admin of record not caller: KILLED
+TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit r
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 50ms
+Tests  2 failed | 6 passed (8)
+
+# M9 audit action renamed: KILLED
+TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit r
+TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row 73ms
+Tests  2 failed | 6 passed (8)
+
+# M10 scope predicate dropped: KILLED
+TC-FR-012-APP-33 staff only: unknown and out-of-scope inspections are the same 404; tenant 403; a missing CSRF token 403; nothing is written
+Tests  1 failed | 7 passed (8)
+

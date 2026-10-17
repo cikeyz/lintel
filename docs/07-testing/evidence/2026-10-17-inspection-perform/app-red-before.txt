@@ -1,0 +1,31 @@
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit row and the replay
+   → expected 404 to be 200 // Object.is equality
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-32 move-out end to end with no SQL perform: baseline performed, stay closed through the API, the charge refused until the move-out inspection is performed, then recorded
+   → expected 404 to be 200 // Object.is equality
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-33 staff only: unknown and out-of-scope inspections are the same 404; tenant 403; a missing CSRF token 403; nothing is written
+   → expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-6/complete","code":"NOT_FOUND","retryable":false}
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-34 body: a code sent twice is 400 on conditionCodes; a missing array, an extra field and a malformed code are 400; nothing is written
+   → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-4/complete","code":"NOT_FOUND","retryable":false}
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-35 already performed is 422 rule FR-012; a move-out inspection on a stay that has not ended is 422 rule FR-020; nothing is written
+   → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-1/complete","code":"NOT_FOUND","retryable":false}
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 with the reason; assets registered after the request or retired before it are not required
+   → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-4/complete","code":"NOT_FOUND","retryable":false}
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outside the inspection is unaffected; two records built directly are 422 at perform
+   → expected 409 DUPLICATE_RESOURCE, got 201 {"resultId":"COND-IPF-7-AGAIN","resource":"condition_record","code":"CREATED"}
+ × tests/inspection-perform.test.ts > FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-38 two concurrent performs of one inspection: one 200, one 422 already performed; one update and one audit row
+   → expected [ 404, 404 ] to deeply equal [ 200, 422 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 404 to be 200 // Object.is equality
+AssertionError: expected 404 to be 200 // Object.is equality
+Error: expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-6/complete","code":"NOT_FOUND","retryable":false}
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+Error: expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-4/complete","code":"NOT_FOUND","retryable":false}
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+Error: expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-1/complete","code":"NOT_FOUND","retryable":false}
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+Error: expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-IPF-4/complete","code":"NOT_FOUND","retryable":false}
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+Error: expected 409 DUPLICATE_RESOURCE, got 201 {"resultId":"COND-IPF-7-AGAIN","resource":"condition_record","code":"CREATED"}
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 422 ]
+      Tests  8 failed (8)
