@@ -80,7 +80,11 @@ role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/damage-reports/{reportCode}/repairs`, and the Upkeep writes in
 care/asset-writes.ts: `POST /v1/issue-categories` (admin),
 `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and
-`POST /v1/condition-records`. Every other contract pair
+`POST /v1/condition-records`, and the damage workflow in
+care/report-writes.ts: `GET /v1/report-context`, `POST /v1/damage-reports`,
+`POST /v1/damage-reports/{reportCode}/verify`,
+`POST /v1/damage-reports/{reportCode}/transition` and
+`POST /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -380,6 +384,44 @@ value. Each is a reviewable choice, not a new business rule.
   first) answer 422 UNPROCESSABLE with the rule the guard enforces (FR-012 for
   condition records, FR-009 for assets). No document names the status or code
   for these; 422 is the contract's code that carries a rule. Reviewable choice.
+  When the trigger message leads with a requirement ID (for example
+  'FR-012 matching performed baseline required'), that ID is the rule.
+- Damage filing (UC-05, BR-DMG-01, SR-12): a tenant files for its current
+  stay (status active, stay containing current_date; lintel_guard_tenancy
+  rules out a second overlapping stay). The server records the tenant's user
+  as reported_by and the stay as the tenancy; a tenancyCode other than that
+  stay, or a unit, room, bed or asset outside the stay's space (the condition
+  applicability rule above), a retired asset, or a tenant with no current stay
+  is the same 404 as an unknown code. Staff file inside their current property
+  scope; a tenancy or asset outside the reported space is 400. A report starts
+  REPORTED and undetermined; reportedAt defaults to the database time. Audit
+  REPORT_CREATE; resource damage_report with the report code as resultId.
+- GET /v1/report-context answers a tenant with a current stay: its codes, the
+  non-retired assets of the stay space in creation order and every issue
+  category. Staff, and a tenant with no current stay, get 404 (see Gaps).
+- Verification (FR-011, BR-DMG-04..09) moves REPORTED to VERIFIED only, with
+  verified_by the caller and verified_at the database time; a second
+  verification is 422 rule FR-011 (no document describes reclassification).
+  Body codes resolve under scope (404); a tenancy outside the reported space,
+  a tenancy other than the one already on the report, or an inspection of
+  another tenancy is 400. The report keeps the given inspection and baseline
+  links. tenant_caused without a tenancy is 422 FR-011; existing_damage
+  without baselineConditionCode is 422 FR-012; a chargeable class without the
+  matching performed move-in baseline is refused by lintel_guard_report (422
+  FR-012). Audit REPORT_VERIFY with before/after status, classification and
+  link codes.
+- Transitions (FR-010, BR-DMG-02/03) follow VERIFIED -> FOR_REPAIR or CLOSED,
+  FOR_REPAIR -> REPAIRED or CLOSED, REPAIRED -> CLOSED, under a row lock so
+  concurrent requests apply once. Any other move, including a repeat of the
+  current status, is 422 FR-010. REPAIRED needs a repair with repairedAt;
+  CLOSED needs one or a resolutionNote, which records resolved_by (the caller)
+  and resolved_at. A resolutionNote with any status other than CLOSED, or a
+  blank one, is 400. resultId is the report code; code CLOSED when closing,
+  otherwise UPDATED. Audit REPORT_TRANSITION.
+- Repair create (FR-015, BR-MNT-03) appends one repair row (cost from
+  centavos, recorded_by the caller) under the report lock; the repair has no
+  public code, so resultId is the report code with resource repair. Audit
+  REPAIR_CREATE on the report.
 
 - Unit and bed-space availability (ADR0020 D1) is computed in the read
   statement from current stays (status active, stay containing current_date).
@@ -518,8 +560,19 @@ Upkeep gaps not covered by ADR0020:
 - No document says whether condition records may be added to an inspection
   of an ended tenancy while it is still pending, or whether conditionState is
   a closed set; neither is restricted beyond the schema.
+- CreateDamageReport makes reportCode optional, but no document defines a
+  server-generated report code (format, sequence or prefix), so a filing
+  without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
+- GET /v1/report-context takes no query and returns one required
+  tenancyCode. For admin and landlord callers no stay is theirs and none can be
+  named, so the route answers 404 for staff; whether staff should get a
+  context (and for which stay) is not documented.
+- No document says whether a repair may be recorded on a REPORTED (not yet
+  verified) or CLOSED report, or whether a verified report may be
+  reclassified; repairs are accepted in any status and reclassification is
+  refused (422 FR-011).
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
