@@ -58,7 +58,7 @@ proved by these tests.
 
 ## Route (POST /v1/inspections/{inspectionCode}/verified-charge)
 
-Branch feat/care-verified-charge-write.
+Branch feat/care-verified-charge-write with main 67a9eae (contract 1.6.0, PR #58) merged.
 
 | File | Command and observation |
 |---|---|
