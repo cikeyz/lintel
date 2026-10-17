@@ -50,7 +50,7 @@ const item = z.discriminatedUnion('kind', [
   O({ kind: z.literal('adjustment'), itemKey: T, description: T, amountCentavos: signed, currency })]);
 const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(['regular', 'final']), issueDate: D, dueDate: D,
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
-  previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']) });
+  creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']) });
 const publicSnapshot = O({ propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), restrictionState: z.enum(['clear', 'restricted']), restrictedAt: DT.nullable(), restrictionReason: T.nullable() });
 const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128) };
 
@@ -89,7 +89,7 @@ export const schemas: Record<string, z.ZodType> = {
   AllocationRule: O({ ruleCode: C, ruleName: T, propertyCode: C, unitCode: C.nullable(), scope, method, utilityType: utilityType.nullable(), params, isActive: z.boolean(), createdAt: DT }),
   CreateAllocationRule: O({ ruleCode: C, ruleName: T, propertyCode: C, unitCode: C.nullable().optional(), scope, method, utilityType: utilityType.nullable().optional(), params }),
   PatchAllocationRule: O({ ruleName: T.optional(), method: method.optional(), params: params.optional(), isActive: z.boolean().optional() }),
-  Payment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, currency, paidAt: DT, createdAt: DT }),
+  Payment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, creditForwardedCentavos: money, currency, paidAt: DT, createdAt: DT }),
   CreatePayment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, currency }),
   DepositSettlement: O({ tenancyCode: C, billNumber: C.nullable(), kind: z.enum(['deposit_hold', 'deposit_apply', 'refund', 'settlement']), amountCentavos: money, currency, status: z.enum(['open', 'settled']), createdAt: DT }),
   CreateDepositSettlement: z.discriminatedUnion('kind', [O({ kind: z.literal('deposit_hold'), amountCentavos: positive, currency }), O({ kind: z.literal('deposit_apply'), billNumber: C, amountCentavos: positive, currency }), O({ kind: z.literal('refund'), amountCentavos: positive, currency }), O({ kind: z.literal('settlement'), amountCentavos: z.literal(0), currency })]),

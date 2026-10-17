@@ -1,8 +1,9 @@
 // Lintel Ledger statement and bill reads (FR-005, FR-006, FR-008; BR-PAY-04/05,
-// BR-STMT-01/03, BR-BILL-06/07; SR-17, SR-26; ADR0020 D2 and D4; contract 1.2.0
+// BR-STMT-01/03, BR-BILL-06/07; SR-17, SR-26; ADR0020 D2 and D4; ADR0021; contract 1.3.0
 // wire-rules.md). A statement is one bill with its stored lines and derived
-// money: billed, paid, deposit_apply and balance come from v_bill_paid
-// (independent aggregates, no fanout) and the status is derived on read
+// money: billed, paid, deposit_apply, the ADR0021 credit applied and credit
+// forwarded, and balance come from v_bill_paid (migration 015; independent
+// aggregates, no fanout) and the status is derived on read
 // (BR-PAY-05). previousBalanceCentavos is the summed balance of the same
 // tenancy's bills issued earlier (issue_date, then creation order) and
 // totalDueCentavos = balanceCentavos + previousBalanceCentavos; neither is
@@ -30,7 +31,7 @@ type BillQuery = PageQuery & { tenancyId?: string; billingCycleId?: string; stat
 
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
-  billed: string; paid: string; deposit_applied: string; balance: string; previous: string; status: string;
+  billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; status: string;
 };
 type ItemRow = {
   bill_id: string; item_key: string; kind: 'rent' | 'utility' | 'damage' | 'adjustment'; description: string; amount: string;
@@ -46,7 +47,7 @@ const FROM = sql`FROM bill bl JOIN v_bill_paid v ON v.bill_id = bl.bill_id JOIN 
 const SELECT = sql`
   SELECT bl.bill_id::text AS bill_id, bl.bill_number, bc.cycle_code, t.tenancy_code, bl.kind, bl.issue_date::text AS issue_date, bl.due_date::text AS due_date,
          ${centavos(sql`v.billed`)} AS billed, ${centavos(sql`v.paid`)} AS paid, ${centavos(sql`v.deposit_applied`)} AS deposit_applied,
-         ${centavos(sql`v.balance`)} AS balance,
+         ${centavos(sql`v.balance`)} AS balance, ${centavos(sql`v.credit_applied`)} AS credit_applied, ${centavos(sql`v.credit_forwarded`)} AS credit_forwarded,
          ${centavos(sql`coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id
            AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)`)} AS previous,
          v.status
@@ -96,6 +97,7 @@ async function statements(deps: Deps, headers: HeaderRow[]) {
       billNumber: h.bill_number, cycleCode: h.cycle_code, tenancyCode: h.tenancy_code, kind: h.kind, issueDate: h.issue_date, dueDate: h.due_date,
       items: items.rows.filter(i => i.bill_id === h.bill_id).map(item),
       billedCentavos: Number(h.billed), paidCentavos: Number(h.paid), depositAppliedCentavos: Number(h.deposit_applied), balanceCentavos: balance,
+      creditAppliedCentavos: Number(h.credit_applied), creditForwardedCentavos: Number(h.credit_forwarded),
       previousBalanceCentavos: previous, totalDueCentavos: balance + previous, currency: 'PHP', status: h.status,
     };
   });

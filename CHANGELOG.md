@@ -1,6 +1,6 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.2.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.3.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
