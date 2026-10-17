@@ -14,6 +14,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 - Add the Ledger space writes (ADR0020 D6): `POST /v1/units/{unitCode}/rooms`, `POST /v1/rooms/{roomCode}/bed-spaces`, `PATCH /v1/units/{unitCode}`, `PATCH /v1/rooms/{roomCode}` and `PATCH /v1/bed-spaces/{spaceCode}`; a taken code or label is 409 `DUPLICATE_RESOURCE` naming the field and a capacity cut below current stays is 409 `CAPACITY_EXCEEDED`.
 - Add the billing run reads (`GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`; runs are posted cycles, ADR0020 D3) and the occupancy and payment history reads (`GET /v1/history/occupancy`, `GET /v1/history/payments`; inclusive Asia/Manila dates, ADR0020 D2).
 - Add the Upkeep writes `POST /v1/issue-categories` (admin), `POST /v1/assets`, `PATCH /v1/assets/{assetCode}` and `POST /v1/condition-records` under the Idempotency-Key store: body codes resolve under scope (404), ancestry disagreements are 400, a duplicate code is 409 `DUPLICATE_RESOURCE`, a performed checklist is 422 rule FR-012; evidence refs wait on an evidence store.
+- Add the statement and bill reads (`GET /v1/statements`, `GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`, `GET /v1/bills/{id}`) with SUM-derived money, derived status and the previous balance of the same tenancy's earlier bills (ADR0020 D4), a tenant reading only its own bills, the published statements rate bucket, and `GET /v1/history/billing` on the bill issue date.
 
 ## [0.10.0] - 2026-10-17
 
