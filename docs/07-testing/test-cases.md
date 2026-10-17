@@ -126,7 +126,12 @@ TC-FR-008-APP-29..32 cover password change, admin reset and token reset ([passwo
 TC-FR-008-APP-33..35 cover renewal rotation after 60 minutes ([rotation evidence](evidence/2026-10-17-session-renewal-rotation/README.md));
 TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-01 cover the Ledger rate, rule, cycle, charge, allocation and payment reads ([billing read evidence](evidence/2026-10-17-ledger-billing-reads/README.md));
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
-TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md)).
+TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
+TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md));
+TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
+TC-FR-003-APP-07 and TC-FR-006-APP-02..04 cover the billing run reads and the occupancy and payment history reads ([history evidence](evidence/2026-10-17-ledger-history-run-reads/README.md));
+TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md));
+TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation rule create and patch ([rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -158,6 +163,12 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-003-APP-04 | FR-003 | a landlord creates an open cycle on a granted property: 201, row and audit; the same key replays | Executed on local PG16; passes |
 | TC-FR-003-APP-05 | FR-003 | a duplicate cycle code or a second cycle for the same property and period start is 409 DUPLICATE_RESOURCE naming the field | Executed on local PG16; passes |
 | TC-FR-003-APP-06 | FR-003 | scope is 404 first; inconsistent dates are 400 field errors with no row; tenant 403 | Executed on local PG16; passes |
+| TC-FR-002-APP-12 | FR-002 | a landlord creates a rate on a granted bed, unit or room: 201, exact NUMERIC rent read back; same key replays, changed body is KEY_REUSE | Executed on local PG16; passes |
+| TC-FR-002-APP-13 | FR-002 | rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-002-APP-14 | FR-002 | rate patch toggles isActive on a pinned rate with before/after audit; no-change patch 400; out of scope 404 | Executed on local PG16; passes |
+| TC-FR-004-APP-03 | FR-004 | a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy of the unit; params stored and read back as sent; room_based needs room scope | Executed on local PG16; passes |
+| TC-FR-004-APP-04 | FR-004 | rule create: duplicate code 409 naming ruleCode; unit or share tenancy out of scope 404; outside the property or unit 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-004-APP-05 | FR-004 | rule patch with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 UNPROCESSABLE FR-004 and unchanged | Executed on local PG16; passes |
 | TC-FR-002-APP-11 | FR-002 | rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope | Executed on local PG16; passes |
 | TC-FR-003-APP-01 | FR-003 | cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status | Executed on local PG16; passes |
 | TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
@@ -167,10 +178,17 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-005-APP-01 | FR-005 | allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs | Executed on local PG16; passes |
 | TC-FR-009-APP-01 | FR-009 | assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode | Executed on local PG16; passes |
 | TC-FR-009-APP-02 | FR-009 | asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos | Executed on local PG16; passes |
+| TC-FR-009-APP-03 | FR-009 | a landlord registers unit, room and bed assets on a granted property with audit; a bed without roomCode takes its room; replay writes nothing | Executed on local PG16; passes |
+| TC-FR-009-APP-04 | FR-009 | asset create: every body code 404 out of scope before ancestry 400 and duplicate assetCode 409; tenant 403; nothing written | Executed on local PG16; passes |
+| TC-FR-009-APP-05 | FR-009 | two concurrent creates of one asset code commit exactly one asset | Executed on local PG16; passes |
+| TC-FR-009-APP-06 | FR-009 | asset patch changes the description and retires or restores the asset with before/after audit; a no-change patch is 400; scope 404 | Executed on local PG16; passes |
 | TC-FR-010-APP-01 | FR-010 | every role reads the issue category lookup in creation order | Executed on local PG16; passes |
 | TC-FR-010-APP-02 | FR-010 | staff list damage reports by property scope with codes for every link, verification and attachments | Executed on local PG16; passes |
 | TC-FR-010-APP-03 | FR-010 | a tenant reads only its own submissions; another tenant on the same stay unit sees none | Executed on local PG16; passes |
+| TC-FR-010-APP-04 | FR-010 | an admin creates an issue category with audit and replay; landlord and tenant 403; duplicate categoryCode 409 | Executed on local PG16; passes |
 | TC-FR-012-APP-01 | FR-012 | condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope | Executed on local PG16; passes |
+| TC-FR-012-APP-02 | FR-012 | staff record inspection-linked (tenancy from the inspection), tenancy-linked and ad-hoc conditions; recordedBy is the caller; audit per record | Executed on local PG16; passes |
+| TC-FR-012-APP-03 | FR-012 | condition refusals: out-of-scope codes and evidence refs 404, inspection/tenancy and asset/tenancy disagreement 400, performed checklist 422 FR-012, duplicate 409, tenant 403 | Executed on local PG16; passes |
 | TC-FR-015-APP-01 | FR-015 | repairs of a report list in order with cost in centavos; scope comes from current grants | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
@@ -227,6 +245,20 @@ UAT remain unexecuted. Observed output is in the
 | TC-NFR-SEC-007-APP-02 | NFR-SEC-007 | the app connection is lintel_app: audit rows insert redacted and never update or delete | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-01 | NFR-SEC-008 | configuration requires env secrets and rejects a short SESSION_SECRET | Executed on local PG16; passes |
 | TC-NFR-SEC-008-APP-02 | NFR-SEC-008 | the unhandled-error log line carries no driver message, SQL or parameters | Executed on local PG16; passes |
+| TC-FR-001-APP-12 | FR-001 | units list in creation order with summed capacity, current occupants at every grain and derived availability | Executed on local PG16; passes |
+| TC-FR-001-APP-13 | FR-001 | unit detail embeds rooms in creation order and each room its bed spaces with availability | Executed on local PG16; passes |
+| TC-FR-001-APP-14 | FR-001 | unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400 | Executed on local PG16; passes |
+| TC-FR-001-APP-15 | FR-001 | a bed is occupied by its own, its room-grain or its unit-grain current stay; ended, future and cancelled stays leave it vacant | Executed on local PG16; passes |
+| TC-FR-001-APP-16 | FR-001 | room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404 | Executed on local PG16; passes |
+| TC-FR-001-APP-17 | FR-001 | a landlord creates a room in a granted unit: 201, stored fields, hasAc default false, one audit row; the same key replays | Executed on local PG16; passes |
+| TC-FR-001-APP-18 | FR-001 | a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403 | Executed on local PG16; passes |
+| TC-FR-001-APP-19 | FR-001 | bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed | Executed on local PG16; passes |
+| TC-FR-001-APP-20 | FR-001 | a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one | Executed on local PG16; passes |
+| TC-FR-001-APP-21 | FR-001 | room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400 | Executed on local PG16; passes |
+| TC-FR-003-APP-07 | FR-003 | runs are posted cycles: open cycles are excluded from the list and 404 on detail; scope and role as for cycles | Executed on local PG16; passes |
+| TC-FR-006-APP-02 | FR-006 | occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property | Executed on local PG16; passes |
+| TC-FR-006-APP-03 | FR-006 | payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
+| TC-FR-006-APP-04 | FR-006 | history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400 | Executed on local PG16; passes |
 
 ## Database adapter regressions
 

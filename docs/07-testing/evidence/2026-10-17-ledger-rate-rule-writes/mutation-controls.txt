@@ -1,0 +1,56 @@
+# Mutation control 1: the staff property predicate dropped from the bed-space lookup in resolveSpace
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+   × FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+     → expected 404 NOT_FOUND, got 400 {"type":"about:blank","title":"Bad Request","status":400,"detail":"The space is not in the named property.","instance":"/v1/rental-rates","code":"INVALID_INPUT","retryable":false,"details":[{"path":"space","message":"Space is outside propertyCode"}]}
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+# Mutation control 2: ON CONFLICT (rate_code) DO NOTHING removed from the rate insert (no DUPLICATE_RESOURCE mapping)
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+   × FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/rental-rates","code":"INTERNAL","retryable":true}
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+# Mutation control 3: the posted-cycle consumption check before the rule update disabled (guard_rule answers instead)
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+   × FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+     → expected 422 UNPROCESSABLE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/allocation-rules/RULE-UNIT","code":"INTERNAL","retryable":true}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+# Mutation control 4: the room_based scope check disabled (ck_allocation_rule_room_based answers instead)
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+   × FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+     → expected 400 INVALID_INPUT, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/allocation-rules","code":"INTERNAL","retryable":true}
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+   × FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+     → expected 400 INVALID_INPUT, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/allocation-rules/RULE-RR-1","code":"INTERNAL","retryable":true}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+
+# Mutation control 5: the fixed-share property/unit ancestry check disabled
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+   × FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+     → expected 400 INVALID_INPUT, got 201 {"resultId":"RULE-RR-X","resource":"allocation_rule","code":"CREATED"}
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+

@@ -16,6 +16,7 @@ The [Ledger tenancy and tenant reads](2026-10-17-ledger-tenancy-reads/README.md)
 
 The [session renewal rotation](2026-10-17-session-renewal-rotation/README.md) record captures rotation after 60 minutes on the next authenticated response, CSRF re-read, concurrency and four mutation controls.
 The [Ledger unit and cycle create](2026-10-17-ledger-unit-cycle-create/README.md) record captures unit and billing cycle creation with DUPLICATE_RESOURCE, replay, a create race and three mutation controls.
+The [Ledger rate and rule writes](2026-10-17-ledger-rate-rule-writes/README.md) record captures rental rate and allocation rule create and patch, the cases failing on main, and four mutation controls.
 
 The [Upkeep reads](2026-10-17-upkeep-reads/README.md) record captures the asset, category, condition record, damage report and repair suite with staff-scope and tenant own-submission mutation controls.
 
@@ -32,3 +33,9 @@ The [user and grant admin](2026-10-17-user-grant-admin/README.md) record capture
 The [database URL adapter](2026-10-17-db-url-adapter/README.md) captures the DATABASE_URL_UNPOOLED fix in db/pg.py: red and green adapter tests and the full migrate/seed/verify chain over a local URL.
 
 The subsequent [PR review](2026-10-13-pr-review/README.md) captures the review findings, regression-first failures, corrected contract and current checks. Earlier output remains historical evidence for its recorded tree.
+
+The [Ledger unit and bed-space reads](2026-10-17-ledger-unit-bed-reads/README.md) record captures the ADR0020 D1 availability suite with red-before output and four mutation controls.
+
+The [Ledger space writes](2026-10-17-ledger-space-writes/README.md) record captures room and bed-space create and the space patches with DUPLICATE_RESOURCE, CAPACITY_EXCEEDED, races and four mutation controls.
+
+The [Ledger history and run reads](2026-10-17-ledger-history-run-reads/README.md) record captures the billing run, occupancy history and payment history suite with Manila date boundaries and four mutation controls.
