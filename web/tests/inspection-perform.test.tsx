@@ -218,6 +218,26 @@ describe('TC-FR-012-WEB-05 perform and record refusals show the reason and the f
     });
   }
 
+  it('performed by another session meanwhile: the page turns into the performed view and keeps the explanation', async () => {
+    let state: ReturnType<typeof serve> | null = null;
+    state = serve({
+      code: OUT_CODE, kind: 'move_out', records: [record(OUT_CODE, 'ASSET-DOOR', 'good'), record(OUT_CODE, 'ASSET-BED-B2', 'damaged')],
+      complete: () => {
+        // The other session's perform landed first; the reads now return the performed inspection.
+        if (state) state.status = 'performed';
+        return problem(422, 'UNPROCESSABLE', 'The inspection is already performed.', { rule: 'FR-012' });
+      },
+    });
+    renderAt(`/inspections/${OUT_CODE}`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark inspection performed' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark performed' }));
+    const notice = await screen.findByText(/this inspection was marked performed while the page was open/);
+    expect(notice.closest('[role="alert"]')?.textContent).toContain('Server reason: The inspection is already performed.');
+    expect(screen.queryByRole('button', { name: 'Mark inspection performed' })).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Record damage charge' })).toBeTruthy();
+    expect(posts(`/v1/inspections/${OUT_CODE}/complete`)).toHaveLength(1);
+  });
+
   it('a network failure keeps the action so the same key can be sent again', async () => {
     serve({ code: IN_CODE, kind: 'move_in', records: [record(IN_CODE, 'ASSET-DOOR', 'good'), record(IN_CODE, 'ASSET-BED-B2', 'good')], complete: () => { throw new TypeError('offline'); } });
     renderAt(`/inspections/${IN_CODE}`);

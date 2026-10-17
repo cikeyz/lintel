@@ -29,7 +29,27 @@ interface Row {
  * code of the inspection to POST /v1/inspections/{inspectionCode}/complete.
  * The server rechecks the checklist; its refusal is shown with the fix.
  */
-export function InspectionChecklist({ inspection, records, baselineCode }: { inspection: Inspection; records: ConditionRecord[]; baselineCode: string | undefined }) {
+/** Whether a refusal says another session performed the inspection while this page was open (ADR0024 D9). */
+export function isOvertaken(problem: ApiProblem): boolean {
+  return problem.code === 'UNPROCESSABLE' && /already performed/.test(problem.detail);
+}
+
+/**
+ * onOvertaken: called before the refetch when a write is refused because the inspection was performed
+ * meanwhile. The refetch turns the page into the performed view and unmounts this checklist with its
+ * dialog, so the page keeps the explanation.
+ */
+export function InspectionChecklist({
+  inspection,
+  records,
+  baselineCode,
+  onOvertaken,
+}: {
+  inspection: Inspection;
+  records: ConditionRecord[];
+  baselineCode: string | undefined;
+  onOvertaken?(problem: ApiProblem): void;
+}) {
   const role = useSession(s => s.me?.user.role);
   const staff = role === 'admin' || role === 'landlord';
   const pending = inspection.status === 'pending';
@@ -148,10 +168,10 @@ export function InspectionChecklist({ inspection, records, baselineCode }: { ins
         </>
       ) : null}
       <Dialog open={recording !== null} onOpenChange={open => (open ? null : setRecording(null))}>
-        {recording ? <RecordDialog inspection={inspection} row={recording} onDone={() => setRecording(null)} /> : null}
+        {recording ? <RecordDialog inspection={inspection} row={recording} onDone={() => setRecording(null)} onOvertaken={onOvertaken} /> : null}
       </Dialog>
       <Dialog open={performing} onOpenChange={setPerforming}>
-        {performing ? <PerformDialog inspection={inspection} records={mine} onDone={() => setPerforming(false)} /> : null}
+        {performing ? <PerformDialog inspection={inspection} records={mine} onDone={() => setPerforming(false)} onOvertaken={onOvertaken} /> : null}
       </Dialog>
     </Panel>
   );
@@ -189,7 +209,7 @@ export function conditionRefusal(problem: ApiProblem): { copy?: string; fix?: st
 }
 
 /** POST /v1/condition-records for one asset (ADR0024 D10). One Idempotency-Key per dialog; a refusal keeps the entry. */
-function RecordDialog({ inspection, row, onDone }: { inspection: Inspection; row: Row; onDone(): void }) {
+function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: Inspection; row: Row; onDone(): void; onOvertaken?(problem: ApiProblem): void }) {
   const [state, setState] = useState('');
   const [notes, setNotes] = useState('');
   const [local, setLocal] = useState<string | undefined>();
@@ -205,6 +225,7 @@ function RecordDialog({ inspection, row, onDone }: { inspection: Inspection; row
       onDone();
     },
     onError: async problem => {
+      if (isOvertaken(problem)) onOvertaken?.(problem);
       if (problem.code === 'DUPLICATE_RESOURCE' || problem.code === 'UNPROCESSABLE') await refresh();
     },
   });
@@ -296,7 +317,17 @@ export function performRefusal(problem: ApiProblem): { copy?: string; fix?: stri
 }
 
 /** POST /v1/inspections/{inspectionCode}/complete with every condition code of the inspection (ADR0024 D3). */
-function PerformDialog({ inspection, records, onDone }: { inspection: Inspection; records: ConditionRecord[]; onDone(): void }) {
+function PerformDialog({
+  inspection,
+  records,
+  onDone,
+  onOvertaken,
+}: {
+  inspection: Inspection;
+  records: ConditionRecord[];
+  onDone(): void;
+  onOvertaken?(problem: ApiProblem): void;
+}) {
   const [key] = useState(newIdempotencyKey);
   const refresh = useRefreshInspection(inspection);
   const push = useToasts(s => s.push);
@@ -309,6 +340,7 @@ function PerformDialog({ inspection, records, onDone }: { inspection: Inspection
       onDone();
     },
     onError: async problem => {
+      if (isOvertaken(problem)) onOvertaken?.(problem);
       if (problem.code === 'UNPROCESSABLE') await refresh();
     },
   });

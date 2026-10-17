@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
 import { useInspection, useInspections, useStayConditionRecords, useStayDamageReports } from '../api/queries';
@@ -30,6 +31,8 @@ export function InspectionDetailPage() {
   const crumbs = [{ to: '/inspections', label: 'Inspections' }];
   const role = useSession(s => s.me?.user.role);
   const staff = role === 'admin' || role === 'landlord';
+  // Set when this page's record or perform was refused because the inspection was performed meanwhile.
+  const [overtaken, setOvertaken] = useState<ApiProblem | null>(null);
 
   if (q.error) {
     const problem = q.error as ApiProblem;
@@ -55,7 +58,7 @@ export function InspectionDetailPage() {
     <>
       {records.error ? <ProblemNotice problem={records.error as ApiProblem} /> : null}
       {records.isPending || (moveOut && stayInspections.isPending) ? <Loading label="Loading condition records" /> : null}
-      {records.data && (!moveOut || stayInspections.data) ? <InspectionChecklist inspection={i} records={records.data} baselineCode={baselineCode} /> : null}
+      {records.data && (!moveOut || stayInspections.data) ? <InspectionChecklist inspection={i} records={records.data} baselineCode={baselineCode} onOvertaken={setOvertaken} /> : null}
     </>
   ) : (
     <Panel title={moveOut ? 'Condition at move-in and move-out' : 'Condition recorded'} flush>
@@ -84,6 +87,15 @@ export function InspectionDetailPage() {
   return (
     <>
       <PageHeader title={i.inspectionCode} crumbs={crumbs} summary={summary} />
+      {overtaken && i.status === 'performed' ? (
+        <div className="mb-24">
+          <ProblemNotice
+            problem={overtaken}
+            copy="Your change was not saved: this inspection was marked performed while the page was open."
+            fix="The page now shows the performed inspection and its final condition records."
+          />
+        </div>
+      ) : null}
       {moveOut ? (
         <div className="grid grid-cols-1 items-start gap-24 lg:grid-cols-12">
           <div className="lg:col-span-5 xl:col-span-4">
