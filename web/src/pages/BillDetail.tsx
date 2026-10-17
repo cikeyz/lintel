@@ -22,6 +22,8 @@ export function BillDetailPage() {
   // One focal point: on a bill with nothing due and a refund owed, the payout is the next action, not a payment.
   const refundFocus = !!bill.data && bill.data.balanceCentavos === 0 && bill.data.creditRefundOwedCentavos > 0;
   const firstOwed = refunds.data?.find(r => r.status === 'owed')?.refundCode;
+  // With nothing left due, recording a payment is not the next action, so it is never the filled button.
+  const paymentFocus = !!bill.data && bill.data.balanceCentavos > 0;
   const crumbs = [{ to: '/bills', label: 'Bills' }];
 
   if (bill.error) {
@@ -58,19 +60,21 @@ export function BillDetailPage() {
                       <Th>Refund</Th>
                       <Th>Payout</Th>
                       <Th numeric className="w-[136px]">Amount</Th>
-                      <Th className="w-[152px]">
-                        <span className="sr-only">Action</span>
-                      </Th>
+                      {firstOwed ? (
+                        <Th className="w-[152px]">
+                          <span className="sr-only">Action</span>
+                        </Th>
+                      ) : null}
                     </tr>
                   </thead>
                   <tbody>
                     {refunds.data.map(r => (
                       <tr key={r.refundCode}>
-                        <Td>{r.refundCode}</Td>
+                        <Td className="whitespace-nowrap">{r.refundCode}</Td>
                         <Td>
                           {r.status === 'paid' && r.paidAt ? (
                             <>
-                              Paid, reference {r.transactionReference}
+                              Paid, reference <span className="whitespace-nowrap">{r.transactionReference}</span>
                               <span className="mt-2 block text-sm tabular-nums text-ink-2">{formatDateTime(r.paidAt)}</span>
                             </>
                           ) : (
@@ -80,6 +84,7 @@ export function BillDetailPage() {
                         <Td numeric size="md">
                           <Money centavos={r.amountCentavos} />
                         </Td>
+                        {firstOwed ? (
                         <Td className="text-right">
                           {r.status === 'owed' ? (
                             <Button size="sm" variant={refundFocus && r.refundCode === firstOwed ? 'primary' : 'secondary'} onClick={() => setPaying(r)}>
@@ -87,6 +92,7 @@ export function BillDetailPage() {
                             </Button>
                           ) : null}
                         </Td>
+                        ) : null}
                       </tr>
                     ))}
                   </tbody>
@@ -111,7 +117,7 @@ export function BillDetailPage() {
         viewer="staff"
         action={
           <Dialog open={open} onOpenChange={setOpen}>
-            <Button variant={refundFocus ? 'secondary' : 'primary'} onClick={() => setOpen(true)}>
+            <Button variant={paymentFocus ? 'primary' : 'secondary'} onClick={() => setOpen(true)}>
               Record payment
             </Button>
             {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}

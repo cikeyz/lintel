@@ -77,7 +77,8 @@ describe('TC-FR-007-WEB-02 record a credit refund payout', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payout' }).at(-1) as HTMLElement);
     await waitFor(() => expect(screen.getByText('Refund payout recorded')).toBeTruthy());
     expect(posts[1].key).toBe(posts[0].key);
-    expect(await screen.findByText('Paid, reference GCASH-2')).toBeTruthy();
+    // The reference sits in its own no-wrap span, so the cell text is matched whole.
+    expect(await screen.findByText((_, el) => el?.tagName === 'TD' && el.textContent?.startsWith('Paid, reference GCASH-2') === true)).toBeTruthy();
     expect(within(await screen.findByRole('table', { name: 'Credit refunds of TEN-1205-04' })).queryByRole('button', { name: 'Record payout' })).toBeNull();
   });
 
