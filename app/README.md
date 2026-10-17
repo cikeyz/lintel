@@ -71,7 +71,10 @@ Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
 rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
 `POST /v1/tenancies/{id}/close`, the Ledger payment create in
-rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), and the
+rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), the Ledger
+deposit settlement and bill adjustment posting in
+rent/deposit-adjustment-routes.ts: `POST /v1/tenancies/{id}/deposit-settlements`
+and `POST /v1/bills/{id}/adjustments`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -84,7 +87,12 @@ care/asset-writes.ts: `POST /v1/issue-categories` (admin),
 care/report-writes.ts: `GET /v1/report-context`, `POST /v1/damage-reports`,
 `POST /v1/damage-reports/{reportCode}/verify`,
 `POST /v1/damage-reports/{reportCode}/transition` and
-`POST /v1/damage-reports/{reportCode}/repairs`. Every other contract pair
+`POST /v1/damage-reports/{reportCode}/repairs`, and the Upkeep reads in
+care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
+`GET /v1/inspections/{inspectionCode}`,
+`GET /v1/inspections/{inspectionCode}/verified-charge`,
+`GET /v1/maintenance-schedules`, `GET /v1/maintenance-tasks` and
+`GET /v1/recurring-maintenance`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -446,6 +454,32 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Inspection, verified-charge and maintenance reads (ADR0020 D7/D8) are staff
+  only. Inspections are scoped through tenancy and space leg; schedules, tasks
+  and recurring flags through the asset's unit. CareQuery and MaintenanceQuery
+  code filters narrow the page after scope (a code that matches nothing gives
+  an empty page, as on the other care lists); the inspection assetCode filter
+  matches inspections with a condition record on that asset. Inspections page
+  in creation order, schedules in creation order, tasks by due date then
+  creation, recurring flags by asset then category creation order. A task's
+  overdue is computed as status pending and due_date before the database
+  current_date (FR-014 AC-D5 says due_date < now; a task due today is not yet
+  overdue, by the date grain of the ADR0020 D1 current_date predicate). A
+  recurring flag is an (asset, issue category) pair with 3 or more damage
+  reports whose reported_at lies in [now() - 6 months, now()] (BR-MNT-01,
+  SR-15, the db/verify Q10 query); asOf is that now() and windowStart is asOf
+  minus six months. The trailing-window anchor at the read time is a
+  reviewable choice: no document says whether the window trails the read time
+  or any past six-month span. Reports of every status count, as in Q10. The
+  verified charge of an inspection follows D8: reportCodes holds the stored
+  report's code (empty when report_id is null) and billNumber is the bill of
+  the damage line that references the charge. lintel_post_verified_charge
+  (migration 009) posts the line and sets state billed in the inserting
+  transaction, so a stored charge always reads billed with a bill number;
+  ready with a null billNumber is reachable only if that trigger changes. An
+  inspection without a charge, a move-in inspection and an out-of-scope
+  inspection are the same 404.
+
 - Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
   domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
   authenticated user before the body is read. The bill resolves by billNumber
@@ -464,6 +498,42 @@ value. Each is a reviewable choice, not a new business rule.
   property and before/after (remaining due before and after, in centavos);
   MutationResult resultId is the transactionReference, resource payment, code
   CREATED (201).
+
+- Deposit settlement posting (POST /v1/tenancies/{id}/deposit-settlements;
+  FR-002, FR-007, BR-TEN-05, wire-rules.md "Deposit kind determines
+  direction") runs in the domain replay store. The tenancy resolves under
+  staff scope (404 first); for deposit_apply the bill resolves under scope
+  too (404), and a regular bill or a final bill of another tenancy is 400 on
+  billNumber. The tenancy row is locked, then the bill, and the pool sums
+  are read under those locks; guard_deposit (migration 004) stays the
+  arbiter. Reviewable choices, each named because no document gives the
+  status or code:
+  - Pool-conservation failures (any write to a settled pool, an apply or
+    refund above the held balance, a settlement of a pool whose held amount
+    differs from applied plus refunded) are 422 UNPROCESSABLE with rule
+    FR-007, the contract's code that carries a rule (the care guard
+    precedent above).
+  - A deposit_apply above the final bill's remaining due (billed minus
+    payments minus earlier deposit_apply) is 409 ALREADY_PAID with details
+    path amountCentavos, carrying over ADR0020 D5's answer for paying more
+    than the remaining due; D5 rules POST /v1/payments, not deposit applies.
+  - resultId is the tenancy code, resource deposit_settlement, code POSTED
+    (201): deposit_settlement has no public code, so successive postings on
+    one tenancy share the resultId and are told apart by
+    GET /v1/tenancies/{id}/deposit-settlements. Audit DEPOSIT_SETTLEMENT
+    on the tenancy with the held and applied-or-refunded pool in centavos
+    before, and the body plus status after. settlement writes status
+    settled; every other kind writes open.
+- Bill adjustment (POST /v1/bills/{id}/adjustments; FR-006, BR-BILL-07/10/11,
+  wire-rules.md "Add corrections as audited nonzero adjustments") runs in
+  the domain replay store. The bill resolves by billNumber under staff scope
+  (404), is locked FOR UPDATE, and one bill_item of kind adjustment is
+  appended with item_key adj:<n> (n = adjustment lines already on the bill
+  plus one; uq_bill_item_key is the arbiter); the reason is the line
+  description and the signed nonzero amount the line amount. Posted lines
+  are never edited. resultId is `<billNumber>/adj:<n>` (the composite
+  precedent of grant revocation), resource bill_item, code POSTED (201).
+  Audit BILL_ADJUSTMENT on the bill with the line after. Reviewable choice.
 
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
@@ -495,8 +565,6 @@ ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- Inspection, maintenance and recurring reads with CareQuery or
-  MaintenanceQuery (D7) and the verified-charge read (D8).
 
 Open for the Ledger write routes and not covered by ADR0020:
 
@@ -542,6 +610,14 @@ Open for the Ledger write routes and not covered by ADR0020:
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill
   with a remaining due.
+- Bill adjustment: no document bounds a negative adjustment, so one may push
+  a bill's derived balance below zero (an implied credit that ADR0020 D5
+  defers for payments, BR-PAY-06); no document says whether adjustments are
+  allowed on a bill of an open cycle or on a fully paid bill. The route
+  accepts any in-scope bill and any nonzero amount.
+- Deposit settlement and bill adjustment do not use the NFR-SEC-005
+  30/min payments/tenancy/rules bucket: no document names either route in
+  that bucket (see the bucket gap above).
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -574,5 +650,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
