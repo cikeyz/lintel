@@ -176,15 +176,13 @@ describe('requirement-backed contract regression checks', () => {
     expect(yaml.Payment.required).toContain('creditForwardedCentavos');
     expect(yaml.Statement.required).toEqual(expect.arrayContaining(['creditAppliedCentavos', 'creditForwardedCentavos']));
   });
-  it('TC-NFR-API-001-CONTRACT-07 publishes version 1.4.0 with the ADR0022 credit refund rulings', () => {
+  it('TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0', () => {
     const document = loadContract();
-    expect(document.info.version).toBe('1.4.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.4.0', 'REFUND-<tenancyCode>-<n>', 'settlement marker', 'oldest first', 'ALREADY_PAID', 'DUPLICATE_RESOURCE naming transactionReference', 'creditRefundOwedCentavos', 'Not legal advice']) {
       expect(rules).toContain(phrase);
     }
     const listing = document.paths['/v1/tenancies/{id}/credit-refunds'].get;
-    expect(listing['x-roles']).toEqual(['admin', 'landlord']);
     expect(listing.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/CreditRefundPage');
     const payout = document.paths['/v1/credit-refunds/{id}/payout'].post;
     expect(payout['x-roles']).toEqual(['admin', 'landlord']);
@@ -209,5 +207,28 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Statement.safeParse(missing).success).toBe(false);
     expect(schemas.Statement.safeParse({ ...statement, creditRefundOwedCentavos: -1 }).success).toBe(false);
     expect(loadContract().components.schemas.Statement.required).toContain('creditRefundOwedCentavos');
+  });
+  it('TC-NFR-API-001-CONTRACT-08 publishes version 1.5.0 with the tenant credit refund read', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.5.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.5.0', 'property_or_self', 'its own tenant record', 'same 404', 'payout stays staff only']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only', () => {
+    const document = loadContract();
+    const listing = document.paths['/v1/tenancies/{id}/credit-refunds'].get;
+    expect(listing['x-roles']).toEqual(['admin', 'landlord', 'tenant']);
+    expect(listing['x-property-scope']).toBe('property_or_self');
+    expect(listing['x-requirements']).toEqual(['FR-003', 'FR-005', 'FR-007', 'FR-008']);
+    expect(listing.responses['404'].$ref).toBe('#/components/responses/Problem404');
+    expect(listing.parameters[0].schema.$ref).toBe('#/components/schemas/PublicCode');
+    const payout = document.paths['/v1/credit-refunds/{id}/payout'].post;
+    expect(payout['x-roles']).toEqual(['admin', 'landlord']);
+    expect(payout['x-property-scope']).toBe('property');
+    // The tenant reads the same CreditRefund: public codes, amount, state, payout reference and date; no private key or recorder.
+    expect(Object.keys(document.components.schemas.CreditRefund.properties).sort()).toEqual(['amountCentavos', 'createdAt', 'currency', 'paidAt', 'refundCode', 'status', 'tenancyCode', 'transactionReference']);
+    expect(schemas.CreditRefund.safeParse({ refundCode: 'REFUND-TEN-1205-03-1', tenancyCode: 'TEN-1205-03', amountCentavos: 160000, currency: 'PHP', status: 'paid', transactionReference: 'RF-1', paidAt: 'Sat 2026-10-17 5:00 AM PST (UTC+08:00)', createdAt: 'Sat 2026-10-17 4:00 AM PST (UTC+08:00)', refundId: 7 }).success).toBe(false);
   });
 });

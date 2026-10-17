@@ -73,7 +73,7 @@ async function statement(billNumber: string, s: Session = landlord): Promise<Sta
 const money = (s: Statement) => [s.billedCentavos, s.paidCentavos, s.creditForwardedCentavos, s.creditAppliedCentavos, s.balanceCentavos, s.status];
 
 describe('ADR0022 leftover credit at move-out', () => {
-  it('TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and shown on statements; tenant 403 and out-of-scope 404 on the list', async () => {
+  it('TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and shown on statements; out-of-scope 404 on the list', async () => {
     // 1000 due, 7000 paid: 6000 credit with no later bill; the earlier 5000 bill stays unpaid while the stay is active (ADR0021 D3).
     expect((await pay('BILL-CRF-1B', 'REF-CRF-1B', 700000)).status).toBe(201);
     expect(money(await statement('BILL-CRF-1A'))).toEqual([500000, 0, 0, 0, 500000, 'overdue']);
@@ -96,7 +96,8 @@ describe('ADR0022 leftover credit at move-out', () => {
     expect([staffView.creditRefundOwedCentavos, staffView.balanceCentavos, staffView.totalDueCentavos]).toEqual([100000, 0, 0]);
     expect((await statement(finalBill, tenant)).creditRefundOwedCentavos).toBe(100000);
     expect((await statement('BILL-CRF-1B', tenant)).creditRefundOwedCentavos).toBe(100000);
-    await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
+    // Contract 1.5.0 admits the tenant role on the list; until app/rent resolves the tenant's own tenancy the read answers 404.
+    await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: tenant.cookie }), 404, 'NOT_FOUND');
     await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: outsider.cookie }), 404, 'NOT_FOUND');
     await expectProblem(await get(h, '/v1/tenancies/TEN-NOPE/credit-refunds', { Cookie: admin.cookie }), 404, 'NOT_FOUND');
   });
