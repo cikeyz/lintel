@@ -12,6 +12,7 @@ export function SignIn() {
   const { status, me, signedIn } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [missing, setMissing] = useState({ email: '', password: '' });
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const login = useMutation<Awaited<ReturnType<typeof api.post<'LoginResult'>>>, ApiProblem>({
@@ -27,6 +28,9 @@ export function SignIn() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    const missing = { email: email.trim() ? '' : 'Enter the email of your account.', password: password ? '' : 'Enter your password.' };
+    setMissing(missing);
+    if (missing.email || missing.password) return;
     login.mutate();
   }
 
@@ -47,10 +51,10 @@ export function SignIn() {
           <form onSubmit={submit} className="mt-32 flex max-w-[400px] flex-col gap-16" noValidate>
             {problem ? <ProblemNotice problem={problem} /> : null}
             {lockedUntil ? <p className="text-sm text-ink">You can try again after {lockedUntil}.</p> : null}
-            <TextField label="Email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
-            <TextField label="Password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+            <TextField label="Email" type="email" autoComplete="username" required error={missing.email || undefined} value={email} onChange={e => setEmail(e.target.value)} />
+            <TextField label="Password" type="password" autoComplete="current-password" required error={missing.password || undefined} value={password} onChange={e => setPassword(e.target.value)} />
             <div className="pt-8">
-              <Button type="submit" variant="primary" loading={login.isPending} loadingLabel="Signing in" disabled={!email || !password}>
+              <Button type="submit" variant="primary" loading={login.isPending} loadingLabel="Signing in">
                 Sign in
               </Button>
             </div>

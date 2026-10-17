@@ -16,7 +16,7 @@ export function PropertyDetailPage() {
   if (error) {
     return (
       <>
-        <PageHeader title={propertyCode} crumbs={[{ to: '/properties', label: 'Properties' }]} />
+        <PageHeader title={error.code === 'NOT_FOUND' ? 'Property not found' : propertyCode} crumbs={[{ to: '/properties', label: 'Properties' }]} />
         <ProblemNotice problem={error} action={<Link to="/properties" className="lt-link">Back to properties</Link>} />
       </>
     );
@@ -51,10 +51,10 @@ export function PropertyDetailPage() {
           <Table caption={`Units of ${p.propertyName}`}>
             <thead>
               <tr>
-                <Th>Unit</Th>
-                <Th numeric>Capacity</Th>
-                <Th numeric>Occupants</Th>
-                <Th>Places</Th>
+                <Th className="w-[160px]">Unit</Th>
+                <Th numeric className="w-[104px]">Capacity</Th>
+                <Th numeric className="w-[104px]">Occupants</Th>
+                <Th className="w-[280px] pl-24">Places</Th>
                 <Th>Availability</Th>
               </tr>
             </thead>
@@ -68,7 +68,7 @@ export function PropertyDetailPage() {
                   </Td>
                   <Td numeric>{u.capacity}</Td>
                   <Td numeric>{u.occupants}</Td>
-                  <Td>
+                  <Td className="pl-24">
                     <CapacityMeter capacity={u.capacity} occupants={u.occupants} />
                   </Td>
                   <Td>

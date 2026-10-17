@@ -44,7 +44,7 @@ export function PropertiesPage() {
                         {p.propertyName}
                       </Link>
                     </Td>
-                    <Td className="font-label">{p.propertyCode}</Td>
+                    <Td>{p.propertyCode}</Td>
                     <Td>{p.addressLine}</Td>
                     <Td>{p.city}</Td>
                     <Td className="tabular-nums text-ink-2">{formatDateTime(p.createdAt)}</Td>

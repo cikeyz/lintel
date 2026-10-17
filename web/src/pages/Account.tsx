@@ -21,7 +21,7 @@ export function AccountPage() {
     <>
       <PageHeader title="Account" summary="Your sign-in and what it can see." />
       <Panel className="max-w-[720px]">
-        <dl className="grid grid-cols-1 gap-x-32 gap-y-12 text-md md:grid-cols-[max-content_1fr]">
+        <dl className="grid grid-cols-1 gap-x-32 text-md md:grid-cols-[max-content_1fr] md:gap-y-12 [&>dd]:mb-12 md:[&>dd]:mb-0 [&>dt]:text-sm md:[&>dt]:text-md">
           <dt className="text-ink-2">Email</dt>
           <dd className="break-all">{user.email}</dd>
           <dt className="text-ink-2">Role</dt>

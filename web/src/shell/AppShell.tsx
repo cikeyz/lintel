@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client';
 import { Wordmark } from '../components/Mark';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '../components/ui';
 import { useSession } from '../session/session';
-import { homeFor, navFor } from './nav';
+import { homeFor, navFor, sectionOf } from './nav';
 
 const ROLE_LABEL = { admin: 'Administrator', landlord: 'Landlord', tenant: 'Tenant' } as const;
 
@@ -13,8 +13,10 @@ export function AppShell() {
   const signedOut = useSession(s => s.signedOut);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { pathname } = useLocation();
   if (!me) return null;
   const items = navFor(me.user.role);
+  const active = sectionOf(items, pathname);
 
   async function signOut() {
     try {
@@ -41,12 +43,11 @@ export function AppShell() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  [
-                    'relative flex items-center whitespace-nowrap px-8 text-md font-label',
-                    isActive ? 'text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:bg-brick' : 'text-on-beam-2 hover:text-on-beam',
-                  ].join(' ')
-                }
+                aria-current={active === item ? 'page' : undefined}
+                className={[
+                  'relative flex items-center whitespace-nowrap px-8 text-md font-label',
+                  active === item ? 'text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:bg-brick' : 'text-on-beam-2 hover:text-on-beam',
+                ].join(' ')}
               >
                 {item.label}
               </NavLink>

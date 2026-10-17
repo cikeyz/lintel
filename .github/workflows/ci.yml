@@ -213,3 +213,27 @@ jobs:
         run: npm --prefix app run typecheck
       - name: Run the application suite on a clone of the template
         run: npm --prefix app test
+
+  web:
+    name: Web SPA contract types, typecheck, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci --prefix web --ignore-scripts
+      - name: Check the generated contract types against contracts/openapi.yaml
+        run: npm --prefix web run contract:check
+      - name: Run the strict TypeScript check
+        run: npm --prefix web run typecheck
+      - name: Run the web unit and source-guard tests
+        run: npm --prefix web test
+      - name: Build the production bundle
+        run: npm --prefix web run build

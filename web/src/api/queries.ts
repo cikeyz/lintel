@@ -33,7 +33,7 @@ export function useProperties() {
 }
 
 export function useProperty(code: string) {
-  return useQuery({ queryKey: keys.property(code), queryFn: () => api.get(`/v1/properties/${enc(code)}`, 'Property') });
+  return useQuery({ queryKey: keys.property(code), queryFn: () => api.get(`/v1/properties/${enc(code)}`, 'Property'), enabled: !!code });
 }
 
 export function fetchUnits(propertyCode: string) {

@@ -18,9 +18,10 @@ export default defineConfig({
   },
   server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy, fs: { allow: ['..'] } },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true, proxy },
-  build: { sourcemap: false, target: 'es2022' },
+  // The contract Zod module is one shared chunk; 700 kB keeps the warning for real growth.
+  build: { sourcemap: false, target: 'es2022', chunkSizeWarningLimit: 700 },
   test: {
-    environment: 'jsdom',
+    environment: 'node',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
   },

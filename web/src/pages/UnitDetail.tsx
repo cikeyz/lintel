@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
-import { useOccupancy, useUnit } from '../api/queries';
+import { useOccupancy, useProperty, useUnit } from '../api/queries';
 import { Availability } from '../components/Availability';
 import { CapacityMeter } from '../components/CapacityMeter';
 import { Badge, EmptyState, Loading, Panel, ProblemNotice, Table, Td, Th } from '../components/ui';
@@ -14,12 +14,13 @@ export function UnitDetailPage() {
   const { unitCode = '' } = useParams();
   const unit = useUnit(unitCode);
   const occupancy = useOccupancy(unitCode);
+  const property = useProperty(unit.data?.propertyCode ?? '');
   const error = (unit.error ?? occupancy.error) as ApiProblem | null;
 
   if (error) {
     return (
       <>
-        <PageHeader title={unitCode} crumbs={[{ to: '/properties', label: 'Properties' }]} />
+        <PageHeader title={error.code === 'NOT_FOUND' ? 'Unit not found' : `Unit ${unitCode}`} crumbs={[{ to: '/properties', label: 'Properties' }]} />
         <ProblemNotice problem={error} action={<Link to="/properties" className="lt-link">Back to properties</Link>} />
       </>
     );
@@ -39,10 +40,10 @@ export function UnitDetailPage() {
         title={`Unit ${u.unitCode}`}
         crumbs={[
           { to: '/properties', label: 'Properties' },
-          { to: `/properties/${encodeURIComponent(u.propertyCode)}`, label: u.propertyCode },
+          { to: `/properties/${encodeURIComponent(u.propertyCode)}`, label: property.data?.propertyName ?? u.propertyCode },
         ]}
         summary={summary}
-        actions={<Availability value={u.availability} />}
+        actions={u.availability === 'restricted' ? <Badge>Restricted</Badge> : undefined}
       />
       <Panel title="Rooms and bed spaces" flush>
         {u.rooms.length === 0 ? (
@@ -51,12 +52,12 @@ export function UnitDetailPage() {
           <Table caption={`Rooms and bed spaces of unit ${u.unitCode}`}>
             <thead>
               <tr>
-                <Th>Room or bed space</Th>
-                <Th>Code</Th>
-                <Th>Kind</Th>
-                <Th>Air conditioning</Th>
-                <Th numeric>Capacity</Th>
-                <Th>Taken</Th>
+                <Th className="w-[180px]">Room or bed space</Th>
+                <Th className="w-[160px]">Code</Th>
+                <Th className="w-[112px]">Kind</Th>
+                <Th className="w-[136px]">Air conditioning</Th>
+                <Th numeric className="w-[96px]">Capacity</Th>
+                <Th className="pl-24">Taken</Th>
                 <Th>Availability</Th>
               </tr>
             </thead>
@@ -68,11 +69,11 @@ export function UnitDetailPage() {
                   <Fragment key={r.roomCode}>
                     <tr className="bg-plaster/60">
                       <Td className="font-strong">{r.roomLabel}</Td>
-                      <Td className="font-label">{r.roomCode}</Td>
+                      <Td>{r.roomCode}</Td>
                       <Td>{KIND[r.roomKind]}</Td>
                       <Td>{r.hasAc ? 'Yes' : 'No'}</Td>
                       <Td numeric>{r.capacity}</Td>
-                      <Td>
+                      <Td className="pl-24">
                         {taken === undefined ? (
                           <span className="text-ink-2">{occupancy.isPending ? 'Loading' : 'Not reported'}</span>
                         ) : (
@@ -89,8 +90,8 @@ export function UnitDetailPage() {
                     {r.bedSpaces.map(b => (
                       <tr key={b.spaceCode}>
                         <Td className="pl-32">{b.spaceLabel}</Td>
-                        <Td className="font-label">{b.spaceCode}</Td>
-                        <Td className="text-ink-2">Bed space</Td>
+                        <Td className="text-ink-2">{b.spaceCode}</Td>
+                        <Td />
                         <Td />
                         <Td numeric />
                         <Td />

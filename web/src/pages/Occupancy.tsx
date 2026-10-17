@@ -63,11 +63,11 @@ export function OccupancyPage() {
           <Table caption="Current occupancy by room">
             <thead>
               <tr>
-                <Th>Unit</Th>
-                <Th>Room</Th>
-                <Th numeric>Capacity</Th>
-                <Th numeric>Occupants</Th>
-                <Th>Places</Th>
+                <Th className="w-[136px]">Unit</Th>
+                <Th className="w-[176px]">Room</Th>
+                <Th numeric className="w-[104px]">Capacity</Th>
+                <Th numeric className="w-[104px]">Occupants</Th>
+                <Th className="w-[280px] pl-24">Places</Th>
                 <Th>Restriction</Th>
               </tr>
             </thead>
@@ -97,10 +97,10 @@ export function OccupancyPage() {
                               </Link>
                             </Td>
                           ) : null}
-                          <Td className="font-label">{o.roomCode}</Td>
+                          <Td>{o.roomCode}</Td>
                           <Td numeric>{o.capacity}</Td>
                           <Td numeric>{o.occupants}</Td>
-                          <Td>
+                          <Td className="pl-24">
                             <CapacityMeter capacity={o.capacity} occupants={o.occupants} restricted={o.restrictionState === 'restricted'} />
                           </Td>
                           <Td>{o.restrictionState === 'restricted' ? <Badge>Restricted</Badge> : <span className="text-ink-2">Clear</span>}</Td>

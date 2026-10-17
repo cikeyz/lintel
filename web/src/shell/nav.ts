@@ -6,12 +6,18 @@ export interface NavItem {
   to: string;
   label: string;
   roles: Role[];
+  /** Path prefixes that belong to this section (a unit page sits under Properties). */
+  owns: string[];
 }
 
 export const NAV: NavItem[] = [
-  { to: '/properties', label: 'Properties', roles: ['admin', 'landlord'] },
-  { to: '/occupancy', label: 'Occupancy', roles: ['admin', 'landlord'] },
+  { to: '/properties', label: 'Properties', roles: ['admin', 'landlord'], owns: ['/properties', '/units'] },
+  { to: '/occupancy', label: 'Occupancy', roles: ['admin', 'landlord'], owns: ['/occupancy'] },
 ];
+
+export function sectionOf(items: NavItem[], pathname: string): NavItem | undefined {
+  return items.find(item => item.owns.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`)));
+}
 
 export function navFor(role: Role): NavItem[] {
   return NAV.filter(item => item.roles.includes(role));
