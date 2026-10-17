@@ -109,6 +109,7 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-012-PG16-02 | FR-012 | incomplete move out checklist stays pending | Executed on isolated PG16; passes |
 | TC-FR-014-PG16-01 | FR-014 | task rerun key and derived overdue | Executed on isolated PG16; passes |
 | TC-FR-021-PG16-01 | FR-021 | unverified damage and duplicate share fail | Executed on isolated PG16; passes |
+| TC-FR-021-APP-01 | FR-021 | an ended tenancy without a final bill header is 422 rule FR-021 "final bill not issued"; nothing written (ADR0023 D4) | Executed on local PG16; passes |
 | TC-FR-024-PG16-01 | FR-024 | durable audit key arbitrates body facts | Executed on isolated PG16; passes |
 
 The read-only verification set separately records Q1a/Q1b, A1/A2/A6, Q2/Q3/Q4b,
@@ -149,6 +150,7 @@ TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 cover payment create ([payment ev
 TC-FR-003-APP-25..26 and TC-FR-007-APP-05 cover overpayment credit ([credit forward evidence](evidence/2026-10-17-credit-forward/README.md));
 TC-FR-007-APP-06..08 cover the credit refund list and payout ([credit refund evidence](evidence/2026-10-17-credit-refund/README.md));
 TC-FR-007-APP-09..10 cover the tenant credit refund read of contract 1.5.0 ([tenant refund read evidence](evidence/2026-10-17-tenant-refund-read/README.md));
+TC-FR-018-APP-23..29 and TC-FR-021-APP-01 cover the verified-charge write ([verified-charge write evidence](evidence/2026-10-17-verified-charge-write/README.md));
 TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md));
 TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-21..22 cover the inspection, verified-charge, maintenance and recurring reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md));
 TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting and bill adjustments ([deposit and adjustment evidence](evidence/2026-10-17-ledger-deposit-adjustment/README.md));
@@ -210,6 +212,13 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-012-APP-22 | FR-012 | inspection reads: out-of-scope and unknown codes are the same 404; tenant 403; unknown query keys and malformed codes 400 | Executed on local PG16; passes |
 | TC-FR-018-APP-21 | FR-018 | the verified charge of an inspection carries reportCodes (the stored report, or empty) and the billNumber of its damage line (ADR0020 D8) | Executed on local PG16; passes |
 | TC-FR-018-APP-22 | FR-018 | verified-charge read: no charge, a move-in inspection, out-of-scope and unknown inspections are the same 404; tenant 403 | Executed on local PG16; passes |
+| TC-FR-018-APP-23 | FR-018 | staff record one charge linked to every sent report: 201 resultId the inspection code, one canonical final damage line, the read lists the reports in sent order with evidence refs as given, audit VERIFIED_CHARGE_CREATE, same-key replay 200 and changed-body KEY_REUSE (ADR0023 D1/D6/D7/D11) | Executed on local PG16; passes |
+| TC-FR-018-APP-24 | FR-018 | a second charge on the inspection is 409 DUPLICATE_RESOURCE naming inspectionCode; an out-of-scope inspection with a charge is 404 first (ADR0023 D5) | Executed on local PG16; passes |
+| TC-FR-018-APP-25 | FR-018 | two concurrent posts on one inspection: one 201 and one 409; one charge, one damage line, one audit row; the 10,000,000 bound is accepted (ADR0023 D8/D10) | Executed on local PG16; passes |
+| TC-FR-018-APP-26 | FR-018 | unknown and out-of-scope inspections are the same 404, tenant 403, missing CSRF 403; nothing written (FR-008) | Executed on local PG16; passes |
+| TC-FR-018-APP-27 | FR-018 | a differing or unknown tenancyCode is 400 on tenancyCode before the guard refusals; amount outside 1..10,000,000 400; empty or repeated reportCodes 400 (ADR0023 D2/D8/D9) | Executed on local PG16; passes |
+| TC-FR-018-APP-28 | FR-018 | each guard_verified condition (move-in inspection, move-out not performed, tenancy not ended, no baseline, no verified tenant-caused report) is 422 rule FR-018 with its reason; nothing written (ADR0023 D3) | Executed on local PG16; passes |
+| TC-FR-018-APP-29 | FR-018 | every report code must be a verified tenant-caused report of the inspection: 422 naming the first offending code in sent order; unknown and outside-the-inspection codes share one detail (ADR0023 D1/D9) | Executed on local PG16; passes |
 | TC-FR-014-APP-21 | FR-014 | schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored | Executed on local PG16; passes |
 | TC-FR-014-APP-22 | FR-014 | maintenance reads reject tenancyCode (MaintenanceQuery) and the tenant role; paging headers carry the filters | Executed on local PG16; passes |
 | TC-FR-013-APP-21 | FR-013 | an asset and category with 3 or more reports in the trailing six months is flagged; fewer in the window is not; scope and filters apply | Executed on local PG16; passes |

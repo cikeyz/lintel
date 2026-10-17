@@ -1,0 +1,157 @@
+npx vitest run tests/verified-charge-write.test.ts on the contract 1.6.0 branch before the route was mounted (template migrated through 017):
+
+
+ RUN  v3.2.4 app
+
+ ❯ tests/verified-charge-write.test.ts (8 tests | 8 failed) 681ms
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-23 staff record one charge linked to every sent report: 201 with resultId the inspection code, the final damage line, the read, the audit row and the replay 12ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-24 a second charge on the inspection is 409 DUPLICATE_RESOURCE naming inspectionCode, after scope resolution 6ms
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-1/verified-charge","code":"NOT_FOUND","retryable":false}
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-25 two concurrent posts on one inspection: one 201, one 409 DUPLICATE_RESOURCE; one charge and one damage line 4ms
+     → expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-26 staff only: unknown and out-of-scope inspections are the same 404; tenant 403; a missing CSRF token 403; nothing is written 7ms
+     → expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-5/verified-charge","code":"NOT_FOUND","retryable":false}
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-27 a differing tenancyCode is 400 on tenancyCode (before the guard refusals); the amount is 1 to 10,000,000; reportCodes holds one or more distinct codes 2ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-2/verified-charge","code":"NOT_FOUND","retryable":false}
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-28 each guard_verified condition is 422 UNPROCESSABLE (rule FR-018) with its reason; nothing is written 2ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-VCW-5/verified-charge","code":"NOT_FOUND","retryable":false}
+   × FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-29 every report code must be a verified tenant-caused report of the inspection: 422 naming the first offending code; an unknown code is 422 too, with the same detail as a report outside the inspection 11ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-8/verified-charge","code":"NOT_FOUND","retryable":false}
+   × FR-021 final bill header (ADR0023 D4) > TC-FR-021-APP-01 an ended tenancy without a final bill header is 422 UNPROCESSABLE (rule FR-021) "final bill not issued"; nothing is written 1ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-6/verified-charge","code":"NOT_FOUND","retryable":false}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-23 staff record one charge linked to every sent report: 201 with resultId the inspection code, the final damage line, the read, the audit row and the replay
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/verified-charge-write.test.ts:143:24
+    141|     const key = randomUUID();
+    142|     const res = await send(landlord, 'INSP-OUT-TEN-VCW-1', b, key);
+    143|     expect(res.status).toBe(201);
+       |                        ^
+    144|     const result = await res.json();
+    145|     expect(schemas.MutationResult.safeParse(result).success).toBe(true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-24 a second charge on the inspection is 409 DUPLICATE_RESOURCE naming inspectionCode, after scope resolution
+Error: expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-1/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:173:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-25 two concurrent posts on one inspection: one 201, one 409 DUPLICATE_RESOURCE; one charge and one damage line
+AssertionError: expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+-   201,
+-   409,
++   404,
++   404,
+  ]
+
+ ❯ tests/verified-charge-write.test.ts:185:41
+    183|     const b = body('TEN-VCW-7', ['REP-VCW-7A'], 10_000_000); // the PH…
+    184|     const [x, y] = await Promise.all([send(admin, 'INSP-OUT-TEN-VCW-7'…
+    185|     expect([x.status, y.status].sort()).toEqual([201, 409]);
+       |                                         ^
+    186|     const loser = x.status === 409 ? x : y;
+    187|     expect((await expectProblem(loser, 409, 'DUPLICATE_RESOURCE')).det…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-26 staff only: unknown and out-of-scope inspections are the same 404; tenant 403; a missing CSRF token 403; nothing is written
+Error: expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-5/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:198:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-27 a differing tenancyCode is 400 on tenancyCode (before the guard refusals); the amount is 1 to 10,000,000; reportCodes holds one or more distinct codes
+Error: expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-2/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:205:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-28 each guard_verified condition is 422 UNPROCESSABLE (rule FR-018) with its reason; nothing is written
+Error: expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-IN-TEN-VCW-5/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:227:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-29 every report code must be a verified tenant-caused report of the inspection: 422 naming the first offending code; an unknown code is 422 too, with the same detail as a report outside the inspection
+Error: expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-8/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:248:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/verified-charge-write.test.ts > FR-021 final bill header (ADR0023 D4) > TC-FR-021-APP-01 an ended tenancy without a final bill header is 422 UNPROCESSABLE (rule FR-021) "final bill not issued"; nothing is written
+Error: expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/inspections/INSP-OUT-TEN-VCW-6/verified-charge","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/verified-charge-write.test.ts:133:19
+ ❯ tests/verified-charge-write.test.ts:258:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  07:39:00
+   Duration  2.43s (transform 518ms, setup 0ms, collect 1.24s, tests 681ms, environment 0ms, prepare 176ms)
+

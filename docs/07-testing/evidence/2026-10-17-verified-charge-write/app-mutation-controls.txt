@@ -1,0 +1,18 @@
+Mutations of care/verified-charge-routes.ts and the read in care/inspection-maintenance-routes.ts; each run executes tests/verified-charge-write.test.ts and tests/care-inspection-maintenance-reads.test.ts on a fresh clone.
+
+M1 no tenancyCode check -> KILLED | Tests  1 failed | 14 passed (15)
+M2 no duplicate pre-check, lock or 23505 mapping -> KILLED | Tests  2 failed | 13 passed (15)
+M3 no move-in refusal -> KILLED | Tests  1 failed | 14 passed (15)
+M4 no tenancy-ended refusal -> KILLED | Tests  1 failed | 14 passed (15)
+M5 no baseline refusal -> KILLED | Tests  1 failed | 14 passed (15)
+M6 no chargeable-report refusal -> KILLED | Tests  1 failed | 14 passed (15)
+M7 per-code verified check removed -> KILLED | Tests  1 failed | 14 passed (15)
+M8 per-code inspection match removed -> KILLED | Tests  1 failed | 14 passed (15)
+M9 no final bill pre-check -> KILLED | Tests  1 failed | 14 passed (15)
+M10 resultId is the tenancy code -> KILLED | Tests  1 failed | 14 passed (15)
+M11 read returns only report_id (ADR0020 D8 shape) -> KILLED | Tests  1 failed | 14 passed (15)
+M12 positions 2..n not linked -> KILLED | Tests  1 failed | 14 passed (15)
+M13 evidenceRefs not stored -> KILLED | Tests  1 failed | 14 passed (15)
+M14 repeated report codes accepted -> KILLED | Tests  1 failed | 14 passed (15)
+M15 no audit after-state report codes -> KILLED | Tests  1 failed | 14 passed (15)
+M16 duplicate pre-check alone removed -> SURVIVED (equivalent by design: the inspection lock is kept and uq_verified_charge_inspection_tenancy maps the second insert to the same 409 DUPLICATE_RESOURCE; M2 removes all three layers and is killed)

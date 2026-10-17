@@ -1,0 +1,13 @@
+npx vitest run tests/verified-charge-write.test.ts tests/care-inspection-maintenance-reads.test.ts after the route:
+
+
+ RUN  v3.2.4 app
+
+ ✓ tests/verified-charge-write.test.ts (8 tests) 838ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 745ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  07:39:57
+   Duration  4.22s (transform 545ms, setup 0ms, collect 1.83s, tests 1.58s, environment 0ms, prepare 310ms)
+

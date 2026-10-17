@@ -96,7 +96,9 @@ care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
 `GET /v1/inspections/{inspectionCode}`,
 `GET /v1/inspections/{inspectionCode}/verified-charge`,
 `GET /v1/maintenance-schedules`, `GET /v1/maintenance-tasks` and
-`GET /v1/recurring-maintenance`. Every other contract pair
+`GET /v1/recurring-maintenance`, and the verified-charge write in
+care/verified-charge-routes.ts (ADR0023, the B3 seam):
+`POST /v1/inspections/{inspectionCode}/verified-charge`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -518,14 +520,44 @@ value. Each is a reviewable choice, not a new business rule.
   minus six months. The trailing-window anchor at the read time is a
   reviewable choice: no document says whether the window trails the read time
   or any past six-month span. Reports of every status count, as in Q10. The
-  verified charge of an inspection follows D8: reportCodes holds the stored
-  report's code (empty when report_id is null) and billNumber is the bill of
-  the damage line that references the charge. lintel_post_verified_charge
+  verified charge of an inspection follows D8 as superseded in part by ADR0023
+  D11: reportCodes holds every report linked to the charge in
+  verified_charge_report position order (the first is the stored report_id;
+  empty when none is linked) and billNumber is the bill of the damage line that
+  references the charge. lintel_post_verified_charge
   (migration 009) posts the line and sets state billed in the inserting
   transaction, so a stored charge always reads billed with a bill number;
   ready with a null billNumber is reachable only if that trigger changes. An
   inspection without a charge, a move-in inspection and an out-of-scope
   inspection are the same 404.
+
+- Verified-charge write (POST /v1/inspections/{inspectionCode}/verified-charge,
+  FR-018/FR-021/FR-024, ADR0023, contract 1.6.0) is staff only with Origin,
+  CSRF and the Idempotency-Key replay store. Order of answers: core guards
+  (role 403, CSRF/Origin 403, body 400 including the 1..10,000,000 amount
+  bound), a code sent twice in reportCodes 400 on reportCodes; then in the
+  transaction the inspection under staff scope (unknown or out of scope is the
+  same 404), locked FOR UPDATE; a body tenancyCode that is not the
+  inspection's tenancy 400 on tenancyCode; an existing charge 409
+  DUPLICATE_RESOURCE naming inspectionCode; the guard_verified conditions as
+  422 UNPROCESSABLE rule FR-018 with the reason (move-in inspection, move-out
+  not performed, tenancy not ended, no performed move-in baseline, no verified
+  tenant-caused report); each report code in sent order, 422 rule FR-018
+  naming it in detail and details[].path reportCodes.<index> (an unknown code
+  and a report outside the inspection or its tenancy share the detail "<code>
+  is not a damage report of this inspection."; then "is not verified", then
+  "is not classified tenant-caused"); no final bill header 422 rule FR-021
+  "final bill not issued". A refusal throws inside the transaction: no charge,
+  link, bill line, audit row or replay record is written. The insert stores
+  report_id = the first sent code, verified_by = the caller, verified_at =
+  now() and evidenceRefs as given; migration 009 posts the final damage line
+  and migration 017 links report_id at position 1, the route the other codes
+  at positions 2..n. uq_verified_charge_inspection_tenancy maps a concurrent
+  second post to the same 409. 201 MutationResult resultId = inspectionCode,
+  resource verified-charge, code CREATED; audit VERIFIED_CHARGE_CREATE on
+  target verified_charge (target id the inspection code) with the tenancy,
+  report codes, amount, evidence refs and bill number after. Any ADR0022 D2
+  credit offset of the new damage line runs in the same transaction.
 
 - Payment create (POST /v1/payments, FR-003, UC-03, ADR0020 D5) runs in the
   domain replay store. The payments bucket (NFR-SEC-005, 30/min) is hit per
@@ -678,22 +710,6 @@ Open for the Ledger write routes and not covered by ADR0020:
   writes share one 30/min budget or hold one each, so the rate, rule and
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
-- Verified-charge write (`POST /v1/inspections/{inspectionCode}/verified-charge`,
-  FR-018/FR-021, the B3 in-process seam; ADR0020 D8 settles only the read
-  shape) is not built because the write is not fully specified:
-  PostVerifiedCharge requires reportCodes with at least one code while
-  verified_charge holds one nullable report_id (D8), and no document says
-  which code is stored when several are sent or whether all must be verified
-  tenant-caused reports of the inspection; no document gives the status and
-  code for a body tenancyCode that differs from the inspection's tenancy, for
-  each guard_verified refusal (move-out not performed, tenancy not ended, no
-  performed move-in baseline, no verified tenant-caused report), for a missing
-  final bill header (lintel_post_verified_charge) or for a second charge on
-  the same inspection (bill_item item_key damage:<inspectionId>); the
-  MutationResult resultId for a resource with no public code is not named;
-  evidenceRefs cannot be checked because evidence storage is not built (see
-  below); and no document bounds the amount (for example against recorded
-  repair cost). Each needs a ruling before the route is built.
 - Audit-log targets: rows written by database triggers (ASSIGN and MOVE_OUT
   in migration 008, RESTRICT and CLEAR in 009, and the other trigger audits)
   store the private numeric row id in target_id, and some put a numeric
@@ -746,7 +762,18 @@ Upkeep gaps not covered by ADR0020:
   read re-checks a tenant's access. `POST /v1/evidence` and
   `GET /v1/evidence/{evidenceRef}` are not built, so no ref can resolve under
   scope: a non-empty attachmentRefs on a condition record is 404, like any
-  other unknown secondary code.
+  other unknown secondary code. The verified-charge write is the exception by
+  ruling (ADR0023 D7): its evidenceRefs are stored as given, neither resolved
+  nor scope-checked, until SR-29 lands.
+- Verified-charge write (ADR0023 open items): no bound against recorded repair
+  cost (the amount is only 1 to 10,000,000 centavos); a verified charge is
+  append-only and no route corrects or reverses one (a wrong amount needs a
+  reversal design no document gives); the NFR-SEC-005 30/min write bucket is
+  not applied to it (no document names a bucket for care writes).
+- Staff web screen for the verified charge is not built: web/ has no staff
+  inspection view (no inspection list or detail screen, no damage-report
+  picker), so recording the charge from the UI needs a new surface; the route
+  is reachable only through the API until one is designed.
 - No document says whether condition records may be added to an inspection
   of an ended tenancy while it is still pending, or whether conditionState is
   a closed set; neither is restricted beyond the schema.
@@ -764,5 +791,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes and the verified-charge write, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
