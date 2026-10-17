@@ -1,0 +1,21 @@
+ ✓ tests/payment-writes.test.ts > FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-21 a landlord records two partial payments that reach the full due; each is 201 with audit; replay is zero-write; a changed body is KEY_REUSE
+ ✓ tests/payment-writes.test.ts > FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-23 a duplicate transactionReference is 409 DUPLICATE_RESOURCE before the amount check; out-of-scope and unknown bills are 404 first; role and body errors write nothing
+ × tests/payment-writes.test.ts > FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 both commit with one 450.00 credit (ADR0021); a concurrent duplicate reference on two bills commits one
+ ✓ tests/payment-writes.test.ts > NFR-SEC-005 payments bucket > TC-NFR-SEC-005-APP-12 POST /v1/payments allows 30 per minute per user, then 429 with Retry-After and no write; another user is unaffected; the window resets
+ × tests/payment-credit.test.ts > BR-PAY-06 overpayment credit (ADR0021) > TC-FR-003-APP-25 an overpayment is 201 CREATED: the payment keeps the full amount, the excess is credit, the bill reads 0 and paid; a payment on a fully paid bill is all credit; replay is zero-write; a duplicate reference stays 409 DUPLICATE_RESOURCE first
+ × tests/payment-credit.test.ts > BR-PAY-06 overpayment credit (ADR0021) > TC-FR-003-APP-26 the tenancy's later bills consume the credit oldest first up to their due: an existing next bill at once, a later bill when an adjustment line posts; statements show credit applied and forwarded and the previous balance counts it once; another tenancy gets nothing
+ × tests/payment-credit.test.ts > BR-PAY-06 overpayment credit (ADR0021) > TC-FR-007-APP-05 a deposit apply reads the credit-aware remaining due of the final bill: above it is 409 ALREADY_PAID with no write, the exact due is 201 and leaves the bill paid
+AssertionError: expected 409 to be 201 // Object.is equality
+- Expected
++ Received
+AssertionError: expected 409 to be 201 // Object.is equality
+- Expected
++ Received
+AssertionError: expected 409 to be 201 // Object.is equality
+- Expected
++ Received
+AssertionError: expected [ 409, 201 ] to deeply equal [ 201, 201 ]
+- Expected
++ Received
+ Test Files  2 failed (2)
+      Tests  4 failed | 3 passed (7)

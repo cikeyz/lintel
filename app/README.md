@@ -506,16 +506,20 @@ value. Each is a reviewable choice, not a new business rule.
   under staff scope through tenancy and space leg (unknown or out of scope is
   the same 404 before any conflict); the bill row is locked FOR UPDATE
   (BR-PAY-03); a taken transactionReference (unique across all bills, BR-PAY-02)
-  is 409 DUPLICATE_RESOURCE naming transactionReference, answered before the
-  amount check; an amount above billed minus payments minus deposit_apply
-  (computed in centavos in SQL) is 409 ALREADY_PAID with details path
-  amountCentavos. Both refusals write and cache nothing, so the same key with a
-  corrected body then succeeds. The insert runs in a savepoint:
+  is 409 DUPLICATE_RESOURCE naming transactionReference, answered before any
+  amount handling (ADR0021). An amount above the remaining due (v_bill_paid
+  balance: billed minus payments plus credit forwarded minus deposit_apply
+  minus credit applied), including a payment on a fully paid bill, is
+  accepted (ADR0021 D6, contract 1.3.0): the payment keeps its full amount and
+  the migration 015 trigger stores the excess as payment_credit of the bill's
+  tenancy, consumed oldest first by its later bills up to their due. A
+  refusal writes and caches nothing, so the same key with a corrected body
+  then succeeds. The insert runs in a savepoint:
   uq_payment_transaction_reference maps a concurrent duplicate on another bill
-  to 409 DUPLICATE_RESOURCE and guard_payment's "FR-003 payment exceeds
-  remaining due" maps to 409 ALREADY_PAID. paid_at is the database time (the
+  to 409 DUPLICATE_RESOURCE. paid_at is the database time (the
   contract body has no paid time). Audit PAYMENT_CREATE with the bill's
-  property and before/after (remaining due before and after, in centavos);
+  property and before/after (remaining due before and after, read back from
+  v_bill_paid and never negative, and creditCentavos);
   MutationResult resultId is the transactionReference, resource payment, code
   CREATED (201).
 
@@ -533,8 +537,8 @@ value. Each is a reviewable choice, not a new business rule.
     differs from applied plus refunded) are 422 UNPROCESSABLE with rule
     FR-007, the contract's code that carries a rule (the care guard
     precedent above).
-  - A deposit_apply above the final bill's remaining due (billed minus
-    payments minus earlier deposit_apply) is 409 ALREADY_PAID with details
+  - A deposit_apply above the final bill's remaining due (v_bill_paid
+    balance, so credit the bill already consumed counts, ADR0021 D8) is 409 ALREADY_PAID with details
     path amountCentavos, carrying over ADR0020 D5's answer for paying more
     than the remaining due; D5 rules POST /v1/payments, not deposit applies.
   - resultId is the tenancy code, resource deposit_settlement, code POSTED
@@ -625,10 +629,15 @@ Open for the Ledger write routes and not covered by ADR0020:
   writes share one 30/min budget or hold one each, so the rate, rule and
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
-- Payment create: contract 1.3.0 (ADR0021) answers an overpayment 201 with
-  credit on the next bill; until the app/rent change lands, the route still
-  answers 409 ALREADY_PAID (ADR0020 D5). The payment, payment history and
-  statement reads already carry the credit figures from migration 015. No document says whether a
+- Overpayment credit (ADR0021 open items, not built): a credit with no later
+  bill of the tenancy (for example an overpaid final bill) stays open and no
+  route pays it out, moves it to another tenancy of the same tenant or offsets
+  it against the deposit; no document orders credit consumption against a
+  deposit apply on the final bill, and a deposit refund does not include open
+  credit; v_tenant_balance does not subtract open credit and no route reads a
+  tenancy's open credit; the statement's creditAppliedCentavos does not name
+  the bill the credit came from (the contract carries no source bill).
+- Payment create: no document says whether a
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill
   with a remaining due.
