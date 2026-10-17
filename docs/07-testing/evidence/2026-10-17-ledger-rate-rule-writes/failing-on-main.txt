@@ -1,0 +1,16 @@
+# Before the change: main's app (the four routes not mounted) against the new cases
+   × FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE
+     → expected 404 to be 201 // Object.is equality
+   × FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/rental-rates","code":"NOT_FOUND","retryable":false}
+   × FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate
+     → expected 404 to be 200 // Object.is equality
+   × FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent
+     → expected 404 to be 201 // Object.is equality
+   × FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/allocation-rules","code":"NOT_FOUND","retryable":false}
+   × FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged
+     → expected 404 to be 200 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed (6)
+
