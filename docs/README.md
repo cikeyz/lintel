@@ -30,6 +30,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger unit and cycle create | POST /v1/properties/{id}/units and POST /v1/billing/cycles on native PG16 | 87 app cases pass; payment create waits on an overpayment ruling ([evidence](07-testing/evidence/2026-10-17-ledger-unit-cycle-create/README.md)) |
 | Ledger unit and bed-space reads | Unit list/detail, room detail, bed-space list/detail with derived availability on native PG16 | 99 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-unit-bed-reads/README.md)) |
 | Ledger space writes | Room and bed-space create and the unit, room and bed patches with DUPLICATE_RESOURCE and CAPACITY_EXCEEDED on native PG16 | 104 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-space-writes/README.md)) |
+| Upkeep asset, condition and category writes (B2) | POST /v1/issue-categories, POST /v1/assets, PATCH /v1/assets/{assetCode} and POST /v1/condition-records on native PG16 | 106 app cases pass; evidence refs wait on an evidence store ([evidence](07-testing/evidence/2026-10-17-upkeep-asset-writes/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

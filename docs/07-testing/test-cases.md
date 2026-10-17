@@ -128,7 +128,8 @@ TC-FR-002-APP-11, TC-FR-003-APP-01..03, TC-FR-004-APP-01..02 and TC-FR-005-APP-0
 TC-FR-009-APP-01..02, TC-FR-010-APP-01..03, TC-FR-012-APP-01 and TC-FR-015-APP-01 cover the Upkeep asset, category, condition, damage report and repair reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-reads/README.md));
 TC-FR-001-APP-09..11 and TC-FR-003-APP-04..06 cover unit create and billing cycle create with DUPLICATE_RESOURCE ([create evidence](evidence/2026-10-17-ledger-unit-cycle-create/README.md));
 TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived availability ([availability evidence](evidence/2026-10-17-ledger-unit-bed-reads/README.md));
-TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md)).
+TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
+TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -169,10 +170,17 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-005-APP-01 | FR-005 | allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs | Executed on local PG16; passes |
 | TC-FR-009-APP-01 | FR-009 | assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode | Executed on local PG16; passes |
 | TC-FR-009-APP-02 | FR-009 | asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos | Executed on local PG16; passes |
+| TC-FR-009-APP-03 | FR-009 | a landlord registers unit, room and bed assets on a granted property with audit; a bed without roomCode takes its room; replay writes nothing | Executed on local PG16; passes |
+| TC-FR-009-APP-04 | FR-009 | asset create: every body code 404 out of scope before ancestry 400 and duplicate assetCode 409; tenant 403; nothing written | Executed on local PG16; passes |
+| TC-FR-009-APP-05 | FR-009 | two concurrent creates of one asset code commit exactly one asset | Executed on local PG16; passes |
+| TC-FR-009-APP-06 | FR-009 | asset patch changes the description and retires or restores the asset with before/after audit; a no-change patch is 400; scope 404 | Executed on local PG16; passes |
 | TC-FR-010-APP-01 | FR-010 | every role reads the issue category lookup in creation order | Executed on local PG16; passes |
 | TC-FR-010-APP-02 | FR-010 | staff list damage reports by property scope with codes for every link, verification and attachments | Executed on local PG16; passes |
 | TC-FR-010-APP-03 | FR-010 | a tenant reads only its own submissions; another tenant on the same stay unit sees none | Executed on local PG16; passes |
+| TC-FR-010-APP-04 | FR-010 | an admin creates an issue category with audit and replay; landlord and tenant 403; duplicate categoryCode 409 | Executed on local PG16; passes |
 | TC-FR-012-APP-01 | FR-012 | condition records list inspection-linked and ad-hoc baselines by scope, with the care filters after scope | Executed on local PG16; passes |
+| TC-FR-012-APP-02 | FR-012 | staff record inspection-linked (tenancy from the inspection), tenancy-linked and ad-hoc conditions; recordedBy is the caller; audit per record | Executed on local PG16; passes |
+| TC-FR-012-APP-03 | FR-012 | condition refusals: out-of-scope codes and evidence refs 404, inspection/tenancy and asset/tenancy disagreement 400, performed checklist 422 FR-012, duplicate 409, tenant 403 | Executed on local PG16; passes |
 | TC-FR-015-APP-01 | FR-015 | repairs of a report list in order with cost in centavos; scope comes from current grants | Executed on local PG16; passes |
 | TC-FR-008-APP-01 | FR-008 | login issues a hashed-only session, contract body and strict dev cookie | Executed on local PG16; passes |
 | TC-FR-008-APP-02 | FR-008 | wrong password, unknown email and disabled account give one uniform 401 | Executed on local PG16; passes |
