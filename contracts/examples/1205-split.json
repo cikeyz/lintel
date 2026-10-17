@@ -520,6 +520,7 @@
     "balanceCentavos": 555000,
     "creditAppliedCentavos": 0,
     "creditForwardedCentavos": 0,
+    "creditRefundOwedCentavos": 0,
     "previousBalanceCentavos": 0,
     "totalDueCentavos": 555000,
     "currency": "PHP",

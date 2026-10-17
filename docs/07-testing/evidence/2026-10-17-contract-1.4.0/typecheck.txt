@@ -1,0 +1,1 @@
+npm --prefix contracts run typecheck: tsc exit 0

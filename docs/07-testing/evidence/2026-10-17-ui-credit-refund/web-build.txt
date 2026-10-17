@@ -1,0 +1,16 @@
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 326 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.50 kB │ gzip:   0.30 kB
+dist/assets/work-sans-vietnamese-wght-normal-BKsN3ITN.woff2   11.80 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2     34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/index-CDoojvKN.css                                26.19 kB │ gzip:   6.29 kB
+dist/assets/index-CZTrhhzz.js                                599.85 kB │ gzip: 182.99 kB
+
+✓ built in 1.28s

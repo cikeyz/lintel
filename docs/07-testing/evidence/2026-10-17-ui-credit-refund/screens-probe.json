@@ -1,0 +1,164 @@
+[
+ {
+  "name": "statement-detail",
+  "role": "tenant",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/statement-detail-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-detail",
+  "role": "tenant",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/statement-detail-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-detail",
+  "role": "tenant",
+  "width": 375,
+  "file": "/workspace/work/uirun/refund-r4/statement-detail-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-detail",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/bill-detail-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-detail",
+  "role": "landlord",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/bill-detail-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-refund",
+  "role": "tenant",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/statement-refund-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-refund",
+  "role": "tenant",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/statement-refund-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-refund",
+  "role": "tenant",
+  "width": 375,
+  "file": "/workspace/work/uirun/refund-r4/statement-refund-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-no-refund",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/bill-no-refund-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-refund-owed",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/bill-refund-owed-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-refund-owed",
+  "role": "landlord",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/bill-refund-owed-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "refund-payout-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/refund-payout-dialog-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "refund-payout-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/refund-payout-dialog-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "refund-payout-missing",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/refund-payout-missing-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "refund-payout-recorded",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/refund-payout-recorded-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-refund-paid",
+  "role": "landlord",
+  "width": 1280,
+  "file": "/workspace/work/uirun/refund-r4/bill-refund-paid-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "bill-refund-paid",
+  "role": "landlord",
+  "width": 1024,
+  "file": "/workspace/work/uirun/refund-r4/bill-refund-paid-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "statement-refund-paid",
+  "role": "tenant",
+  "width": 375,
+  "file": "/workspace/work/uirun/refund-r4/statement-refund-paid-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ }
+]

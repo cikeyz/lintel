@@ -16,7 +16,7 @@ const water = {
 const statement: Statement = {
   billNumber: 'BILL-TEN-1205-03', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-03', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Pinned September rent', amountCentavos: 400000, currency: 'PHP' }, water],
-  billedCentavos: 420000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 420000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 420000, currency: 'PHP', status: 'overdue',
+  billedCentavos: 420000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 420000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 420000, currency: 'PHP', status: 'overdue',
 };
 
 describe('TC-FR-005-WEB-01 statement view', () => {
@@ -52,6 +52,24 @@ describe('TC-FR-005-WEB-01 statement view', () => {
     expect(at('fixed', { fixedAmountCentavos: 90000 })).toBe('Fixed amount of ₱900.00');
     expect(at('fixed', { fixedPctBasisPoints: 2500 })).toBe('Fixed 25% of the charge');
     expect(at('included')).toBe('Included in rent');
+  });
+});
+
+describe('TC-FR-007-WEB-01 refund owed on the statement (ADR0022)', () => {
+  it('shows the tenant the refund owed apart from the total due, nothing when none is owed, and leaves staff to the refund panel', () => {
+    const final = { ...statement, kind: 'final' as const, billedCentavos: 0, items: [], balanceCentavos: 0, totalDueCentavos: 0, status: 'paid' as const };
+    const { rerender } = render(<StatementView s={final} />);
+    expect(screen.queryByText('Refund owed to you')).toBeNull();
+    rerender(<StatementView s={{ ...final, creditRefundOwedCentavos: 100000 }} />);
+    expect(screen.getByRole('heading', { name: 'Refund owed to you' })).toBeTruthy();
+    expect(screen.getByText('₱1,000.00')).toBeTruthy();
+    expect(screen.getByText(/not part of the total due/)).toBeTruthy();
+    // The total due stays the server's figure; the refund is never subtracted from it.
+    expect(screen.getAllByText('₱0.00').length).toBeGreaterThan(0);
+    rerender(<StatementView s={{ ...final, creditRefundOwedCentavos: 100000 }} viewer="staff" showCodes />);
+    // Staff read the same figure in the bill page's refund panel; it is not repeated here.
+    expect(screen.queryByRole('heading', { name: 'Refund owed to you' })).toBeNull();
+    expect(screen.queryByText('₱1,000.00')).toBeNull();
   });
 });
 

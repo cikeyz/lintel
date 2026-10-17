@@ -1012,6 +1012,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tenancies/{id}/credit-refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/tenancies/{id}/credit-refunds
+         * @description Authored interface, not implemented route code. Scope, ancestry, state and rollback are checked in the operation; Zod validates wire shape only.
+         */
+        get: operations["get_v1_tenancies_id_credit_refunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credit-refunds/{id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/credit-refunds/{id}/payout
+         * @description Authored interface, not implemented route code. Scope, ancestry, state and rollback are checked in the operation; Zod validates wire shape only.
+         */
+        post: operations["post_v1_credit_refunds_id_payout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bills/{id}/adjustments": {
         parameters: {
             query?: never;
@@ -2288,6 +2328,7 @@ export interface components {
             balanceCentavos: number;
             creditAppliedCentavos: number;
             creditForwardedCentavos: number;
+            creditRefundOwedCentavos: number;
             previousBalanceCentavos: number;
             totalDueCentavos: number;
             /** @constant */
@@ -2413,6 +2454,21 @@ export interface components {
             /** @constant */
             currency: "PHP";
             reason: string;
+        };
+        CreditRefund: {
+            refundCode: string;
+            tenancyCode: string;
+            amountCentavos: number;
+            /** @constant */
+            currency: "PHP";
+            /** @enum {string} */
+            status: "owed" | "paid";
+            transactionReference: string | null;
+            paidAt: (string) | null;
+            createdAt: string;
+        };
+        CreditRefundPayout: {
+            transactionReference: string;
         };
         OccupancyHistory: {
             tenancyCode: string | null;
@@ -3202,6 +3258,7 @@ export interface components {
                 balanceCentavos: number;
                 creditAppliedCentavos: number;
                 creditForwardedCentavos: number;
+                creditRefundOwedCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */
@@ -3288,6 +3345,23 @@ export interface components {
                 currency: "PHP";
                 /** @enum {string} */
                 status: "open" | "settled";
+                createdAt: string;
+            }[];
+            page: number;
+            limit: number;
+            total: number;
+        };
+        CreditRefundPage: {
+            items: {
+                refundCode: string;
+                tenancyCode: string;
+                amountCentavos: number;
+                /** @constant */
+                currency: "PHP";
+                /** @enum {string} */
+                status: "owed" | "paid";
+                transactionReference: string | null;
+                paidAt: (string) | null;
                 createdAt: string;
             }[];
             page: number;
@@ -3637,6 +3711,7 @@ export interface components {
                 balanceCentavos: number;
                 creditAppliedCentavos: number;
                 creditForwardedCentavos: number;
+                creditRefundOwedCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */
@@ -7350,6 +7425,128 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateDepositSettlement"];
+            };
+        };
+        responses: {
+            /** @description Original committed minimal result, or existing posted cycle result, with zero new domain writes. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["Cache-Control"];
+                    "X-Content-Type-Options": components["headers"]["X-Content-Type-Options"];
+                    "Referrer-Policy": components["headers"]["Referrer-Policy"];
+                    "X-Frame-Options": components["headers"]["X-Frame-Options"];
+                    "Cross-Origin-Opener-Policy": components["headers"]["Cross-Origin-Opener-Policy"];
+                    "Content-Security-Policy": components["headers"]["Content-Security-Policy"];
+                    "Strict-Transport-Security": components["headers"]["Strict-Transport-Security"];
+                    /** @description Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally. */
+                    "Set-Cookie"?: string;
+                    /** @description true on a committed same-key/body replay; no new domain writes */
+                    "X-Idempotent-Replay"?: "true" | "false";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResult"];
+                };
+            };
+            /** @description Authorized success; business/SQL guards in the live requirement and schema design. */
+            201: {
+                headers: {
+                    "Cache-Control": components["headers"]["Cache-Control"];
+                    "X-Content-Type-Options": components["headers"]["X-Content-Type-Options"];
+                    "Referrer-Policy": components["headers"]["Referrer-Policy"];
+                    "X-Frame-Options": components["headers"]["X-Frame-Options"];
+                    "Cross-Origin-Opener-Policy": components["headers"]["Cross-Origin-Opener-Policy"];
+                    "Content-Security-Policy": components["headers"]["Content-Security-Policy"];
+                    "Strict-Transport-Security": components["headers"]["Strict-Transport-Security"];
+                    /** @description Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally. */
+                    "Set-Cookie"?: string;
+                    /** @description true on a committed same-key/body replay; no new domain writes */
+                    "X-Idempotent-Replay"?: "true" | "false";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResult"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    get_v1_tenancies_id_credit_refunds: {
+        parameters: {
+            query?: {
+                /** @description Public code or typed filter; final predicate is scoped. */
+                page?: number;
+                /** @description Public code or typed filter; final predicate is scoped. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Public code of the resource, never its private BIGINT key. Scope is checked in SQL. */
+                id: components["schemas"]["PublicCode"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized success; business/SQL guards in the live requirement and schema design. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["Cache-Control"];
+                    "X-Content-Type-Options": components["headers"]["X-Content-Type-Options"];
+                    "Referrer-Policy": components["headers"]["Referrer-Policy"];
+                    "X-Frame-Options": components["headers"]["X-Frame-Options"];
+                    "Cross-Origin-Opener-Policy": components["headers"]["Cross-Origin-Opener-Policy"];
+                    "Content-Security-Policy": components["headers"]["Content-Security-Policy"];
+                    "Strict-Transport-Security": components["headers"]["Strict-Transport-Security"];
+                    /** @description Pagination links, offset page/limit and stable creation/key order */
+                    Link?: string;
+                    /** @description Count after scope/filter predicates */
+                    "X-Total-Count"?: number;
+                    /** @description Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally. */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditRefundPage"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    post_v1_credit_refunds_id_payout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Exact approved same-origin value; login/password reset require origin without an existing CSRF session. */
+                Origin: components["parameters"]["Origin"];
+                /** @description Exact token check for unsafe authenticated session requests; never logged. */
+                "X-CSRF-Token": components["parameters"]["CsrfToken"];
+                /** @description Scoped to actor and canonical route; original minimal result200 on same key/body;422 KEY_REUSE on changed body. No credential body enters the domain replay store. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description Public code of the resource, never its private BIGINT key. Scope is checked in SQL. */
+                id: components["schemas"]["PublicCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditRefundPayout"];
             };
         };
         responses: {

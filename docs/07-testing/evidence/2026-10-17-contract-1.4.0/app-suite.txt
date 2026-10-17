@@ -1,0 +1,11 @@
+Branch docs/contract-1.4.0 at b5163cf (main 7ec2589 merged). Application strict TypeScript: npm --prefix app run typecheck, tsc exit 0.
+Application suite on PostgreSQL 16.15 (core-seeded template, migrations 001 to 016), run in four vitest groups for the 120 s sandbox limit:
+group 1:  Test Files  5 passed (5)
+group 1:       Tests  38 passed (38)
+group 2:  Test Files  8 passed (8)
+group 2:       Tests  55 passed (55)
+group 3:  Test Files  8 passed (8)
+group 3:       Tests  33 passed (33)
+group 4:  Test Files  8 passed (8)
+group 4:       Tests  47 passed (47)
+Total: 29 files, 173 passed, 0 failed.

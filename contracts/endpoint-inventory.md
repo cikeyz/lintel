@@ -1,6 +1,6 @@
 # Lintel Endpoint Inventory
 
-Version:1.3.0. Date:2026-10-17. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
+Version:1.4.0. Date:2026-10-17. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
 
 | Method | Path | Request schema | Response schema | Roles | Scope | Requirement |
 |---|---|---|---|---|---|---|
@@ -72,6 +72,8 @@ Version:1.3.0. Date:2026-10-17. Status: authored review surface; app/README.md l
 | PATCH | /v1/allocation-rules/{ruleCode} | PatchAllocationRule | MutationResult | admin, landlord | property | FR-004 |
 | GET | /v1/tenancies/{id}/deposit-settlements | - | DepositSettlementPage | admin, landlord | property | FR-002, FR-007 |
 | POST | /v1/tenancies/{id}/deposit-settlements | CreateDepositSettlement | MutationResult | admin, landlord | property | FR-002, FR-007 |
+| GET | /v1/tenancies/{id}/credit-refunds | - | CreditRefundPage | admin, landlord | property | FR-003, FR-007 |
+| POST | /v1/credit-refunds/{id}/payout | CreditRefundPayout | MutationResult | admin, landlord | property | FR-003, FR-007, FR-024 |
 | POST | /v1/bills/{id}/adjustments | Adjustment | MutationResult | admin, landlord | property | FR-006 |
 | GET | /v1/dashboard/summary | - | Dashboard | admin, landlord | property | FR-016 |
 | GET | /v1/assets | - | AssetPage | admin, landlord | property | FR-009 |
@@ -111,6 +113,6 @@ Version:1.3.0. Date:2026-10-17. Status: authored review surface; app/README.md l
 | POST | /v1/evidence | EvidenceUpload | MutationResult | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 | GET | /v1/evidence/{evidenceRef} | - | EvidenceObject | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 
-Script-counted pairs: 106; source baseline pairs: 50; JSON schemas: 147. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
+Script-counted pairs: 108; source baseline pairs: 50; JSON schemas: 150. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
 
 Source: [wire rules](wire-rules.md), [YAML](openapi.yaml), [Zod](zod/index.ts), PRD/use-cases and current schema/ADR design.

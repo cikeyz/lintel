@@ -44,6 +44,16 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['bill-credit-applied', 'landlord', '/bills/BILL-TEN-1205-01', DESKTOP, 'Credit applied'],
   ['payment-credit-tenant', 'landlord', '/bills/BILL-TEN-1205-03#pay-submit-5,800.00', [1280], 'carried forward as credit to the next bill.'],
   ['statement-credit', 'tenant', '/statements/BILL-TEN-1205-03', TENANT, 'Carried forward as credit'],
+  // Contract 1.4.0 (ADR0022): credit left after a closed stay's bills and deposit settlement is a refund owed.
+  // The scenario (overpayment, close, deposit refund and settlement of TEN-1205-03) is posted through the API first.
+  ['statement-refund', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Refund owed to you'],
+  ['bill-no-refund', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01', [1280], 'No credit refund'],
+  ['bill-refund-owed', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Owed to the tenant'],
+  ['refund-payout-dialog', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-open', DESKTOP, 'Record refund payout'],
+  ['refund-payout-missing', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-empty', [1280], 'Enter the reference of the transfer'],
+  ['refund-payout-recorded', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03#refund-submit', [1280], 'Refund payout recorded'],
+  ['bill-refund-paid', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Paid, reference'],
+  ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', [375], 'Lines and totals'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -91,6 +101,18 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         if (mode === 'submit') await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
       }
     }
+    if (hash?.startsWith('refund')) {
+      // Refund payout dialog states: refund-open, refund-empty (sent without a
+      // reference, nothing written) and refund-submit (writes one synthetic payout).
+      const table = page.getByRole('table', { name: /Credit refunds of/ });
+      await table.getByRole('button', { name: 'Record payout' }).first().waitFor({ timeout: 15000 });
+      await table.getByRole('button', { name: 'Record payout' }).first().click();
+      if (hash === 'refund-empty') await page.getByRole('dialog').getByRole('button', { name: 'Record payout' }).click();
+      if (hash === 'refund-submit') {
+        await page.getByLabel('Transaction reference').fill(`UI-PAYOUT-${Date.now().toString(36).toUpperCase()}`);
+        await page.getByRole('dialog').getByRole('button', { name: 'Record payout' }).click();
+      }
+    }
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
       await page.getByLabel('Password').fill('not-the-password-for-this');
@@ -100,7 +122,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
-    await page.screenshot({ path: file, fullPage: !hash?.startsWith('pay') || hash.startsWith('pay-submit') });
+    await page.screenshot({ path: file, fullPage: !(hash?.startsWith('pay') || hash?.startsWith('refund')) || hash.startsWith('pay-submit') || hash === 'refund-submit' });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {
       const docW = document.documentElement.scrollWidth;
