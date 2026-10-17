@@ -473,6 +473,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create and the rate and rule writes, Upkeep routes other than the asset, category, condition record, damage report and repair reads and the asset, category and condition record writes, the remaining rate buckets, evidence storage, UI and
-Billing engine, Ledger routes other than the property routes and the room, occupancy, tenancy, tenant and billing reads, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create and the rate and rule writes, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
