@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- A tenant reads the credit refunds of its own stays on `GET /v1/tenancies/{id}/credit-refunds` (contract 1.5.0): the tenancy resolves only among the tenancies of the caller's tenant record, another tenant's or an unknown stay is the same 404, and the payout stays staff only. TC-FR-007-APP-06 updated, TC-FR-007-APP-09/10 added; app/README drops the tenant-view gap.
 - API contract 1.5.0: a tenant reads the credit refunds of its own stays, owed and paid with the payout reference and date, on `GET /v1/tenancies/{id}/credit-refunds` (roles admin, landlord and tenant; scope `property_or_self`); another tenant's or an unknown tenancy is 404 and the payout stays staff only. No path, field or schema added.
 - Add `GET /v1/tenancies/{id}/credit-refunds` and `POST /v1/credit-refunds/{id}/payout` (ADR0022, contract 1.4.0): staff list a closed stay's refunds in creation order and record the payout of a whole refund with a transaction reference (201 `POSTED`; a taken reference 409 `DUPLICATE_RESOURCE` first, a paid refund 409 `ALREADY_PAID`; audit `CREDIT_REFUND_PAYOUT`). TC-FR-007-APP-06..08 added.
 - API contract 1.4.0 (ADR0022) and its web screens: the refund list and payout routes, `CreditRefund` and `CreditRefundPayout`, and the required `Statement.creditRefundOwedCentavos` (outside balance and total due); tenants see the refund owed on the statement, staff see a credit refunds panel on the bill page and record payouts there.

@@ -575,13 +575,16 @@ value. Each is a reviewable choice, not a new business rule.
     on the tenancy with the held and applied-or-refunded pool in centavos
     before, and the body plus status after. settlement writes status
     settled; every other kind writes open.
-- Credit refunds (ADR0022, contract 1.4.0, migration 016): the database
+- Credit refunds (ADR0022, contracts 1.4.0 and 1.5.0, migration 016): the database
   offsets a closed stay's open credit against its unpaid bills and, once the
   ended tenancy's deposit pool carries its settlement marker, writes the credit
   left as a credit_refund owed; app/ computes no money.
-  GET /v1/tenancies/{id}/credit-refunds resolves the tenancy under staff
-  scope (404 first; tenants 403) and pages v_credit_refund in creation order
-  (created_at, refund_id). POST /v1/credit-refunds/{id}/payout runs in the
+  GET /v1/tenancies/{id}/credit-refunds (contract 1.5.0, property_or_self)
+  resolves the tenancy first (404 first): staff under current grants, a
+  tenant-role account only among the tenancies of its own tenant record, so
+  another tenant's, unknown or hidden tenancy is the same 404; it pages
+  v_credit_refund in creation order (created_at, refund_id), owed and paid
+  alike, with the payout reference and date (the tenant is the payee). POST /v1/credit-refunds/{id}/payout runs in the
   domain replay store: the refund resolves by refundCode under staff scope
   (unknown or out of scope is the same 404), a transactionReference already
   used by a refund payout is 409 DUPLICATE_RESOURCE naming
@@ -710,8 +713,7 @@ Open for the Ledger write routes and not covered by ADR0020:
   zero; v_tenant_balance does not subtract open credit and no route reads a
   tenancy's open credit; overpayment on an open cycle is accepted; the
   statement's creditAppliedCentavos does not name the bill the credit came
-  from. Contract 1.4.0 gives tenants no refund read, so a tenant sees a refund
-  only while it is owed (Statement.creditRefundOwedCentavos).
+  from.
 - Payment create: no document says whether a
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill
