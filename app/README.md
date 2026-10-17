@@ -58,7 +58,10 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/rental-rates` and `/v1/rental-rates/{rateCode}`,
 `GET /v1/allocation-rules` and `/v1/allocation-rules/{ruleCode}`,
 `GET /v1/billing/cycles`, `GET /v1/utility-charges`,
-`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the Ledger
+`GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the billing
+run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
+`GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`,
+`GET /v1/history/occupancy` and `GET /v1/history/payments`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
@@ -346,15 +349,24 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Billing runs (ADR0020 D3) are posted cycles: the list adds
+  status = 'posted' to the CycleQuery filters and the detail takes the cycle
+  code of a posted cycle (open, unknown and out-of-scope cycles are the same
+  404). History (D2): from and to compare against
+  (timestamp AT TIME ZONE 'Asia/Manila')::date, both inclusive; from after to
+  is 400 with details path to; tenancyId resolves under scope first;
+  occupancy rows are scoped by the propertyId in their stored snapshot, so
+  restrict/clear rows without a tenancy are listed; rows page in creation
+  order (recorded_at, history_id; payment created_at, payment_id).
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- History reads with inclusive Asia/Manila dates (D2) and billing run reads as
-  cycle postings (D3): `GET /v1/history/occupancy`, `/billing`, `/payments`,
-  `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`.
+- `GET /v1/history/billing` (D2, bill issue date) is served with the statement
+  reads.
 - Statement and bill reads with the earlier-bill previous balance (D4).
 - `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
   forward (BR-PAY-06) stays deferred: no document defines a credit store.

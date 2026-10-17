@@ -1,0 +1,28 @@
+# Mutation control: 1: history dates taken in UTC instead of Asia/Manila
+   × FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property
+     → expected [] to deeply equal [ [ null, 'restrict' ] ]
+   × FR-006 occupancy and payment history > TC-FR-006-APP-03 payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope
+     → expected [ 'REF-HS-1', 'REF-HS-2' ] to deeply equal [ 'REF-HS-1' ]
+      Tests  2 failed | 2 passed (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 2: the to bound made exclusive
+   × FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property
+     → expected [] to deeply equal [ [ null, 'restrict' ] ]
+   × FR-006 occupancy and payment history > TC-FR-006-APP-03 payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope
+     → expected [] to deeply equal [ 'REF-HS-1' ]
+      Tests  2 failed | 2 passed (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 3: the run list no longer limited to posted cycles
+   × FR-003 billing run reads > TC-FR-003-APP-07 runs are posted cycles: open cycles are excluded from the list and 404 on detail; scope and role as for cycles
+     → expected false to be true // Object.is equality
+      Tests  1 failed | 3 passed (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 4: occupancy history inner-joins the tenancy (restrict/clear rows dropped)
+   × FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property
+     → expected [] to deeply equal [ [ null, 'restrict' ] ]
+      Tests  1 failed | 3 passed (4)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
