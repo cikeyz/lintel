@@ -10,6 +10,14 @@
 // GET /v1/auth/me). POST /v1/auth/password-reset consumes an admin-issued
 // one-time token (BR-AUTH-10, 15-minute TTL); the target's sessions were
 // already revoked when the token was issued (CK ruling 2026-10-17).
+//
+// ADR0020 D10: a new password equal to the current one is 400 on newPassword;
+// a self password change clears any pending reset token; a wrong current
+// password counts toward the BR-AUTH-08 lockout and a locked account answers
+// 429 ACCOUNT_LOCKED on PATCH /v1/auth/me; using a reset token revokes every
+// live session and clears failed_login_count and locked_until. Published
+// buckets: POST /v1/auth/password-reset 20 per 15 minutes per client IP and
+// PATCH /v1/auth/me 20 per 15 minutes per user (NFR-SEC-005).
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { writeAudit } from './audit.ts';
@@ -116,17 +124,30 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
 
   mount(app, deps, 'PATCH', '/v1/auth/me', async c => {
     const actor = c.get('actor');
+    const bucket = deps.limiter.hit('selfChange', actor.userId, RATE_LIMITS.selfChange);
+    if (!bucket.ok) throw problems.rateLimited(bucket.retryAfterSeconds);
     const body = await readBody<PatchMeBody>(c);
     const ipHash = ipFingerprint(deps.clientIp(c), ipHashSalt);
-    const stored = await db.execute<{ email: string; password_hash: string }>(sql`
-      SELECT email::text AS email, password_hash FROM app_user WHERE id = ${actor.userId}`);
+    const stored = await db.execute<{ email: string; password_hash: string; locked_seconds: number | null }>(sql`
+      SELECT email::text AS email, password_hash,
+             CASE WHEN locked_until > now() THEN ceil(extract(epoch FROM locked_until - now()))::int END AS locked_seconds
+      FROM app_user WHERE id = ${actor.userId}`);
     const current = stored.rows[0];
     if (!current) throw problems.sessionInvalid();
-    if (!await verifyPassword(current.password_hash, body.currentPassword)) throw problems.invalidCredentials();
+    if (current.locked_seconds) throw problems.accountLocked(current.locked_seconds);
+    if (!await verifyPassword(current.password_hash, body.currentPassword)) {
+      await recordFailure(actor.userId, ipHash, { action: 'CURRENT_PASSWORD_FAILURE', actorId: actor.userId, actorRole: actor.role, sessionId: actor.sessionId });
+      throw problems.invalidCredentials();
+    }
     const emailChanges = body.email !== undefined && body.email.toLowerCase() !== current.email.toLowerCase();
     if (!emailChanges && body.newPassword === undefined) {
       // wire-rules.md: a patch with no meaningful change fails validation.
       throw problems.invalidInput('The patch does not change the account.');
+    }
+    if (body.newPassword !== undefined && body.newPassword === body.currentPassword) {
+      // ADR0020 D10: the current password was verified above, so equality with it is equality with the stored password.
+      throw problems.invalidInput('The new password must differ from the current password.', [
+        { path: 'newPassword', message: 'New password must differ from the current password.' }]);
     }
     const resultingEmail = emailChanges ? body.email as string : current.email;
     if (body.newPassword !== undefined) assertPasswordPolicy(body.newPassword, resultingEmail, 'newPassword');
@@ -140,7 +161,7 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
       try {
         await tx.execute(sql`
           UPDATE app_user SET email = ${resultingEmail}, updated_at = now()
-            ${newHash ? sql`, password_hash = ${newHash}` : sql``}
+            ${newHash ? sql`, password_hash = ${newHash}, reset_token_hash = NULL, reset_expires_at = NULL` : sql``}
           WHERE id = ${actor.userId}`);
       } catch (error) {
         // A concurrent writer took the email between the check and the update.
@@ -165,8 +186,10 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
   });
 
   mount(app, deps, 'POST', '/v1/auth/password-reset', async c => {
-    const body = await readBody<PasswordResetBody>(c);
     const ipHash = ipFingerprint(deps.clientIp(c), ipHashSalt);
+    const bucket = deps.limiter.hit('passwordResetIp', ipHash ?? 'unknown', RATE_LIMITS.passwordResetIp);
+    if (!bucket.ok) throw problems.rateLimited(bucket.retryAfterSeconds);
+    const body = await readBody<PasswordResetBody>(c);
     const tokenHash = sha256Hex(body.token);
     const peek = await db.execute<{ id: string; email: string }>(sql`
       SELECT id, email::text AS email FROM app_user
@@ -175,29 +198,38 @@ export function mountAuthRoutes(app: Hono<Env>, deps: Deps): void {
     if (!target) throw problems.invalidCredentials();
     assertPasswordPolicy(body.newPassword, target.email, 'newPassword');
     const newHash = await hashPassword(body.newPassword);
-    const userId = await db.transaction(async tx => {
+    const { userId, revoked } = await db.transaction(async tx => {
       // Single use: the token is cleared in the same statement that sets the new
-      // hash; a concurrent second use finds no row.
+      // hash; a concurrent second use finds no row. ADR0020 D10: the same
+      // statement clears the lockout, and every live session is revoked.
       const updated = await tx.execute<{ id: string }>(sql`
-        UPDATE app_user SET password_hash = ${newHash}, reset_token_hash = NULL, reset_expires_at = NULL, updated_at = now()
+        UPDATE app_user SET password_hash = ${newHash}, reset_token_hash = NULL, reset_expires_at = NULL,
+          failed_login_count = 0, locked_until = NULL, updated_at = now()
         WHERE id = ${target.id} AND reset_token_hash = ${tokenHash} AND reset_expires_at > now() AND status = 'active'
         RETURNING id`);
       if (!updated.rows[0]) throw problems.invalidCredentials();
-      return updated.rows[0].id;
+      const closed = await revokeUserSessions(tx, updated.rows[0].id, REVOKE.passwordReset);
+      return { userId: updated.rows[0].id, revoked: closed };
     });
-    await writeAudit(db, { actorType: 'user', actorId: userId, action: 'PASSWORD_RESET_COMPLETE', targetType: 'app_user', targetId: userId, ipHash });
+    await writeAudit(db, { actorType: 'user', actorId: userId, action: 'PASSWORD_RESET_COMPLETE', targetType: 'app_user', targetId: userId, ipHash,
+      meta: { revokedSessions: revoked } });
     return respond(c, { resultId: userId, resource: 'user', code: 'UPDATED' });
   });
 
-  async function recordFailure(userId: string, ipHash: string | null): Promise<void> {
+  type FailureSource = { action: 'LOGIN_FAILURE' | 'CURRENT_PASSWORD_FAILURE'; actorId: string | null; actorRole?: Role; sessionId?: string };
+
+  async function recordFailure(userId: string, ipHash: string | null,
+    source: FailureSource = { action: 'LOGIN_FAILURE', actorId: null }): Promise<void> {
     await db.transaction(async tx => {
       const counted = await tx.execute<{ failed_login_count: number }>(sql`
         UPDATE app_user SET failed_login_count = failed_login_count + 1, updated_at = now()
         WHERE id = ${userId} RETURNING failed_login_count`);
-      await writeAudit(tx, { actorType: 'user', actorId: null, action: 'LOGIN_FAILURE', targetType: 'app_user', targetId: userId, ipHash });
+      await writeAudit(tx, { actorType: 'user', actorId: source.actorId, actorRole: source.actorRole, sessionId: source.sessionId,
+        action: source.action, targetType: 'app_user', targetId: userId, ipHash });
+      // BR-AUTH-08 counts login failures and, per ADR0020 D10, wrong current passwords on PATCH /v1/auth/me.
       const recent = await tx.execute<{ n: number }>(sql`
         SELECT count(*)::int AS n FROM audit_log
-        WHERE target_type = 'app_user' AND target_id = ${userId} AND action = 'LOGIN_FAILURE'
+        WHERE target_type = 'app_user' AND target_id = ${userId} AND action IN ('LOGIN_FAILURE', 'CURRENT_PASSWORD_FAILURE')
           AND created_at > now() - make_interval(secs => ${LOCKOUT.windowMs / 1000})`);
       if (recent.rows[0].n >= LOCKOUT.failures) {
         const ms = lockoutDurationMs(counted.rows[0].failed_login_count);

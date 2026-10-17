@@ -1,0 +1,13 @@
+# Before the change: main 73bb3da app code with this branch's new test file
+   × FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-36 the common-password comparison folds letter case on user create, password change and token reset 646ms
+     → expected 400 INVALID_INPUT, got 200 {"resultId":"bcc1c094-4b56-4a39-a219-6ab29fb8eadd","resource":"user","code":"UPDATED"}
+   × FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-37 a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions 342ms
+     → expected 400 INVALID_INPUT, got 200 {"resultId":"f66deabe-5abe-4ab1-b8b1-124480358d5a","resource":"user","code":"UPDATED"}
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token 1109ms
+     → expected { failed_login_count: 5, locked: true } to deeply equal { failed_login_count: +0, …(1) }
+   × FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-39 a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login 669ms
+     → expected { Object (failed_login_count, locked) } to deeply equal { failed_login_count: 5, locked: true }
+   × NFR-SEC-005 ADR0020 D10 buckets > TC-NFR-SEC-005-APP-11 token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets 1ms
+     → expected undefined to deeply equal { max: 20, windowMs: 900000 }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)
