@@ -5,11 +5,14 @@ import { ApiProblem, api, setSessionInvalidHandler } from './api/client';
 import type { Role } from './api/types';
 import { Loading, ToastHost, TooltipProvider } from './components/ui';
 import { AccountPage } from './pages/Account';
+import { BillDetailPage } from './pages/BillDetail';
+import { BillsPage } from './pages/Bills';
 import { NotAllowedPage, NotFoundPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
 import { PropertiesPage } from './pages/Properties';
 import { PropertyDetailPage } from './pages/PropertyDetail';
 import { SignIn } from './pages/SignIn';
+import { StatementDetailPage, StatementsPage } from './pages/Statements';
 import { UnitDetailPage } from './pages/UnitDetail';
 import { AppShell } from './shell/AppShell';
 import { homeFor } from './shell/nav';
@@ -78,6 +81,15 @@ const router = createBrowserRouter([
           { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
           { path: 'units/:unitCode', element: <UnitDetailPage /> },
           { path: 'occupancy', element: <OccupancyPage /> },
+          { path: 'bills', element: <BillsPage /> },
+          { path: 'bills/:billNumber', element: <BillDetailPage /> },
+        ],
+      },
+      {
+        element: <RequireRole roles={['tenant']} />,
+        children: [
+          { path: 'statements', element: <StatementsPage /> },
+          { path: 'statements/:billNumber', element: <StatementDetailPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

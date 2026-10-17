@@ -50,6 +50,10 @@ apply as in production, where the SPA and the API share one origin.
 | /properties/:propertyCode | admin, landlord | GET /v1/properties/{id}, GET /v1/properties/{id}/units |
 | /units/:unitCode | admin, landlord | GET /v1/units/{unitCode}, GET /v1/occupancy |
 | /occupancy | admin, landlord | GET /v1/properties/{id}/units, GET /v1/occupancy per unit |
+| /bills | admin, landlord | GET /v1/bills (status filter) |
+| /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments, POST /v1/payments |
+| /statements | tenant | GET /v1/statements (own bills only) |
+| /statements/:billNumber | tenant | GET /v1/statements/{id} |
 | /account | every role | the session from GET /v1/auth/me |
 
 ## Gaps
@@ -59,5 +63,6 @@ apply as in production, where the SPA and the API share one origin.
   static-file route or a reverse proxy; no document says which.
 - No logo source file exists (docs/06-brand logo-usage.md is planned); the
   mark is drawn from the brand guide's logo direction.
+- ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.

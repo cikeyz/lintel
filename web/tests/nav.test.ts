@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { homeFor, navFor, sectionOf } from '../src/shell/nav';
 
 describe('TC-FR-008-WEB-01 navigation by role', () => {
-  it('gives tenants no staff sections', () => {
-    expect(navFor('tenant').map(i => i.to)).toEqual([]);
-    expect(homeFor('tenant')).toBe('/account');
+  it('gives tenants their statements and no staff sections', () => {
+    expect(navFor('tenant').map(i => i.to)).toEqual(['/statements']);
+    expect(homeFor('tenant')).toBe('/statements');
   });
-  it('gives landlords and admins the Ledger space sections', () => {
+  it('gives landlords and admins the Ledger space and bill sections', () => {
     for (const role of ['admin', 'landlord'] as const) {
-      expect(navFor(role).map(i => i.to)).toEqual(['/properties', '/occupancy']);
+      expect(navFor(role).map(i => i.to)).toEqual(['/properties', '/occupancy', '/bills']);
       expect(homeFor(role)).toBe('/properties');
     }
   });
