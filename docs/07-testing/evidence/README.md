@@ -44,4 +44,6 @@ The [Ledger tenancy assign and close](2026-10-17-ledger-tenancy-assign-close/REA
 
 The [ADR0020 D10 password and session adjustments](2026-10-17-auth-d10-adjustments/README.md) record captures the case-folded common-password match, the new-equals-current rejection, reset-token session revocation and lockout clearing, the lockout count on PATCH /v1/auth/me, the two buckets, the cases failing on main and nine mutation controls.
 
+The [Ledger statement and bill reads](2026-10-17-ledger-statement-reads/README.md) record captures statements with derived previous balance, tenant self scope, the statements bucket, billing history and four mutation controls.
+
 The [Ledger payment create](2026-10-17-ledger-payment-create/README.md) record captures POST /v1/payments with ALREADY_PAID, DUPLICATE_RESOURCE, concurrent payments, the payments bucket, the cases failing on main and seven mutation controls.

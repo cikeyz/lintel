@@ -1,0 +1,12 @@
+   × FR-005 statements > TC-FR-005-APP-02 a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only
+     → /v1/statements/BILL-ST-A1-03 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/statements/BILL-ST-A1-03","code":"NOT_FOUND","retryable":false}
+   × FR-005 statements > TC-FR-005-APP-03 statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden
+     → /v1/statements 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/statements","code":"NOT_FOUND","retryable":false}
+   × FR-005 statements > TC-FR-005-APP-04 bill list: staff only, billingCycleId resolves under scope, status is the derived status
+     → Cannot read properties of undefined (reading 'map')
+   × FR-005 statements > TC-NFR-SEC-005-APP-02 statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After
+     → expected 404 to be 200 // Object.is equality
+   × FR-006 billing history > TC-FR-006-APP-05 billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope
+     → /v1/history/billing?from=2026-05-01&to=2026-05-01 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/history/billing","code":"NOT_FOUND","retryable":false}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)

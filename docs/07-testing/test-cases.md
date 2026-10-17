@@ -132,6 +132,7 @@ TC-FR-001-APP-12..16 cover the unit, room and bed-space reads with derived avail
 TC-FR-001-APP-17..21 cover room and bed-space create and the unit, room and bed-space patches ([space write evidence](evidence/2026-10-17-ledger-space-writes/README.md));
 TC-FR-003-APP-07 and TC-FR-006-APP-02..04 cover the billing run reads and the occupancy and payment history reads ([history evidence](evidence/2026-10-17-ledger-history-run-reads/README.md));
 TC-FR-009-APP-03..06, TC-FR-010-APP-04 and TC-FR-012-APP-02..03 cover the Upkeep asset, issue category and condition record writes ([Upkeep write evidence](evidence/2026-10-17-upkeep-asset-writes/README.md));
+TC-FR-005-APP-02..04, TC-NFR-SEC-005-APP-02 and TC-FR-006-APP-05 cover the statement, bill and billing history reads ([statement evidence](evidence/2026-10-17-ledger-statement-reads/README.md));
 TC-FR-002-APP-12..14 and TC-FR-004-APP-03..05 cover rental rate and allocation rule create and patch ([rate and rule write evidence](evidence/2026-10-17-ledger-rate-rule-writes/README.md));
 TC-FR-002-APP-15..18 and TC-FR-007-APP-01..02 cover tenancy assign and close ([tenancy write evidence](evidence/2026-10-17-ledger-tenancy-assign-close/README.md));
 TC-FR-003-APP-21..24 and TC-NFR-SEC-005-APP-12 cover payment create ([payment evidence](evidence/2026-10-17-ledger-payment-create/README.md)).
@@ -278,6 +279,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-006-APP-02 | FR-006 | occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property | Executed on local PG16; passes |
 | TC-FR-006-APP-03 | FR-006 | payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 | TC-FR-006-APP-04 | FR-006 | history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400 | Executed on local PG16; passes |
+| TC-FR-005-APP-02 | FR-005 | a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only | Executed on local PG16; passes |
+| TC-FR-005-APP-03 | FR-005 | statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden | Executed on local PG16; passes |
+| TC-FR-005-APP-04 | FR-005 | bill list: staff only, billingCycleId resolves under scope, status is the derived status | Executed on local PG16; passes |
+| TC-NFR-SEC-005-APP-02 | NFR-SEC-005 | statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After | Executed on local PG16; passes |
+| TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 
 ## Database adapter regressions
 

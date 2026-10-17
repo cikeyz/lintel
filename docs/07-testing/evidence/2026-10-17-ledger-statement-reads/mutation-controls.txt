@@ -1,0 +1,24 @@
+# Mutation control: 1: previous balance sums every earlier bill, not only the same tenancy's
+   × FR-005 statements > TC-FR-005-APP-02 a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only
+     → expected { billNumber: 'BILL-ST-A1-03', …(14) } to match object { billNumber: 'BILL-ST-A1-03', …(13) }
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 2: the tenant self predicate replaced by TRUE
+   × FR-005 statements > TC-FR-005-APP-03 statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden
+     → expected [ 'BILL-TEN-1205-01', …(9) ] to deeply equal [ 'BILL-ST-B1-01', …(2) ]
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 3: totalDueCentavos reported as the bill balance only
+   × FR-005 statements > TC-FR-005-APP-02 a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only
+     → expected { billNumber: 'BILL-ST-A1-04', …(14) } to match object { billedCentavos: 100000, …(5) }
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation control: 4: the statements bucket check removed
+   × FR-005 statements > TC-NFR-SEC-005-APP-02 statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After
+     → expected 429 RATE_LIMITED, got 200 {"items":[{"billNumber":"BILL-ST-A1-03","cycleCode":"CYC-ST-A-03","tenancyCode":"TEN-ST-A1","kind":"regular","issueDate":"2026-04-01","dueDate":"2026-04-05","items":[{"kind":"rent","itemKey":"rent","description":"Monthly rent","amountCentavos":100000,"currency":"PHP"},{"kind":"adjustment","itemKey":"adj:1","description":"Goodwill credit","amountCentavos":-10000,"currency":"PHP"}],"billedCentavos":90000,"paidCentavos":40000,"depositAppliedCentavos":0,"balanceCentavos":50000,"previousBalanceCentavos":0,"totalDueCentavos":50000,"currency":"PHP","status":"partial"},{"billNumber":"BILL-ST-A1-04","cycleCode":"CYC-ST-A-04","tenancyCode":"TEN-ST-A1","kind":"regular","issueDate":"2026-05-01","dueDate":"2099-05-05","items":[{"kind":"rent","itemKey":"rent","description":"Monthly rent","amountCentavos":100000,"currency":"PHP"}],"billedCentavos":100000,"paidCentavos":0,"depositAppliedCentavos":0,"balanceCentavos":100000,"previousBalanceCentavos":50000,"totalDueCentavos":150000,"currency":"PHP","status":"unpaid"},{"billNumber":"BILL-ST-A2-04","cycleCode":"CYC-ST-A-04","tenancyCode":"TEN-ST-A2","kind":"regular","issueDate":"2026-05-01","dueDate":"2026-05-05","items":[{"kind":"rent","itemKey":"rent","description":"Monthly rent","amountCentavos":100000,"currency":"PHP"}],"billedCentavos":100000,"paidCentavos":100000,"depositAppliedCentavos":0,"balanceCentavos":0,"previousBalanceCentavos":0,"totalDueCentavos":0,"currency":"PHP","status":"paid"}],"page":1,"limit":20,"total":3}
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
