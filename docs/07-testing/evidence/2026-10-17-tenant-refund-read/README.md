@@ -53,3 +53,63 @@ The answer is the unchanged CreditRefundPage, owed and paid refunds with the
 payout reference and date. The payout stays staff only (403 for a tenant,
 with no write). Fixtures use the CRF prefix of the existing file and a
 second tenant user for T-TEN-CRF-2.
+
+## Web: tenant statements show refunds owed and paid (branch feat/web-tenant-refunds)
+
+Same method as the [UI credit refund record](../2026-10-17-ui-credit-refund/README.md):
+the SPA production bundle under vite preview with /v1 proxied to app/ from this
+branch (contract 1.5.0 and the tenant read of #53), PostgreSQL 16.15 with
+migrations 001 to 016 and the four seeds in a disposable database, the
+synthetic accounts from web/e2e/seed-accounts.ts and headless Chromium through
+playwright-core. Before the shots the same synthetic scenario was posted
+through the API (overpayment on BILL-TEN-1205-03, close of TEN-1205-03, deposit
+refund and settlement): REFUND-TEN-1205-03-1, 1,600.00 owed. In the full shot
+sequence the earlier payment-credit-tenant shot adds a 5,800.00 overpayment on
+the same ended stay, so a second refund is owed; the single-paid state was shot
+from a fresh reset with only the payout (LINTEL_SHOTS override).
+
+What changed in web/:
+
+- Tenant statement detail: on a final statement, or when a refund is owed, the
+  page reads GET /v1/tenancies/{id}/credit-refunds for the stay. While money is
+  owed, "Refund owed to you" with the server's owed figure stays the focus and
+  any paid refund is listed under it with its payout day and reference; once a
+  single refund is paid, "Refund paid to you" keeps its figure with the day and
+  the reference on its own line; several refunds are listed. A single owed
+  refund is not listed twice. Staff see nothing new on the statement (their
+  refund panel is unchanged).
+- Tenant statements list: a "Credit refunds" table for the stays with a final
+  statement or a refund owed, owed and paid in the server's order; the stay is
+  named only when several stays share the table.
+- References and codes never wrap mid-code; dates are the Asia/Manila day.
+- web/e2e/screens.mjs: statements-refund and statements-refund-paid shots; the
+  paid statement shot now waits for the reference and runs at all three widths.
+
+| File | Observation |
+|---|---|
+| [web-tests-red-before.txt](web-tests-red-before.txt) | The new web cases against web/src before the change: 4 failed (two TC-FR-007-WEB-03, two TC-FR-007-WEB-04), 9 passed |
+| [web-tests.txt](web-tests.txt) | Vitest verbose after: 9 files, 46 passed (TC-FR-007-WEB-03 statement refund states, TC-FR-007-WEB-04 statements list refunds) |
+| [web-checks.txt](web-checks.txt) | Strict tsc exit 0; contract types inSync with 1.5.0 |
+| [web-build.txt](web-build.txt) | Production build output |
+| [scores.json](scores.json) | Critique scores and findings per screen per round |
+| [screens-probe.json](screens-probe.json) | Final run (70 + 7 shots): no horizontal overflow, no clipped nav or button text; console errors only the expected signed-out 401 and not-found 404 |
+| [before/](before/) | Round 1 and round 2 shots of the screens that changed |
+| [after/](after/) | Final shots of every tenant refund state at 1280, 1024 and 375, plus two regression screens |
+
+## Critique loop
+
+| Screen | Widths | Round 1 | Round 2 | Final |
+|---|---|---|---|---|
+| Tenant statement, refund owed | 1280, 1024, 375 | 98.5 | 98.5 | 98.5 |
+| Tenant statements list, refund owed | 1280, 1024, 375 | 95.5 | 97 | 98.5 |
+| Tenant statement after the payout (one refund, paid) | 1280, 1024, 375 | 97 | 96 | 100 |
+| Tenant statement, one paid and one owed | 1280, 1024, 375 | | | 98.5 |
+| Tenant statements list after the payout | 1280, 1024, 375 | 97 | 98.5 | 100 |
+
+No Critical in any round. Round 1 to 2: the owed amount is no longer repeated
+in the page summary, the list page uses a table, and a single paid refund keeps
+its figure. Round 2 to final: the payout reference no longer breaks mid-code
+(High at 1024 and 375), the list copy no longer says "paid back" while a refund
+is owed, and the Stay column appears only for several stays. Remaining
+Mediums are listed in scores.json. No review, approval or gate is recorded by
+this evidence.

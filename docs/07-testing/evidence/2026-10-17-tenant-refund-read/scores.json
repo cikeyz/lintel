@@ -1,0 +1,112 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium), lintel-ui-quality banned list",
+ "rounds": {
+  "round1": "First build of the tenant refund screens (7128dd5); shots in before/ without a round suffix",
+  "round2": "Round-1 fixes in the working tree before 81656db; shots in before/ named *-round2-*",
+  "final": "81656db (merged with main 7e90b09 as 8bd99fd before the evidence commit); shots in after/"
+ },
+ "screens": [
+  {
+   "screen": "Tenant statement, refund owed",
+   "shots": [
+    "statement-refund-owed-1280",
+    "-1024",
+    "-375"
+   ],
+   "round1": 98.5,
+   "final": 98.5,
+   "round1_findings": [
+    "Medium: long explanatory sentence under the owed figure at 375 (carried from 1.4.0)"
+   ],
+   "final_findings": [
+    "Medium: with two refunds owed the total owed figure and the per-refund rows both show money owed (kept: the rows say which refund is which)"
+   ]
+  },
+  {
+   "screen": "Tenant statements list, refund owed",
+   "shots": [
+    "statements-refund-owed-1280",
+    "-1024",
+    "-375"
+   ],
+   "round1": 95.5,
+   "round2": 97,
+   "final": 98.5,
+   "round1_findings": [
+    "Medium: the owed amount repeated in the page summary and in the refunds panel",
+    "Medium: refunds drawn as a free list beside a statements table (inconsistent component)",
+    "Medium: 1280 row spans the page with the amount far from its label"
+   ],
+   "round2_findings": [
+    "Medium: copy said 'paid back to you' while the refund was still owed",
+    "Medium: Stay column repeats the one stay on every row"
+   ],
+   "final_findings": [
+    "Medium: the explanatory sentence sits between the panel title and the table head"
+   ]
+  },
+  {
+   "screen": "Tenant statement after the payout (one refund, paid)",
+   "shots": [
+    "statement-refund-paid-1280",
+    "-1024",
+    "-375"
+   ],
+   "round1": 97,
+   "round2": 96,
+   "final": 100,
+   "round1_findings": [
+    "Medium: no figure for the paid refund while the owed state has one",
+    "Medium: 'Paid to you on' with date and time wraps in the narrow column"
+   ],
+   "round2_findings": [
+    "High (1024, 375): payout reference UI-PAYOUT-... broke mid-code at its hyphen"
+   ],
+   "final_findings": []
+  },
+  {
+   "screen": "Tenant statement after the payout with a further refund owed",
+   "shots": [
+    "statement-refund-paid-and-owed-1280",
+    "-1024",
+    "-375"
+   ],
+   "final": 98.5,
+   "final_findings": [
+    "Medium: the owed figure also appears as its own row in the list"
+   ]
+  },
+  {
+   "screen": "Tenant statements list after the payout",
+   "shots": [
+    "statements-refund-paid-1280",
+    "-1024",
+    "-375",
+    "statements-refund-paid-and-owed-1280",
+    "-1024",
+    "-375"
+   ],
+   "round1": 97,
+   "round2": 98.5,
+   "final": 100,
+   "round1_findings": [
+    "Medium: free list instead of a table",
+    "Medium: wide gap between state and amount at 1280"
+   ],
+   "round2_findings": [
+    "Medium: Stay column repeats the one stay"
+   ],
+   "final_findings": []
+  },
+  {
+   "screen": "Regression: staff final bill after the payout, tenant statement detail",
+   "shots": [
+    "bill-refund-paid-1280-regression",
+    "statement-detail-375-regression"
+   ],
+   "final": "unchanged from the 1.4.0 record (98.5 / 100)",
+   "final_findings": []
+  }
+ ],
+ "critical_any_round": 0
+}
