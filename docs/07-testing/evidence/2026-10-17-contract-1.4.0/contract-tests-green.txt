@@ -1,0 +1,13 @@
+ RUN  v3.2.4 /workspace/work/lintel-refund/contracts
+ ✓ tests/contract.test.ts (26 tests) 6355ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  967ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  1036ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  1257ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  493ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  414ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  417ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  466ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  04:56:43
+   Duration  8.38s (transform 175ms, setup 0ms, collect 723ms, tests 6.36s, environment 0ms, prepare 891ms)
