@@ -1,0 +1,47 @@
+The three new TC-FR-018-PG16 cases run against main 7eba94c (migrations 001-016, no verified_charge_report):
+
+test_FR_018_PG16_01_new_charge_links_its_report_at_position_one (test_database.DatabaseBehaviorTests.test_FR_018_PG16_01_new_charge_links_its_report_at_position_one) ... ERROR
+test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection (test_database.DatabaseBehaviorTests.test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection) ... ERROR
+test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused (test_database.DatabaseBehaviorTests.test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused) ... FAIL
+
+======================================================================
+ERROR: test_FR_018_PG16_01_new_charge_links_its_report_at_position_one (test_database.DatabaseBehaviorTests.test_FR_018_PG16_01_new_charge_links_its_report_at_position_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "db/tests/test_database.py", line 191, in test_FR_018_PG16_01_new_charge_links_its_report_at_position_one
+    self.assertEqual(self.sql('SELECT count(*) FROM verified_charge_report;'), '0')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "db/tests/test_database.py", line 67, in sql
+    return pg.sql(text, self.database)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "db/pg.py", line 120, in sql
+    raise RuntimeError('PostgreSQL command failed' + (f' (SQLSTATE {codes[-1]})' if codes else ''))
+RuntimeError: PostgreSQL command failed (SQLSTATE 42P01)
+
+======================================================================
+ERROR: test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection (test_database.DatabaseBehaviorTests.test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "db/tests/test_database.py", line 205, in test_FR_018_PG16_02_links_take_only_verified_tenant_caused_reports_of_the_inspection
+    self.sql('BEGIN; ' + self._link('REPORT-MOVEOUT-02', 2) + ' COMMIT;')
+  File "db/tests/test_database.py", line 67, in sql
+    return pg.sql(text, self.database)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "db/pg.py", line 120, in sql
+    raise RuntimeError('PostgreSQL command failed' + (f' (SQLSTATE {codes[-1]})' if codes else ''))
+RuntimeError: PostgreSQL command failed (SQLSTATE 42P01)
+
+======================================================================
+FAIL: test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused (test_database.DatabaseBehaviorTests.test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "db/tests/test_database.py", line 227, in test_FR_018_PG16_03_position_one_and_reports_outside_the_inspection_are_refused
+    self.rejected(self._link('REPORT-NOINSP-01', 2), '23514')
+  File "db/tests/test_database.py", line 72, in rejected
+    self.assertIn(state, result.stderr)
+AssertionError: '23514' not found in 'ERROR:  42P01\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.545s
+
+FAILED (failures=1, errors=2)

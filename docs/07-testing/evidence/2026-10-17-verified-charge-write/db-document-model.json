@@ -1,0 +1,26 @@
+{
+  "check": "document-model consistency only",
+  "metrics": {
+    "tables": 36,
+    "domain_tables": 31,
+    "infra_tables": 5,
+    "columns": 318,
+    "foreign_keys": 79,
+    "catalog_rows": 220,
+    "functional_requirements": 25,
+    "live_business_rules": 129,
+    "linked_business_rules": 128,
+    "functional_must_effort": 14.5,
+    "functional_total_effort": 31.5,
+    "must_percent": 46.03,
+    "live_markdown_files": 126
+  },
+  "errors": [
+    "broken link docs/07-testing/README.md -> evidence/2026-10-17-verified-charge-write/README.md",
+    "broken link docs/00-pm/status/2026-10-17.md -> ../../07-testing/evidence/2026-10-17-verified-charge-write/README.md",
+    "broken link docs/07-testing/evidence/README.md -> 2026-10-17-verified-charge-write/README.md"
+  ],
+  "passed": false,
+  "database_tests": "not executed",
+  "G1": "review and sign-off not recorded"
+}

@@ -468,7 +468,7 @@ Granularity: one row per verified charge; guarded to one per (inspection, tenanc
 |---|---|---|---|---|---|
 | verified_charge_id | bigint | NO | identity | PK | Surrogate key. |
 | inspection_id | bigint | NO | - | FK -> inspection.inspection_id | Required performed move-out inspection. No mid-tenancy financial damage posting. |
-| report_id | bigint | YES | - | FK -> damage_report.report_id | Source report; NULL allowed. |
+| report_id | bigint | YES | - | FK -> damage_report.report_id | Source report; NULL allowed. The first sent report when several are charged; every charged report is a verified_charge_report row (ADR0023 D1). |
 | tenancy_id | bigint | NO | - | FK -> tenancy.tenancy_id | Charged tenancy. |
 | amount | numeric(12,2) | NO | - | CHECK > 0 | Chargeable amount. Demo suggests 1500.00 (09:71 and 09:116 samples). |
 | classification_snapshot | text | NO | - | CHECK = tenant_caused | Frozen classification at verification; only tenant-caused rows insertable and only post-verification. |
@@ -593,6 +593,21 @@ Granularity: at most one row per refund.
 | paid_at | timestamptz | NO | now() | - | Database time of the record. |
 
 Relationships: refund_id -> credit_refund.refund_id; recorded_by -> app_user.id
+
+## T31 verified_charge_report - Verified Charge Report
+
+Purpose: the damage reports one verified charge charges, in the order staff sent them (ADR0023 D1). Position 1 is verified_charge.report_id, linked by the link_verified_report trigger for every new charge and backfilled by migration 017 for existing ones; every linked report must be a verified (verified_by set) tenant-caused report of the charge's inspection and tenancy (guard_verified_report). Append-only.
+
+Granularity: one row per (verified charge, report).
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| verified_charge_id | bigint | NO | - | PK part; FK -> verified_charge.verified_charge_id; UNIQUE with position | The charge. |
+| report_id | bigint | NO | - | PK part; FK -> damage_report.report_id | A charged report of the same inspection and tenancy; index (report_id). |
+| position | int | NO | - | CHECK >= 1; UNIQUE with verified_charge_id | Sent order; 1 is the charge's report_id. |
+| created_at | timestamptz | NO | now() | - | Row creation time. |
+
+Relationships: verified_charge_id -> verified_charge.verified_charge_id; report_id -> damage_report.report_id
 
 ## Infra tables (excluded from the conceptual ERD)
 
@@ -733,7 +748,7 @@ For each table, primary/unique/composite keys, CHECKs, FK actions and indexes ar
 
 Migrations 001-014 reproduced the 30-table, 293-column, 68-FK model on isolated
 PG16; migration 015 (ADR0021 credit forward) adds payment_credit and
-credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views. There are no new model fields or migration-ledger relation. Money checks
+credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views; migration 017 (ADR0023 verified-charge write) adds verified_charge_report for 36 tables, 318 columns and 79 FKs. There are no new model fields or migration-ledger relation. Money checks
 retain their named inequalities and also reject PostgreSQL NaN in 011.
 Migrations 012/013 serialize bill-line creation with posting and preserve a
 charge's posted source cycle. Current capacity can shrink after occupants leave.

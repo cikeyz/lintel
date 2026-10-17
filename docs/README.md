@@ -12,7 +12,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 |---|---|---|
 | PM P1-P6 | Technically reviewed; PR3 merged | PM validation; one-turn admin exception; no team sign-off claimed |
 | PRD/RTM/UC/NFR/BR | v0.2 authored | Stable IDs, named accountability, planned tests and live BR links |
-| Schema/dictionary/catalog | Reviewed PR4 model; isolated PG16 foundation proposed | SR-01..SR-34; 35 tables/314 columns/77 FKs match native SQL (015 adds the ADR0021 credit tables, 016 the ADR0022 refund tables); formal freeze pending |
+| Schema/dictionary/catalog | Reviewed PR4 model; isolated PG16 foundation proposed | SR-01..SR-34; 36 tables/318 columns/79 FKs match native SQL (015 adds the ADR0021 credit tables, 016 the ADR0022 refund tables, 017 the ADR0023 charged-report links); formal freeze pending |
 | ERD/use-case/C4/damage exports | Rendered documentation | Live sources and Graphviz provenance; not UAT |
 | ADRs | Inherited/delegated decisions recorded | Immutable records; no invented professor/team sign-off |
 | Security/UI/QA/runbook/dev standards | Authored; DB commands/probes exercised | Native evidence is linked; application controls, UI and UAT remain pending |

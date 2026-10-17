@@ -182,6 +182,11 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | uq_credit_refund_payout_reference | UNIQUE | credit_refund_payout | 016 | transaction_reference | - | - | - | A payout reference is used once (ADR0022 D5). |
 | fk_credit_refund_payout_refund | FK | credit_refund_payout | 016 | refund_id | credit_refund.refund_id | D | INV-IMMUT-001 | The row makes the refund paid; status is derived (v_credit_refund). |
 | fk_credit_refund_payout_recorded_by | FK | credit_refund_payout | 016 | recorded_by | app_user.id | D | - | Staff with a current grant on the tenancy property (guard_credit_refund_payout). |
+| pk_verified_charge_report | PK | verified_charge_report | 017 | verified_charge_id, report_id | - | - | - | A report is linked to a charge once (ADR0023 D1). |
+| uq_verified_charge_report_position | UNIQUE | verified_charge_report | 017 | verified_charge_id, position | - | - | - | One report per position; position 1 is verified_charge.report_id (guard_verified_report). |
+| ck_verified_charge_report_position | CHECK | verified_charge_report | 017 | position | - | - | - | position >= 1. |
+| fk_verified_charge_report_charge | FK | verified_charge_report | 017 | verified_charge_id | verified_charge.verified_charge_id | D | INV-IMMUT-001 | Append-only links of an append-only charge. |
+| fk_verified_charge_report_report | FK | verified_charge_report | 017 | report_id | damage_report.report_id | D | FR-018 | A verified tenant-caused report of the charged inspection and tenancy (guard_verified_report; verify ADR0023 assertion). |
 | pk_app_user | PK | app_user | 005 | id | - | - | - | uuid PK (09:136; C01 1.4). |
 | uq_app_user_email | UNIQUE | app_user | 005 | email | - | - | - | citext unique login identifier (09:136). |
 | fk_app_user_tenant | FK | app_user | 005 | tenant_id | tenant.tenant_id | D | INV-AUTH-002 [CANDIDATE] | Nullable self-scope to a tenant row (09:136); only the INV-AUTH mapping is candidate. |
@@ -239,6 +244,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 | tenancy close guard | 003 | INV-HIST-001 | An active row closes once; later mutations cannot overwrite closed facts. |
 | posted bill/item/allocation/payment immutability | 004 | INV-IMMUT-001 | No money update/delete; regular and final headers are separate kinds. |
 | condition/repair/history preservation | 008-010 | INV-HIST-003 | No DELETE route; FK RESTRICT; asset retirement keeps history. |
+| verified_charge_report guard, link and append-only triggers | 017 | FR-018, INV-IMMUT-001 | Every charged report verified tenant-caused of the inspection; position 1 = report_id; no UPDATE/DELETE (db/tests FR-018 PG16 regressions). |
 | derived views, each detail source pre-aggregated | 004/009 | INV-DERIV-001 | Totals/paid/credit/balance are SUM-based; deposit_apply credited exactly once. |
 | CREATE EXTENSION IF NOT EXISTS btree_gist | 001 | INV-OCC-002 | Install before tenancy EXCLUDE statements. |
 | CREATE EXTENSION IF NOT EXISTS citext | 005 before app_user | FR-008 | Resolves PA-01 without changing 001; drop after app_user in the scratch down-chain. |
@@ -271,6 +277,7 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | credit_application | (bill_id) | btree | Credit applied to one bill | v_bill_paid |
 | credit_refund | (tenancy_id) | btree | Refunds of one tenancy and the refund counter | ADR0022 refund |
 | credit_refund_part | (payment_id) | btree | Refunded part of one credit | ADR0022 open credit |
+| verified_charge_report | (report_id) | btree | Charges a report is linked to | ADR0023 D1 |
 | deposit_settlement | (tenancy_id) | btree | Settlement lookups per tenancy (move-out flow) | A5, settlement screen |
 | deposit_settlement | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Bill-linked settlement applications | A5, settlement screen |
 | utility_charge | (cycle_id) | btree | Charge list for the billing run | Q2, billing transaction |

@@ -1,0 +1,8 @@
+Six controls on migration 017; each run applies the mutated chain on a fresh scratch template and runs the TC-FR-018-PG16 cases.
+
+M1 guard drops the verified check -> KILLED FAILED (failures=1)
+M2 guard drops the tenant_caused check -> KILLED FAILED (failures=1)
+M3 guard drops the inspection match -> KILLED FAILED (failures=1)
+M4 no link trigger for new charges -> KILLED FAILED (failures=3)
+M5 links not append-only -> KILLED FAILED (failures=1)
+M6 position guard removed -> KILLED FAILED (failures=1)

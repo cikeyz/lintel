@@ -504,6 +504,20 @@ export const verified_charge = pgTable('verified_charge', {
   check('ck_verified_charge_state', sql.raw("state IN ('ready','billed')")),
 ]);
 
+export const verified_charge_report = pgTable('verified_charge_report', {
+  verified_charge_id: bigint('verified_charge_id', { mode: 'bigint' }).notNull(),
+  report_id: bigint('report_id', { mode: 'bigint' }).notNull(),
+  position: integer('position').notNull(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_verified_charge_report', columns: [t.verified_charge_id, t.report_id] }),
+  unique('uq_verified_charge_report_position').on(t.verified_charge_id, t.position),
+  foreignKey({ name: 'fk_verified_charge_report_charge', columns: [t.verified_charge_id], foreignColumns: [verified_charge.verified_charge_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_verified_charge_report_report', columns: [t.report_id], foreignColumns: [damage_report.report_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_verified_charge_report_position', sql.raw("position >= 1")),
+  index('ix_verified_charge_report_report_id').on(t.report_id),
+]);
+
 export const maintenance_schedule = pgTable('maintenance_schedule', {
   schedule_id: bigint('schedule_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
   schedule_code: text('schedule_code').notNull(),

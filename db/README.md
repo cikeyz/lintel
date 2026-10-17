@@ -1,10 +1,12 @@
 # Database
 
-The single PostgreSQL 16 foundation contains 35 tables, 314 columns, 77 foreign
+The single PostgreSQL 16 foundation contains 36 tables, 318 columns, 79 foreign
 keys and four SQL-owned views (migration 015 added payment_credit and
 credit_application for ADR0021 credit forward; migration 016 added
 credit_refund, credit_refund_part, credit_refund_payout and v_credit_refund for
-the ADR0022 refund of leftover credit at move-out). Ordered SQL is authoritative; schema.ts is a
+the ADR0022 refund of leftover credit at move-out; migration 017 added
+verified_charge_report, the reports one verified charge charges, for the
+ADR0023 verified-charge write). Ordered SQL is authoritative; schema.ts is a
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
 
@@ -44,7 +46,7 @@ use synthetic non-login PHC strings; authentication is not implemented.
 
 The verification files run read-only. Core reports 14 assertions (the 13th is the
 BR-PAY-06 credit-consumption check, the 14th the ADR0022 refund check); care
-reports the core set plus 11 care assertions. A missing assertion or mismatch gives a
+reports the core set plus 12 care assertions (the 12th is the ADR0023 charged-report link check). A missing assertion or mismatch gives a
 nonzero exit. Q5 is a two-session test rather than a static SQL query. Q11
 means care FK integrity; the scheduled-task assertion has its own FR-014 label.
 
