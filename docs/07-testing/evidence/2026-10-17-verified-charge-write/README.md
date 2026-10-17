@@ -42,7 +42,7 @@ is refused (23514).
 
 ## Contract 1.6.0
 
-Branch docs/contract-1.6.0-verified-charge.
+Branch docs/contract-1.6.0-verified-charge with main 8915afe (migration 017, PR #57) merged.
 
 | File | Command and observation |
 |---|---|
