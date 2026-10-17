@@ -1,7 +1,7 @@
 # Ledger Deposit Settlement and Bill Adjustment Evidence - 2026-10-17
 
 Branch feat/ck-ledger-deposit-adjustment from main 73bb3da, merged with main
-78693d5 before capture (later main merges are checked by CI on the PR head).
+78693d5 and 11a8a14 before capture (later main merges are checked by CI on the PR head).
 Executor: Debian 13 aarch64, Node 22, PostgreSQL 16 from the PGDG apt
 repository on a local port; the suite clones a local migrated core1205
 template. Values are synthetic. No secret, cookie, token or connection string
@@ -11,7 +11,7 @@ is recorded.
 
 | File | Command and observation |
 |---|---|
-| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 25 files, 154 cases pass (three shards, totals summed by script), including TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 |
+| [app-tests.txt](app-tests.txt) | Strict tsc exit 0; Vitest verbose: 26 files, 161 cases pass (three shards, totals summed by script), including TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 |
 | [failing-on-main.txt](failing-on-main.txt) | The four new cases against main's app (the two routes unmounted): all four fail (404 where 201 or 400 is expected) |
 | [mutation-controls.txt](mutation-controls.txt) | Three controls, each failing at least one new case: the staff property predicate dropped from the adjustment bill lookup (an out-of-scope bill gets a line), the remaining-due check before a deposit apply disabled (guard_deposit answers 500 instead of 409 ALREADY_PAID), and the held-balance check disabled (500 instead of 422 FR-007) |
 

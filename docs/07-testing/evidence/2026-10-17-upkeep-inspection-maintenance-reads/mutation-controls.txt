@@ -1,0 +1,74 @@
+# Each mutation is applied to the branch code, the named case is run, and the file is restored.
+
+# Mutation: inspection scope predicate dropped from the detail
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-012-APP-22"
+   × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-22 inspection reads: out-of-scope and unknown codes are the same 404; tenant role 403; tenancyCode is accepted and unknown query keys are 400 23ms
+     → expected 404 NOT_FOUND, got 200 {"inspectionCode":"INSP-IN-TEN-IM-B","tenancyCode":"TEN-IM-B","kind":"move_in","status":"performed","requestedAt":"2026-10-17T00:50:08.624Z","performedAt":"2026-10-17T00:50:08.629Z","performedBy":"4ffdf565-9b12-411b-82e8-baf9f3bc44ad","createdAt":"2026-10-17T00:50:08.624Z"}
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: inspection assetCode filter matches any inspection of the tenancy
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-012-APP-21"
+   × FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-21 inspections list by tenancy scope with CareQuery: propertyCode, tenancyCode and assetCode through a condition record; detail matches the contract 70ms
+     → expected [ 'INSP-IN-TEN-IM-3', …(1) ] to deeply equal [ 'INSP-IN-TEN-IM-3' ]
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: reportCodes always empty
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-018-APP-21"
+   × FR-018/FR-021 verified-charge read (ADR0020 D8) > TC-FR-018-APP-21 the verified charge of an inspection carries reportCodes (the stored report, or empty) and the billNumber of its damage line 27ms
+     → expected { …(12) } to deeply equal { …(12) }
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: verified-charge scope predicate dropped
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-018-APP-22"
+   × FR-018/FR-021 verified-charge read (ADR0020 D8) > TC-FR-018-APP-22 verified-charge read: no charge, a move-in inspection, out-of-scope and unknown inspections are the same 404; tenant 403 41ms
+     → expected 404 NOT_FOUND, got 200 {"inspectionCode":"INSP-OUT-TEN-IM-B","tenancyCode":"TEN-IM-B","reportCodes":["REP-TEN-IM-B"],"amountCentavos":150000,"currency":"PHP","classificationSnapshot":"tenant_caused","verifiedBy":"3b0ab8f2-cb1c-48a3-a636-fa5e029c35f5","verifiedAt":"2026-10-01T02:00:00.000Z","evidenceRefs":["EV-00000000-0000-4000-8000-0000000000aa"],"state":"billed","billNumber":"FINAL-CYC-IM-B-TEN-IM-B","createdAt":"2026-10-17T00:50:21.306Z"}
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: overdue ignores status
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-014-APP-21"
+   × FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-21 schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored 34ms
+     → expected [ [ 'TASK-IM-DONE', …(5) ], …(2) ] to deeply equal [ [ 'TASK-IM-DONE', …(5) ], …(2) ]
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: overdue includes the due day
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-014-APP-21"
+   × FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-21 schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored 52ms
+     → expected [ [ 'TASK-IM-DONE', …(5) ], …(2) ] to deeply equal [ [ 'TASK-IM-DONE', …(5) ], …(2) ]
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: maintenance scope predicate dropped
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-014-APP-21"
+   × FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-21 schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored 29ms
+     → expected [ { …(6) }, { …(6) } ] to deeply equal [ { …(6) } ]
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: recurring threshold 2
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-013-APP-21"
+   × FR-013 recurring flags (BR-MNT-01) > TC-FR-013-APP-21 an asset and category with 3 or more reports in the trailing six months is flagged; fewer in the window is not; scope and filters apply 24ms
+     → expected 500 to be 200 // Object.is equality
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Mutation: recurring window removed
+# File: app/care/inspection-maintenance-routes.ts
+# Command: npx vitest run tests/care-inspection-maintenance-reads.test.ts -t "TC-FR-013-APP-21"
+   × FR-013 recurring flags (BR-MNT-01) > TC-FR-013-APP-21 an asset and category with 3 or more reports in the trailing six months is flagged; fewer in the window is not; scope and filters apply 21ms
+     → expected [ …(3) ] to deeply equal [ …(2) ]
+      Tests  1 failed | 6 skipped (7)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
