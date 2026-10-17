@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add ADR0021 (decided by CK 2026-10-17): an overpayment becomes credit on the same tenancy's next bill instead of 409 `ALREADY_PAID`, superseding ADR0020 D5's overpayment answer; a duplicate `transactionReference` stays 409 `DUPLICATE_RESOURCE`, answered first. Open items (credit left at tenancy close, deposit interplay) are recorded, not invented.
 - Add the web SPA foundation in `web/` (React + Vite, TanStack Query, Zustand, Tailwind through Lintel tokens only): the design language and token plan (docs/04-ui/design-language.md), the shared component set, the beam shell with role-aware navigation, sign-in, and the property, unit, room and bed-space screens with derived availability and the room occupancy view, typed from contracts/openapi.yaml and checked against contracts/zod at runtime; a `web` CI job runs the contract type drift check, typecheck, tests and build.
 - Record v0.11.0 in CHANGELOG.md and docs/releases.md.
 
