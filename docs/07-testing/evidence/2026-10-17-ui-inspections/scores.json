@@ -1,0 +1,458 @@
+{
+  "method": "100 - (8 x Critical + 4 x High + 1.5 x Medium) against the lintel-ui-quality banned list and quality floor; round 1 shots are in before/ (only the screens that changed), round 3 (final) shots in after/",
+  "screens": [
+    {
+      "screen": "inspections",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections",
+      "width": 1024,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections",
+      "width": 375,
+      "round1": {
+        "score": 88.0,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: 23 inspections read as a long phone list, one block each (same all-pages reading as the other lists)"
+        ]
+      }
+    },
+    {
+      "screen": "inspections-filtered",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections-filtered",
+      "width": 1024,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections-filtered",
+      "width": 375,
+      "round1": {
+        "score": 88.0,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections-empty",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspections-admin",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-move-in",
+      "width": 1280,
+      "round1": {
+        "score": 98.5,
+        "findings": [
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-move-in",
+      "width": 1024,
+      "round1": {
+        "score": 98.5,
+        "findings": [
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-move-in",
+      "width": 375,
+      "round1": {
+        "score": 86.5,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375",
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-charged",
+      "width": 1280,
+      "round1": {
+        "score": 97.0,
+        "findings": [
+          "Medium: condition states shown in raw lower case",
+          "Medium: evidence reference wraps mid-string"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-charged",
+      "width": 1024,
+      "round1": {
+        "score": 91.5,
+        "findings": [
+          "High: reports table clips its Status column inside the panel",
+          "Medium: final bill number wraps mid-code",
+          "Medium: condition states shown in raw lower case",
+          "Medium: evidence reference wraps mid-string"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-charged",
+      "width": 375,
+      "round1": {
+        "score": 82.5,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375",
+          "High: tables clipped inside panels",
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-ready",
+      "width": 1280,
+      "round1": {
+        "score": 97.0,
+        "findings": [
+          "Medium: \"No damage charge recorded\" repeats the panel title",
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-ready",
+      "width": 1024,
+      "round1": {
+        "score": 93.0,
+        "findings": [
+          "High: reports table clips its Status column inside the panel",
+          "Medium: \"No damage charge recorded\" repeats the panel title",
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-ready",
+      "width": 375,
+      "round1": {
+        "score": 82.5,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375",
+          "High: tables clipped inside panels",
+          "Medium: \"No damage charge recorded\" repeats the panel title"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-dialog",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-dialog",
+      "width": 1024,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-dialog",
+      "width": 375,
+      "round1": {
+        "score": 92.0,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375 (behind the overlay)"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-missing",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-missing",
+      "width": 375,
+      "round1": {
+        "score": 92.0,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375 (behind the overlay)"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-submit",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-stale",
+      "width": 1280,
+      "round1": {
+        "score": 92.0,
+        "findings": [
+          "High: after the 409 the filled Record damage charge button is still offered and can only fail again",
+          "High: dialog taller than the viewport is cut off with no scroll"
+        ]
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "charge-stale-narrow",
+      "width": 375,
+      "round1": {
+        "score": 84.0,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: after the 409 the filled Record damage charge button is still offered and can only fail again",
+          "High: dialog taller than the viewport is cut off with no scroll"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: the kept form sits below the notice and needs a scroll at 375; the next action is in the notice"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-recorded",
+      "width": 1280,
+      "round1": {
+        "score": 97.0,
+        "findings": [
+          "Medium: condition states shown in raw lower case",
+          "Medium: evidence reference wraps mid-string"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-recorded",
+      "width": 1024,
+      "round1": {
+        "score": 91.5,
+        "findings": [
+          "High: reports table clips its Status column inside the panel",
+          "Medium: final bill number wraps mid-code",
+          "Medium: condition states shown in raw lower case",
+          "Medium: evidence reference wraps mid-string"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-recorded",
+      "width": 375,
+      "round1": {
+        "score": 82.5,
+        "findings": [
+          "Critical: staff beam links run under the account email at 375",
+          "High: page scrolls sideways at 375",
+          "High: tables clipped inside panels",
+          "Medium: condition states shown in raw lower case"
+        ]
+      },
+      "final": {
+        "score": 98.5,
+        "findings": [
+          "Medium: evidence reference (EV- plus UUID) still wraps inside the narrow charge column"
+        ]
+      }
+    },
+    {
+      "screen": "inspection-tenant",
+      "width": 1280,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-tenant",
+      "width": 1024,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    },
+    {
+      "screen": "inspection-tenant",
+      "width": 375,
+      "round1": {
+        "score": 100.0,
+        "findings": []
+      },
+      "final": {
+        "score": 100.0,
+        "findings": []
+      }
+    }
+  ],
+  "minFinal": 98.5,
+  "criticalFinal": 0
+}

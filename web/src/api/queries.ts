@@ -1,7 +1,7 @@
 // TanStack Query hooks over the contract routes this UI reads.
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { api } from './client';
-import type { CreditRefund, Occupancy, Payment, Property, Statement, Unit } from './types';
+import { ApiProblem, api } from './client';
+import type { ConditionRecord, CreditRefund, DamageReport, Inspection, Occupancy, Payment, Property, Statement, Unit } from './types';
 
 const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -120,5 +120,74 @@ export function useStaysCreditRefunds(tenancyCodes: string[]) {
       error: results.find(r => r.error)?.error ?? null,
       isPending: results.some(r => r.isPending),
     }),
+  });
+}
+
+/** CareQuery filters of GET /v1/inspections (propertyCode, tenancyCode, assetCode), narrowed after scope. */
+export interface InspectionFilters {
+  propertyCode?: string;
+  tenancyCode?: string;
+  assetCode?: string;
+}
+
+export const careKeys = {
+  inspections: (f: InspectionFilters) => ['inspections', f.propertyCode ?? '', f.tenancyCode ?? '', f.assetCode ?? ''] as const,
+  inspection: (code: string) => ['inspection', code] as const,
+  conditionRecords: (tenancyCode: string) => ['condition-records', tenancyCode] as const,
+  damageReports: (tenancyCode: string) => ['damage-reports', tenancyCode] as const,
+  verifiedCharge: (inspectionCode: string) => ['verified-charge', inspectionCode] as const,
+};
+
+/** Staff inspection list (GET /v1/inspections), every page in creation order, like the other lists. */
+export function useInspections(filters: InspectionFilters, enabled = true) {
+  return useQuery({
+    queryKey: careKeys.inspections(filters),
+    queryFn: () => allPages<Inspection>(page => api.get('/v1/inspections', 'InspectionPage', { ...filters, page, limit: LIMIT })),
+    enabled,
+  });
+}
+
+export function useInspection(code: string) {
+  return useQuery({ queryKey: careKeys.inspection(code), queryFn: () => api.get(`/v1/inspections/${enc(code)}`, 'Inspection'), enabled: !!code });
+}
+
+/**
+ * Condition records of a stay (GET /v1/condition-records?tenancyCode). CareQuery has no
+ * inspectionCode filter, so the page picks the records of one inspection from the stay's list.
+ */
+export function useStayConditionRecords(tenancyCode: string | undefined) {
+  return useQuery({
+    queryKey: careKeys.conditionRecords(tenancyCode ?? ''),
+    queryFn: () => allPages<ConditionRecord>(page => api.get('/v1/condition-records', 'ConditionRecordPage', { tenancyCode, page, limit: LIMIT })),
+    enabled: !!tenancyCode,
+  });
+}
+
+/** Damage reports of a stay (GET /v1/damage-reports?tenancyCode); no inspectionCode filter exists either. */
+export function useStayDamageReports(tenancyCode: string | undefined) {
+  return useQuery({
+    queryKey: careKeys.damageReports(tenancyCode ?? ''),
+    queryFn: () => allPages<DamageReport>(page => api.get('/v1/damage-reports', 'DamageReportPage', { tenancyCode, page, limit: LIMIT })),
+    enabled: !!tenancyCode,
+  });
+}
+
+/**
+ * The verified charge of a move-out inspection (GET /v1/inspections/{code}/verified-charge).
+ * The read answers 404 when no charge exists (ADR0020 D8); once the inspection itself has
+ * resolved in scope, that 404 means "no charge yet" and is returned as null.
+ */
+export function useVerifiedCharge(inspectionCode: string, enabled: boolean) {
+  return useQuery({
+    queryKey: careKeys.verifiedCharge(inspectionCode),
+    queryFn: async () => {
+      try {
+        return await api.get(`/v1/inspections/${enc(inspectionCode)}/verified-charge`, 'VerifiedCharge');
+      } catch (error) {
+        if (error instanceof ApiProblem && error.code === 'NOT_FOUND') return null;
+        throw error;
+      }
+    },
+    enabled,
   });
 }

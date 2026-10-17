@@ -15,6 +15,7 @@ mkdirSync(out, { recursive: true });
 const ACCOUNTS = { admin: 'ui.admin@example.test', landlord: 'ui.landlord@example.test', tenant: 'ui.tenant@example.test' };
 const DESKTOP = [1280, 1024];
 const TENANT = [1280, 1024, 375];
+const ALL = [1280, 1024, 375];
 
 // name, role (null = signed out), path, widths, ready text
 const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
@@ -57,6 +58,23 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['bill-refund-paid', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-03', DESKTOP, 'Paid, reference'],
   ['statement-refund-paid', 'tenant', '/statements/FINAL-CYC-2026-09-TEN-1205-03', TENANT, 'Reference UI-PAYOUT'],
   ['statements-refund-paid', 'tenant', '/statements', TENANT, 'Reference UI-PAYOUT'],
+  // Staff inspections and the ADR0023 damage charge (contract 1.6.0). INSP-OUT-TEN-1205-02 is made
+  // chargeable by web/e2e/seed-inspections.ts; charge-submit and charge-stale each write one charge
+  // there, so each runs on a fresh copy of the database (LINTEL_ONLY selects the run).
+  ['inspections', 'landlord', '/inspections', ALL, 'INSP-OUT-TEN-1205-02'],
+  ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', ALL, 'match these filters'],
+  ['inspections-empty', 'landlord', '/inspections?assetCode=ASSET-U-9999', [1280], 'No inspections match'],
+  ['inspection-move-in', 'landlord', '/inspections/INSP-IN-TEN-1205-01', ALL, 'Condition recorded'],
+  ['inspections-admin', 'admin', '/inspections', [1280], 'INSP-OUT-TEN-1205-01'],
+  ['inspection-charged', 'landlord', '/inspections/INSP-OUT-TEN-1205-01', ALL, 'Charged on the final bill'],
+  ['inspection-ready', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'can be charged'],
+  ['charge-dialog', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-open', ALL, 'Damage reports to charge'],
+  ['charge-missing', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-empty', [1280, 375], 'Choose at least one damage report'],
+  ['charge-submit', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-submit', [1280], 'Damage charge recorded'],
+  ['charge-stale', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-stale', [1280], 'already recorded for this inspection'],
+  ['charge-stale-narrow', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#charge-stale', [375], 'already recorded for this inspection'],
+  ['inspection-recorded', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Charged on the final bill'],
+  ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', TENANT, 'Not available'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -116,6 +134,32 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         await page.getByRole('dialog').getByRole('button', { name: 'Record payout' }).click();
       }
     }
+    if (hash?.startsWith('charge')) {
+      // Damage charge dialog states: charge-open, charge-empty (sent with nothing chosen, nothing
+      // written), charge-submit (writes the charge) and charge-stale (a second page records the
+      // charge while this dialog is open, then this one is sent and answered 409).
+      const fill = async p => {
+        await p.getByRole('button', { name: 'Record damage charge' }).first().waitFor({ timeout: 15000 });
+        await p.getByRole('button', { name: 'Record damage charge' }).first().click();
+        if (hash === 'charge-open' || hash === 'charge-empty') return;
+        await p.getByRole('dialog').getByRole('checkbox').first().check();
+        await p.getByLabel('Amount in pesos').fill('2,750.00');
+        await p.getByLabel('Evidence references').fill('EV-5b0e8c8a-1d2f-4c3b-9a7e-2f6d1c0b9e41');
+      };
+      await fill(page);
+      if (hash === 'charge-empty') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+      if (hash === 'charge-stale') {
+        const other = await ctx.newPage();
+        await other.setViewportSize({ width: 1280, height: 800 });
+        await other.goto(`${base}${clean}`);
+        await fill(other);
+        await other.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+        await other.getByText('Damage charge recorded').first().waitFor({ timeout: 15000 });
+        await other.close();
+      }
+      if (hash === 'charge-submit' || hash === 'charge-stale') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+      if (hash === 'charge-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+    }
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
       await page.getByLabel('Password').fill('not-the-password-for-this');
@@ -125,7 +169,10 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
-    await page.screenshot({ path: file, fullPage: !(hash?.startsWith('pay') || hash?.startsWith('refund')) || hash.startsWith('pay-submit') || hash === 'refund-submit' });
+    await page.screenshot({
+      path: file,
+      fullPage: !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge')) || hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit',
+    });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {
       const docW = document.documentElement.scrollWidth;

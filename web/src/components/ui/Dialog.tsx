@@ -9,7 +9,7 @@ export function DialogContent({ title, description, children }: { title: string;
   return (
     <RD.Portal>
       <RD.Overlay className="fixed inset-0 z-40 bg-ink/40" />
-      <RD.Content className="lt-float-in fixed left-1/2 top-[12vh] z-50 w-[min(520px,calc(100vw-32px))] -translate-x-1/2 rounded-panel border border-concrete bg-surface p-24 shadow-float">
+      <RD.Content className="lt-float-in fixed left-1/2 top-[12vh] z-50 max-h-[84vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 overflow-y-auto rounded-panel border border-concrete bg-surface p-24 shadow-float">
         <RD.Title className="lt-display text-lg font-display text-ink">{title}</RD.Title>
         {description ? <RD.Description className="mt-6 text-md text-ink-2">{description}</RD.Description> : null}
         <div className="mt-16">{children}</div>

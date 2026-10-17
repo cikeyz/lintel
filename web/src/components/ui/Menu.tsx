@@ -14,12 +14,13 @@ export function MenuContent({ children, label }: { children: ReactNode; label: s
   );
 }
 
-export function MenuItem({ children, onSelect, disabled }: { children: ReactNode; onSelect(): void; disabled?: boolean }) {
+export function MenuItem({ children, onSelect, disabled, current }: { children: ReactNode; onSelect(): void; disabled?: boolean; current?: boolean }) {
   return (
     <DM.Item
       disabled={disabled}
       onSelect={onSelect}
-      className="flex h-32 cursor-default items-center rounded-control px-8 text-md text-ink outline-none data-[highlighted]:bg-beam-tint data-[disabled]:text-ink-2"
+      aria-current={current ? 'page' : undefined}
+      className="flex h-32 cursor-default items-center rounded-control px-8 text-md text-ink outline-none data-[highlighted]:bg-beam-tint data-[disabled]:text-ink-2 aria-[current=page]:font-strong"
     >
       {children}
     </DM.Item>

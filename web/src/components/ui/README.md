@@ -7,6 +7,8 @@ primitives supply focus and keyboard behavior where named.
 |---|---|---|
 | Button (primary, secondary, quiet, danger; md, sm) | Button.tsx | default, hover, focus-visible ring, active, disabled, loading (aria-busy, same verb) |
 | Text field with label, hint and error | Field.tsx | default, hover, focus-visible, disabled, error (aria-invalid, aria-describedby) |
+| Text area with label, hint and error | Field.tsx (TextArea) | default, hover, focus-visible, disabled, error; resizes vertically |
+| Checkbox with label and second line | Checkbox.tsx | unchecked, checked, hover, focus-visible, disabled, invalid (aria-invalid, tinted row) |
 | Select (Radix) | Select.tsx | default, hover, focus-visible, open, highlighted, checked, disabled, error |
 | Menu (Radix dropdown) | Menu.tsx | closed, open, highlighted item, disabled item |
 | Tooltip (Radix) | Tooltip.tsx | hover and focus open after 300 ms |
@@ -16,9 +18,10 @@ primitives supply focus and keyboard behavior where named.
 | Toast (Radix) | Toast.tsx | enter, auto dismiss after 6 s, swipe dismiss |
 | Empty state | EmptyState.tsx | title, next-step body, optional action |
 | Badge | Badge.tsx | the one exception badge per row (restricted, overdue) |
-| Problem notice and loading line | Notice.tsx | problem copy plus server reason (role alert); loading (role status) |
+| Problem notice and loading line | Notice.tsx | problem copy (or a screen's own copy) plus server reason and an optional fix and action (role alert); loading (role status) |
 | Money and date | Money.tsx | PHP centavos, Asia/Manila calendar days |
 | Panel | Panel.tsx | with or without a title bar; border, no shadow |
+| Row list | RowList.tsx | a table's rows on a phone: first column as the title, the rest as labelled lines |
 
 Motion: menus, selects, tooltips and dialogs open with a 140 ms opacity and
 4px move; toasts fade in over 160 ms; everything is off under
