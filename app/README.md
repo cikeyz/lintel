@@ -474,6 +474,31 @@ value. Each is a reviewable choice, not a new business rule.
   rename). Creating a bed does not check the room capacity (no document ties
   bed count to capacity).
 
+- Property dashboard (GET /v1/dashboard/summary, FR-016): propertyCode is
+  required and resolved under the staff grant predicate (admin any property,
+  landlord a current grant; ungranted or unknown is the same 404). occupancy
+  has one row per unit in creation order: capacity is the sum of its room
+  capacities and occupants counts current stays (status active, stay
+  containing the database current_date, the ADR0020 D1 predicate) at every
+  grain. pendingInspections counts inspections with status pending of the
+  property's tenancies (through the tenancy's space leg);
+  pendingMaintenanceTasks counts pending tasks on the property's assets,
+  overdue or not. restrictedSpaces counts rooms and bed spaces whose own
+  restriction_state is restricted; a clear bed under a restricted room is not
+  counted again. No document defines these counts beyond the field names, so
+  each is a reviewable choice.
+
+- Audit-log read (GET /v1/audit-log, FR-006/FR-008, admin only): offset pages
+  in creation order (created_at, id) with Link and X-Total-Count. AuditQuery
+  from and to are date-times with an offset, compared as instants half-open
+  [from, to): from inclusive, to exclusive; from later than to is 400
+  INVALID_INPUT on to (the ADR0020 D2 answer for history ranges) and equal
+  bounds give an empty page. actorId matches actor_id (the acting user's UUID
+  as text); system rows have a null actor and never match. Entries return the
+  stored before/after and meta as written (the writer redacts them,
+  core/audit.ts); session id, actor role and IP fingerprint are not part of
+  AuditEntry and are not returned.
+
 - Inspection, verified-charge and maintenance reads (ADR0020 D7/D8) are staff
   only. Inspections are scoped through tenancy and space leg; schedules, tasks
   and recurring flags through the asset's unit. CareQuery and MaintenanceQuery
@@ -629,6 +654,12 @@ Open for the Ledger write routes and not covered by ADR0020:
   writes share one 30/min budget or hold one each, so the rate, rule and
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
+- Audit-log targets: rows written by database triggers (ASSIGN and MOVE_OUT
+  in migration 008, RESTRICT and CLEAR in 009, and the other trigger audits)
+  store the private numeric row id in target_id, and some put a numeric
+  report_id in meta. AuditEntry calls the field targetCode, but no document
+  maps these ids to public codes, so the read returns them as stored; a
+  mapping needs a ruling (or a migration that writes codes).
 - Overpayment credit (ADR0021 open items, not built): a credit with no later
   bill of the tenancy (for example an overpaid final bill) stays open and no
   route pays it out, moves it to another tenancy of the same tenant or offsets

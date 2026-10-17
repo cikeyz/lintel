@@ -144,7 +144,8 @@ TC-FR-003-APP-25..26 and TC-FR-007-APP-05 cover overpayment credit ([credit forw
 TC-FR-010-APP-05..09, TC-FR-011-APP-01..02 and TC-FR-015-APP-02 cover the report context, damage filing, verification, transitions and repair create ([damage workflow evidence](evidence/2026-10-17-upkeep-damage-workflow/README.md));
 TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-21..22 cover the inspection, verified-charge, maintenance and recurring reads ([Upkeep read evidence](evidence/2026-10-17-upkeep-inspection-maintenance-reads/README.md));
 TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting and bill adjustments ([deposit and adjustment evidence](evidence/2026-10-17-ledger-deposit-adjustment/README.md));
-TC-FR-002-APP-21..22 and TC-FR-004-APP-21..23 cover tenant registration and utility charge create ([tenant and charge evidence](evidence/2026-10-17-ledger-tenant-charge-create/README.md)).
+TC-FR-002-APP-21..22 and TC-FR-004-APP-21..23 cover tenant registration and utility charge create ([tenant and charge evidence](evidence/2026-10-17-ledger-tenant-charge-create/README.md));
+TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -250,7 +251,7 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-008-APP-10 | FR-008 | hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight | Executed on local PG16; passes |
 | TC-FR-008-APP-11 | FR-008 | login rehashes a stored hash whose parameters differ from the locked set | Executed on local PG16; passes |
 | TC-FR-008-APP-12 | FR-008 | cookies are host-prefixed and Secure in production | Executed on local PG16; passes |
-| TC-FR-008-APP-13 | FR-008 | an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant | Executed on local PG16; passes |
+| TC-FR-008-APP-13 | FR-008 | an admin-only contract route (the real GET /v1/audit-log, 200 for admin) answers 403 FORBIDDEN_ROLE to landlord and tenant | Executed on local PG16; passes |
 | TC-FR-008-APP-14 | FR-008 | the staff predicate limits reads and writes to current grants in the same SQL | Executed on local PG16; passes |
 | TC-FR-008-APP-15 | FR-008 | the admin user list is a contract page in stable creation order with Link and X-Total-Count | Executed on local PG16; passes |
 | TC-FR-008-APP-16 | FR-008 | disabling a user commits the change, its audit and the revocation of every live session at once | Executed on local PG16; passes |
@@ -320,6 +321,11 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 | TC-FR-006-APP-06 | FR-006 | adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line | Executed on local PG16; passes |
 | TC-FR-006-APP-07 | FR-006 | adjustment: out-of-scope or unknown bill the same 404; zero or fractional amount, empty reason or another currency 400; tenant 403; nothing written | Executed on local PG16; passes |
+| TC-FR-006-APP-08 | FR-006 | audit-log read: admin pages rows in creation order with Link and X-Total-Count; entries carry AuditEntry fields only (no session, role or IP fingerprint); landlord and tenant 403 | Executed on local PG16; passes |
+| TC-FR-006-APP-09 | FR-006 | audit-log from/to are instants with an offset, half-open [from, to); from later than to 400 on to; equal bounds empty; a bound without an offset or an invalid actorId 400 | Executed on local PG16; passes |
+| TC-FR-006-APP-10 | FR-006 | audit-log returns trigger-written rows as stored: system actor, property, the stored numeric target id (recorded gap) | Executed on local PG16; passes |
+| TC-FR-016-APP-01 | FR-016 | dashboard of a granted property: units in creation order with room capacity and current occupants (ended and future stays excluded), pending inspections and maintenance tasks, restricted rooms and beds counted by their own state | Executed on local PG16; passes |
+| TC-FR-016-APP-02 | FR-016 | dashboard: ungranted or unknown propertyCode the same 404; missing propertyCode 400; tenant 403; signed out 401; admin reads any property | Executed on local PG16; passes |
 
 ## Database adapter regressions
 

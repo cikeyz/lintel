@@ -1,0 +1,7 @@
+shard 0/6: Test Files 4 passed (4) ; Tests 29 passed (29)
+shard 1/6: Test Files 5 passed (5) ; Tests 32 passed (32)
+shard 2/6: Test Files 5 passed (5) ; Tests 35 passed (35)
+shard 3/6: Test Files 5 passed (5) ; Tests 25 passed (25)
+shard 4/6: Test Files 5 passed (5) ; Tests 24 passed (24)
+shard 5/6: Test Files 5 passed (5) ; Tests 28 passed (28)
+total: 29 files, 173 cases, 0 failed

@@ -17,9 +17,8 @@ import {
 let h: Harness;
 beforeAll(() => {
   h = harness({
-    extend: (app, deps) => {
+    extend: app => {
       // Test-only handlers behind the real contract metadata and guards.
-      mount(app, deps, 'GET', '/v1/audit-log', async () => new Response(null, { status: 204 }));
       app.get('/v1/__test/explode', () => { throw new Error('SELECT secret_column FROM app_user WHERE password_hash = $1'); });
     },
   });
@@ -115,7 +114,7 @@ describe('FR-008 role guard and property scope predicate', () => {
     const admin = await login(h, (await createUser(h.fixtures, 'admin')).email);
     const landlord = await login(h, (await createUser(h.fixtures, 'landlord', { grants: ['PROP-001'] })).email);
     const tenant = await login(h, (await createUser(h.fixtures, 'tenant')).email);
-    expect((await get(h, '/v1/audit-log', { Cookie: admin.cookie })).status).toBe(204);
+    expect((await get(h, '/v1/audit-log', { Cookie: admin.cookie })).status).toBe(200);
     await expectProblem(await get(h, '/v1/audit-log', { Cookie: landlord.cookie }), 403, 'FORBIDDEN_ROLE');
     await expectProblem(await get(h, '/v1/audit-log', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
     await expectProblem(await get(h, '/v1/audit-log'), 401, 'SESSION_INVALID');

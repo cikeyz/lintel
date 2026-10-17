@@ -1,0 +1,86 @@
+[
+  {
+    "mutation": "D1-restricted-counts-beds-under-restricted-room",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-016-APP-01"
+    ],
+    "change": "restricted count also counts clear beds under a restricted room",
+    "status": "killed"
+  },
+  {
+    "mutation": "D2-occupants-ignore-stay-dates",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-016-APP-01"
+    ],
+    "change": "occupants count active stays regardless of dates",
+    "status": "killed"
+  },
+  {
+    "mutation": "D3-tasks-count-done",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-016-APP-01"
+    ],
+    "change": "pending maintenance count includes done tasks",
+    "status": "killed"
+  },
+  {
+    "mutation": "D4-dashboard-drops-scope",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-016-APP-02"
+    ],
+    "change": "dashboard property lookup without the staff grant predicate",
+    "status": "killed"
+  },
+  {
+    "mutation": "A1-to-inclusive",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-006-APP-09"
+    ],
+    "change": "to compared inclusive (<=)",
+    "status": "killed"
+  },
+  {
+    "mutation": "A2-from-exclusive",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-006-APP-09"
+    ],
+    "change": "from compared exclusive (>)",
+    "status": "killed"
+  },
+  {
+    "mutation": "A3-no-range-check",
+    "summary": "Tests  1 failed | 4 passed (5)",
+    "killed_by": [
+      "TC-FR-006-APP-09"
+    ],
+    "change": "from later than to no longer refused",
+    "status": "killed"
+  },
+  {
+    "mutation": "A4-newest-first",
+    "summary": "Tests  2 failed | 3 passed (5)",
+    "killed_by": [
+      "TC-FR-006-APP-08",
+      "TC-FR-006-APP-09"
+    ],
+    "change": "audit rows newest first",
+    "status": "killed"
+  },
+  {
+    "mutation": "A5-expose-actor-role",
+    "summary": "Tests  3 failed | 2 passed (5)",
+    "killed_by": [
+      "TC-FR-006-APP-08",
+      "TC-FR-006-APP-09",
+      "TC-FR-006-APP-10"
+    ],
+    "change": "entry gains an actorRole field outside AuditEntry",
+    "status": "killed"
+  }
+]
