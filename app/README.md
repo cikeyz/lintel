@@ -74,7 +74,9 @@ rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
 rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), the Ledger
 deposit settlement and bill adjustment posting in
 rent/deposit-adjustment-routes.ts: `POST /v1/tenancies/{id}/deposit-settlements`
-and `POST /v1/bills/{id}/adjustments`, the Ledger tenant registration and
+and `POST /v1/bills/{id}/adjustments`, the Ledger credit refunds in
+rent/credit-refund-routes.ts (ADR0022): `GET /v1/tenancies/{id}/credit-refunds`
+and `POST /v1/credit-refunds/{id}/payout`, the Ledger tenant registration and
 utility charge create in rent/tenant-charge-write-routes.ts: `POST /v1/tenants`
 and `POST /v1/utility-charges`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
@@ -573,6 +575,25 @@ value. Each is a reviewable choice, not a new business rule.
     on the tenancy with the held and applied-or-refunded pool in centavos
     before, and the body plus status after. settlement writes status
     settled; every other kind writes open.
+- Credit refunds (ADR0022, contract 1.4.0, migration 016): the database
+  offsets a closed stay's open credit against its unpaid bills and, once the
+  ended tenancy's deposit pool carries its settlement marker, writes the credit
+  left as a credit_refund owed; app/ computes no money.
+  GET /v1/tenancies/{id}/credit-refunds resolves the tenancy under staff
+  scope (404 first; tenants 403) and pages v_credit_refund in creation order
+  (created_at, refund_id). POST /v1/credit-refunds/{id}/payout runs in the
+  domain replay store: the refund resolves by refundCode under staff scope
+  (unknown or out of scope is the same 404), a transactionReference already
+  used by a refund payout is 409 DUPLICATE_RESOURCE naming
+  transactionReference, answered before the paid check (the ADR0021 order for
+  payments), and a paid refund is 409 ALREADY_PAID. The insert runs in a
+  savepoint so a concurrent writer that wins uq_credit_refund_payout_reference
+  or pk_credit_refund_payout maps to the same two answers;
+  guard_credit_refund_payout re-checks the staff grant. resultId is the
+  refundCode, resource credit_refund_payout, code POSTED (201). Audit
+  CREDIT_REFUND_PAYOUT on the refund with status owed before and paid plus the
+  reference after. Statement.creditRefundOwedCentavos sums the bill's tenancy
+  refunds still owed and stays outside balance and total due.
 - Bill adjustment (POST /v1/bills/{id}/adjustments; FR-006, BR-BILL-07/10/11,
   wire-rules.md "Add corrections as audited nonzero adjustments") runs in
   the domain replay store. The bill resolves by billNumber under staff scope
@@ -676,14 +697,21 @@ Open for the Ledger write routes and not covered by ADR0020:
   report_id in meta. AuditEntry calls the field targetCode, but no document
   maps these ids to public codes, so the read returns them as stored; a
   mapping needs a ruling (or a migration that writes codes).
-- Overpayment credit (ADR0021 open items, not built): a credit with no later
-  bill of the tenancy (for example an overpaid final bill) stays open and no
-  route pays it out, moves it to another tenancy of the same tenant or offsets
-  it against the deposit; no document orders credit consumption against a
-  deposit apply on the final bill, and a deposit refund does not include open
-  credit; v_tenant_balance does not subtract open credit and no route reads a
-  tenancy's open credit; the statement's creditAppliedCentavos does not name
-  the bill the credit came from (the contract carries no source bill).
+- Credit at move-out (ADR0022 open items, not built): credit stays inside its
+  tenancy and is never moved to the same tenant's other or next tenancy; a
+  payout pays the whole refund (no partial payout); a positive line posted on
+  a bill of the ended tenancy after a refund was recorded is not offset
+  against that refund (no reversal row is defined) and stays owed on its bill;
+  no deadline for paying a refund out and no interest on credit; the payout
+  method (cash, bank transfer, e-wallet) is not recorded beyond the
+  transaction reference; a cancelled tenancy never reaches ended, so its
+  credit is never offset or refunded. Carried over from ADR0021: a negative
+  adjustment after a credit was consumed can leave the consuming bill below
+  zero; v_tenant_balance does not subtract open credit and no route reads a
+  tenancy's open credit; overpayment on an open cycle is accepted; the
+  statement's creditAppliedCentavos does not name the bill the credit came
+  from. Contract 1.4.0 gives tenants no refund read, so a tenant sees a refund
+  only while it is owed (Statement.creditRefundOwedCentavos).
 - Payment create: no document says whether a
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill

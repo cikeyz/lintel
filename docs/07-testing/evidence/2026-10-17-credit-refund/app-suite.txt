@@ -1,0 +1,35 @@
+Branch feat/rent-credit-refund with main b42f2c8 merged and the fixture codes of app/tests/credit-refund.test.ts renamed to CRF (they collided with care-reads.test.ts in one process). Application strict TypeScript: tsc exit 0.
+Full application suite in one vitest process (npm --prefix app test, as CI runs it) on PostgreSQL 16.15, core-seeded template with migrations 001 to 016:
+ ✓ tests/auth-d10.test.ts (5 tests) 7327ms
+ ✓ tests/auth-session.test.ts (12 tests) 6148ms
+ ✓ tests/session-cleanup.test.ts (3 tests) 2198ms
+ ✓ tests/password-routes.test.ts (4 tests) 2950ms
+ ✓ tests/session-rotation.test.ts (3 tests) 1708ms
+ ✓ tests/create-routes.test.ts (6 tests) 2852ms
+ ✓ tests/payment-writes.test.ts (4 tests) 1421ms
+ ✓ tests/user-admin.test.ts (8 tests) 2736ms
+ ✓ tests/care-report-writes.test.ts (8 tests) 1644ms
+ ✓ tests/statement-reads.test.ts (5 tests) 1736ms
+ ✓ tests/property-reads.test.ts (4 tests) 734ms
+ ✓ tests/rate-rule-writes.test.ts (6 tests) 907ms
+ ✓ tests/care-reads.test.ts (7 tests) 1098ms
+ ✓ tests/billing-reads.test.ts (7 tests) 1204ms
+ ✓ tests/tenancy-reads.test.ts (8 tests) 1295ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 906ms
+ ✓ tests/payment-credit.test.ts (3 tests) 732ms
+ ✓ tests/care-asset-writes.test.ts (7 tests) 885ms
+ ✓ tests/credit-refund.test.ts (3 tests) 1101ms
+ ✓ tests/idempotency.test.ts (8 tests) 953ms
+ ✓ tests/space-availability.test.ts (5 tests) 900ms
+ ✓ tests/tenant-charge-writes.test.ts (5 tests) 851ms
+ ✓ tests/tenancy-writes.test.ts (6 tests) 909ms
+ ✓ tests/ledger-create.test.ts (6 tests) 657ms
+ ✓ tests/space-writes.test.ts (5 tests) 819ms
+ ✓ tests/space-reads.test.ts (5 tests) 836ms
+ ✓ tests/deposit-adjustment-writes.test.ts (4 tests) 794ms
+ ✓ tests/history-run-reads.test.ts (4 tests) 807ms
+ ✓ tests/dashboard-audit.test.ts (5 tests) 690ms
+ ✓ tests/http-core.test.ts (13 tests) 613ms
+ Test Files  30 passed (30)
+      Tests  176 passed (176)
+EXIT=0
