@@ -1,8 +1,10 @@
 // FR-003 payment create on real PostgreSQL 16 (UC-03; BR-PAY-01/02/03;
-// ADR0020 D5; FR-024 replay; NFR-SEC-005 payments bucket): partial and
-// multiple payments, overpayment 409 ALREADY_PAID with zero writes, duplicate
-// transactionReference 409 DUPLICATE_RESOURCE answered first, scope 404 first,
-// and concurrent payments serialized on the bill lock.
+// ADR0020 D5 as amended by ADR0021; FR-024 replay; NFR-SEC-005 payments
+// bucket): partial and multiple payments, duplicate transactionReference 409
+// DUPLICATE_RESOURCE answered first, scope 404 first, and concurrent payments
+// serialized on the bill lock. TC-FR-003-APP-22 (overpayment 409
+// ALREADY_PAID) is retired by ADR0021; overpayment credit is covered in
+// payment-credit.test.ts.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RATE_LIMITS, RateLimiter } from '../core/rate-limit.ts';
@@ -90,25 +92,6 @@ describe('FR-003 payment create (POST /v1/payments)', () => {
     expect(items.map(i => [i.transactionReference, i.amountCentavos])).toEqual([['REF-PW-1A', 300000], ['REF-PW-1B', 255000]]);
   });
 
-  it('TC-FR-003-APP-22 an amount above the remaining due (billed minus payments minus deposit_apply) is 409 ALREADY_PAID on amountCentavos with zero writes, also on a fully paid bill', async () => {
-    expect((await pay(landlord, body('BILL-PW-2', 'REF-PW-2A', 500000))).status).toBe(201);
-    const before = { rows: await paymentRows(), audits: await paymentAudits() };
-    const k = key();
-    const over = await expectProblem(await pay(landlord, body('BILL-PW-2', 'REF-PW-2B', 55001), k), 409, 'ALREADY_PAID');
-    expect(over.details).toEqual([{ path: 'amountCentavos', message: 'Exceeds the remaining due' }]);
-    expect({ rows: await paymentRows(), audits: await paymentAudits() }).toEqual(before);
-    // The refused attempt cached nothing: the same key with the exact remaining due succeeds.
-    expect((await pay(landlord, body('BILL-PW-2', 'REF-PW-2B', 55000), k)).status).toBe(201);
-    expect(await paid('BILL-PW-2')).toBe(5550);
-    await expectProblem(await pay(landlord, body('BILL-PW-2', 'REF-PW-2C', 1)), 409, 'ALREADY_PAID');
-    // deposit_apply counts as a credit: 1000.00 billed, 400.00 applied.
-    await expectProblem(await pay(landlord, body('BILL-PW-FINAL', 'REF-PW-F1', 60001)), 409, 'ALREADY_PAID');
-    expect((await pay(landlord, body('BILL-PW-FINAL', 'REF-PW-F1', 60000))).status).toBe(201);
-    await expectProblem(await pay(admin, body('BILL-PW-FINAL', 'REF-PW-F2', 1)), 409, 'ALREADY_PAID');
-    expect(await paid('BILL-PW-FINAL')).toBe(600);
-    expect(await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action='PAYMENT_CREATE' AND target_id IN ('REF-PW-2C','REF-PW-F2')`)).toBe(0);
-  });
-
   it('TC-FR-003-APP-23 a duplicate transactionReference is 409 DUPLICATE_RESOURCE before the amount check; out-of-scope and unknown bills are 404 first; role and body errors write nothing', async () => {
     expect((await pay(landlord, body('BILL-PW-3', 'REF-PW-3A', 100000))).status).toBe(201);
     const before = await paymentRows();
@@ -133,16 +116,20 @@ describe('FR-003 payment create (POST /v1/payments)', () => {
     expect((await pay(admin, body('BILL-PW-B', 'REF-PW-B1', 100))).status).toBe(201);
   });
 
-  it('TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 commit one; a concurrent duplicate reference on two bills commits one', async () => {
+  it('TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 both commit with one 450.00 credit (ADR0021); a concurrent duplicate reference on two bills commits one', async () => {
     const q5 = await Promise.all([pay(landlord, body('BILL-PW-4', 'REF-PW-4A', 300000)), pay(admin, body('BILL-PW-4', 'REF-PW-4B', 255000))]);
     expect(q5.map(r => r.status)).toEqual([201, 201]);
     expect(await paid('BILL-PW-4')).toBe(5550);
 
+    // ADR0021: both commit; the second writer sees the first and carries 450.00 forward as credit.
     const race = await Promise.all([pay(landlord, body('BILL-PW-6', 'REF-PW-6A', 300000)), pay(admin, body('BILL-PW-6', 'REF-PW-6B', 300000))]);
-    expect(race.map(r => r.status).sort()).toEqual([201, 409]);
-    const loser = race.find(r => r.status === 409) as Response;
-    await expectProblem(loser, 409, 'ALREADY_PAID');
-    expect(await paid('BILL-PW-6')).toBe(3000);
+    expect(race.map(r => r.status)).toEqual([201, 201]);
+    expect(await paid('BILL-PW-6')).toBe(6000);
+    const [credit] = await rows(h.fixtures, `SELECT sum(c.amount)::text AS credit, count(*)::int AS n FROM payment_credit c JOIN payment p USING(payment_id)
+      WHERE p.transaction_reference IN ('REF-PW-6A','REF-PW-6B')`);
+    expect(credit).toEqual({ credit: '450.00', n: 1 });
+    const [view] = await rows(h.fixtures, `SELECT balance::text AS balance, status FROM v_bill_paid WHERE bill_number='BILL-PW-6'`);
+    expect(view).toEqual({ balance: '0.00', status: 'paid' });
 
     // Two different bills (no shared bill lock): uq_payment_transaction_reference arbitrates.
     const dup = await Promise.all([pay(landlord, body('BILL-PW-5', 'REF-PW-5A', 1000)), pay(admin, body('BILL-PW-6', 'REF-PW-5A', 2000))]);

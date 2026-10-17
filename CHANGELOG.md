@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- POST /v1/payments accepts an overpayment (ADR0021, contract 1.3.0): 201 `CREATED`, the payment keeps its full amount and the excess becomes credit consumed by the tenancy's later bills; the audit records the credit; a deposit apply reads the credit-aware remaining due. TC-FR-003-APP-22 is retired, TC-FR-003-APP-24 updated, TC-FR-003-APP-25/26 and TC-FR-007-APP-05 added.
 - Web for contract 1.3.0: payment entry accepts an amount above the remaining due and says how much is carried forward as credit to the next bill of the stay (read back from `Payment.creditForwardedCentavos`), the payments table shows the carried-forward figure, and statements show credit carried forward and credit applied when present.
 - API contract 1.3.0 (ADR0021): an overpayment on `POST /v1/payments` is 201 `CREATED` with credit on the tenancy's next bill instead of 409 `ALREADY_PAID`; `Payment.creditForwardedCentavos`, `Statement.creditAppliedCentavos` and `Statement.creditForwardedCentavos` are required; the payment and statement reads project the migration 015 credit columns.
 - Add the web statement and payment screens: tenant statements and statement detail with the utility share in words and the lines-versus-billed mismatch rule, the staff bill list with a derived-status filter, bill detail with its payments, and payment entry (`POST /v1/payments` with CSRF and one Idempotency-Key per entry; a 409 keeps the entered values and shows the fix and the server reason).

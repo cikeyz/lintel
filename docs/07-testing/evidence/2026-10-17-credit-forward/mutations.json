@@ -1,0 +1,48 @@
+[
+  {
+    "mutation": "M1-refuse-overpayment",
+    "change": "restore the 1.2.0 refusal: an amount above the remaining due is rejected before the insert",
+    "result": "Tests  4 failed | 3 passed (7)",
+    "killed_by": [
+      "TC-FR-003-APP-24",
+      "TC-FR-003-APP-25",
+      "TC-FR-003-APP-26",
+      "TC-FR-007-APP-05"
+    ],
+    "status": "killed"
+  },
+  {
+    "mutation": "M2-deposit-apply-ignores-credit",
+    "change": "deposit apply remaining due ignores the credit the final bill already consumed (adds credit_applied back)",
+    "result": "Tests  1 failed | 6 passed (7)",
+    "killed_by": [
+      "TC-FR-007-APP-05"
+    ],
+    "status": "killed"
+  },
+  {
+    "mutation": "M3-audit-credit-zero",
+    "change": "PAYMENT_CREATE audit records creditCentavos 0",
+    "result": "Tests  1 failed | 6 passed (7)",
+    "killed_by": [
+      "TC-FR-003-APP-25"
+    ],
+    "status": "killed"
+  },
+  {
+    "mutation": "M4-audit-remaining-after-naive",
+    "change": "audit remainingAfterCentavos computed as remaining minus amount (goes negative on an overpayment)",
+    "result": "Tests  1 failed | 6 passed (7)",
+    "killed_by": [
+      "TC-FR-003-APP-25"
+    ],
+    "status": "killed"
+  },
+  {
+    "mutation": "M5-drop-duplicate-precheck",
+    "change": "remove the application pre-check for a taken transactionReference",
+    "result": "Tests  7 passed (7)",
+    "killed_by": [],
+    "status": "survived (equivalent; dropped)"
+  }
+]
