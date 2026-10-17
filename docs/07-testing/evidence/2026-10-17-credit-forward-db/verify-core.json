@@ -1,0 +1,113 @@
+{
+  "stage": "core",
+  "checks": [
+    {
+      "probe": "A1: core electricity and AC total",
+      "observed": 6300.0,
+      "ok": true
+    },
+    {
+      "probe": "A1: master/BR2/BR3 core shares",
+      "observed": {
+        "TEN-1205-01": 1100.0,
+        "TEN-1205-05": 1400.0,
+        "TEN-1205-06": 500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A2: original regular statement and stored lines",
+      "observed": {
+        "lines": 5,
+        "billed": 5550.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A6: all five charges total",
+      "observed": 9000.0,
+      "ok": true
+    },
+    {
+      "probe": "BR-PAY-06: credit consumption within each credit and each bill due (ADR0021)",
+      "observed": {
+        "negativeBalances": 0,
+        "overConsumedCredits": 0,
+        "creditsOnEarlierBills": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+      "observed": {
+        "tasks": 1,
+        "overdue": 1
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q10: same asset/category recurring at 2026-09-30",
+      "observed": [
+        {
+          "reports": 3,
+          "asset_code": "ASSET-U-2101-BR1-B1",
+          "category_code": "CAT-PLUMBING"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1a: U-1205 room occupancy at 2026-09-15",
+      "observed": [
+        {
+          "capacity": 4,
+          "occupants": 4,
+          "room_code": "U-1205-BR1"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR2"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR3"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1b: no over-capacity room at the fixed instant",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q2: charge-level allocation mismatches including unallocated charges",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q3: duplicate bill/item/share/reminder groups",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q4b: same-tenant noncancelled stay overlaps",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "broader demo counts: units/rooms/beds/tenants",
+      "observed": [
+        5,
+        9,
+        20,
+        20
+      ],
+      "ok": true
+    }
+  ],
+  "mismatches": []
+}
+exit 0

@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 68)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 72)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -110,7 +110,9 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,3000,'PAY-A' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
         self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,2550,'PAY-B' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
         self.assertEqual(self.sql("SELECT billed::text||'/'||paid::text||'/'||balance::text||'/'||v.status FROM v_bill_paid v JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND v.kind='regular';"), '5550.00/5550.00/0.00/paid')
-        self.rejected("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'PAY-OVER' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';", '23514')
+        # ADR0021 (BR-PAY-06): a payment on a fully paid bill is accepted and carried forward as credit, never a negative balance.
+        self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'PAY-OVER' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self.assertEqual(self.sql("SELECT paid::text||'/'||credit_forwarded::text||'/'||balance::text||'/'||v.status FROM v_bill_paid v JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND v.kind='regular';"), '5551.00/1.00/0.00/paid')
 
     def test_FR_006_PG16_02_money_and_history_are_append_only(self):
         self.rejected("UPDATE bill_item SET amount=amount+1;", '55000')
@@ -295,6 +297,65 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.assertTrue(blocked, 'second writer must demonstrably wait on the real PostgreSQL lock')
         self.assertEqual((first.returncode,second.returncode),(0,0))
         self.assertEqual(self.sql(f'SELECT balance::text FROM v_bill_paid WHERE bill_id={bill};'), '0.00')
+
+    def _next_bill(self, number, days, lines=()):
+        self.sql(f"""INSERT INTO bill(bill_number,cycle_id,tenancy_id,kind,issue_date,due_date)
+          SELECT '{number}',b.cycle_id,b.tenancy_id,'final',b.issue_date+{days},b.due_date+{days} FROM bill b JOIN tenancy t USING(tenancy_id)
+          WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';""")
+        for key, amount in lines:
+            self.sql(f"INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'{key}','adjustment','Synthetic line',{amount} FROM bill WHERE bill_number='{number}';")
+
+    def _money(self, number):
+        return self.sql(f"SELECT billed::text||'/'||paid::text||'/'||credit_forwarded::text||'/'||credit_applied::text||'/'||balance::text||'/'||status FROM v_bill_paid WHERE bill_number='{number}';")
+
+    def test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill(self):
+        # ADR0021 D2/D3/D4 as the application role: the full payment is kept, the excess is credit,
+        # a later bill of the tenancy consumes it as its lines post, never beyond its due.
+        regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self.sql(f"""BEGIN; SET LOCAL ROLE lintel_app;
+          INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'CREDIT-A' FROM bill WHERE bill_number='{regular}'; COMMIT;""")
+        self.assertEqual(self._money(regular), '5550.00/6000.00/450.00/0/0.00/paid')
+        self.assertEqual(self.sql("SELECT c.amount::text FROM payment_credit c JOIN payment p USING(payment_id) WHERE p.transaction_reference='CREDIT-A';"), '450.00')
+        self.assertEqual(self.sql("SELECT amount::text FROM payment WHERE transaction_reference='CREDIT-A';"), '6000.00')
+        # A later header without lines consumes nothing; its lines consume the credit up to their due.
+        self._next_bill('NEXT-1', 1)
+        self.assertEqual(self.sql('SELECT count(*) FROM credit_application;'), '0')
+        self.sql("SET ROLE lintel_app; INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic line',300 FROM bill WHERE bill_number='NEXT-1';")
+        self.assertEqual(self._money('NEXT-1'), '300.00/0/0/300.00/0.00/paid')
+        self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:2','adjustment','Synthetic line',500 FROM bill WHERE bill_number='NEXT-1';")
+        self.assertEqual(self._money('NEXT-1'), '800.00/0/0/450.00/350.00/partial')
+        self.assertEqual(self.sql('SELECT string_agg(amount::text,\',\' ORDER BY application_id) FROM credit_application;'), '300.00,150.00')
+        # The earlier bill reads 0, so the D4 previous balance of NEXT-1 counts the credit once.
+        self.assertEqual(self.sql("""SELECT sum(pv.balance)::text FROM v_bill_paid pv JOIN bill nb ON nb.bill_number='NEXT-1'
+          WHERE pv.tenancy_id=nb.tenancy_id AND (pv.issue_date,pv.bill_id)<(nb.issue_date,nb.bill_id);"""), '0.00')
+        # The credit belongs to the tenancy: another tenancy's bill gets nothing.
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_application a JOIN bill b USING(bill_id) JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code<>'TEN-1205-01';"), '0')
+        # An overpayment of the last bill stays open: no later bill exists (ADR0021 open item).
+        self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,400,'CREDIT-B' FROM bill WHERE bill_number='NEXT-1';")
+        self.assertEqual(self._money('NEXT-1'), '800.00/400.00/50.00/450.00/0.00/paid')
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_application a JOIN payment_credit c USING(payment_id) JOIN payment p USING(payment_id) WHERE p.transaction_reference='CREDIT-B';"), '0')
+        self.rejected('UPDATE payment_credit SET amount=amount+1;', '55000')
+        self.rejected('DELETE FROM credit_application;', '55000')
+        self.rejected("SET LOCAL ROLE lintel_app; DELETE FROM payment_credit;", '42501')
+
+    def test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit(self):
+        regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
+        self._next_bill('NEXT-2', 2)
+        self.sql(f"INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,5600,'OLD-A' FROM bill WHERE bill_number='{regular}';")
+        self.sql(f"INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,70,'OLD-B' FROM bill WHERE bill_number='{regular}';")
+        self.assertEqual(self._money(regular), '5550.00/5670.00/120.00/0/0.00/paid')
+        self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic line',100 FROM bill WHERE bill_number='NEXT-2';")
+        # Oldest first: OLD-A's 50 is used up before OLD-B's 70 is touched.
+        self.assertEqual(self.sql("""SELECT string_agg(p.transaction_reference||'='||a.amount::text,',' ORDER BY a.application_id)
+          FROM credit_application a JOIN payment p USING(payment_id);"""), 'OLD-A=50.00,OLD-B=50.00')
+        self.assertEqual(self._money('NEXT-2'), '100.00/0/0/100.00/0.00/paid')
+        self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:2','adjustment','Synthetic line',1000 FROM bill WHERE bill_number='NEXT-2';")
+        self.assertEqual(self._money('NEXT-2'), '1100.00/0/0/120.00/980.00/partial')
+        # Deposit apply reads the credit-aware remaining due (980), not billed minus payments (1100).
+        self.sql("INSERT INTO deposit_settlement(tenancy_id,amount,kind) SELECT tenancy_id,4000,'deposit_hold' FROM tenancy WHERE tenancy_code='TEN-1205-01';")
+        self.rejected("INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,981,'deposit_apply' FROM bill b WHERE bill_number='NEXT-2';", '23514')
+        self.sql("INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,980,'deposit_apply' FROM bill b WHERE bill_number='NEXT-2';")
+        self.assertEqual(self._money('NEXT-2'), '1100.00/0/0/120.00/0.00/paid')
 
     def test_FR_006_PG16_03_explicit_reverse_chain_on_scratch_only(self):
         pg.reverse(self.database)

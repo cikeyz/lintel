@@ -1,0 +1,178 @@
+-- Migration 015: overpayment becomes credit on the same tenancy's next bill (ADR0021, BR-PAY-06).
+-- Requirements: FR-003,FR-005,FR-007; BR-PAY-04,BR-PAY-06; SR-08; INV-DERIV-001.
+-- DOWN: DROP TRIGGER credit_item ON bill_item;
+-- DOWN: DROP TRIGGER credit_payment ON payment;
+-- DOWN: DROP FUNCTION lintel_credit_item();
+-- DOWN: DROP FUNCTION lintel_credit_payment();
+-- DOWN: DROP FUNCTION lintel_apply_credit(bigint,bigint);
+-- DOWN: DROP FUNCTION lintel_credit_lock(bigint);
+-- DOWN: DROP VIEW v_tenant_balance;
+-- DOWN: DROP VIEW v_bill_paid;
+-- DOWN: CREATE VIEW v_bill_paid AS WITH items AS (SELECT bill_id,sum(amount) billed FROM bill_item GROUP BY bill_id), payments AS (SELECT bill_id,sum(amount) paid FROM payment GROUP BY bill_id), deposits AS (SELECT bill_id,sum(amount) deposit_applied FROM deposit_settlement WHERE kind='deposit_apply' GROUP BY bill_id) SELECT b.bill_id,b.bill_number,b.cycle_id,b.tenancy_id,b.kind,b.issue_date,b.due_date, coalesce(i.billed,0) billed,coalesce(p.paid,0) paid,coalesce(d.deposit_applied,0) deposit_applied, coalesce(i.billed,0)-coalesce(p.paid,0)-coalesce(d.deposit_applied,0) balance, CASE WHEN coalesce(p.paid,0)+coalesce(d.deposit_applied,0)>=coalesce(i.billed,0) THEN 'paid' WHEN coalesce(p.paid,0)+coalesce(d.deposit_applied,0)>0 THEN 'partial' WHEN current_date>b.due_date THEN 'overdue' ELSE 'unpaid' END status FROM bill b LEFT JOIN items i USING(bill_id) LEFT JOIN payments p USING(bill_id) LEFT JOIN deposits d USING(bill_id);
+-- DOWN: CREATE VIEW v_tenant_balance AS SELECT tenancy_id,sum(billed) billed,sum(paid) paid,sum(deposit_applied) deposit_applied,sum(balance) balance FROM v_bill_paid GROUP BY tenancy_id;
+-- DOWN: GRANT SELECT ON v_bill_paid,v_tenant_balance TO lintel_app;
+-- DOWN: CREATE OR REPLACE FUNCTION lintel_guard_payment() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$ DECLARE due numeric; credited numeric; BEGIN   PERFORM 1 FROM bill WHERE bill_id=NEW.bill_id FOR UPDATE;   SELECT coalesce(sum(amount),0) INTO due FROM bill_item WHERE bill_id=NEW.bill_id;   SELECT coalesce((SELECT sum(amount) FROM payment WHERE bill_id=NEW.bill_id),0)+     coalesce((SELECT sum(amount) FROM deposit_settlement WHERE bill_id=NEW.bill_id AND kind='deposit_apply'),0) INTO credited;   IF NEW.amount>due-credited THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-003 payment exceeds remaining due'; END IF;   RETURN NEW; END $$;
+-- DOWN: CREATE OR REPLACE FUNCTION lintel_guard_deposit() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$ DECLARE held numeric; spent numeric; due numeric; b bill%ROWTYPE; BEGIN   PERFORM 1 FROM tenancy WHERE tenancy_id=NEW.tenancy_id FOR UPDATE;   SELECT coalesce(sum(amount) FILTER(WHERE kind='deposit_hold'),0),     coalesce(sum(amount) FILTER(WHERE kind IN ('deposit_apply','refund')),0) INTO held,spent     FROM deposit_settlement WHERE tenancy_id=NEW.tenancy_id;   IF EXISTS(SELECT 1 FROM deposit_settlement WHERE tenancy_id=NEW.tenancy_id AND kind='settlement') THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 deposit pool is settled';   END IF;   IF NEW.kind IN ('deposit_apply','refund') AND NEW.amount>held-spent THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 deposit outflow exceeds held funds';   END IF;   IF NEW.kind='deposit_apply' THEN     SELECT * INTO b FROM bill WHERE bill_id=NEW.bill_id FOR UPDATE;     IF NOT FOUND OR b.tenancy_id<>NEW.tenancy_id OR b.kind<>'final' THEN       RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 apply needs matching final bill';     END IF;     SELECT coalesce((SELECT sum(amount) FROM bill_item WHERE bill_id=b.bill_id),0)-       coalesce((SELECT sum(amount) FROM payment WHERE bill_id=b.bill_id),0)-       coalesce((SELECT sum(amount) FROM deposit_settlement WHERE bill_id=b.bill_id AND kind='deposit_apply'),0) INTO due;     IF NEW.amount>due THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 apply exceeds remaining due'; END IF;   ELSIF NEW.bill_id IS NOT NULL THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 only apply links a bill';   END IF;   IF NEW.kind='settlement' AND (held<>spent OR NEW.status<>'settled') THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 settlement needs reconciled pool';   END IF;   RETURN NEW; END $$;
+-- DOWN: DROP TABLE credit_application;
+-- DOWN: DROP TABLE payment_credit;
+
+BEGIN;
+-- One row per overpaying payment: the part of the payment above its bill's
+-- remaining due at insert time. The payment row keeps the full amount received
+-- (BR-PAY-02: one row per transaction reference).
+CREATE TABLE payment_credit (
+  payment_id bigint NOT NULL,
+  tenancy_id bigint NOT NULL,
+  amount numeric(12,2) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- A credit consumed by a later bill of the same tenancy; a credit may be
+-- consumed in several parts and by several bills.
+CREATE TABLE credit_application (
+  application_id bigint GENERATED BY DEFAULT AS IDENTITY NOT NULL,
+  payment_id bigint NOT NULL,
+  bill_id bigint NOT NULL,
+  amount numeric(12,2) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE payment_credit ADD CONSTRAINT pk_payment_credit PRIMARY KEY (payment_id);
+ALTER TABLE payment_credit ADD CONSTRAINT ck_payment_credit_amount CHECK (amount > 0 AND amount<>'NaN'::numeric);
+ALTER TABLE payment_credit ADD CONSTRAINT fk_payment_credit_payment FOREIGN KEY (payment_id) REFERENCES payment (payment_id) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE payment_credit ADD CONSTRAINT fk_payment_credit_tenancy FOREIGN KEY (tenancy_id) REFERENCES tenancy (tenancy_id) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE credit_application ADD CONSTRAINT pk_credit_application PRIMARY KEY (application_id);
+ALTER TABLE credit_application ADD CONSTRAINT ck_credit_application_amount CHECK (amount > 0 AND amount<>'NaN'::numeric);
+ALTER TABLE credit_application ADD CONSTRAINT fk_credit_application_credit FOREIGN KEY (payment_id) REFERENCES payment_credit (payment_id) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE credit_application ADD CONSTRAINT fk_credit_application_bill FOREIGN KEY (bill_id) REFERENCES bill (bill_id) ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE INDEX ix_payment_credit_tenancy_id ON payment_credit(tenancy_id);
+CREATE INDEX ix_credit_application_payment_id ON credit_application(payment_id);
+CREATE INDEX ix_credit_application_bill_id ON credit_application(bill_id);
+CREATE TRIGGER append_payment_credits BEFORE UPDATE OR DELETE OR TRUNCATE ON payment_credit FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only();
+CREATE TRIGGER append_credit_applications BEFORE UPDATE OR DELETE OR TRUNCATE ON credit_application FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only();
+
+-- Remaining due now subtracts consumed credit and adds back the part of a
+-- payment carried forward as credit, so an overpaid bill reads 0, never negative.
+CREATE OR REPLACE VIEW v_bill_paid AS
+WITH items AS (SELECT bill_id,sum(amount) billed FROM bill_item GROUP BY bill_id),
+ payments AS (SELECT bill_id,sum(amount) paid FROM payment GROUP BY bill_id),
+ deposits AS (SELECT bill_id,sum(amount) deposit_applied FROM deposit_settlement WHERE kind='deposit_apply' GROUP BY bill_id),
+ applied AS (SELECT bill_id,sum(amount) credit_applied FROM credit_application GROUP BY bill_id),
+ forwarded AS (SELECT p.bill_id,sum(c.amount) credit_forwarded FROM payment_credit c JOIN payment p USING(payment_id) GROUP BY p.bill_id)
+SELECT b.bill_id,b.bill_number,b.cycle_id,b.tenancy_id,b.kind,b.issue_date,b.due_date,
+ coalesce(i.billed,0) billed,coalesce(p.paid,0) paid,coalesce(d.deposit_applied,0) deposit_applied,
+ coalesce(i.billed,0)-coalesce(p.paid,0)+coalesce(f.credit_forwarded,0)-coalesce(d.deposit_applied,0)-coalesce(a.credit_applied,0) balance,
+ CASE WHEN coalesce(p.paid,0)-coalesce(f.credit_forwarded,0)+coalesce(d.deposit_applied,0)+coalesce(a.credit_applied,0)>=coalesce(i.billed,0) THEN 'paid'
+      WHEN coalesce(p.paid,0)-coalesce(f.credit_forwarded,0)+coalesce(d.deposit_applied,0)+coalesce(a.credit_applied,0)>0 THEN 'partial'
+      WHEN current_date>b.due_date THEN 'overdue' ELSE 'unpaid' END status,
+ coalesce(a.credit_applied,0) credit_applied,coalesce(f.credit_forwarded,0) credit_forwarded
+FROM bill b LEFT JOIN items i USING(bill_id) LEFT JOIN payments p USING(bill_id) LEFT JOIN deposits d USING(bill_id)
+ LEFT JOIN applied a USING(bill_id) LEFT JOIN forwarded f USING(bill_id);
+
+-- Every credit decision for one tenancy runs under this transaction lock. It is
+-- taken after the SR-10 tenancy and bill row locks and never before them, so a
+-- caller that prelocks a bill (migration 014) keeps its order.
+CREATE FUNCTION lintel_credit_lock(p_tenancy bigint) RETURNS void LANGUAGE sql SET search_path=public,pg_temp AS $$
+  SELECT pg_advisory_xact_lock(hashtextextended('lintel credit '||p_tenancy::text,0));
+$$;
+
+-- Oldest credit first; each credit goes to the tenancy's bills issued after the
+-- bill it came from, in statement order (issue_date, bill_id; ADR0020 D4), up to
+-- each bill's remaining due. p_bill limits consumption to one bill.
+CREATE FUNCTION lintel_apply_credit(p_tenancy bigint, p_bill bigint) RETURNS void LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+DECLARE c record; t record; left_over numeric; due numeric; part numeric;
+BEGIN
+  FOR c IN SELECT pc.payment_id,pc.amount-coalesce((SELECT sum(ca.amount) FROM credit_application ca WHERE ca.payment_id=pc.payment_id),0) AS open,
+      sb.issue_date,sb.bill_id
+    FROM payment_credit pc JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
+    WHERE pc.tenancy_id=p_tenancy ORDER BY pc.created_at,pc.payment_id
+  LOOP
+    left_over := c.open;
+    CONTINUE WHEN left_over<=0;
+    FOR t IN SELECT nb.bill_id FROM bill nb WHERE nb.tenancy_id=p_tenancy AND (nb.issue_date,nb.bill_id)>(c.issue_date,c.bill_id)
+        AND (p_bill IS NULL OR nb.bill_id=p_bill) ORDER BY nb.issue_date,nb.bill_id
+    LOOP
+      SELECT v.balance INTO due FROM v_bill_paid v WHERE v.bill_id=t.bill_id;
+      IF due>0 THEN
+        part := least(left_over,due);
+        INSERT INTO credit_application(payment_id,bill_id,amount) VALUES(c.payment_id,t.bill_id,part);
+        left_over := left_over-part;
+      END IF;
+      EXIT WHEN left_over<=0;
+    END LOOP;
+  END LOOP;
+END $$;
+
+-- BR-PAY-06 (ADR0021): a payment above the remaining due is accepted; the
+-- guard keeps only the BR-PAY-03 bill lock.
+CREATE OR REPLACE FUNCTION lintel_guard_payment() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+BEGIN
+  PERFORM 1 FROM bill WHERE bill_id=NEW.bill_id FOR UPDATE;
+  RETURN NEW;
+END $$;
+
+-- After the payment row exists: the part above the remaining due before this
+-- payment becomes the payment's credit and is offered to later bills at once.
+CREATE FUNCTION lintel_credit_payment() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+DECLARE tid bigint; due numeric; excess numeric;
+BEGIN
+  SELECT tenancy_id INTO tid FROM bill WHERE bill_id=NEW.bill_id;
+  PERFORM lintel_credit_lock(tid);
+  SELECT v.balance+NEW.amount INTO due FROM v_bill_paid v WHERE v.bill_id=NEW.bill_id;
+  excess := NEW.amount-greatest(due,0);
+  IF excess>0 THEN
+    INSERT INTO payment_credit(payment_id,tenancy_id,amount) VALUES(NEW.payment_id,tid,excess);
+    PERFORM lintel_apply_credit(tid,NULL);
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER credit_payment AFTER INSERT ON payment FOR EACH ROW EXECUTE FUNCTION lintel_credit_payment();
+
+-- A new line gives its bill a due: open earlier credit of the tenancy is consumed by it.
+CREATE FUNCTION lintel_credit_item() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+DECLARE tid bigint;
+BEGIN
+  SELECT tenancy_id INTO tid FROM bill WHERE bill_id=NEW.bill_id;
+  IF NEW.amount>0 AND EXISTS(SELECT 1 FROM payment_credit WHERE tenancy_id=tid) THEN
+    PERFORM lintel_credit_lock(tid);
+    PERFORM lintel_apply_credit(tid,NEW.bill_id);
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER credit_item AFTER INSERT ON bill_item FOR EACH ROW EXECUTE FUNCTION lintel_credit_item();
+
+-- Deposit apply reads the same remaining due (credit included) under the
+-- tenancy row lock, the final bill lock and then the tenancy credit lock.
+CREATE OR REPLACE FUNCTION lintel_guard_deposit() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+DECLARE held numeric; spent numeric; due numeric; b bill%ROWTYPE;
+BEGIN
+  PERFORM 1 FROM tenancy WHERE tenancy_id=NEW.tenancy_id FOR UPDATE;
+  SELECT coalesce(sum(amount) FILTER(WHERE kind='deposit_hold'),0),
+    coalesce(sum(amount) FILTER(WHERE kind IN ('deposit_apply','refund')),0) INTO held,spent
+    FROM deposit_settlement WHERE tenancy_id=NEW.tenancy_id;
+  IF EXISTS(SELECT 1 FROM deposit_settlement WHERE tenancy_id=NEW.tenancy_id AND kind='settlement') THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 deposit pool is settled';
+  END IF;
+  IF NEW.kind IN ('deposit_apply','refund') AND NEW.amount>held-spent THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 deposit outflow exceeds held funds';
+  END IF;
+  IF NEW.kind='deposit_apply' THEN
+    SELECT * INTO b FROM bill WHERE bill_id=NEW.bill_id FOR UPDATE;
+    IF NOT FOUND OR b.tenancy_id<>NEW.tenancy_id OR b.kind<>'final' THEN
+      RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 apply needs matching final bill';
+    END IF;
+    PERFORM lintel_credit_lock(NEW.tenancy_id);
+    SELECT v.balance INTO due FROM v_bill_paid v WHERE v.bill_id=b.bill_id;
+    IF NEW.amount>due THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 apply exceeds remaining due'; END IF;
+  ELSIF NEW.bill_id IS NOT NULL THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 only apply links a bill';
+  END IF;
+  IF NEW.kind='settlement' AND (held<>spent OR NEW.status<>'settled') THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-007 settlement needs reconciled pool';
+  END IF;
+  RETURN NEW;
+END $$;
+
+GRANT SELECT,INSERT ON payment_credit,credit_application TO lintel_app;
+GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO lintel_app;
+COMMIT;

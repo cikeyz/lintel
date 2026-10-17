@@ -643,10 +643,39 @@ export const audit_log = pgTable('audit_log', {
   index('ix_audit_log_property_id').on(t.property_id),
 ]);
 
+export const payment_credit = pgTable('payment_credit', {
+  payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
+  tenancy_id: bigint('tenancy_id', { mode: 'bigint' }).notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_payment_credit', columns: [t.payment_id] }),
+  foreignKey({ name: 'fk_payment_credit_payment', columns: [t.payment_id], foreignColumns: [payment.payment_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_payment_credit_tenancy', columns: [t.tenancy_id], foreignColumns: [tenancy.tenancy_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_payment_credit_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
+  index('ix_payment_credit_tenancy_id').on(t.tenancy_id),
+]);
+
+export const credit_application = pgTable('credit_application', {
+  application_id: bigint('application_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
+  payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
+  bill_id: bigint('bill_id', { mode: 'bigint' }).notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_credit_application', columns: [t.application_id] }),
+  foreignKey({ name: 'fk_credit_application_credit', columns: [t.payment_id], foreignColumns: [payment_credit.payment_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_application_bill', columns: [t.bill_id], foreignColumns: [bill.bill_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_credit_application_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
+  index('ix_credit_application_payment_id').on(t.payment_id),
+  index('ix_credit_application_bill_id').on(t.bill_id),
+]);
+
 export const v_bill_paid = pgView('v_bill_paid', {
   bill_id: bigint('bill_id', {mode:'bigint'}), bill_number:text('bill_number'),cycle_id:bigint('cycle_id',{mode:'bigint'}),
   tenancy_id:bigint('tenancy_id',{mode:'bigint'}),kind:text('kind'),issue_date:date('issue_date',{mode:'string'}),due_date:date('due_date',{mode:'string'}),
   billed:numeric('billed'),paid:numeric('paid'),deposit_applied:numeric('deposit_applied'),balance:numeric('balance'),status:text('status'),
+  credit_applied:numeric('credit_applied'),credit_forwarded:numeric('credit_forwarded'),
 }).existing();
 export const v_tenant_balance = pgView('v_tenant_balance', {tenancy_id:bigint('tenancy_id',{mode:'bigint'}),billed:numeric('billed'),paid:numeric('paid'),deposit_applied:numeric('deposit_applied'),balance:numeric('balance')}).existing();
 export const v_repair_history = pgView('v_repair_history', {repair_id:bigint('repair_id',{mode:'bigint'}),report_id:bigint('report_id',{mode:'bigint'}),asset_id:bigint('asset_id',{mode:'bigint'}),asset_code:text('asset_code'),report_code:text('report_code'),action:text('action'),cost:numeric('cost',{precision:12,scale:2}),repaired_at:timestamp('repaired_at',{withTimezone:true,mode:'string'}),recorded_by:uuid('recorded_by'),created_at:timestamp('created_at',{withTimezone:true,mode:'string'})}).existing();

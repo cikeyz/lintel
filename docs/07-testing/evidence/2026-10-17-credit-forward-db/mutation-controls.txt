@@ -1,0 +1,35 @@
+# Mutation control 1: oldest-first consumption reversed (newest credit first)
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill ... ok
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit ... FAIL
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout ... ok
+AssertionError: 'OLD-B=70.00,OLD-A=30.00' != 'OLD-A=50.00,OLD-B=50.00'
+Ran 3 tests in 5.439s
+FAILED (failures=1)
+
+# Mutation control 2: consumption not capped at the consuming bill's remaining due
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill ... FAIL
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit ... FAIL
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout ... ok
+AssertionError: '300.00/0/0/450.00/-150.00/paid' != '300.00/0/0/300.00/0.00/paid'
+AssertionError: 'OLD-A=50.00,OLD-B=70.00' != 'OLD-A=50.00,OLD-B=50.00'
+Ran 3 tests in 5.769s
+FAILED (failures=2)
+
+# Mutation control 3: deposit apply checks billed minus payments minus deposit_apply, ignoring consumed credit
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill ... ok
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit ... FAIL
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout ... ok
+AssertionError: 0 == 0
+Ran 3 tests in 4.590s
+FAILED (failures=1)
+
+# Mutation control 4: credit_forwarded left out of the bill balance
+test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill ... FAIL
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit ... FAIL
+test_FR_005_PG16_01_payment_view_avoids_joined_sum_fanout ... FAIL
+AssertionError: '5550.00/6000.00/450.00/0/-450.00/paid' != '5550.00/6000.00/450.00/0/0.00/paid'
+AssertionError: '5550.00/5670.00/120.00/0/-120.00/paid' != '5550.00/5670.00/120.00/0/0.00/paid'
+AssertionError: '5551.00/1.00/-1.00/paid' != '5551.00/1.00/0.00/paid'
+Ran 3 tests in 5.288s
+FAILED (failures=3)
+
