@@ -61,7 +61,10 @@ scope), `GET /v1/tenancies/{id}`, `GET /v1/tenancies/{id}/history`,
 `GET /v1/utility-charges/{id}/allocations` and `GET /v1/payments`, the billing
 run and history reads in rent/history-routes.ts (ADR0020 D2/D3):
 `GET /v1/billing/runs`, `GET /v1/billing/runs/{id}`,
-`GET /v1/history/occupancy` and `GET /v1/history/payments`, the Ledger
+`GET /v1/history/occupancy` and `GET /v1/history/payments`, the statement and
+bill reads in rent/statement-routes.ts (ADR0020 D4): `GET /v1/statements`,
+`GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`,
+`GET /v1/bills/{id}` and `GET /v1/history/billing`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
@@ -329,15 +332,26 @@ value. Each is a reviewable choice, not a new business rule.
   restrict/clear rows without a tenancy are listed; rows page in creation
   order (recorded_at, history_id; payment created_at, payment_id).
 
+- Statements (ADR0020 D4): one bill with its stored lines in creation order
+  and billed/paid/deposit_apply/balance/status from v_bill_paid;
+  previousBalanceCentavos sums v_bill_paid.balance over the same tenancy's
+  bills with an earlier (issue_date, bill_id); totalDueCentavos adds it to the
+  balance. Utility lines carry their allocation with the stored inputs;
+  damage lines carry the inspection code and evidence refs of their verified
+  charge. Staff see bills through the tenancy's property under current
+  grants; a tenant sees bills of its own tenant record only.
+  GET /v1/tenants/{id}/statements first requires the tenant to be visible
+  under SR-33, then lists that tenant's bills in scope. StatementQuery
+  from/to and the billing history filter on bill.issue_date, both inclusive.
+  The five statement and bill routes share the published statements bucket
+  (60 per minute per user, NFR-SEC-005); GET /v1/history/billing does not.
+
 ## Gaps that need a ruling
 
 ADR0020 (accepted 2026-10-17, decided by Hark under delegation from CK) rules
 every gap this section listed; contract 1.2.0 carries the wire-visible parts.
 The rulings not yet implemented here are:
 
-- `GET /v1/history/billing` (D2, bill issue date) is served with the statement
-  reads.
-- Statement and bill reads with the earlier-bill previous balance (D4).
 - `POST /v1/payments` with overpayment as 409 ALREADY_PAID (D5). Credit
   forward (BR-PAY-06) stays deferred: no document defines a credit store.
 - Inspection, maintenance and recurring reads with CareQuery or

@@ -32,6 +32,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger space writes | Room and bed-space create and the unit, room and bed patches with DUPLICATE_RESOURCE and CAPACITY_EXCEEDED on native PG16 | 104 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-space-writes/README.md)) |
 | Ledger history and run reads | Billing runs as posted cycles and occupancy/payment history with Asia/Manila inclusive dates on native PG16 | 108 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-history-run-reads/README.md)) |
 | Upkeep asset, condition and category writes (B2) | POST /v1/issue-categories, POST /v1/assets, PATCH /v1/assets/{assetCode} and POST /v1/condition-records on native PG16 | 106 app cases pass; evidence refs wait on an evidence store ([evidence](07-testing/evidence/2026-10-17-upkeep-asset-writes/README.md)) |
+| Ledger statement and bill reads | Statements and bills with derived balances and previous balance, tenant self scope, billing history on native PG16 | 120 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-statement-reads/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |
