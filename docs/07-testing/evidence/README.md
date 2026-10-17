@@ -41,3 +41,5 @@ The [Ledger space writes](2026-10-17-ledger-space-writes/README.md) record captu
 The [Ledger history and run reads](2026-10-17-ledger-history-run-reads/README.md) record captures the billing run, occupancy history and payment history suite with Manila date boundaries and four mutation controls.
 
 The [Ledger tenancy assign and close](2026-10-17-ledger-tenancy-assign-close/README.md) record captures assign and close with the 409 guard codes, a last-slot race, the cases failing on main and five mutation controls.
+
+The [ADR0020 D10 password and session adjustments](2026-10-17-auth-d10-adjustments/README.md) record captures the case-folded common-password match, the new-equals-current rejection, reset-token session revocation and lockout clearing, the lockout count on PATCH /v1/auth/me, the two buckets, the cases failing on main and nine mutation controls.

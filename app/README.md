@@ -20,7 +20,7 @@ acceptance are not recorded.
 | Argon2id hashing, two in flight, rehash on login | core/password.ts | BR-AUTH-07, NFR-SEC-001 |
 | Database sessions, CSRF, rotation (carried-cookie login and renewal after 60 minutes), eviction, uniform 401 | core/session.ts, core/http.ts | BR-AUTH-11..14, NFR-SEC-002, contract 1.1.0 |
 | Current property scope and the staff SQL predicate | core/scope.ts | BR-AUTH-02/03, SR-10 |
-| Login IP and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08 |
+| Login IP, token reset IP, self change per user and all-route IP buckets; account lockout | core/rate-limit.ts | NFR-SEC-005, BR-AUTH-08, ADR0020 D10 |
 | Append-only redacted audit writer | core/audit.ts | BR-AUTH-15, NFR-SEC-007 |
 | Domain Idempotency-Key replay store | core/idempotency.ts | FR-024, SR-27 |
 | Session cleanup worker: every 5 minutes, batches of 500, audited when a batch closes rows | core/session-cleanup.ts, worker.ts | BR-AUTH-12, NFR-SEC-002 |
@@ -125,12 +125,16 @@ value. Each is a reviewable choice, not a new business rule.
 - Oversized bodies return 400 INVALID_INPUT; the contract declares no 413.
 - revoke_reason values written: logout, rotated, evicted, expired,
   access_changed, password_changed (PATCH /v1/auth/me with a new password) and
-  password_reset (admin reset issued).
+  password_reset (admin reset issued, and reset token used).
 - Lockout window: failures are counted from LOGIN_FAILURE audit rows in the
   last 15 minutes because app_user has no failure timestamp column.
 - NFR-SEC-005 "5/15min per email" is applied as the BR-AUTH-08 account lockout;
-  "20/15min per IP" is the login IP bucket. Buckets without a published value
-  (me, logout) are not invented.
+  "20/15min per IP" is the login IP bucket. ADR0020 D10 publishes
+  POST /v1/auth/password-reset at 20 per 15 minutes per client IP and
+  PATCH /v1/auth/me at 20 per 15 minutes per user; both are hit before the body
+  is parsed (as login is), so any request, including a malformed one, uses
+  capacity and a 429 writes nothing. Buckets without a published value
+  (GET /v1/auth/me, logout) are not invented.
 - Audit actor for an unauthenticated login failure: actor_type user with a null
   actor_id and the target account; the attempted email is not stored.
 - Same-key requests are serialized with a transaction advisory lock before the
@@ -274,8 +278,9 @@ value. Each is a reviewable choice, not a new business rule.
   USER_CREATE audit row (role, status, tenantCode; no email or credential)
   commit in one transaction. resultId is the new user UUID, resource user.
 - Password policy matching: the email comparison ignores letter case because
-  app_user.email is citext; the common-list comparison is exact against the
-  bundled lines. Both are reviewable choices (see Gaps).
+  app_user.email is citext; the common-list comparison folds letter case
+  (ADR0020 D10; the bundled list has no upper-case entries, so the candidate is
+  lower-cased before the lookup).
 - Grant create locks the grantee row, writes granted_by as the acting admin,
   revokes the grantee's live sessions in the same transaction (a scope
   change, as for revocation) and audits GRANT_CREATE. resultId is
@@ -295,7 +300,17 @@ value. Each is a reviewable choice, not a new business rule.
   naming email, also when a concurrent writer wins the unique key). A patch
   that changes neither is 400. One post-commit auth row PASSWORD_CHANGE or
   EMAIL_CHANGE records meta.changed and meta.revokedSessions, never the email or
-  password.
+  password. ADR0020 D10: a locked account (BR-AUTH-08) answers 429
+  ACCOUNT_LOCKED before the current password is checked; a wrong current
+  password is 401 INVALID_CREDENTIALS and counts toward the lockout (the
+  lockout window counts LOGIN_FAILURE and CURRENT_PASSWORD_FAILURE audit rows;
+  the latter names the authenticated user as actor); a newPassword equal to
+  currentPassword is 400 INVALID_INPUT on newPassword, checked after the no-op
+  check and before the policy; a password change clears reset_token_hash and
+  reset_expires_at in the same UPDATE; an email-only change keeps sessions and
+  any pending reset token. A correct current password does not reset
+  failed_login_count (only a login success or a token reset does); no document
+  says it should.
 - Admin reset (POST /v1/auth/users/{id}/password-reset, BR-AUTH-10, CK ruling
   2026-10-17): the token is base64url of 32 random bytes with no prefix; only
   its SHA-256 hex is stored in app_user.reset_token_hash with
@@ -308,8 +323,12 @@ value. Each is a reviewable choice, not a new business rule.
   credential; no other code fits). The policy runs against the account email
   before the token is spent, so a rejected password leaves the token usable.
   The new hash and the cleared token are written in one conditional UPDATE, so
-  a concurrent second use finds no row. No session is issued; the user signs in.
-  PASSWORD_RESET_COMPLETE is a post-commit auth row.
+  a concurrent second use finds no row. ADR0020 D10: the same UPDATE sets
+  failed_login_count to 0 and locked_until to NULL, and the same transaction
+  revokes every live session of the user with revoke_reason password_reset
+  (sessions opened after the admin issue, with the old password). No session
+  is issued; the user signs in. PASSWORD_RESET_COMPLETE is a post-commit auth
+  row with meta.revokedSessions.
 
 - Renewal rotation (BR-AUTH-12; CK ruling 2026-10-17, contract 1.1.0): a guard
   mounted after the session, CSRF, role and Idempotency-Key guards on every
@@ -404,11 +423,6 @@ The rulings not yet implemented here are:
   forward (BR-PAY-06) stays deferred: no document defines a credit store.
 - Inspection, maintenance and recurring reads with CareQuery or
   MaintenanceQuery (D7) and the verified-charge read (D8).
-- Password/session adjustments (D10): case-folded common-password match, new
-  password equal to the current one rejected, reset-token use revoking
-  sessions and clearing lockout, self change clearing a pending reset token,
-  a wrong current password counting toward lockout, and the two published
-  rate buckets.
 
 Open for the Ledger write routes and not covered by ADR0020:
 
