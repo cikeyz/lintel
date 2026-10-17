@@ -1,0 +1,20 @@
+ × tests/dashboard-audit.test.ts > FR-016 property dashboard (GET /v1/dashboard/summary) > TC-FR-016-APP-01 a landlord reads the granted property: units in creation order with room capacity and current occupants, pending inspections and maintenance tasks, and restricted rooms and beds counted by their own state
+ × tests/dashboard-audit.test.ts > FR-016 property dashboard (GET /v1/dashboard/summary) > TC-FR-016-APP-02 an ungranted or unknown propertyCode is the same 404; a missing propertyCode is 400; a tenant is 403; an admin reads any property
+ × tests/dashboard-audit.test.ts > FR-006 admin audit-log read (GET /v1/audit-log) > TC-FR-006-APP-08 an admin pages audit rows in creation order with Link and X-Total-Count; entries carry the contract fields only (no session, role or IP fingerprint)
+ × tests/dashboard-audit.test.ts > FR-006 admin audit-log read (GET /v1/audit-log) > TC-FR-006-APP-09 from and to are instants with an offset, half-open [from, to): from is inclusive, to exclusive, offsets compare as instants; from later than to is 400 on to; equal bounds are empty; a bound without an offset is 400
+ × tests/dashboard-audit.test.ts > FR-006 admin audit-log read (GET /v1/audit-log) > TC-FR-006-APP-10 rows written by database triggers are returned as stored: a system or user actor, the property, and the stored numeric target id (recorded gap)
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-01 success, problem and unauthenticated /v1 responses carry the full header set
+ ✓ tests/http-core.test.ts > NFR-SEC-006 browser hardening headers > TC-NFR-SEC-006-APP-02 HSTS is sent only when production TLS is configured
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-01 unknown routes and undeclared methods are 404 NOT_FOUND problems
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-02 unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT
+ ✓ tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text
+ ✓ tests/http-core.test.ts > NFR-AVAIL-003 health > TC-NFR-AVAIL-003-APP-01 health is ok only when the database answers as lintel_app
+ ✓ tests/http-core.test.ts > NFR-API-001 contract-bound routing > TC-NFR-API-001-APP-01 only contract routes mount, with guards taken from routes.json
+ × tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant
+ ✓ tests/http-core.test.ts > FR-008 role guard and property scope predicate > TC-FR-008-APP-14 the staff predicate limits reads and writes to current grants in the same SQL
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-01 redaction masks credentials, tokens, cookies and personal contact fields at any depth
+ ✓ tests/http-core.test.ts > NFR-SEC-007 audit redaction and append-only privileges > TC-NFR-SEC-007-APP-02 the app connection is lintel_app: audit rows insert redacted and never update or delete
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-01 configuration requires env secrets and rejects a short SESSION_SECRET
+ ✓ tests/http-core.test.ts > NFR-SEC-008 secret and log containment > TC-NFR-SEC-008-APP-02 the unhandled-error log line carries no driver message, SQL or parameters
+ Test Files  2 failed (2)
+      Tests  6 failed | 12 passed (18)
