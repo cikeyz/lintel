@@ -47,3 +47,5 @@ The [ADR0020 D10 password and session adjustments](2026-10-17-auth-d10-adjustmen
 The [Ledger statement and bill reads](2026-10-17-ledger-statement-reads/README.md) record captures statements with derived previous balance, tenant self scope, the statements bucket, billing history and four mutation controls.
 
 The [Ledger payment create](2026-10-17-ledger-payment-create/README.md) record captures POST /v1/payments with ALREADY_PAID, DUPLICATE_RESOURCE, concurrent payments, the payments bucket, the cases failing on main and seven mutation controls.
+
+The [Ledger deposit settlement and bill adjustments](2026-10-17-ledger-deposit-adjustment/README.md) record captures the deposit pool lifecycle with ALREADY_PAID and FR-007 conservation answers, signed adjustment lines, the cases failing on main and three mutation controls.

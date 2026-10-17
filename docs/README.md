@@ -38,6 +38,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | Ledger statement and bill reads | Statements and bills with derived balances and previous balance, tenant self scope, billing history on native PG16 | 137 app cases pass ([evidence](07-testing/evidence/2026-10-17-ledger-statement-reads/README.md)) |
 | Ledger payment create | POST /v1/payments with 409 ALREADY_PAID (ADR0020 D5), 409 DUPLICATE_RESOURCE and the payments bucket on native PG16 | 142 app cases pass; credit forward deferred ([evidence](07-testing/evidence/2026-10-17-ledger-payment-create/README.md)) |
 | Upkeep damage workflow (B2) | GET /v1/report-context and damage report filing, verify, transition and repair create on native PG16 | 114 app cases pass; server-generated report codes and staff report context wait on a ruling ([evidence](07-testing/evidence/2026-10-17-upkeep-damage-workflow/README.md)) |
+| Ledger deposit settlements and bill adjustments | POST /v1/tenancies/{id}/deposit-settlements and POST /v1/bills/{id}/adjustments on native PG16 | 154 app cases pass; conservation failures are 422 FR-007 and negative adjustments are unbounded (gap) ([evidence](07-testing/evidence/2026-10-17-ledger-deposit-adjustment/README.md)) |
 | G3-G5 | Not executed | Feature routes, UI, flows, rehearsals and submission follow their gates |
 
 | Layer | Purpose |

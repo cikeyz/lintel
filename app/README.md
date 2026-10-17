@@ -71,7 +71,10 @@ Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
 rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
 `POST /v1/tenancies/{id}/close`, the Ledger payment create in
-rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), and the
+rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), the Ledger
+deposit settlement and bill adjustment posting in
+rent/deposit-adjustment-routes.ts: `POST /v1/tenancies/{id}/deposit-settlements`
+and `POST /v1/bills/{id}/adjustments`, and the
 first Upkeep reads in care/care-routes.ts: `GET /v1/issue-categories` (every
 role), `GET /v1/assets`, `GET /v1/assets/{assetCode}`,
 `GET /v1/assets/{assetCode}/repair-history`, `GET /v1/condition-records`,
@@ -465,6 +468,42 @@ value. Each is a reviewable choice, not a new business rule.
   MutationResult resultId is the transactionReference, resource payment, code
   CREATED (201).
 
+- Deposit settlement posting (POST /v1/tenancies/{id}/deposit-settlements;
+  FR-002, FR-007, BR-TEN-05, wire-rules.md "Deposit kind determines
+  direction") runs in the domain replay store. The tenancy resolves under
+  staff scope (404 first); for deposit_apply the bill resolves under scope
+  too (404), and a regular bill or a final bill of another tenancy is 400 on
+  billNumber. The tenancy row is locked, then the bill, and the pool sums
+  are read under those locks; guard_deposit (migration 004) stays the
+  arbiter. Reviewable choices, each named because no document gives the
+  status or code:
+  - Pool-conservation failures (any write to a settled pool, an apply or
+    refund above the held balance, a settlement of a pool whose held amount
+    differs from applied plus refunded) are 422 UNPROCESSABLE with rule
+    FR-007, the contract's code that carries a rule (the care guard
+    precedent above).
+  - A deposit_apply above the final bill's remaining due (billed minus
+    payments minus earlier deposit_apply) is 409 ALREADY_PAID with details
+    path amountCentavos, carrying over ADR0020 D5's answer for paying more
+    than the remaining due; D5 rules POST /v1/payments, not deposit applies.
+  - resultId is the tenancy code, resource deposit_settlement, code POSTED
+    (201): deposit_settlement has no public code, so successive postings on
+    one tenancy share the resultId and are told apart by
+    GET /v1/tenancies/{id}/deposit-settlements. Audit DEPOSIT_SETTLEMENT
+    on the tenancy with the held and applied-or-refunded pool in centavos
+    before, and the body plus status after. settlement writes status
+    settled; every other kind writes open.
+- Bill adjustment (POST /v1/bills/{id}/adjustments; FR-006, BR-BILL-07/10/11,
+  wire-rules.md "Add corrections as audited nonzero adjustments") runs in
+  the domain replay store. The bill resolves by billNumber under staff scope
+  (404), is locked FOR UPDATE, and one bill_item of kind adjustment is
+  appended with item_key adj:<n> (n = adjustment lines already on the bill
+  plus one; uq_bill_item_key is the arbiter); the reason is the line
+  description and the signed nonzero amount the line amount. Posted lines
+  are never edited. resultId is `<billNumber>/adj:<n>` (the composite
+  precedent of grant revocation), resource bill_item, code POSTED (201).
+  Audit BILL_ADJUSTMENT on the bill with the line after. Reviewable choice.
+
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
   code of a posted cycle (open, unknown and out-of-scope cycles are the same
@@ -542,6 +581,14 @@ Open for the Ledger write routes and not covered by ADR0020:
   payment may be recorded on a bill of an open (not yet posted) cycle or on a
   final bill before move-out settlement; the route accepts any in-scope bill
   with a remaining due.
+- Bill adjustment: no document bounds a negative adjustment, so one may push
+  a bill's derived balance below zero (an implied credit that ADR0020 D5
+  defers for payments, BR-PAY-06); no document says whether adjustments are
+  allowed on a bill of an open cycle or on a fully paid bill. The route
+  accepts any in-scope bill and any nonzero amount.
+- Deposit settlement and bill adjustment do not use the NFR-SEC-005
+  30/min payments/tenancy/rules bucket: no document names either route in
+  that bucket (see the bucket gap above).
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -574,5 +621,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close and payment create, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, Upkeep routes other than the asset, category, condition record, damage report and repair reads, the asset, category and condition record writes and the damage workflow writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

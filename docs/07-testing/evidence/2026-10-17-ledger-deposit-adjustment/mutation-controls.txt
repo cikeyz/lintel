@@ -1,0 +1,27 @@
+# Mutation control 1: the staff property predicate dropped from the adjustment bill lookup
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-03 hold 4000, apply 1500 to the final bill, refund 2500 and settle: each 201 POSTED; apply above the remaining due is 409 ALREADY_PAID; an outflow above the held balance and any write after settlement are 422 FR-007
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-04 scope 404 first for the tenancy and the bill; a regular bill or a final bill of another tenancy is 400 on billNumber; zero or wrong-sign amounts 400; tenant 403; nothing written
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-06 adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line
+   × FR-006 bill adjustments > TC-FR-006-APP-07 adjustment: out-of-scope or unknown bill is the same 404; zero amount, missing reason or another currency 400; tenant 403; nothing written
+     → expected 404 NOT_FOUND, got 201 {"resultId":"REG-DA-3/adj:1","resource":"bill_item","code":"POSTED"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+
+# Mutation control 2: the remaining-due check before a deposit apply disabled (guard_deposit answers instead)
+   × FR-007 deposit settlement posting > TC-FR-007-APP-03 hold 4000, apply 1500 to the final bill, refund 2500 and settle: each 201 POSTED; apply above the remaining due is 409 ALREADY_PAID; an outflow above the held balance and any write after settlement are 422 FR-007
+     → expected 409 ALREADY_PAID, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/tenancies/TEN-DA-1/deposit-settlements","code":"INTERNAL","retryable":true}
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-04 scope 404 first for the tenancy and the bill; a regular bill or a final bill of another tenancy is 400 on billNumber; zero or wrong-sign amounts 400; tenant 403; nothing written
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-06 adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-07 adjustment: out-of-scope or unknown bill is the same 404; zero amount, missing reason or another currency 400; tenant 403; nothing written
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+
+# Mutation control 3: the held-balance check before an apply or refund disabled (guard_deposit answers instead)
+   × FR-007 deposit settlement posting > TC-FR-007-APP-03 hold 4000, apply 1500 to the final bill, refund 2500 and settle: each 201 POSTED; apply above the remaining due is 409 ALREADY_PAID; an outflow above the held balance and any write after settlement are 422 FR-007
+     → expected 422 UNPROCESSABLE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/tenancies/TEN-DA-1/deposit-settlements","code":"INTERNAL","retryable":true}
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-04 scope 404 first for the tenancy and the bill; a regular bill or a final bill of another tenancy is 400 on billNumber; zero or wrong-sign amounts 400; tenant 403; nothing written
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-06 adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-07 adjustment: out-of-scope or unknown bill is the same 404; zero amount, missing reason or another currency 400; tenant 403; nothing written
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+
