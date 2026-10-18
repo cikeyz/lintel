@@ -69,8 +69,9 @@ writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
-rent/tenancy-write-routes.ts: `POST /v1/tenancies` and
-`POST /v1/tenancies/{id}/close`, the Ledger payment create in
+rent/tenancy-write-routes.ts: `POST /v1/tenancies`,
+`POST /v1/tenancies/{id}/close` and `POST /v1/tenancies/{id}/transfer`
+(ADR0025), the Ledger payment create in
 rent/payment-write-routes.ts: `POST /v1/payments` (ADR0020 D5), the Ledger
 deposit settlement and bill adjustment posting in
 rent/deposit-adjustment-routes.ts: `POST /v1/tenancies/{id}/deposit-settlements`
@@ -313,6 +314,29 @@ value. Each is a reviewable choice, not a new business rule.
   and closed_at, and the trigger writes move_out history, INSP-OUT-<code> and
   the final bill header FINAL-<cycle>-<tenancy> (issue date moveOut, due date
   the cycle due date) when absent. Response 200 code CLOSED.
+- Tenancy transfer (POST /v1/tenancies/{id}/transfer; FR-002, FR-006, FR-024;
+  ADR0025, contract 1.8.0; BR-OCC-10, BR-TEN-06, UC-01, SR-10) runs in the
+  domain replay store. The old stay, the billing cycle, the rate and the target
+  space resolve under staff scope (404 first). Then 400 INVALID_INPUT on
+  billingCycleCode (a cycle of another property), on space (a space in
+  another property, or the old stay's own space), on rateCode (inactive or
+  not pinned to the target). The tenant, both units in key order, their rooms
+  and beds, then the old stay are locked (SR-10: both units before any close
+  or insert); an old stay that is not active is 409 ALREADY_ENDED; a
+  transferDate on or before the move-in day is 400 on transferDate; a taken
+  tenancyCode is 409 DUPLICATE_RESOURCE. One savepoint sets
+  lintel.billing_cycle_id and lintel.transfer_from_tenancy_id, ends the old
+  stay at transferDate (status ended, closed_at; nothing else changes) and
+  inserts the new stay for the same tenant from transferDate; migration 018
+  then writes transfer_out and transfer_in instead of move_out and assign
+  (audit TRANSFER_OUT and TRANSFER_IN by the caller), INSP-OUT and the final
+  header FINAL-<cycle>-<old code> for the old stay and INSP-IN for the new
+  one. A booking guard refusal on the new stay maps to the assign 409 codes
+  and rolls both legs back, so the old stay stays open. The deposit pool and
+  credit stay with the old tenancy (no deposit row is written or moved).
+  201 MutationResult resultId = the new tenancyCode, resource tenancy, code
+  CREATED; route audit TENANCY_TRANSFER on the new code with the old code,
+  status and space before, and the body, moveOut and the effect codes after.
 - A rule consumed by a posted cycle (an allocation of a posted cycle names it;
   guard_rule raises 55000 on any change) is answered as 422 UNPROCESSABLE with
   rule FR-004 before the update, so the trigger never surfaces as 500. No
@@ -742,14 +766,13 @@ Open for the Ledger write routes and not covered by ADR0020:
   run time, and no document says whether a rule write should also reject
   fixedShares on a non-fixed method, a mix of amount and percentage shares,
   a repeated tenancyCode or a share sum other than 100 percent.
-- Transfer (`POST /v1/tenancies/{id}/transfer`) is not built. BR-OCC-10 and
-  wire-rules.md require paired transfer_out/transfer_in history events, but
-  lintel_tenancy_effects (migration 008) writes move_out and assign rows for
-  the close and the insert, and occupancy_history is append-only, so a
-  transfer through the existing triggers would record move_out/assign (as the
-  004_transfer seed does) and adding transfer rows would double the history.
-  No document says which events a transfer records, whether the old stay's
-  final bill and move-out inspection are created, or how the deposit moves.
+- Transfer (ADR0025 open items, not built): moving the deposit hold or open
+  credit to the new stay, transfers between properties and transfers to the
+  same space (a mid-stay re-rate) are refused or not modeled; transferDate is
+  not tied to the final bill's cycle nor bounded against today; the move-out
+  and move-in inspections of a transfer are separate; the 004_transfer
+  fixture still records move_out/assign; the NFR-SEC-005 30/min bucket is not
+  applied, as for assign and close.
 - Assign accepts any moveIn date and any expectedMoveOut: no document bounds
   expectedMoveOut against moveIn (planning data, SR-02) or says whether a
   future moveIn may hold a slot (UC-01 says future reservation does not hold a
@@ -764,7 +787,7 @@ Open for the Ledger write routes and not covered by ADR0020:
   tenancy writes do not use it yet (the remaining route buckets are not built;
   see Not built here).
 - Audit-log targets: rows written by database triggers (ASSIGN and MOVE_OUT
-  in migration 008, RESTRICT and CLEAR in 009, and the other trigger audits)
+  in migration 008, TRANSFER_OUT and TRANSFER_IN in 018, RESTRICT and CLEAR in 009, and the other trigger audits)
   store the private numeric row id in target_id, and some put a numeric
   report_id in meta. AuditEntry calls the field targetCode, but no document
   maps these ids to public codes, so the read returns them as stored; a
@@ -847,5 +870,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign and close, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
+Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

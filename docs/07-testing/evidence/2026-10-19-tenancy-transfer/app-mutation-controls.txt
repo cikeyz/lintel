@@ -1,0 +1,4 @@
+M1 no lintel.transfer_from_tenancy_id: 3 failed | 2 passed (5); failing ['TC-FR-002-APP-23', 'TC-FR-002-APP-26', 'TC-FR-002-APP-27']; killed
+M2 no same-space check: 3 failed | 2 passed (5); failing ['TC-FR-002-APP-24', 'TC-FR-002-APP-25', 'TC-FR-002-APP-26']; killed
+M3 no same-property check for space: 3 failed | 2 passed (5); failing ['TC-FR-002-APP-24', 'TC-FR-002-APP-25', 'TC-FR-002-APP-26']; killed
+M4 no ALREADY_ENDED check in the transfer route: 1 failed | 4 passed (5); failing ['TC-FR-002-APP-25']; killed
