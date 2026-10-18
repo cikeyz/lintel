@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client';
-import { Wordmark } from '../components/Mark';
+import { brand } from '../brand';
+import { BrandMark } from '../components/BrandMark';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '../components/ui';
 import { useNarrow } from '../lib/media';
 import { useSession } from '../session/session';
@@ -39,8 +40,8 @@ export function AppShell() {
       </a>
       <header className="lt-no-print bg-beam text-on-beam">
         <div className="mx-auto flex h-48 max-w-[1248px] items-stretch gap-16 px-16 lg:gap-32 lg:px-24">
-          <NavLink to={homeFor(me.user.role)} className="flex items-center rounded-control" aria-label="Lintel home">
-            <Wordmark />
+          <NavLink to={homeFor(me.user.role)} className="flex items-center rounded-control" aria-label={`${brand.name} home`}>
+            <BrandMark />
           </NavLink>
           <nav aria-label="Sections" className="flex min-w-0 flex-1 items-stretch gap-4">
             {inMenu && active ? (
