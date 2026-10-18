@@ -397,6 +397,29 @@ database named by DATABASE_URL_UNPOOLED. Observed output is in the
 | TC-NFR-MAIN-005-PG-05 | NFR-MAIN-005 | no target is still refused | Executed; passes |
 | TC-NFR-MAIN-005-PG-06 | NFR-MAIN-005 | psql connects to the URL database as the URL user on PG16 | Executed on local PG16; passes |
 
+## Web dashboard, deposit, adjustment, password and print cases
+
+The cases below run in web/ with Vitest and jsdom against stubbed contract
+responses (web/tests/dashboard.test.tsx, web/tests/deposit-adjustment.test.tsx,
+web/tests/password-change.test.tsx, web/tests/print.test.tsx and
+web/tests/nav.test.ts). Screens were also checked against the real API on
+PostgreSQL 16 in the critique loop. Observed output is in the
+[missing screens evidence](evidence/2026-10-19-ui-missing-screens/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-016-WEB-01 | FR-016 | the dashboard sentence comes from the summary numbers; the summary, inspections and maintenance tasks are read for the property; the one filled action goes to the one pending inspection; only pending inspections and tasks are listed, overdue as text; a scope 404 shows the problem with a way back | Executed in web/ (Vitest); passes |
+| TC-FR-016-WEB-02 | FR-016 | staff land on the dashboard; tenants have no dashboard link | Executed in web/ (Vitest); passes |
+| TC-FR-007-WEB-05 | FR-007 | the still-held figure is the sum of the server's entries; a refund posts kind, centavos and PHP with CSRF and an Idempotency-Key; an outflow above the held deposit and a settlement while deposit is held are refused before sending; a reconciled settlement sends amount 0 | Executed in web/ (Vitest); passes |
+| TC-FR-007-WEB-06 | FR-007 | 409 ALREADY_PAID on an apply lands on the amount with the final bill's due and the retry reuses the key; a 422 rule FR-007 refusal shows plain copy and the server reason; a settled deposit hides the action | Executed in web/ (Vitest); passes |
+| TC-FR-007-WEB-07 | FR-007 | the deposit page sits under Bills in the navigation | Executed in web/ (Vitest); passes |
+| TC-FR-006-WEB-01 | FR-006 | Post adjustment sends a signed nonzero amount and the reason; a field refusal keeps the entry and the retry reuses the key; the bill refetches | Executed in web/ (Vitest); passes |
+| TC-FR-008-WEB-02 | FR-008 | the password form refuses a short, email-equal, unchanged or mismatched password without sending; the server's common-password refusal (400 INVALID_INPUT on newPassword) shows plain copy on the field; PATCH /v1/auth/me carries the CSRF token | Executed in web/ (Vitest); passes |
+| TC-FR-008-WEB-03 | FR-008 | a wrong current password lands on its field; ACCOUNT_LOCKED says how long from Retry-After | Executed in web/ (Vitest); passes |
+| TC-FR-008-WEB-04 | FR-008 | a changed password re-reads GET /v1/auth/me for the new CSRF token, clears the fields and confirms | Executed in web/ (Vitest); passes |
+| TC-FR-005-WEB-03 | FR-005 | the printable statement shows the server figures on the A4 sheet under a text wordmark with no drawn mark, Asia/Manila dates and tabular PHP; a statement whose lines do not add up offers no Print | Executed in web/ (Vitest); passes |
+| TC-FR-003-WEB-03 | FR-003 | the payment receipt prints one payment on the 80 mm roll by default and A4 on request, with the paid time on the Asia/Manila clock; an unknown reference says so | Executed in web/ (Vitest); passes |
+
 ## Web accessibility cases
 
 The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).

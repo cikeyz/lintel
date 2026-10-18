@@ -1,0 +1,61 @@
+# Red check: a temporary web/src/styles/themes/zz-red-check.css (ink-2 #8A8F94, accent #3A5068) was added, the contrast test run, then the file removed. Output below (ANSI stripped).
+ RUN  v5.0.5 /workspace/work/t1-theme/web
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > finds the live tokens and both finalist themes 2ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > current: every pair meets its floor 12ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > narra-evergreen: every pair meets its floor 8ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > narra-gold: every pair meets its floor 4ms
+ × tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > zz-red-check: every pair meets its floor 19ms
+   → [
+ {
+  "pair": "ink-2 on surface (text)",
+  "ratio": 3.26,
+  "floor": 4.5,
+  "pass": false,
+  "where": "secondary text, column heads, placeholders"
+ },
+ {
+  "pair": "ink-2 on ground (text)",
+  "ratio": 2.95,
+  "floor": 4.5,
+  "pass": false,
+  "where": "secondary text on the page ground"
+ },
+ {
+  "pair": "ink-2 on beam-tint/60 (text)",
+  "ratio": 2.88,
+  "floor": 4.5,
+  "pass": false,
+  "where": "secondary text in a hovered row"
+ },
+ {
+  "pair": "accent on beam (ui)",
+  "ratio": 1.26,
+  "floor": 3,
+  "pass": false,
+  "where": "active-section bar under the link on the beam"
+ }
+]: expected [ 'ink-2 on surface (text)', …(3) ] to deeply equal []
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > current: overrides only colour roles that tokens.css declares 2ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > narra-evergreen: overrides only colour roles that tokens.css declares 3ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > narra-gold: overrides only colour roles that tokens.css declares 2ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > zz-red-check: overrides only colour roles that tokens.css declares 4ms
+ ✓ tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > fails a pair under the floor (the check itself is live) 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contrast.test.ts > WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap) > zz-red-check: every pair meets its floor
+AssertionError: [
+ {
+  "pair": "ink-2 on surface (text)",
+  "ratio": 3.26,
+  "floor": 4.5,
+  "pass": false,
+  "where": "secondary text, column heads, placeholders"
+ },
+ {
+  "pair": "ink-2 on ground (text)",
+  "ratio": 2.95,
+  "floor": 4.5,
+  "pass": false,
+  "where": "secondary text on the page ground"
+ },
+ {
+  "pair": "ink-2 on beam-tint/60 (text)",

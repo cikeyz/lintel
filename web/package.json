@@ -12,10 +12,12 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "contrast": "vitest run tests/contrast.test.ts",
     "contract:types": "openapi-typescript ../contracts/openapi.yaml -o src/api/schema.d.ts",
     "contract:check": "node scripts/check-contract-types.mjs",
     "screens": "node e2e/screens.mjs",
-    "a11y": "node e2e/a11y.mjs"
+    "a11y": "node e2e/a11y.mjs",
+    "brand:icons": "node scripts/brand-icons.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",

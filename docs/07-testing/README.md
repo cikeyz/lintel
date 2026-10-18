@@ -37,5 +37,7 @@ Status: native PG16 foundation execution captured, 2026-10-13; formal gates and 
 - [Verified-charge write evidence (ADR0023: migration 017, contract 1.6.0, route)](evidence/2026-10-17-verified-charge-write/README.md)
 - [Inspection perform write evidence (ADR0024: contract 1.7.0, route, web)](evidence/2026-10-17-inspection-perform/README.md)
 - [Web accessibility and phone-width evidence (axe-core and keyboard scan in CI)](evidence/2026-10-19-ui-a11y/README.md)
+- [Web dashboard, deposit, adjustment, password and print screens evidence](evidence/2026-10-19-ui-missing-screens/README.md)
+- [Web theme and brand drop-in evidence (tokens, finalist themes, contrast, BrandMark)](evidence/2026-10-19-ui-theme-dropin/README.md)
 - [Tenant credit refund read evidence (contract 1.5.0)](evidence/2026-10-17-tenant-refund-read/README.md)
 - [API contract 1.3.0 evidence](evidence/2026-10-17-contract-1.3.0/README.md)
