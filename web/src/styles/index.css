@@ -4,10 +4,13 @@
 @import '@fontsource-variable/work-sans/wght.css';
 @import '@fontsource-variable/archivo/wdth.css';
 @import './tokens.css';
+/* Brand theme switch (docs/04-ui/design-language.md, Theme and brand swap): uncomment one line. */
+/* @import './themes/narra-evergreen.css'; */
+/* @import './themes/narra-gold.css'; */
 
 @layer base {
   html {
-    background: var(--lt-plaster);
+    background: var(--lt-ground);
     color: var(--lt-ink);
     font-family: var(--lt-face-text);
     font-size: 15px;
@@ -49,7 +52,7 @@
     box-shadow: var(--lt-focus);
   }
   ::selection {
-    background: var(--lt-slate-tint);
+    background: var(--lt-beam-tint);
   }
 }
 
@@ -59,15 +62,15 @@
     font-variation-settings: 'wdth' var(--lt-display-width);
   }
   .lt-link {
-    color: var(--lt-slate);
+    color: var(--lt-beam);
     font-weight: 560;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: var(--lt-concrete);
+    text-decoration-color: var(--lt-line);
   }
   .lt-link:hover {
-    text-decoration-color: var(--lt-slate);
+    text-decoration-color: var(--lt-beam);
   }
   .lt-float-in[data-state='open'] {
     animation: lt-float-in var(--lt-dur-fast) var(--lt-ease);

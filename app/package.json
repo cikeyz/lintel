@@ -8,6 +8,7 @@
   "scripts": {
     "start": "tsx main.ts",
     "worker": "tsx worker.ts",
+    "seed:demo": "tsx demo/seed-demo.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

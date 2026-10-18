@@ -1,11 +1,14 @@
 // Critique-loop screenshots: headless Chromium against the running SPA
 // (vite preview, /v1 proxied to the real API on a seeded PostgreSQL 16).
 // Usage: LINTEL_UI_PASSWORD=... node e2e/screens.mjs <out-dir> [base-url]
+// LINTEL_ONLY=<regex> limits the run to matching shot names; LINTEL_WAIT_MS raises the waits.
 // CHROMIUM_PATH overrides the browser binary (default /usr/bin/chromium).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
+// LINTEL_WAIT_MS raises every wait (default 15000) on a loaded machine.
+const WAIT = Number(process.env.LINTEL_WAIT_MS ?? 15000);
 const out = process.argv[2] ?? 'screens';
 const base = process.argv[3] ?? 'http://127.0.0.1:4173';
 const password = process.env.LINTEL_UI_PASSWORD;
@@ -93,6 +96,41 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['inspection-performed', 'landlord', '/inspections/INSP-OUT-TEN-1205-02', ALL, 'Condition at move-in and move-out'],
   ['perform-stale', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-stale', [1280], 'marked performed while the page was open'],
   ['perform-stale-narrow', 'landlord', '/inspections/INSP-OUT-TEN-1205-02#perform-stale', [375], 'marked performed while the page was open'],
+  // Missing screens (web/README.md Screens): the staff dashboard, deposit entry, bill adjustment,
+  // password change and the print views. Deposit, adjustment and password shots write, so they run in
+  // this order on a fresh database; password-submit runs last on its own copy (it changes ui.admin's
+  // password). The receipt reads OR-UI-0001 from web/e2e/seed-payment.ts.
+  ['dashboard', 'landlord', '/dashboard', ALL, 'Waiting on you'],
+  ['dashboard-admin', 'admin', '/dashboard', [1280], 'Occupancy by unit'],
+  ['deposit-open-pool', 'landlord', '/stays/TEN-1205-02/deposit', ALL, 'Deposit entries'],
+  ['deposit-settled', 'landlord', '/stays/TEN-1205-01/deposit', DESKTOP, 'This deposit is settled'],
+  ['deposit-dialog', 'landlord', '/stays/TEN-1205-02/deposit#dep-open', [1280, 375], 'Posted entries cannot be edited'],
+  ['deposit-over-held', 'landlord', '/stays/TEN-1205-02/deposit#dep-hint-refund-9,000.00', [1280], 'is still held. Lower the amount'],
+  ['deposit-settle-early', 'landlord', '/stays/TEN-1205-02/deposit#dep-hint-settlement', [1280], 'Apply or refund it before settling'],
+  ['deposit-apply-no-final', 'landlord', '/stays/TEN-1205-03/deposit#dep-hint-deposit_apply', [1280], 'still active, so it has no final bill'],
+  ['deposit-apply-over-due', 'landlord', '/stays/TEN-1205-02/deposit#dep-submit-deposit_apply-100.00', [1280], 'More than what is still due on the final bill'],
+  ['deposit-refund-submit', 'landlord', '/stays/TEN-1205-02/deposit#dep-submit-refund-4,000.00', [1280], 'Deposit entry posted'],
+  ['deposit-settle-submit', 'landlord', '/stays/TEN-1205-02/deposit#dep-submit-settlement', [1280], 'Deposit entry posted'],
+  ['deposit-after-settle', 'landlord', '/stays/TEN-1205-02/deposit', DESKTOP, 'This deposit is settled'],
+  ['deposit-tenant', 'tenant', '/stays/TEN-1205-03/deposit', TENANT, 'Not available'],
+  ['adjustment-dialog', 'landlord', '/bills/BILL-TEN-1205-05#adj-open', [1280, 375], 'Posted lines are never edited'],
+  ['adjustment-missing', 'landlord', '/bills/BILL-TEN-1205-05#adj-empty', [1280], 'Choose whether the adjustment'],
+  ['adjustment-submit', 'landlord', '/bills/BILL-TEN-1205-05#adj-submit', [1280], 'Adjustment posted'],
+  ['bill-adjusted', 'landlord', '/bills/BILL-TEN-1205-05', DESKTOP, 'Synthetic meter reread'],
+  ['account-password', 'landlord', '/account', DESKTOP, 'Change password'],
+  ['password-mismatch', 'tenant', '/account#pw-mismatch', TENANT, 'do not match'],
+  ['password-common', 'tenant', '/account#pw-common', TENANT, 'most common passwords'],
+  ['password-wrong-current', 'landlord', '/account#pw-wrong', [1280], 'current password is not right'],
+  ['print-statement', 'landlord', '/bills/BILL-TEN-1205-04/print', DESKTOP, 'Statement of account'],
+  ['print-statement-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01/print', [1280], 'Deposit applied'],
+  ['print-statement-tenant', 'tenant', '/statements/BILL-TEN-1205-03/print', TENANT, 'Statement of account'],
+  ['print-statement-paper', 'tenant', '/statements/BILL-TEN-1205-03/print#print-media', [1280], 'Statement of account'],
+  ['receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', DESKTOP, 'Payment receipt'],
+  ['receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Payment receipt'],
+  ['receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', DESKTOP, 'Payment receipt'],
+  ['receipt-missing', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-9999', [1280], 'Receipt not found'],
+  ['receipt-tenant', 'tenant', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', [375], 'Not available'],
+  ['password-submit', 'admin', '/account#pw-submit', [1280], 'Password changed'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -111,7 +149,7 @@ async function contextFor(role) {
   await page.getByLabel('Email').fill(ACCOUNTS[role]);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(url => !url.pathname.startsWith('/sign-in'), { timeout: 15000 });
+  await page.waitForURL(url => !url.pathname.startsWith('/sign-in'), { timeout: WAIT });
   await page.close();
   contexts[role] = ctx;
   return ctx;
@@ -132,7 +170,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       // Payment dialog states on a disposable database: pay-open, pay-hint-<amount>
       // (typed, not sent) and pay-submit-<amount> (writes one synthetic payment).
       const [, mode, pesos] = hash.split(/-(open|hint|submit)-?/);
-      await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: 15000 });
+      await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: WAIT });
       await page.getByRole('button', { name: 'Record payment' }).first().click();
       if (mode !== 'open') {
         await page.getByLabel('Transaction reference').fill(`UI-${mode.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`);
@@ -144,7 +182,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       // Refund payout dialog states: refund-open, refund-empty (sent without a
       // reference, nothing written) and refund-submit (writes one synthetic payout).
       const table = page.getByRole('table', { name: /Credit refunds of/ });
-      await table.getByRole('button', { name: 'Record payout' }).first().waitFor({ timeout: 15000 });
+      await table.getByRole('button', { name: 'Record payout' }).first().waitFor({ timeout: WAIT });
       await table.getByRole('button', { name: 'Record payout' }).first().click();
       if (hash === 'refund-empty') await page.getByRole('dialog').getByRole('button', { name: 'Record payout' }).click();
       if (hash === 'refund-submit') {
@@ -157,7 +195,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       // written), charge-submit (writes the charge) and charge-stale (a second page records the
       // charge while this dialog is open, then this one is sent and answered 409).
       const fill = async p => {
-        await p.getByRole('button', { name: 'Record damage charge' }).first().waitFor({ timeout: 15000 });
+        await p.getByRole('button', { name: 'Record damage charge' }).first().waitFor({ timeout: WAIT });
         await p.getByRole('button', { name: 'Record damage charge' }).first().click();
         if (hash === 'charge-open' || hash === 'charge-empty') return;
         await p.getByRole('dialog').getByRole('checkbox').first().check();
@@ -172,11 +210,11 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         await other.goto(`${base}${clean}`);
         await fill(other);
         await other.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
-        await other.getByText('Damage charge recorded').first().waitFor({ timeout: 15000 });
+        await other.getByText('Damage charge recorded').first().waitFor({ timeout: WAIT });
         await other.close();
       }
       if (hash === 'charge-submit' || hash === 'charge-stale') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
-      if (hash === 'charge-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+      if (hash === 'charge-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: WAIT });
     }
     if (hash?.startsWith('cond') || hash?.startsWith('perform')) {
       // Checklist states: cond-open, cond-empty (sent with no condition, nothing written), cond-submit
@@ -188,11 +226,11 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         await p.getByLabel('Condition', { exact: true }).fill('damaged');
         await p.getByLabel('Notes', { exact: true }).fill('Synthetic cabinet door split at the hinge');
         await p.getByRole('dialog').getByRole('button', { name: 'Record condition' }).click();
-        await p.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+        await p.getByRole('dialog').waitFor({ state: 'detached', timeout: WAIT });
       };
       const panel = page.getByRole('region', { name: 'Checklist' });
-      await panel.waitFor({ timeout: 15000 });
-      await panel.getByRole('button').first().waitFor({ timeout: 15000 });
+      await panel.waitFor({ timeout: WAIT });
+      await panel.getByRole('button').first().waitFor({ timeout: WAIT });
       if (hash.startsWith('cond')) {
         if (hash === 'cond-submit') await record(page);
         else {
@@ -208,35 +246,82 @@ for (const [name, role, path, widths, ready] of SHOTS) {
           await other.goto(`${base}${clean}`);
           await other.getByRole('button', { name: 'Mark inspection performed' }).click();
           await other.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
-          await other.getByText('Inspection performed').first().waitFor({ timeout: 15000 });
+          await other.getByText('Inspection performed').first().waitFor({ timeout: WAIT });
           await other.close();
         }
         if (hash === 'perform-submit' || hash === 'perform-stale') await page.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
-        if (hash === 'perform-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+        if (hash === 'perform-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: WAIT });
       }
     }
+    if (hash?.startsWith('dep')) {
+      // Deposit entry states: dep-open, dep-hint-<kind>[-<amount>] (filled and sent only where the page
+      // refuses before sending) and dep-submit-<kind>[-<amount>] (sent; the server answers).
+      const [, mode, kind, pesos] = /^dep-(open|hint|submit)(?:-([a-z_]+))?(?:-(.+))?$/.exec(hash) ?? [];
+      await page.getByRole('button', { name: 'Post deposit entry' }).waitFor({ timeout: WAIT });
+      await page.getByRole('button', { name: 'Post deposit entry' }).click();
+      const dialog = page.getByRole('dialog');
+      if (mode !== 'open') {
+        await dialog.getByRole('combobox', { name: 'Entry' }).click();
+        await page.getByRole('option', { name: { deposit_hold: 'Deposit received', deposit_apply: 'Applied to the final bill', refund: 'Refunded to the tenant', settlement: 'Deposit settled' }[kind] }).click();
+        if (kind === 'deposit_apply' && mode === 'submit') {
+          await dialog.getByRole('combobox', { name: 'Final bill' }).click();
+          await page.getByRole('option').first().click();
+        }
+        if (pesos) await dialog.getByLabel('Amount in pesos').fill(pesos);
+        if (pesos || kind === 'settlement') await dialog.getByRole('button', { name: 'Post entry' }).click();
+        if (mode === 'submit' && kind !== 'deposit_apply') await dialog.waitFor({ state: 'detached', timeout: WAIT });
+      }
+    }
+    if (hash?.startsWith('adj')) {
+      // Adjustment states: adj-open, adj-empty (sent with nothing entered, nothing written), adj-submit (writes one line).
+      await page.getByRole('button', { name: 'Post adjustment' }).waitFor({ timeout: WAIT });
+      await page.getByRole('button', { name: 'Post adjustment' }).click();
+      const dialog = page.getByRole('dialog');
+      if (hash === 'adj-submit') {
+        await dialog.getByRole('combobox', { name: 'Adjustment' }).click();
+        await page.getByRole('option', { name: 'Take off the bill' }).click();
+        await dialog.getByLabel('Amount in pesos').fill('150.00');
+        await dialog.getByLabel('Reason').fill('Synthetic meter reread, water share corrected');
+      }
+      if (hash !== 'adj-open') await dialog.getByRole('button', { name: 'Post adjustment' }).click();
+      if (hash === 'adj-submit') await dialog.waitFor({ state: 'detached', timeout: WAIT });
+    }
+    if (hash?.startsWith('pw')) {
+      // Password change states: pw-mismatch (refused in the page), pw-common (400 INVALID_INPUT from the
+      // SecLists check), pw-wrong (401 INVALID_CREDENTIALS, one counted failure) and pw-submit (changes it).
+      const form = page.getByRole('region', { name: 'Change password' });
+      await form.waitFor({ timeout: WAIT });
+      const fresh = `Ui-next-${Date.now().toString(36)}-pass`;
+      await form.getByLabel('Current password').fill(hash === 'pw-wrong' ? 'not-the-current-one' : password);
+      const next = hash === 'pw-common' ? 'unbelievable' : fresh;
+      await form.getByLabel('New password', { exact: true }).fill(next);
+      await form.getByLabel('New password again').fill(hash === 'pw-mismatch' ? `${next}x` : next);
+      await form.getByRole('button', { name: 'Change password' }).click();
+    }
+    if (hash === 'print-media') await page.emulateMedia({ media: 'print' });
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
       await page.getByLabel('Password').fill('not-the-password-for-this');
       await page.getByRole('button', { name: 'Sign in' }).click();
     }
     try {
-      await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
+      await page.getByText(ready, { exact: false }).first().waitFor({ timeout: WAIT });
     } catch (error) {
       // Keep what the page showed when the ready text never came, for the critique notes.
       await page.screenshot({ path: join(out, `${name}-${width}-not-ready.png`) });
       throw error;
     }
     // A panel still loading its list is not the state under review: wait for every Loading status to go.
-    await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
+    await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: WAIT });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${name}-${width}.png`);
     // A dialog overlay is fixed to the viewport, so dialog states are captured at viewport size.
     await page.screenshot({
       path: file,
       fullPage:
-        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform')) ||
-        hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit',
+        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj')) ||
+        hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit' ||
+        (hash.startsWith('dep-submit') && !hash.includes('deposit_apply')) || hash === 'adj-submit',
     });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {
@@ -246,6 +331,10 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         .map(el => el.textContent?.trim());
       return { horizontalOverflow: docW > window.innerWidth, clipped };
     });
+    // Print views: also save the PDF Chromium prints, with the page size the print CSS asks for.
+    if ((path.includes('/print') || path.includes('/receipts/')) && width === widths[0] && !/Not available|not found/.test(ready)) {
+      await page.pdf({ path: join(out, `${name}.pdf`), preferCSSPageSize: true, printBackground: true });
+    }
     log.push({ name, role, width, file, errors, ...probe });
     await page.close();
   }

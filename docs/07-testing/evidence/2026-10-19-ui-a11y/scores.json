@@ -1,0 +1,16 @@
+{
+  "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium); an axe serious or critical rule or a failed keyboard check counts as High (the WCAG AA and keyboard quality floor)",
+  "screens": [
+    { "screen": "Bills", "widths": [375], "before": 94.5, "after": 100, "before_findings": ["High: bill and stay codes break mid-code (BILL-/TEN-/1205-/01)", "Medium: Billed, Balance and Status cut off behind a horizontal scroll"], "after_findings": [] },
+    { "screen": "Bills", "widths": [1280, 1024], "before": 96, "after": 100, "before_findings": ["High: axe aria-valid-attr-value (critical), the active tab's aria-controls names no element"], "after_findings": [] },
+    { "screen": "Properties", "widths": [375], "before": 98.5, "after": 100, "before_findings": ["Medium: name, code and added date wrap; City and Added cut off"], "after_findings": [] },
+    { "screen": "Property detail", "widths": [375], "before": 98.5, "after": 100, "before_findings": ["Medium: unit codes break mid-code (U-/1205)"], "after_findings": [] },
+    { "screen": "Unit detail", "widths": [375], "before": 96, "after": 98.5, "before_findings": ["High: every room and bed code breaks mid-code"], "after_findings": ["Medium: Air con, capacity and places sit behind the panel's horizontal scroll (staff screen built for 1024 and above, no phone layout)"] },
+    { "screen": "Room occupancy", "widths": [375], "before": 96, "after": 98.5, "before_findings": ["High: unit and room codes break mid-code"], "after_findings": ["Medium: Places and Restriction sit behind the panel's horizontal scroll"] },
+    { "screen": "Bill detail (staff trace text)", "widths": [375], "before": 98.5, "after": 100, "before_findings": ["Medium: charge codes in the line trace break mid-code (CHG-WA-/UNIT)"], "after_findings": [] },
+    { "screen": "Account menu open (every signed-in screen)", "widths": [1280, 375], "before": 96, "after": 100, "before_findings": ["High: axe aria-hidden-focus (serious), the modal menu hid #root while it kept focusable content; moderate landmark-one-main, page-has-heading-one and region came from the same aria-hidden"], "after_findings": [] },
+    { "screen": "Dialogs (checked live on Record payment; the one DialogContent serves every dialog; the trigger-gone case is TC-NFR-USE-001-WEB-03)", "widths": [1280, 375], "before": 96, "after": 100, "before_findings": ["High: on close, focus fell to the document body instead of the button that opened the dialog"], "after_findings": [] },
+    { "screen": "Every signed-in screen (skip link)", "widths": [1280, 1024, 375], "before": 96, "after": 100, "before_findings": ["High: Skip to content did not move focus (main was not focusable), so the next Tab went back to the beam"], "after_findings": [] }
+  ],
+  "unchanged": "Every other screen and width scanned by axe had no violation before or after; their critique scores stand as recorded in the 2026-10-17 UI evidence folders."
+}

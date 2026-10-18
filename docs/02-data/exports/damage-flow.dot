@@ -1,6 +1,6 @@
 digraph Damage {
 rankdir=TB;
-graph [label="Lintel damage flow | 2026-10-13 | authored, not executed", labelloc=t, bgcolor=white];
+graph [label="Lintel damage flow | 2026-10-19 | authored, not executed", labelloc=t, bgcolor=white];
 node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];
 s0 [label="1. Assign tenancy + move-in inspection"];
 s1 [label="2. Capture asset baseline; photos optional"];

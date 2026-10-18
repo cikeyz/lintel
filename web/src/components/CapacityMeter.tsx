@@ -32,7 +32,7 @@ export function CapacityMeter({ capacity, occupants, restricted = false }: { cap
         <svg width={width} height={cell} viewBox={`0 0 ${width} ${cell}`}>
           {defs}
           <rect x="0.5" y="0.5" width={width - 1} height={cell - 1} fill={restricted ? `url(#${pattern})` : 'var(--lt-surface)'} stroke={restricted ? 'var(--lt-amber-ink)' : 'var(--lt-line-strong)'} />
-          <rect x="0" y="0" width={Math.round(width * taken)} height={cell} fill="var(--lt-slate)" />
+          <rect x="0" y="0" width={Math.round(width * taken)} height={cell} fill="var(--lt-beam)" />
         </svg>
       </span>
     );
@@ -44,7 +44,7 @@ export function CapacityMeter({ capacity, occupants, restricted = false }: { cap
         {defs}
         {Array.from({ length: capacity }, (_, i) => {
           const x = i * (cell + gap);
-          if (i < occupants) return <rect key={i} x={x} y={0} width={cell} height={cell} fill="var(--lt-slate)" />;
+          if (i < occupants) return <rect key={i} x={x} y={0} width={cell} height={cell} fill="var(--lt-beam)" />;
           if (restricted)
             return <rect key={i} x={x + 0.5} y={0.5} width={cell - 1} height={cell - 1} fill={`url(#${pattern})`} stroke="var(--lt-amber-ink)" />;
           return <rect key={i} x={x + 0.5} y={0.5} width={cell - 1} height={cell - 1} fill="var(--lt-surface)" stroke="var(--lt-line-strong)" />;

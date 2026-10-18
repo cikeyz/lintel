@@ -1,0 +1,32 @@
+{
+  "note": "origin/main 76b76fc web build, keyboard checks of web/e2e/a11y.mjs",
+  "keyboard": [
+    {
+      "name": "skip-link-first-and-moves-focus",
+      "ok": false,
+      "error": "Enter on the skip link focused {\"tag\":\"BODY\",\"id\":\"\",\"text\":\"Skip to contentlintelPropertiesOccupancyBillsInspectionsui.l\",\"inDialog\":false,\"inMenu\":false,\"shadow\":\"none\",\"visible\":true}"
+    },
+    {
+      "name": "focus-ring-on-nav-link-and-controls",
+      "ok": true
+    },
+    {
+      "name": "dialog-traps-and-restores-focus",
+      "ok": false,
+      "error": "focus after Escape is {\"tag\":\"BODY\",\"id\":\"\",\"text\":\"Skip to contentlintelPropertiesOccupancyBillsInspectionsui.l\",\"inDialog\":false,\"inMenu\":false,\"shadow\":\"none\",\"visible\":true}"
+    },
+    {
+      "name": "menu-opens-by-keyboard-and-restores-focus",
+      "ok": true
+    },
+    {
+      "name": "bill-tabs-by-keyboard",
+      "ok": false,
+      "error": "page.waitForFunction: Timeout 15000ms exceeded."
+    },
+    {
+      "name": "reduced-motion-stops-dialog-animation",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+$ lintel-entrypoint tsx main.ts   (NODE_ENV=development, APP_HOST=0.0.0.0, APP_WEB_ROOT=web/dist)
+[lintel] generated an ephemeral SESSION_SECRET and IP_HASH_SALT for this container run (demo only)
+[lintel] listening on http://0.0.0.0:3902 (serving the web bundle)
+
+$ bash docker/smoke.sh http://localhost:3902
+== GET /v1/health
+{"status":"ok","database":"ready"}
+== GET / (SPA index)
+index ok; script /assets/index-B3Y61BBZ.js
+== GET /assets/index-B3Y61BBZ.js
+asset ok
+== GET /bills/BILL-2026-09-TEN-DEMO-07 (client route fallback)
+fallback ok
+== GET /v1/does-not-exist (problem, not the SPA)
+problem ok
+== POST /v1/auth/login as the demo landlord, then GET /v1/properties
+properties: ['PROP-DEMO-KTP', 'PROP-DEMO-SMP']
+SMOKE OK

@@ -1,0 +1,547 @@
+{
+  "note": "origin/main 76b76fc, axe scans only (the keyboard checks were added after this run; see keyboard-before.json)",
+  "scans": [
+    {
+      "name": "sign-in",
+      "role": null,
+      "width": 1280,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "sign-in",
+      "role": null,
+      "width": 375,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "sign-in-error",
+      "role": null,
+      "width": 1280,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "properties",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "property-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "unit-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "occupancy",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "bills",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "help": "ARIA attributes must conform to valid values",
+          "nodes": [
+            {
+              "target": "#radix-_r_2_-trigger-all",
+              "summary": "Fix all of the following:   Invalid ARIA attribute value: aria-controls=\"radix-_r_2_-content-all\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bills",
+      "role": "landlord",
+      "width": 375,
+      "passes": 45,
+      "violations": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "help": "ARIA attributes must conform to valid values",
+          "nodes": [
+            {
+              "target": "#radix-_r_2_-trigger-all",
+              "summary": "Fix all of the following:   Invalid ARIA attribute value: aria-controls=\"radix-_r_2_-content-all\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bills-overdue",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "help": "ARIA attributes must conform to valid values",
+          "nodes": [
+            {
+              "target": "#radix-_r_2_-trigger-overdue",
+              "summary": "Fix all of the following:   Invalid ARIA attribute value: aria-controls=\"radix-_r_2_-content-overdue\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bill-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "bill-detail",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "payment-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "bill-final",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "inspections",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "inspections",
+      "role": "landlord",
+      "width": 375,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "inspections-filtered",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "inspections-empty",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-move-in",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-charged",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "inspection-charged",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist-move-in",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "condition-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-recorded",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "perform-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "perform-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "inspection-performed",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "charge-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "charge-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "charge-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "account-menu",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 26,
+      "violations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "help": "ARIA hidden element must not be focusable or contain focusable elements",
+          "nodes": [
+            {
+              "target": "#root",
+              "summary": "Fix all of the following:   Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden   Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+            }
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "help": "Document should have one main landmark",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Document does not have a main landmark"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Page must have a level-one heading"
+            }
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "help": "All page content should be contained by landmarks",
+          "nodes": [
+            {
+              "target": "div[data-radix-popper-content-wrapper=\"\"]",
+              "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "account-menu",
+      "role": "landlord",
+      "width": 375,
+      "passes": 26,
+      "violations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "help": "ARIA hidden element must not be focusable or contain focusable elements",
+          "nodes": [
+            {
+              "target": "#root",
+              "summary": "Fix all of the following:   Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden   Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+            }
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "help": "Document should have one main landmark",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Document does not have a main landmark"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Page must have a level-one heading"
+            }
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "help": "All page content should be contained by landmarks",
+          "nodes": [
+            {
+              "target": "div[data-radix-popper-content-wrapper=\"\"]",
+              "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "not-found",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "properties-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "inspections-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "account-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "statements",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "statements",
+      "role": "tenant",
+      "width": 375,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "statement-detail",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "statement-detail",
+      "role": "tenant",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "statement-not-found",
+      "role": "tenant",
+      "width": 375,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "account-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "account-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "account-menu-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 26,
+      "violations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "help": "ARIA hidden element must not be focusable or contain focusable elements",
+          "nodes": [
+            {
+              "target": "#root",
+              "summary": "Fix all of the following:   Focusable content should be disabled, be removed from the DOM, or not be hidden with aria-hidden   Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+            }
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "help": "Document should have one main landmark",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Document does not have a main landmark"
+            }
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": [
+            {
+              "target": "html",
+              "summary": "Fix all of the following:   Page must have a level-one heading"
+            }
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "help": "All page content should be contained by landmarks",
+          "nodes": [
+            {
+              "target": "div[data-radix-popper-content-wrapper=\"\"]",
+              "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "not-allowed-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "not-allowed-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "inspection-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    }
+  ]
+}
