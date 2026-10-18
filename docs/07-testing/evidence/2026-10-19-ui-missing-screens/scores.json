@@ -1,0 +1,384 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "rounds": {
+  "round1": "first run, before the fixes",
+  "final": "second run, after the fixes"
+ },
+ "screens": [
+  {
+   "screen": "Dashboard (landlord)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Primary 'Open inspections' was ambiguous and led to every inspection, performed ones included"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Wide gap between each figure and its label"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The one pending inspection is both the figure and the only table row (accepted: the table carries the code, stay and date the figure does not)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Dashboard (admin)",
+   "widths": "1280",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same primary label as above"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit, open pool",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "No direct link from the deposit page to the stay's final bill outside apply rows"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "No direct link from the deposit page to the stay's final bill outside apply rows (no stay screen exists; recorded in web/README)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Deposit, settled (seed TEN-1205-01)",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Post deposit entry dialog",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit refusals in the page (over held, early settle, apply on an active stay)",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit apply over the final bill's due (server 409 ALREADY_PAID)",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit refund and settle posted",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit after settle",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Summary read '\u20b10.00 applied to the final bill and \u20b14,000.00 refunded' with a zero part"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant on a deposit address (blocked)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Post adjustment dialog",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Description said 'add another one' while the action verb is Post"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Post adjustment, nothing entered",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Adjustment posted, bill with the new line",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Account with Change password",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Password repeat mismatch (tenant)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Common password refused by the server (tenant)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Wrong current password",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Password changed",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Printable statement (staff, regular and final)",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Printable statement (tenant)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "At 375 the total-due date broke mid-phrase and the amount column squeezed descriptions"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Printable statement, print media and PDF (A4, 1 page)",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt, 80 mm roll",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "Printing produced a second, blank A4 page after the 80 mm receipt"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Toolbar is as wide as an A4 sheet, so Print sits away from the 80 mm receipt"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Toolbar is as wide as an A4 sheet, so Print sits away from the 80 mm receipt"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Receipt, print media and PDF (80 x 200 mm, 1 page)",
+   "widths": "1280",
+   "round1": {
+    "score": 96,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "Second blank A4 page"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt, A4",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt reference not on the bill",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant on a receipt address (blocked)",
+   "widths": "375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  }
+ ]
+}

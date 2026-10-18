@@ -178,6 +178,10 @@ The plan was written, then checked against the two sources' default clusters and
 5. Monospace codes. Unit and bed codes were first set in a monospace face. Revised to Work Sans 560 with tabular figures; codes are names people say aloud, not terminal output.
 6. One radius everywhere. The first token draft had 8px on all surfaces. Revised to the three-step scale above (4 controls, 6 panels, 0 tables and the beam).
 
+## Print
+
+Statements print on A4 (`@page` 16 x 14 mm margins); payment receipts print on an 80 mm thermal roll (named page `receipt80`, 80 x 200 mm, since CSS cannot size a page to its content) or on A4. The rules live in web/src/styles/print.css as static CSS (the CSP allows no inline style element). Paper is ink on white: no plaster ground, no beam, no colored badge (status is a word), 2px ink rules under the header and around the total, hairline rows. The brand area is the plain "lintel" wordmark set in Archivo; no mark is drawn until a logo is chosen. Every amount is tabular; the footer states the currency and the Asia/Manila print time. On screen the sheet sits on the plaster under a toolbar (back link, paper choice, the one Print button) that never prints.
+
 ## Critique loop
 
 Every screen is screenshot with headless Chromium (playwright-core) against the real API on a PostgreSQL 16 database built from the four seeds, at 1280 and 1024 wide, and 375 for tenant screens. Each screen is scored 100 minus (8 x Critical + 4 x High + 1.5 x Medium) against the banned list; a screen ships at 90 or more with zero Critical. Scores and screenshots live under docs/07-testing/evidence/ per slice.
