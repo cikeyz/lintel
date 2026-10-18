@@ -53,7 +53,7 @@ PDFs (each built by a script in `source/`):
 | 2026-10-18 | Tournament: 26 marks x 10 palettes, 114 AI agents | Final three: Q x Narra & Gold, X x Narra Evergreen, P x Narra Evergreen. O and Patina did not make the final three, which supersedes the guide draft. |
 | Pending | CK picks one finalist (or asks for a combination) | Not started. |
 
-The locked brand guide describes the logo as "a horizontal bar resting on two short vertical posts (a doorway outline, like the Greek letter Pi)". CK has since rejected that direction (see Vince Gonzaga's concept 3 in the logo catalogue). The brand guide is left as locked; this note records the change until a brand decision document replaces it.
+The brand guide used to describe the logo as "a horizontal bar resting on two short vertical posts (a doorway outline, like the Greek letter Pi)". CK rejected that direction, so on 2026-10-19 the brand guide's "Logo direction" section was updated to point here.
 
 ## Next steps
 
