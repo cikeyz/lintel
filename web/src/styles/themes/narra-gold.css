@@ -1,0 +1,22 @@
+/*
+ * Brand theme: Narra & Gold (finalist Q Due-day door).
+ * NOT ACTIVE. To apply it, uncomment its @import line in src/styles/index.css.
+ * Source hex: docs/06-brand/identity/palette-catalogue.md (Tile #5C2D1F,
+ * Main #F7F3EA, Accent #B57F12, Secondary #7E4A38). Steps not in the
+ * catalogue (hover, tint, ink, lines) are derived here and measured by
+ * tests/contrast.test.ts. Status roles (sage, amber, danger) and the surface
+ * are not overridden: they carry meaning and stay as in tokens.css.
+ */
+:root {
+  --lt-beam: #5c2d1f; /* Tile */
+  --lt-beam-hover: #4a2418;
+  --lt-beam-tint: #f1e7e2;
+  --lt-on-beam: #f7f3ea; /* Main */
+  --lt-on-beam-2: #dccbc2;
+  --lt-ground: #f7f3ea; /* Main */
+  --lt-line: #cec6bb;
+  --lt-line-strong: #877c70;
+  --lt-accent: #b57f12; /* Accent (old gold): graphics only, never text */
+  --lt-ink: #2a1a14;
+  --lt-ink-2: #5a4b44;
+}

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { api, type ApiProblem } from '../api/client';
-import { Wordmark } from '../components/Mark';
+import { BrandMark } from '../components/BrandMark';
 import { Button, ProblemNotice, TextField } from '../components/ui';
 import { homeFor } from '../shell/nav';
 import { useSession } from '../session/session';
@@ -41,7 +41,7 @@ export function SignIn() {
     <div className="min-h-screen">
       <header className="bg-beam">
         <div className="mx-auto flex h-48 max-w-[1248px] items-center px-16 lg:px-24">
-          <Wordmark />
+          <BrandMark />
         </div>
       </header>
       <main id="main" className="mx-auto grid max-w-[1248px] grid-cols-1 gap-32 px-16 pt-48 lg:grid-cols-12 lg:px-24 lg:pt-80">
