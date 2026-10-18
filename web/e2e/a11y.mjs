@@ -258,6 +258,11 @@ await check('bill-tabs-by-keyboard', async () => {
   await page.keyboard.press('Enter');
   // A client-side navigation fires no load event; wait for the address instead.
   await page.waitForFunction(() => location.search === '?status=overdue', null, { timeout: 15000 });
+  // The address changes before React re-renders the panel; give the panel the same
+  // wait, then assert on what it says (a timeout falls through to the assert).
+  await page
+    .waitForFunction(() => (document.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby') ?? '').endsWith('trigger-overdue'), null, { timeout: 15000 })
+    .catch(() => {});
   const panel = await page.getByRole('tabpanel').getAttribute('aria-labelledby');
   assert(panel?.endsWith('trigger-overdue'), `tab panel is labelled by ${panel}`);
   await page.close();
