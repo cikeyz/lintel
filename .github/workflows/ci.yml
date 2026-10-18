@@ -238,6 +238,94 @@ jobs:
       - name: Build the production bundle
         run: npm --prefix web run build
 
+  web-a11y:
+    name: Web accessibility scan (axe-core and keyboard) on the real API and PostgreSQL 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # CI-only placeholder credentials for the disposable service container.
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@127.0.0.1:5432/lintel_ui?sslmode=disable
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lintel_ui?sslmode=disable
+      APP_ORIGIN: http://127.0.0.1:4173
+      APP_PORT: "3480"
+      LINTEL_API_URL: http://127.0.0.1:3480
+      NODE_ENV: development
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            web/package-lock.json
+      - name: Ensure the psql 16 client
+        run: |
+          if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Build the four-seed disposable database
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          psql postgresql://postgres:postgres@127.0.0.1:5432/postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lintel_ui'
+          python db/cli.py migrate
+          for seed in 001_core1205 002_extra_demo 003_move_out 004_transfer; do python db/cli.py seed "$seed"; done
+      - name: Install locked application and web dependencies
+        run: |
+          npm ci --prefix app --ignore-scripts
+          npm ci --prefix web --ignore-scripts
+      - name: Generate per-run session secrets and the scan account password
+        run: |
+          for name in SESSION_SECRET IP_HASH_SALT LINTEL_UI_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Add the synthetic sign-in accounts
+        run: app/node_modules/.bin/tsx web/e2e/seed-accounts.ts
+      - name: Start the API
+        run: |
+          (cd app && nohup node_modules/.bin/tsx main.ts > "$RUNNER_TEMP/api.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3480/v1/health && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/api.log"; exit 1
+      - name: Write the move-in and inspection fixtures through the API
+        run: |
+          app/node_modules/.bin/tsx web/e2e/seed-move-in.ts
+          app/node_modules/.bin/tsx web/e2e/seed-inspections.ts --reports-only
+      - name: Build and serve the SPA with /v1 proxied to the API
+        run: |
+          npm --prefix web run build
+          (cd web && nohup node_modules/.bin/vite preview > "$RUNNER_TEMP/preview.log" 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/preview.log"; exit 1
+      - name: Scan every screen and role; fail on serious or critical violations
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm --prefix web run a11y -- "$RUNNER_TEMP/a11y"
+      - name: Show the API log after a failure
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log" || true
+
   docker:
     name: Docker image build and compose smoke test
     runs-on: ubuntu-latest

@@ -111,7 +111,15 @@ export function StatementDetailPage() {
   if (!q.data) return <Loading label="Loading statement" />;
   return (
     <>
-      <PageHeader title={q.data.billNumber} crumbs={crumbs} />
+      <PageHeader
+        title={q.data.billNumber}
+        crumbs={crumbs}
+        actions={
+          <Link to={`/statements/${encodeURIComponent(q.data.billNumber)}/print`} className="lt-link text-sm">
+            Print statement
+          </Link>
+        }
+      />
       <StatementView s={q.data} refunds={refunds.data} />
     </>
   );
