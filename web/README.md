@@ -3,8 +3,9 @@
 The Lintel browser SPA (docs/03-architecture/c4-containers.md): React + Vite,
 TanStack Query for server state, Zustand for the session, Tailwind through the
 Lintel tokens only. Design plan and rules: [design language](../docs/04-ui/design-language.md).
-Tokens: [src/styles/tokens.css](src/styles/tokens.css). Components:
-[src/components/ui](src/components/ui/README.md).
+Tokens: [src/styles/tokens.css](src/styles/tokens.css), the one colour source; brand themes
+in [src/styles/themes/](src/styles/themes/) (not active). Components:
+[src/components/ui](src/components/ui/README.md). Theme and logo drop-in: [design language, Theme and brand swap](../docs/04-ui/design-language.md#theme-and-brand-swap).
 
 ## Layout
 
@@ -12,10 +13,14 @@ Tokens: [src/styles/tokens.css](src/styles/tokens.css). Components:
 |---|---|
 | src/api/ | Contract types generated from contracts/openapi.yaml (schema.d.ts), the fetch client that checks every response with contracts/zod, problem-code copy, query hooks |
 | src/session/ | Signed-in user and the in-memory CSRF token |
+| src/brand.ts | The brand slot: product name, wordmark and the chosen logo (none yet) |
 | src/shell/ | The beam (top bar), role-aware navigation, page header |
-| src/components/ | Shared components, the mark and the capacity meter |
+| src/components/ | Shared components, the BrandMark logo slot and the capacity meter |
+| src/styles/ | tokens.css (every colour, type, space, radius, shadow and motion token), index.css (base styles and the one-line theme switch), themes/ (finalist palettes, not active) |
+| public/brand/ | Favicons (16, 32), apple-touch icon (180), app icons (192, 512, maskable 512) and the web manifest, written by scripts/brand-icons.ts |
+| scripts/ | Contract type check, the theme reader (theme.ts) and the brand icon writer (brand-icons.ts) |
 | src/pages/ | One file per screen |
-| tests/ | Vitest: formatting, navigation, components, client, source guards |
+| tests/ | Vitest: formatting, navigation, components, client, source guards, WCAG contrast of every theme (contrast.test.ts), brand slot and assets (brand.test.tsx) |
 | e2e/ | Critique-loop screenshot runner and its fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) and the receipt payment OR-UI-0001 (POST /v1/payments) |
 
 ## Commands
@@ -28,6 +33,8 @@ npm --prefix web run contract:check   # schema.d.ts equals a fresh generation
 npm --prefix web run typecheck
 npm --prefix web test
 npm --prefix web run build
+npm --prefix web run contrast      # the WCAG AA pairs alone, every theme
+npm --prefix web run brand:icons   # rewrite public/brand/ icons and manifest (needs Chromium)
 ```
 
 Against a running API (app/README.md), set APP_ORIGIN for the API to the SPA
@@ -68,8 +75,12 @@ apply as in production, where the SPA and the API share one origin.
 - Production serving: the Hono app does not serve the built bundle, so the
   one-origin deployment (NFR-SEC-006, SPA same-origin with the API) needs a
   static-file route or a reverse proxy; no document says which.
-- No logo source file exists (docs/06-brand logo-usage.md is planned); the
-  mark is drawn from the brand guide's logo direction.
+- No logo is chosen (docs/06-brand logo-usage.md is planned): BrandMark sets the
+  plain wordmark and the icons in public/brand/ are placeholders from
+  scripts/brand-icons.ts (the wordmark, its first letter at 16 and 32px).
+- The live palette's brick active-section bar on the slate beam is 2.51:1, under
+  the 3:1 UI floor; tests/contrast.test.ts records it as the one known failure,
+  and both finalist themes pass.
 - ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.

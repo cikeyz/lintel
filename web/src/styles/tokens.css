@@ -5,36 +5,45 @@
  */
 
 :root {
-  /* Base palette: the locked brand colors (docs/06-brand/brand-guide.md). */
-  --lt-slate: #2f4156;
-  --lt-plaster: #f6f3ee;
-  --lt-concrete: #c8c3ba;
-  --lt-brick: #c2603f;
-  --lt-sage: #6b8f71;
-  --lt-amber: #d9a441;
+  /*
+   * Colour roles. A brand theme (src/styles/themes/) overrides these values and
+   * nothing else; the names say what a colour does, not what it looks like, so a
+   * new palette drops in without touching a component. Values below are the
+   * locked Slate and Brick palette (docs/06-brand/brand-guide.md).
+   */
 
-  /* Derived steps for text and controls (WCAG AA, measured in the plan). */
-  --lt-ink: #1e2b38;
-  --lt-ink-2: #4a5663;
-  --lt-surface: #ffffff;
-  --lt-line-strong: #857e73;
+  /* Brand roles: change with the chosen palette. */
+  --lt-beam: #2f4156; /* Deep slate blue: top bar, primary buttons, links, focus ring, meter fill */
+  --lt-beam-hover: #243446; /* Primary button hover */
+  --lt-beam-tint: #e4e8ed; /* Selected and hover rows, text selection */
+  --lt-on-beam: #f6f3ee; /* Text on the beam */
+  --lt-on-beam-2: #c8c3ba; /* Quieter text on the beam: inactive sections, account menu */
+  --lt-ground: #f6f3ee; /* Off-white plaster: the page ground behind panels */
+  --lt-line: #c8c3ba; /* Warm concrete gray: hairlines, panel edges, disabled fills */
+  --lt-line-strong: #857e73; /* Input and select borders (3:1 UI contrast) */
+  --lt-accent: #c2603f; /* Terracotta brick: the active-section bar. Never text, never a button fill */
+  --lt-ink: #1e2b38; /* Body text; the beam deepened */
+  --lt-ink-2: #4a5663; /* Secondary text, column heads */
+  --lt-surface: #ffffff; /* Panel and table fill */
+
+  /* Status roles: carry meaning, so they stay put when the brand palette changes. */
+  --lt-sage: #6b8f71;
   --lt-sage-ink: #3f5f45;
+  --lt-amber: #d9a441;
   --lt-amber-ink: #6e4c0e;
   --lt-amber-tint: #f6e7c6;
   --lt-danger: #a23a26;
   --lt-danger-tint: #f7e3de;
-  --lt-slate-hover: #243446;
-  --lt-slate-tint: #e4e8ed;
-  --lt-on-slate: #f6f3ee;
-  --lt-on-slate-2: #c8c3ba;
 
   /* Type. */
   --lt-face-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
   --lt-face-text: 'Work Sans Variable', 'Segoe UI', sans-serif;
   --lt-display-width: 84;
 
-  /* Elevation: floating layers only. */
-  --lt-shadow-float: 0 1px 2px rgb(30 43 56 / 0.18), 0 8px 24px rgb(30 43 56 / 0.16);
+  /* Elevation: floating layers only. The shadow is the ink at low alpha, so it follows a theme. */
+  --lt-shadow-float:
+    0 1px 2px color-mix(in srgb, var(--lt-ink) 18%, transparent),
+    0 8px 24px color-mix(in srgb, var(--lt-ink) 16%, transparent);
 
   /* Motion: answers an action, never decoration. */
   --lt-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -42,7 +51,7 @@
   --lt-dur-toast: 160ms;
 
   /* Focus ring. */
-  --lt-focus: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-slate);
+  --lt-focus: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-beam);
 }
 
 @theme {
@@ -68,12 +77,12 @@
 
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-beam: var(--lt-slate);
-  --color-beam-hover: var(--lt-slate-hover);
-  --color-beam-tint: var(--lt-slate-tint);
-  --color-plaster: var(--lt-plaster);
-  --color-concrete: var(--lt-concrete);
-  --color-brick: var(--lt-brick);
+  --color-beam: var(--lt-beam);
+  --color-beam-hover: var(--lt-beam-hover);
+  --color-beam-tint: var(--lt-beam-tint);
+  --color-plaster: var(--lt-ground);
+  --color-concrete: var(--lt-line);
+  --color-brick: var(--lt-accent);
   --color-sage: var(--lt-sage);
   --color-sage-ink: var(--lt-sage-ink);
   --color-amber: var(--lt-amber);
@@ -85,8 +94,8 @@
   --color-line-strong: var(--lt-line-strong);
   --color-danger: var(--lt-danger);
   --color-danger-tint: var(--lt-danger-tint);
-  --color-on-beam: var(--lt-on-slate);
-  --color-on-beam-2: var(--lt-on-slate-2);
+  --color-on-beam: var(--lt-on-beam);
+  --color-on-beam-2: var(--lt-on-beam-2);
 
   --font-display: var(--lt-face-display);
   --font-text: var(--lt-face-text);
