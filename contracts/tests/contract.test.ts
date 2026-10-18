@@ -258,9 +258,7 @@ describe('requirement-backed contract regression checks', () => {
     for (const status of ['400', '404', '409', '422']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
     expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'verified-charge', code: 'CREATED' }).success).toBe(true);
   });
-  it('TC-NFR-API-001-CONTRACT-10 publishes version 1.7.0 with the ADR0024 inspection perform write rulings', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.7.0');
+  it('TC-NFR-API-001-CONTRACT-10 keeps the ADR0024 inspection perform write rulings published in 1.7.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.7.0', 'ADR0024', 'POST /v1/inspections/{inspectionCode}/complete performs a pending inspection',
       'conditionCodes must equal the inspection\'s condition records exactly', '400 INVALID_INPUT on conditionCodes', 'The inspection is already performed.',
@@ -284,5 +282,36 @@ describe('requirement-backed contract regression checks', () => {
     for (const status of ['400', '404', '422']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
     expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'inspection', code: 'UPDATED' }).success).toBe(true);
     expect(document.paths['/v1/condition-records'].post.responses['409'].$ref).toBe('#/components/responses/Problem409');
+  });
+  it('TC-NFR-API-001-CONTRACT-11 publishes version 1.8.0 with the ADR0025 tenancy transfer rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.8.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.8.0', 'ADR0025', 'POST /v1/tenancies/{id}/transfer moves a tenant',
+      'one transfer_out on the old stay', 'one transfer_in on the new stay', 'FINAL-<billingCycleCode>-<old code>', 'INSP-IN-<new code>',
+      'The deposit pool and any credit stay with the old tenancy', '400 INVALID_INPUT on billingCycleCode', 'A transfer moves the tenant to another space.',
+      '409 ALREADY_ENDED', '400 INVALID_INPUT on transferDate', '409 DUPLICATE_RESOURCE naming tenancyCode', '409 CAPACITY_EXCEEDED',
+      'the old stay stays active and open', 'resultId the new tenancyCode, resource tenancy, code CREATED', 'X-Idempotent-Replay true']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-002-CONTRACT-02 the tenancy transfer keeps its shape: TransferTenancy fields, 200 replay and 201 MutationResult, staff only with replay, CSRF and Origin', () => {
+    const document = loadContract();
+    expect(Object.keys(document.components.schemas.TransferTenancy.properties)).toEqual(['tenancyCode', 'rateCode', 'space', 'transferDate', 'expectedMoveOut', 'depositAmountCentavos', 'currency', 'billingCycleCode']);
+    const body = { tenancyCode: 'TEN-XFER-01', rateCode: 'RATE-B1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B1' }, transferDate: '2026-10-15', depositAmountCentavos: 0, currency: 'PHP', billingCycleCode: 'CYC-2026-10' };
+    expect(schemas.TransferTenancy.safeParse(body).success).toBe(true);
+    expect(schemas.TransferTenancy.safeParse({ ...body, tenantCode: 'T-0002' }).success).toBe(false);
+    expect(schemas.TransferTenancy.safeParse({ ...body, billingCycleCode: undefined }).success).toBe(false);
+    const write = document.paths['/v1/tenancies/{id}/transfer'].post;
+    expect(write['x-roles']).toEqual(['admin', 'landlord']);
+    expect(write['x-property-scope']).toBe('property');
+    expect(write['x-idempotency']).toBe('committed-domain-key');
+    expect(write['x-origin-required']).toBe(true);
+    for (const status of ['200', '201']) {
+      expect(write.responses[status].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
+      expect(write.responses[status].headers['X-Idempotent-Replay'].schema.enum).toEqual(['true', 'false']);
+    }
+    for (const status of ['400', '404', '409']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
+    expect(schemas.MutationResult.safeParse({ resultId: 'TEN-XFER-01', resource: 'tenancy', code: 'CREATED' }).success).toBe(true);
   });
 });
