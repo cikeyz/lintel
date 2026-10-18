@@ -237,3 +237,43 @@ jobs:
         run: npm --prefix web test
       - name: Build the production bundle
         run: npm --prefix web run build
+
+  docker:
+    name: Docker image build and compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build the images and start the stack (PostgreSQL 16, migrate, demo seed, app)
+        run: docker compose up --detach --build
+      - name: Wait for the app health check
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:3000/v1/health; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose ps --all
+          exit 1
+      - name: Check that the one-shot migrate and demo seed steps exited 0
+        run: |
+          docker compose ps --all
+          for svc in migrate seed; do
+            code=$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps --all --quiet "$svc")")
+            echo "$svc exit code $code"
+            test "$code" = 0
+          done
+          docker compose logs --no-color seed | tail -n 5
+      - name: Smoke-test health, the SPA, a client route and one signed-in API call
+        run: bash docker/smoke.sh http://localhost:3000
+      - name: The runtime image refuses production without secrets
+        run: |
+          if docker run --rm -e NODE_ENV=production lintel:local; then
+            echo "expected a refusal"; exit 1
+          fi
+      - name: Show the stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Tear down the stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans

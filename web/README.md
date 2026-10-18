@@ -39,7 +39,9 @@ LINTEL_API_URL=http://127.0.0.1:3000 npm --prefix web run dev
 ```
 
 The proxy keeps the browser Origin so the API's exact Origin and CSRF checks
-apply as in production, where the SPA and the API share one origin.
+apply as in production, where the SPA and the API share one origin. In
+production the Hono app serves this bundle itself (APP_WEB_ROOT, ADR0025); the
+Docker image builds it in its web stage.
 
 ## Screens
 
@@ -60,9 +62,6 @@ apply as in production, where the SPA and the API share one origin.
 
 ## Gaps
 
-- Production serving: the Hono app does not serve the built bundle, so the
-  one-origin deployment (NFR-SEC-006, SPA same-origin with the API) needs a
-  static-file route or a reverse proxy; no document says which.
 - No logo source file exists (docs/06-brand logo-usage.md is planned); the
   mark is drawn from the brand guide's logo direction.
 - ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.

@@ -26,6 +26,10 @@ The 002_extra_demo catalog adds 4 units, 6 rooms, 14 beds, 14 tenants and 14 ten
 
 004_transfer closes TEN-1205-02 at 2026-09-30 and assigns T-0002 to repaired bed B1 as TEN-1205-02-T. Q4a observes two nonoverlapping stays, one open. Its new deposit is zero as a fixture input; the original hold remains in the old pool for a later settlement flow. It does not silently transfer or double-apply funds. Final counts are 21 tenancies, 23 inspections, 22 conditions, 4 reports, 2 repairs, 1 verified charge, 8 bill headers and 30 items. The second final header is empty. Q1a's historical September snapshot stays six; current core occupancy at 2026-10-01 is five.
 
+## Demo dataset (not a fixture)
+
+app/demo/seed-demo.ts loads a fictional Metro Manila dataset for demonstrations only ([ADR0025](../decisions/0025-production-serving-and-demo-stack.md) D5): 2 properties, 4 units, 8 rooms, 16 bed spaces with 16 pinned rates (PHP 4,500 to 9,500 a month), 12 tenants and stays with one-month deposit holds, 25 assets and 14 performed inspections, 3 posted cycles per property (July to September 2026) with 47 utility charges, 37 bill headers (35 regular, 2 final), 35 payments, 2 credits forwarded, 1 verified damage charge, 2 settled deposit pools, 1 credit refund paid out, 3 damage reports and 3 maintenance tasks. It goes into an empty migrated database through the application routes; it is never combined with the fixtures above, has no golden numbers and no verify stage.
+
 ## G2 acceptance and order
 
 Apply 001-014 on clean PG16; load core1205 and run the native suite while that is the template. Then load the extra demo and verify core; load move-out/transfer and verify care. The [database README](../../db/README.md) supplies the actual commands and SQL Scripts (PA-09); the [execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) supplies observed counts, money, reverse and replay evidence.

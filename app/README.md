@@ -133,7 +133,25 @@ npm --prefix app run worker -- --once
 
 The login role in `DATABASE_URL` must be able to assume `lintel_app`; every
 pooled connection sets it as a startup parameter and fails to connect otherwise.
-The server binds 127.0.0.1 on APP_PORT. The client address for rate buckets is
+The server binds APP_HOST (default 127.0.0.1) on APP_PORT.
+
+Production serving (ADR0025 D1, D2): with APP_WEB_ROOT set to the absolute
+path of the built web/dist, core/static.ts serves the SPA from the same
+process after every /v1 route. A file inside the root is returned as itself
+(files under /assets/ with `Cache-Control: public, max-age=31536000, immutable`,
+others with `no-cache`); a missing /assets/ file is the 404 problem; any other
+GET or HEAD outside /v1 returns index.html (`no-cache`) for client routes; an
+unknown /v1 path stays the 404 NOT_FOUND problem. A root without index.html
+stops the start with a configuration error. Without APP_WEB_ROOT no file is
+served. Tests: TC-NFR-SEC-006-APP-03..09 (tests/web-static.test.ts).
+
+Demo dataset (ADR0025 D5): `npm --prefix app run seed:demo` with DATABASE_URL
+naming a migrated database that has no property loads the fictional demo data
+through the routes in process (demo/seed-demo.ts); direct SQL, as lintel_app,
+covers only the first admin, the billing run of each cycle and maintenance
+schedules and tasks, which have no route. LINTEL_DEMO_PASSWORD overrides the
+documented demo-only password. It skips a database that already holds the demo
+properties and refuses one with any other property. The client address for rate buckets is
 the socket peer; forwarded headers are not trusted.
 
 ## Implementation choices recorded for review

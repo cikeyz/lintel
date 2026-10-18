@@ -8,6 +8,10 @@ export interface AppConfig {
   appPort: number;
   appOrigin: string;
   production: boolean;
+  /** Listen address (APP_HOST, ADR0025 D3). Absent means 127.0.0.1. */
+  appHost?: string;
+  /** Absolute directory of the built web/ bundle (APP_WEB_ROOT, ADR0025 D1). Absent means the API serves no files. */
+  webRoot?: string | null;
 }
 
 export class ConfigError extends Error {}
@@ -33,6 +37,12 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   if (origin.origin !== env.APP_ORIGIN) throw new ConfigError('APP_ORIGIN must be an exact origin with no path');
   const production = env.NODE_ENV === 'production';
   if (production && origin.protocol !== 'https:') throw new ConfigError('Production APP_ORIGIN must use https');
+  // ADR0025 D3: the default stays loopback; a container sets 0.0.0.0 explicitly.
+  const host = env.APP_HOST || '127.0.0.1';
+  if (!/^[A-Za-z0-9.:-]+$/.test(host)) throw new ConfigError('APP_HOST must be a host name or IP address');
+  // ADR0025 D1: the built SPA directory, absolute so the working directory never changes what is served.
+  const webRoot = env.APP_WEB_ROOT || null;
+  if (webRoot !== null && !webRoot.startsWith('/')) throw new ConfigError('APP_WEB_ROOT must be an absolute path');
   return {
     databaseUrl: env.DATABASE_URL as string,
     sessionSecret: Buffer.from(secret, 'hex'),
@@ -40,5 +50,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     appPort: port,
     appOrigin: origin.origin,
     production,
+    appHost: host,
+    webRoot,
   };
 }

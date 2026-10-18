@@ -1,0 +1,95 @@
+# Lintel local demo stack (ADR0025): PostgreSQL 16, a one-shot migration of
+# db/migrations, the optional demo seed, the session cleanup worker and the
+# single app container serving the SPA and the /v1 API on one origin.
+#
+#   docker compose up --build        then open http://localhost:3000
+#
+# Demo only. Every credential here is a placeholder for a disposable local
+# database that is not published to the host. The app port binds to loopback.
+# For a real deployment use TLS, NODE_ENV=production, an https APP_ORIGIN and
+# SESSION_SECRET / IP_HASH_SALT from a secret store (see README.md).
+# Compose substitutes only LINTEL_* variables from the shell or a
+# .env file, so the source-run values in .env (APP_ORIGIN, SESSION_SECRET, ...)
+# never leak into the containers.
+name: lintel
+
+x-db-url: &db-url postgresql://postgres:${LINTEL_POSTGRES_PASSWORD:-lintel-demo-only}@db:5432/lintel?sslmode=disable
+
+services:
+  db:
+    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    environment:
+      POSTGRES_DB: lintel
+      POSTGRES_PASSWORD: ${LINTEL_POSTGRES_PASSWORD:-lintel-demo-only}
+    volumes:
+      - lintel-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lintel"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL_UNPOOLED: *db-url
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    build:
+      context: .
+      target: runtime
+    image: lintel:local
+    # The demo seed loads only into a database without properties and skips a
+    # database that already has the demo data. LINTEL_DEMO_SEED=0 skips it.
+    command: ["sh", "-c", "if [ \"$${LINTEL_DEMO_SEED:-1}\" = 1 ]; then exec node_modules/.bin/tsx demo/seed-demo.ts; else echo '{\"seed\": \"demo\", \"skipped\": true}'; fi"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: *db-url
+      LINTEL_DEMO_SEED: ${LINTEL_DEMO_SEED:-1}
+      LINTEL_DEMO_PASSWORD: ${LINTEL_DEMO_PASSWORD:-Lintel-Demo-Only-2026}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  worker:
+    image: lintel:local
+    # Session cleanup every 5 minutes (app/worker.ts, BR-AUTH-12).
+    command: ["node_modules/.bin/tsx", "worker.ts"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: *db-url
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      target: runtime
+    image: lintel:local
+    environment:
+      # Plain HTTP on localhost: NODE_ENV stays non-production (production
+      # requires an https APP_ORIGIN and turns on the Secure __Host- cookie).
+      NODE_ENV: development
+      DATABASE_URL: *db-url
+      APP_ORIGIN: ${LINTEL_APP_ORIGIN:-http://localhost:3000}
+      # Empty by default: the entrypoint then generates per-run demo values.
+      SESSION_SECRET: ${LINTEL_SESSION_SECRET:-}
+      IP_HASH_SALT: ${LINTEL_IP_HASH_SALT:-}
+    ports:
+      - "127.0.0.1:${LINTEL_PORT:-3000}:3000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  lintel-pg:
