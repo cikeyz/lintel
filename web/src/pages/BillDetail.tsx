@@ -5,6 +5,7 @@ import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { fieldErrors } from '../api/problems';
 import { billingKeys, useBill, useCreditRefunds, usePayments } from '../api/queries';
 import type { CreditRefund, MutationResult, Payment, Statement } from '../api/types';
+import { AdjustmentDialog } from '../components/AdjustmentDialog';
 import { StatementView } from '../components/StatementView';
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, Loading, Money, Panel, ProblemNotice, Table, Td, TextField, Th, useToasts } from '../components/ui';
 import { formatCentavos, formatDateTime, parsePesos } from '../lib/format';
@@ -15,6 +16,7 @@ export function BillDetailPage() {
   const bill = useBill(billNumber);
   const payments = usePayments(billNumber);
   const [open, setOpen] = useState(false);
+  const [adjusting, setAdjusting] = useState(false);
   // ADR0022: refunds exist only for an ended stay; read them on its final bill or when one is owed.
   const refundsWanted = !!bill.data && (bill.data.kind === 'final' || bill.data.creditRefundOwedCentavos > 0);
   const refunds = useCreditRefunds(bill.data?.tenancyCode ?? '', refundsWanted);
@@ -110,18 +112,36 @@ export function BillDetailPage() {
       <PageHeader
         title={b.billNumber}
         crumbs={crumbs}
+        actions={
+          <>
+            <Link to={`/stays/${encodeURIComponent(b.tenancyCode)}/deposit`} className="lt-link text-sm">
+              Deposit for this stay
+            </Link>
+            <Link to={`/bills/${encodeURIComponent(b.billNumber)}/print`} className="lt-link ml-16 text-sm">
+              Print statement
+            </Link>
+          </>
+        }
       />
       <StatementView
         s={b}
         showCodes
         viewer="staff"
         action={
-          <Dialog open={open} onOpenChange={setOpen}>
-            <Button variant={paymentFocus ? 'primary' : 'secondary'} onClick={() => setOpen(true)}>
-              Record payment
-            </Button>
-            {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}
-          </Dialog>
+          <div className="flex flex-wrap items-center gap-8">
+            <Dialog open={open} onOpenChange={setOpen}>
+              <Button variant={paymentFocus ? 'primary' : 'secondary'} onClick={() => setOpen(true)}>
+                Record payment
+              </Button>
+              {open ? <PaymentDialog bill={b} onDone={() => setOpen(false)} /> : null}
+            </Dialog>
+            <Dialog open={adjusting} onOpenChange={setAdjusting}>
+              <Button variant="quiet" onClick={() => setAdjusting(true)}>
+                Post adjustment
+              </Button>
+              {adjusting ? <AdjustmentDialog bill={b} onDone={() => setAdjusting(false)} /> : null}
+            </Dialog>
+          </div>
         }
       />
       <div className="mt-24 lg:ml-[calc((100%+24px)/3)]">
@@ -144,6 +164,9 @@ export function BillDetailPage() {
                   <Th>Recorded</Th>
                   <Th numeric className="w-[136px]">Amount</Th>
                   <Th numeric className="w-[176px]">Carried forward</Th>
+                  <Th className="w-[96px]">
+                    <span className="sr-only">Receipt</span>
+                  </Th>
                 </tr>
               </thead>
               <tbody>
@@ -156,6 +179,15 @@ export function BillDetailPage() {
                     </Td>
                     <Td numeric size="md">
                       <Money centavos={p.creditForwardedCentavos} />
+                    </Td>
+                    <Td className="text-right">
+                      <Link
+                        to={`/bills/${encodeURIComponent(b.billNumber)}/receipts/${encodeURIComponent(p.transactionReference)}`}
+                        className="lt-link whitespace-nowrap"
+                        aria-label={`Receipt for ${p.transactionReference}`}
+                      >
+                        Receipt
+                      </Link>
                     </Td>
                   </tr>
                 ))}
