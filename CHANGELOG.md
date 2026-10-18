@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add a DRAFT UAT and defense testing pack for review by the QA lead (docs only; no app change; nothing executed): docs/07-testing/uat/ holds a UAT plan (scope, roles, demo environment, entry and exit criteria, the test plan severity scale), 17 role-based end-to-end scenarios with 118 steps (UAT-D-NN-NN IDs, linked FR, AC, BR, NFR and existing test-case IDs, blank Actual, Pass, Tester and Date cells; 12 steps marked Not built), a generated requirements-to-steps traceability proposal (25/25 FR, 12/12 AC, 129/129 live BR) and check_uat_draft.py; docs/presentations/final-defense/demo-run-sheet.md adds an 11 minute defense demo run sheet. The existing test plan, test cases, UAT scenarios and RTM are unchanged.
 - Record v0.13.0 in CHANGELOG.md and docs/releases.md.
 - Document the logo and colour exploration in docs/06-brand/identity/ (docs only; no app change): Vince Gonzaga's concepts, rounds 1 to 4 (marks A to Z) with a per-mark catalogue and SVGs, ten palettes with HEX, RGB, CMYK and WCAG contrast, the A to Z deck, the colour study and the brand guidelines draft (on the superseded O Door bubble and Patina) as PDFs, the 2026-10-18 tournament judged by AI subagents (a structured AI critique, not user research) and its three finalists (Q x Narra & Gold, X x Narra Evergreen, P x Narra Evergreen), and the generator scripts with rebuild steps. No logo or palette is chosen; design-language.md gains a provisional brand note and keeps its tokens.
 
