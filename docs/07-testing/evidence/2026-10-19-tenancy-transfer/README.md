@@ -4,6 +4,22 @@ Date: 2026-10-19. Decided by Hark under delegation from CK (ADR0025). Node 22,
 PostgreSQL 16.15 (local PGDG build, not the CI container). Each part lands in
 its own PR; CI on each PR head is the record of the CI run.
 
+## Contract 1.8.0
+
+No path, field, schema or Problem code is added or removed. wire-rules.md
+gains "Rulings applied in 1.8.0" (the answers of
+POST /v1/tenancies/{id}/transfer); the version moves to 1.8.0 in the YAML,
+routes.json, the inventory, the package files and the documents that name it.
+
+| File | What it shows |
+|---|---|
+| [contract-red-before.txt](contract-red-before.txt) | The new regressions against the 1.7.0 YAML and wire rules: TC-NFR-API-001-CONTRACT-11 fails (version 1.7.0, no 1.8.0 rulings); 33 pass, 1 failed. TC-FR-002-CONTRACT-02 is a shape guard that already holds. |
+| [contract-green.txt](contract-green.txt) | 34 of 34 contract regressions pass on 1.8.0. |
+| [contract-check.txt](contract-check.txt) | The contract checker: no schema, route or golden drift. |
+
+The contract typecheck passes and app tests/http-core.test.ts (contract
+version 1.8.0) passes.
+
 ## Migration 018 (db/)
 
 db/migrations/018_transfer_history.sql replaces lintel_tenancy_effects (a
