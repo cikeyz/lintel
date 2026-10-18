@@ -1,0 +1,49 @@
+ status  | count |  billed   | balance 
+---------+-------+-----------+---------
+ overdue |     1 |   7469.00 | 7469.00
+ paid    |    35 | 276366.96 |    0.00
+ partial |     1 |   6229.09 | 3229.09
+(3 rows)
+
+            bill_number            | billed  |   paid   | deposit_applied | credit_applied | credit_forwarded | balance | status  
+-----------------------------------+---------+----------+-----------------+----------------+------------------+---------+---------
+ BILL-2026-08-TEN-DEMO-01          | 6304.71 |  6804.71 |               0 |              0 |           500.00 |    0.00 | paid
+ BILL-2026-09-TEN-DEMO-01          | 6229.10 |  5729.10 |               0 |         500.00 |                0 |    0.00 | paid
+ BILL-2026-09-TEN-DEMO-02          | 6229.09 |  3000.00 |               0 |              0 |                0 | 3229.09 | partial
+ BILL-2026-09-TEN-DEMO-07          | 7469.00 |        0 |               0 |              0 |                0 | 7469.00 | overdue
+ BILL-2026-09-TEN-DEMO-10          | 9939.79 | 10939.79 |               0 |              0 |          1000.00 |    0.00 | paid
+ FINAL-CYC-KTP-2026-09-TEN-DEMO-10 |       0 |        0 |               0 |              0 |                0 |       0 | paid
+ FINAL-CYC-SMP-2026-09-TEN-DEMO-04 | 1200.00 |        0 |         1200.00 |              0 |                0 |    0.00 | paid
+(7 rows)
+
+ tenancy_code |     kind      | amount  | status  
+--------------+---------------+---------+---------
+ TEN-DEMO-04  | deposit_hold  | 4500.00 | open
+ TEN-DEMO-04  | deposit_apply | 1200.00 | open
+ TEN-DEMO-04  | refund        | 3300.00 | open
+ TEN-DEMO-04  | settlement    |    0.00 | settled
+ TEN-DEMO-10  | deposit_hold  | 7000.00 | open
+ TEN-DEMO-10  | refund        | 7000.00 | open
+ TEN-DEMO-10  | settlement    |    0.00 | settled
+(7 rows)
+
+     refund_code      | amount  | status | transaction_reference 
+----------------------+---------+--------+-----------------------
+ REFUND-TEN-DEMO-10-1 | 1000.00 | paid   | DEMO-BANK-REFUND-0001
+(1 row)
+
+   cycle_code    | status |    run_idempotency_key    
+-----------------+--------+---------------------------
+ CYC-KTP-2026-07 | posted | DEMO-SEED-CYC-KTP-2026-07
+ CYC-KTP-2026-08 | posted | DEMO-SEED-CYC-KTP-2026-08
+ CYC-KTP-2026-09 | posted | DEMO-SEED-CYC-KTP-2026-09
+ CYC-SMP-2026-07 | posted | DEMO-SEED-CYC-SMP-2026-07
+ CYC-SMP-2026-08 | posted | DEMO-SEED-CYC-SMP-2026-08
+ CYC-SMP-2026-09 | posted | DEMO-SEED-CYC-SMP-2026-09
+(6 rows)
+
+ max_rent | min_rent 
+----------+----------
+  9500.00 |  4500.00
+(1 row)
+

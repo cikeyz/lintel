@@ -50,6 +50,7 @@ Lintel is a developing prototype at version 0.9.0.
 | Database | 14 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
+| Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)) |
 | Not built | Billing engine, remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
 
 Formal G1/G2 sign-off is not recorded, and no independent approving review
@@ -72,6 +73,68 @@ take place because of a schedule conflict; see the
 | Frontend | React + Vite SPA with TanStack Query, Zustand and Tailwind in `web/` (foundation: shell, sign-in, Ledger space screens) |
 
 ## Quick Start
+
+### Run the demo with Docker
+
+The quickest way to see Lintel is the container stack
+([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)): one
+image serves the web UI and the `/v1` API on one origin, next to PostgreSQL 16.
+It needs Docker with Compose v2 and nothing else.
+
+```sh
+git clone https://github.com/cikeyz/lintel.git
+cd lintel
+docker compose up --build
+```
+
+Open http://localhost:3000 (use `localhost`, not `127.0.0.1`: the API checks
+the exact browser origin, `APP_ORIGIN`). On the first start Compose runs
+`db/migrations` on the empty database, loads the demo seed, starts the session
+cleanup worker and then the app. Later starts reuse the database volume and
+skip both steps. `docker compose down --volumes` deletes the demo database.
+
+| Setting | Default | Change it with |
+|---|---|---|
+| Host port | 3000, bound to 127.0.0.1 only | `LINTEL_PORT=8080` (then also `LINTEL_APP_ORIGIN=http://localhost:8080`) |
+| Demo seed | loaded into an empty database | `LINTEL_DEMO_SEED=0` for an empty system |
+| Demo password | `Lintel-Demo-Only-2026` | `LINTEL_DEMO_PASSWORD=...` before the first start |
+| Session secret and IP salt | generated per container run (demo only) | `LINTEL_SESSION_SECRET`, `LINTEL_IP_HASH_SALT` |
+
+#### Demo sign-ins (demo only)
+
+The demo dataset is fictional: a shared-condo operator with
+**Halimbawa Residences Sampaloc** (Manila) and **Kunwari Tower Katipunan**
+(Quezon City), 16 bed spaces, 12 tenants, three posted billing cycles
+(July to September 2026) with payments, a credit carried forward, an overdue
+bill, a move-out with a verified damage charge, deposit settlement and refund,
+a leftover credit refunded to the tenant, inspections, a repaired report, an
+open tenant report and maintenance tasks. Names, addresses, emails and phones
+are invented. Every account below uses the password `Lintel-Demo-Only-2026`.
+It is a published demo password for a disposable local database: never reuse
+it, and never load the demo seed into a database that holds real data.
+
+| Role | Email | What to look at |
+|---|---|---|
+| Admin | `demo.admin@example.test` | Every property, accounts, audit |
+| Landlord (both properties) | `demo.landlord@example.test` | Properties, Occupancy, Bills (BILL-2026-09-TEN-DEMO-07 is overdue), Inspections |
+| Property staff (Sampaloc only) | `demo.staff@example.test` | INSP-OUT-TEN-DEMO-04 with its damage charge, FINAL-CYC-SMP-2026-09-TEN-DEMO-04 |
+| Tenant (credit applied) | `demo.tenant01@example.test` | Statements: August overpayment applied to September |
+| Tenant (open report) | `demo.tenant05@example.test` | Statements, the refrigerator report they filed |
+| Tenant (moved out, refund paid) | `demo.tenant10@example.test` | Statements: credit refund paid out |
+
+#### Deploying the image
+
+`docker build -t lintel .` builds the runtime image (multi-stage: web build,
+app typecheck and production dependencies, slim Node 22 runtime as a non-root
+user). It defaults to `NODE_ENV=production`, so it needs TLS in front of it,
+an https `APP_ORIGIN`, `DATABASE_URL` (a login that can assume `lintel_app`)
+and `SESSION_SECRET` and `IP_HASH_SALT` from a secret store; it refuses to
+start without the two secrets. Apply migrations first with the `migrate`
+target (`docker build --target migrate -t lintel-migrate .`, run with
+`DATABASE_URL_UNPOOLED`). See the
+[deployment runbook](docs/08-operations/deployment-runbook.md).
+
+### Run from source
 
 Use Node 22, Python 3 and a PostgreSQL 16 server with psql 16. Clone the
 private repository with an account that has access:
@@ -108,8 +171,19 @@ npm --prefix app start
 npm --prefix app run worker -- --once
 ```
 
-The server binds 127.0.0.1 on `APP_PORT`. Every contract route without a
-module answers 404.
+The server binds 127.0.0.1 on `APP_PORT` (`APP_HOST` changes it). Every
+contract route without a module answers 404. To serve the web UI from the
+same process, build it and point `APP_WEB_ROOT` at the bundle:
+
+```sh
+npm ci --prefix web --ignore-scripts
+npm --prefix web run build
+APP_WEB_ROOT="$PWD/web/dist" npm --prefix app start
+```
+
+To load the demo dataset instead of the graded fixtures, migrate an empty
+database and run `npm --prefix app run seed:demo` with `DATABASE_URL` set
+(see [app/README.md](app/README.md)); never load both into one database.
 
 ## Verification
 
@@ -159,8 +233,11 @@ lintel/
 |-- app/                  Single Hono application
 |   |-- core/             Config, HTTP, sessions, scope, audit, replay, admin routes
 |   |-- rent/             Lintel Ledger routes
+|   |-- care/             Lintel Upkeep routes
+|   |-- demo/             Demo dataset loader (ADR0026)
 |   `-- tests/            Vitest suite on real PostgreSQL 16
 |-- web/                  React + Vite SPA (see web/README.md)
+|-- docker/               Container entrypoint, migrate step and smoke test
 |-- contracts/            OpenAPI 1.7.0, Zod schemas, route inventory, checker
 |-- db/                   Migrations, seeds, verify SQL, Drizzle mirror, tests
 |-- scripts/              Document and model consistency checker
@@ -169,6 +246,8 @@ lintel/
 |   |-- presentations/    Presentation sources
 |   `-- reference/        Frozen course reference pack and historical snapshots
 |-- .github/              CI workflow, PR template, issue forms, CODEOWNERS
+|-- Dockerfile            Multi-stage production image (ADR0026)
+|-- docker-compose.yml    Local demo stack: PostgreSQL 16, migrate, seed, app
 |-- AGENTS.md             Agent constitution
 |-- CONTRIBUTING.md       Team workflow and review rules
 |-- CHANGELOG.md          Version history
