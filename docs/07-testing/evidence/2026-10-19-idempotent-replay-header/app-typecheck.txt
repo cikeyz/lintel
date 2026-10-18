@@ -1,0 +1,3 @@
+# tsc --noEmit on app/, feat/app-idempotent-replay-header, 2026-10-19
+
+EXIT 0

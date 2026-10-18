@@ -1,0 +1,30 @@
+# tests/idempotency.test.ts with the header change, feat/app-idempotent-replay-header, 2026-10-19
+# Node 22, vitest --reporter=verbose; template lintel_main_template on local PostgreSQL 16.15.
+
+
+> lintel-app@0.1.0 test
+> vitest run tests/idempotency.test.ts --reporter=verbose
+
+
+ RUN  v3.2.4 /workspace/work/t5-replay/app
+
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-01 same key and same body replays the original result as 200 with zero new writes 14ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-02 same key with a different body is 422 KEY_REUSE with a rule and no writes 8ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact 315ms
+stderr | tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/properties
+
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached 13ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-05 the key is required and scoped to the authenticated actor 11ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-06 replay authenticates and authorizes first; failed checks never reach the store 125ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-08 replay survives an application restart: a new app instance and pool return the original result 24ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-07 replay facts hold digests and minimal result IDs only, and the business audit is redacted 6ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-09 X-Idempotent-Replay is "false" on the first commit and "true" on a same-key replay, on 201 and 200 routes; a refusal, a read and an auth route carry none 22ms
+ ✓ tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-10 every committed-domain-key route answers a MutationResult, so the shared response writer covers the header app-wide 1ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  18:50:47
+   Duration  2.78s (transform 484ms, setup 0ms, collect 1.29s, tests 933ms, environment 0ms, prepare 217ms)
+
+EXIT 0
