@@ -101,7 +101,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountInspectionPerformRoutes(app, deps);
   mountDashboardRoutes(app, deps);
   options.extend?.(app, deps);
-  // ADR0025 D1: the built SPA is served last, so every /v1 route above wins.
+  // ADR0026 D1: the built SPA is served last, so every /v1 route above wins.
   if (options.config.webRoot) mountWebApp(app, options.config.webRoot);
 
   app.notFound(c => toProblemResponse(c, problems.notFound()));

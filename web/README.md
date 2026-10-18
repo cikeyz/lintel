@@ -40,7 +40,7 @@ LINTEL_API_URL=http://127.0.0.1:3000 npm --prefix web run dev
 
 The proxy keeps the browser Origin so the API's exact Origin and CSRF checks
 apply as in production, where the SPA and the API share one origin. In
-production the Hono app serves this bundle itself (APP_WEB_ROOT, ADR0025); the
+production the Hono app serves this bundle itself (APP_WEB_ROOT, ADR0026); the
 Docker image builds it in its web stage.
 
 ## Screens

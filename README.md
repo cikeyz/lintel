@@ -50,7 +50,7 @@ Lintel is a developing prototype at version 0.9.0.
 | Database | 14 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
-| Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0025](docs/decisions/0025-production-serving-and-demo-stack.md)) |
+| Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)) |
 | Not built | Billing engine, remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
 
 Formal G1/G2 sign-off is not recorded, and no independent approving review
@@ -77,7 +77,7 @@ take place because of a schedule conflict; see the
 ### Run the demo with Docker
 
 The quickest way to see Lintel is the container stack
-([ADR0025](docs/decisions/0025-production-serving-and-demo-stack.md)): one
+([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)): one
 image serves the web UI and the `/v1` API on one origin, next to PostgreSQL 16.
 It needs Docker with Compose v2 and nothing else.
 
@@ -234,7 +234,7 @@ lintel/
 |   |-- core/             Config, HTTP, sessions, scope, audit, replay, admin routes
 |   |-- rent/             Lintel Ledger routes
 |   |-- care/             Lintel Upkeep routes
-|   |-- demo/             Demo dataset loader (ADR0025)
+|   |-- demo/             Demo dataset loader (ADR0026)
 |   `-- tests/            Vitest suite on real PostgreSQL 16
 |-- web/                  React + Vite SPA (see web/README.md)
 |-- docker/               Container entrypoint, migrate step and smoke test
@@ -246,7 +246,7 @@ lintel/
 |   |-- presentations/    Presentation sources
 |   `-- reference/        Frozen course reference pack and historical snapshots
 |-- .github/              CI workflow, PR template, issue forms, CODEOWNERS
-|-- Dockerfile            Multi-stage production image (ADR0025)
+|-- Dockerfile            Multi-stage production image (ADR0026)
 |-- docker-compose.yml    Local demo stack: PostgreSQL 16, migrate, seed, app
 |-- AGENTS.md             Agent constitution
 |-- CONTRIBUTING.md       Team workflow and review rules

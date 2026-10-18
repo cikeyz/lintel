@@ -28,7 +28,7 @@ The 002_extra_demo catalog adds 4 units, 6 rooms, 14 beds, 14 tenants and 14 ten
 
 ## Demo dataset (not a fixture)
 
-app/demo/seed-demo.ts loads a fictional Metro Manila dataset for demonstrations only ([ADR0025](../decisions/0025-production-serving-and-demo-stack.md) D5): 2 properties, 4 units, 8 rooms, 16 bed spaces with 16 pinned rates (PHP 4,500 to 9,500 a month), 12 tenants and stays with one-month deposit holds, 25 assets and 14 performed inspections, 3 posted cycles per property (July to September 2026) with 47 utility charges, 37 bill headers (35 regular, 2 final), 35 payments, 2 credits forwarded, 1 verified damage charge, 2 settled deposit pools, 1 credit refund paid out, 3 damage reports and 3 maintenance tasks. It goes into an empty migrated database through the application routes; it is never combined with the fixtures above, has no golden numbers and no verify stage.
+app/demo/seed-demo.ts loads a fictional Metro Manila dataset for demonstrations only ([ADR0026](../decisions/0026-production-serving-and-demo-stack.md) D5): 2 properties, 4 units, 8 rooms, 16 bed spaces with 16 pinned rates (PHP 4,500 to 9,500 a month), 12 tenants and stays with one-month deposit holds, 25 assets and 14 performed inspections, 3 posted cycles per property (July to September 2026) with 47 utility charges, 37 bill headers (35 regular, 2 final), 35 payments, 2 credits forwarded, 1 verified damage charge, 2 settled deposit pools, 1 credit refund paid out, 3 damage reports and 3 maintenance tasks. It goes into an empty migrated database through the application routes; it is never combined with the fixtures above, has no golden numbers and no verify stage.
 
 ## G2 acceptance and order
 

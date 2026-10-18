@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-shot migration step for docker-compose.yml (ADR0025 D4). db/cli.py migrate
+# One-shot migration step for docker-compose.yml (ADR0026 D4). db/cli.py migrate
 # applies the whole ordered chain to an EMPTY public schema and refuses an
 # existing one (db/README.md), so a database that already has tables is left
 # as it is and this step succeeds without writing. It never resets anything.

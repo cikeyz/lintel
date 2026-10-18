@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Lintel production image (ADR0025): the Hono app serves the built web/ SPA and
+# Lintel production image (ADR0026): the Hono app serves the built web/ SPA and
 # the /v1 API from one origin. Stages: web (build the SPA), app (install and
 # typecheck the application, then drop dev dependencies), runtime (slim image
 # that runs it) and migrate (psql 16 + Python for db/cli.py, used by

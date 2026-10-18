@@ -1,7 +1,7 @@
-# Production serving, container stack and demo seed (ADR0025) - evidence
+# Production serving, container stack and demo seed (ADR0026) - evidence
 
 Date: 2026-10-19. Decided by Hark under delegation from CK
-([ADR0025](../../../decisions/0025-production-serving-and-demo-stack.md)).
+([ADR0026](../../../decisions/0026-production-serving-and-demo-stack.md)).
 Node 22, PostgreSQL 16.15 (local PGDG build, not the CI container).
 
 The authoring executor has no Docker. The image build and the Compose stack
@@ -38,5 +38,5 @@ suite, the app and web typechecks and the web build run in CI on the PR head.
 
 - The Docker build itself, Compose ordering (migrate, seed, worker, app) and
   the image health check: CI `docker` job only.
-- A TLS deployment with NODE_ENV=production: not built (ADR0025, Not decided
+- A TLS deployment with NODE_ENV=production: not built (ADR0026, Not decided
   here).

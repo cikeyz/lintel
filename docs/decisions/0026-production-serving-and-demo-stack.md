@@ -1,4 +1,4 @@
-# ADR0025 - Production Serving, Container Image and Demo Seed
+# ADR0026 - Production Serving, Container Image and Demo Seed
 
 Status: Accepted 2026-10-19 (decided by Hark under delegation from CK). CK
 delegated the deployability work to Hark on 2026-10-19 ("make it deployable

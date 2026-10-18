@@ -1,4 +1,4 @@
-# Lintel local demo stack (ADR0025): PostgreSQL 16, a one-shot migration of
+# Lintel local demo stack (ADR0026): PostgreSQL 16, a one-shot migration of
 # db/migrations, the optional demo seed, the session cleanup worker and the
 # single app container serving the SPA and the /v1 API on one origin.
 #

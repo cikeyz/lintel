@@ -1,4 +1,4 @@
-# Build context hygiene for the Dockerfile (ADR0025). The image needs only
+# Build context hygiene for the Dockerfile (ADR0026). The image needs only
 # app/, web/, contracts/, db/ and docker/; nothing secret or generated.
 .git
 .github

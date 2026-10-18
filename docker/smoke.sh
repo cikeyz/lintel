@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test of a running Lintel container (ADR0025 D6), used by CI after
+# Smoke test of a running Lintel container (ADR0026 D6), used by CI after
 # docker compose up. Checks: /v1/health, the SPA index and one hashed asset with
 # their cache headers, a client-route fallback, an unknown /v1 path staying a
 # problem document, and one signed-in API call against the demo seed.

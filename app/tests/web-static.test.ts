@@ -1,4 +1,4 @@
-// ADR0025 D1/D2: the built SPA served by the Hono app on the API origin
+// ADR0026 D1/D2: the built SPA served by the Hono app on the API origin
 // (NFR-SEC-006: SPA same-origin with the API in production). The bundle here
 // is a synthetic stand-in written to a temporary directory; the real bundle is
 // built and smoke-tested in the CI Docker job.
@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 beforeEach(() => { h.ip = nextIp(); });
 
-describe('ADR0025 production serving of the web bundle', () => {
+describe('ADR0026 production serving of the web bundle', () => {
   it('TC-NFR-SEC-006-APP-03 the root serves index.html with revalidation and the hardening headers', async () => {
     const res = await get(h, '/');
     expect(res.status).toBe(200);

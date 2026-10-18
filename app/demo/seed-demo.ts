@@ -1,4 +1,4 @@
-// Demo seed (ADR0025 D5): a clearly fictional Metro Manila shared-condo
+// Demo seed (ADR0026 D5): a clearly fictional Metro Manila shared-condo
 // dataset for demonstrations, loaded into an EMPTY, freshly migrated database.
 // It is not a graded fixture: the golden numbers live in db/seeds/001-004 and
 // are never loaded together with this dataset.

@@ -1,4 +1,4 @@
-// Production serving of the built web/ bundle (ADR0025 D1, D2): one origin for
+// Production serving of the built web/ bundle (ADR0026 D1, D2): one origin for
 // the SPA and the API (NFR-SEC-006, security-privacy.md: no CORS). Mounted
 // after every /v1 route, so the API is unchanged: an unknown /v1 path stays the
 // 404 NOT_FOUND problem and never falls back to the SPA.

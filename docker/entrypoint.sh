@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lintel container entrypoint (ADR0025 D4). Production must supply
+# Lintel container entrypoint (ADR0026 D4). Production must supply
 # SESSION_SECRET and IP_HASH_SALT from the environment. Outside production
 # (the local docker-compose demo) missing values are generated for this
 # container run only: never printed, never written to disk, and every session
