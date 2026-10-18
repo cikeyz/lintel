@@ -1,0 +1,12 @@
+   × FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-23 a landlord transfers a stay to a bed in another unit: 201 CREATED; the old row is only end-dated; paired transfer_out/transfer_in history, move-out inspection, final header and move-in inspection; audits; deposit stays; same key replays, cha
+     → expected 404 to be 201 // Object.is equality
+   × FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-24 transfer: old stay, cycle, rate or space out of scope 404 first; then 400 on billingCycleCode, space in another property, the same space, rateCode; tenant 403; bad body or no key 400; nothing written 10ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/tenancies/TEN-TX-3/transfer","code":"NOT_FOUND","retryable":false}
+   × FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-25 transfer: an ended stay is 409 ALREADY_ENDED; transferDate on or before the move-in day is 400 on transferDate; a taken tenancyCode is 409 DUPLICATE_RESOURCE; nothing written 3ms
+     → expected 409 ALREADY_ENDED, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/tenancies/TEN-TX-4/transfer","code":"NOT_FOUND","retryable":false}
+   × FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-26 booking guards on the new stay answer 409 and leave the old stay open with zero partial rows (BR-TEN-06); a move to another bed inside a full room succeeds because the old stay ends on the boundary day 7ms
+     → expected 409 CAPACITY_EXCEEDED, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/tenancies/TEN-TX-3/transfer","code":"NOT_FOUND","retryable":false}
+   × FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-27 two concurrent transfers into the last slot of a room commit exactly one; the other is 409 CAPACITY_EXCEEDED and its old stay stays open 3ms
+     → expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)
