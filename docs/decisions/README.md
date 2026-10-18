@@ -28,4 +28,5 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0022 | Leftover credit at move-out is refunded to the tenant | Accepted 2026-10-17 (decided by CK 2026-10-17, legal basis researched by Hark); resolves two 0021 open items | [0022-credit-refund-at-move-out.md](0022-credit-refund-at-move-out.md) |
 | 0023 | The verified-charge write (B3 seam) | Accepted 2026-10-17 (decided by Hark under delegation from CK); supersedes 0020 D8 in part | [0023-verified-charge-write.md](0023-verified-charge-write.md) |
 | 0024 | The inspection perform write | Accepted 2026-10-17 (decided by Hark under delegation from CK); extends 0023 | [0024-inspection-perform-write.md](0024-inspection-perform-write.md) |
+| 0025 | Tenancy transfer | Accepted 2026-10-19 (decided by Hark under delegation from CK); resolves the transfer gap in app/README.md | [0025-tenancy-transfer.md](0025-tenancy-transfer.md) |
 | 0026 | Production serving, container image and demo seed | Accepted 2026-10-19 (decided by Hark under delegation from CK); extends 0006 and 0010 | [0026-production-serving-and-demo-stack.md](0026-production-serving-and-demo-stack.md) |
