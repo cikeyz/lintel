@@ -317,6 +317,8 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-024-APP-06 | FR-024 | replay authenticates and authorizes first; failed checks never reach the store | Executed on local PG16; passes |
 | TC-FR-024-APP-07 | FR-024 | replay facts hold digests and minimal result IDs only, and the business audit is redacted | Executed on local PG16; passes |
 | TC-FR-024-APP-08 | FR-024 | replay survives an application restart: a new app instance and pool return the original result | Executed on local PG16; passes |
+| TC-FR-024-APP-09 | FR-024 | X-Idempotent-Replay is "false" on the first commit and "true" on a same-key replay, on a 201 route (property create) and a 200 route (property patch); a KEY_REUSE refusal, a read and an auth route carry none | Executed on local PG16; passes |
+| TC-FR-024-APP-10 | FR-024 | every committed-domain-key route in routes.json answers a MutationResult, so the shared response writer sets the header on every one | Executed on local PG16; passes |
 | TC-NFR-API-001-APP-01 | NFR-API-001 | only contract routes mount, with guards taken from routes.json | Executed on local PG16; passes |
 | TC-NFR-API-002-APP-01 | NFR-API-002 | unknown routes and undeclared methods are 404 NOT_FOUND problems | Executed on local PG16; passes |
 | TC-NFR-API-002-APP-02 | NFR-API-002 | unknown keys, bad JSON, wrong type and oversize bodies are 400 INVALID_INPUT | Executed on local PG16; passes |

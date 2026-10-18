@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Send the contract's `X-Idempotent-Replay` header app-wide: every 200/201 success of a committed-domain-key route carries `true` on a same-key replay (`DUPLICATE_IGNORED`) and `false` on the first commit, from the shared response writer; problems, reads and auth routes carry none. No contract change (the header is in every such response since 1.0.0). TC-FR-024-APP-09/10 added; app/README drops the gap.
 - Record v0.13.0 in CHANGELOG.md and docs/releases.md.
 - Document the logo and colour exploration in docs/06-brand/identity/ (docs only; no app change): Vince Gonzaga's concepts, rounds 1 to 4 (marks A to Z) with a per-mark catalogue and SVGs, ten palettes with HEX, RGB, CMYK and WCAG contrast, the A to Z deck, the colour study and the brand guidelines draft (on the superseded O Door bubble and Patina) as PDFs, the 2026-10-18 tournament judged by AI subagents (a structured AI critique, not user research) and its three finalists (Q x Narra & Gold, X x Narra Evergreen, P x Narra Evergreen), and the generator scripts with rebuild steps. No logo or palette is chosen; design-language.md gains a provisional brand note and keeps its tokens.
 
