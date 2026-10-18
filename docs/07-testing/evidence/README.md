@@ -67,3 +67,5 @@ The [tenant refund read](2026-10-17-tenant-refund-read/README.md) record capture
 The [verified-charge write](2026-10-17-verified-charge-write/README.md) record captures ADR0023: migration 017 (clean apply, 14/26 verify assertions, native behavior cases with the reverse chain through 017, the Drizzle mirror, the backfill rehearsal, cases failing on main and six mutation controls), then contract 1.6.0 and the route.
 
 The [tenancy transfer](2026-10-19-tenancy-transfer/README.md) record captures ADR0025: migration 018 (clean apply with 14/26 verify assertions, the native behavior cases with the reverse chain through 018, the Drizzle mirror and the cases failing on main), then the contract and the route.
+
+The [docker demo](2026-10-19-docker-demo/README.md) record captures ADR0026 without containers: the migrate step on an empty and a migrated database, the demo seed (loaded, skipped, refused on the fixture), its money facts, the entrypoint production refusal, the smoke test against the image's runtime layout and screenshots of the served SPA; the image build and Compose run are the CI docker job.

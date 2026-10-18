@@ -61,7 +61,7 @@ export function PropertyDetailPage() {
             <tbody>
               {list.map(u => (
                 <Tr key={u.unitCode} interactive>
-                  <Td>
+                  <Td className="whitespace-nowrap">
                     <Link to={`/units/${encodeURIComponent(u.unitCode)}`} className="lt-link">
                       {u.unitCode}
                     </Link>

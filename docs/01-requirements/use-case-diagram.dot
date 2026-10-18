@@ -1,6 +1,6 @@
 digraph UseCases {
 rankdir=LR;
-graph [fontname="DejaVu Sans", label="Lintel use cases | 2026-10-13 | Authored; not executed", labelloc=t, bgcolor=white];
+graph [fontname="DejaVu Sans", label="Lintel use cases | 2026-10-19 | Authored; not executed", labelloc=t, bgcolor=white];
 node [fontname="DejaVu Sans"];
 edge [fontname="DejaVu Sans", fontsize=10];
 landlord [shape=plaintext, label="Landlord"];

@@ -2,7 +2,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { ApiProblem, api } from './client';
 import type { StayLeg } from '../lib/care';
-import type { Asset, ConditionRecord, CreditRefund, DamageReport, Inspection, Occupancy, Payment, Property, Statement, Unit } from './types';
+import type { Asset, ConditionRecord, CreditRefund, DamageReport, DepositSettlement, Inspection, MaintenanceTask, Occupancy, Payment, Property, Statement, Unit } from './types';
 
 const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -77,7 +77,7 @@ export function useStatements() {
 }
 
 export function useStatement(billNumber: string) {
-  return useQuery({ queryKey: billingKeys.statement(billNumber), queryFn: () => api.get(`/v1/statements/${enc(billNumber)}`, 'Statement') });
+  return useQuery({ queryKey: billingKeys.statement(billNumber), queryFn: () => api.get(`/v1/statements/${enc(billNumber)}`, 'Statement'), enabled: !!billNumber });
 }
 
 /** Staff bill list (GET /v1/bills) with the optional derived-status filter. */
@@ -90,7 +90,7 @@ export function useBills(status: BillStatus | 'all') {
 }
 
 export function useBill(billNumber: string) {
-  return useQuery({ queryKey: billingKeys.bill(billNumber), queryFn: () => api.get(`/v1/bills/${enc(billNumber)}`, 'Statement') });
+  return useQuery({ queryKey: billingKeys.bill(billNumber), queryFn: () => api.get(`/v1/bills/${enc(billNumber)}`, 'Statement'), enabled: !!billNumber });
 }
 
 export function usePayments(billNumber: string) {
@@ -217,6 +217,54 @@ export function useStayAssets(tenancyCode: string | undefined, enabled: boolean)
       const assets = await allPages<Asset>(page => api.get('/v1/assets', 'AssetPage', { unitCode: leg.unitCode, page, limit: LIMIT }));
       return { leg, assets };
     },
+    enabled: enabled && !!tenancyCode,
+  });
+}
+
+export const ledgerKeys = {
+  dashboard: (propertyCode: string) => ['dashboard', propertyCode] as const,
+  maintenanceTasks: (propertyCode: string) => ['maintenance-tasks', propertyCode] as const,
+  tenancy: (tenancyCode: string) => ['tenancy', tenancyCode] as const,
+  deposits: (tenancyCode: string) => ['deposit-settlements', tenancyCode] as const,
+  stayBills: (tenancyCode: string) => ['stay-bills', tenancyCode] as const,
+};
+
+/** Property dashboard (GET /v1/dashboard/summary, FR-016): propertyCode is required and scoped. */
+export function useDashboard(propertyCode: string | undefined) {
+  return useQuery({
+    queryKey: ledgerKeys.dashboard(propertyCode ?? ''),
+    queryFn: () => api.get('/v1/dashboard/summary', 'Dashboard', { propertyCode }),
+    enabled: !!propertyCode,
+  });
+}
+
+/** Maintenance tasks of a property (GET /v1/maintenance-tasks?propertyCode); MaintenanceQuery has no status filter. */
+export function useMaintenanceTasks(propertyCode: string | undefined) {
+  return useQuery({
+    queryKey: ledgerKeys.maintenanceTasks(propertyCode ?? ''),
+    queryFn: () => allPages<MaintenanceTask>(page => api.get('/v1/maintenance-tasks', 'MaintenanceTaskPage', { propertyCode, page, limit: LIMIT })),
+    enabled: !!propertyCode,
+  });
+}
+
+export function useTenancy(tenancyCode: string) {
+  return useQuery({ queryKey: ledgerKeys.tenancy(tenancyCode), queryFn: () => api.get(`/v1/tenancies/${enc(tenancyCode)}`, 'Tenancy'), enabled: !!tenancyCode });
+}
+
+/** Deposit entries of a stay (GET /v1/tenancies/{id}/deposit-settlements), every page in posting order. */
+export function useDepositSettlements(tenancyCode: string, enabled = true) {
+  return useQuery({
+    queryKey: ledgerKeys.deposits(tenancyCode),
+    queryFn: () => allPages<DepositSettlement>(page => api.get(`/v1/tenancies/${enc(tenancyCode)}/deposit-settlements`, 'DepositSettlementPage', { page, limit: LIMIT })),
+    enabled: enabled && !!tenancyCode,
+  });
+}
+
+/** Bills of one stay (GET /v1/bills?tenancyId), for the final bill a deposit apply credits. */
+export function useStayBills(tenancyCode: string, enabled = true) {
+  return useQuery({
+    queryKey: ledgerKeys.stayBills(tenancyCode),
+    queryFn: () => allPages<Statement>(page => api.get('/v1/bills', 'StatementPage', { tenancyId: tenancyCode, page, limit: LIMIT })),
     enabled: enabled && !!tenancyCode,
   });
 }

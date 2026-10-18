@@ -1,0 +1,912 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "gate": "every screen 90 or more with zero Critical",
+ "method": "Each after shot read against the banned list in the lintel-ui-quality rules; the before score is the same reading of the origin/main shot. Findings below the beam are carried from earlier evidence where the pixels are identical.",
+ "screens": [
+  {
+   "shot": "sign-in",
+   "path": "/sign-in",
+   "role": "signed out",
+   "width": 1280,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "At 1280 the form column leaves the right side empty; deliberate left alignment (kept from the UI foundation record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "At 1280 the form column leaves the right side empty; deliberate left alignment (kept from the UI foundation record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "sign-in",
+   "path": "/sign-in",
+   "role": "signed out",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "sign-in",
+   "path": "/sign-in",
+   "role": "signed out",
+   "width": 375,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "sign-in-error",
+   "path": "/sign-in#bad",
+   "role": "signed out",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "properties",
+   "path": "/properties",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "properties",
+   "path": "/properties",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "property-detail",
+   "path": "/properties/PROP-001",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "property-detail",
+   "path": "/properties/PROP-001",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "unit-detail",
+   "path": "/units/U-1205",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "unit-detail",
+   "path": "/units/U-1205",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "occupancy",
+   "path": "/occupancy",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "\"Clear\" repeated on every row; it states the restriction value per flow-specs.md (kept from the UI foundation record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "\"Clear\" repeated on every row; it states the restriction value per flow-specs.md (kept from the UI foundation record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "occupancy",
+   "path": "/occupancy",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "\"Clear\" repeated on every row; it states the restriction value per flow-specs.md (kept from the UI foundation record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "\"Clear\" repeated on every row; it states the restriction value per flow-specs.md (kept from the UI foundation record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "account-admin",
+   "path": "/account",
+   "role": "admin",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "account-admin",
+   "path": "/account",
+   "role": "admin",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "account-tenant",
+   "path": "/account",
+   "role": "tenant",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "account-tenant",
+   "path": "/account",
+   "role": "tenant",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "account-tenant",
+   "path": "/account",
+   "role": "tenant",
+   "width": 375,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "not-found",
+   "path": "/units/U-9999",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "not-found",
+   "path": "/units/U-9999",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "not-allowed-tenant",
+   "path": "/properties",
+   "role": "tenant",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "not-allowed-tenant",
+   "path": "/properties",
+   "role": "tenant",
+   "width": 375,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statements",
+   "path": "/statements",
+   "role": "tenant",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statements",
+   "path": "/statements",
+   "role": "tenant",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statements",
+   "path": "/statements",
+   "role": "tenant",
+   "width": 375,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statement-detail",
+   "path": "/statements/BILL-TEN-1205-03",
+   "role": "tenant",
+   "width": 1280,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statement-detail",
+   "path": "/statements/BILL-TEN-1205-03",
+   "role": "tenant",
+   "width": 1024,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "statement-detail",
+   "path": "/statements/BILL-TEN-1205-03",
+   "role": "tenant",
+   "width": 375,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "bills",
+   "path": "/bills",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "bills",
+   "path": "/bills",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "bills-overdue",
+   "path": "/bills?status=overdue",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "bill-detail",
+   "path": "/bills/BILL-TEN-1205-04",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "bill-detail",
+   "path": "/bills/BILL-TEN-1205-04",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "payment-dialog",
+   "path": "/bills/BILL-TEN-1205-04#pay-open",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "payment-dialog",
+   "path": "/bills/BILL-TEN-1205-04#pay-open",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspections",
+   "path": "/inspections",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspections",
+   "path": "/inspections",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspections",
+   "path": "/inspections",
+   "role": "landlord",
+   "width": 375,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "The full inspection list is long on a phone, one block each (kept from the inspections record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "The full inspection list is long on a phone, one block each (kept from the inspections record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-move-in",
+   "path": "/inspections/INSP-IN-TEN-1205-01",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-move-in",
+   "path": "/inspections/INSP-IN-TEN-1205-01",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-move-in",
+   "path": "/inspections/INSP-IN-TEN-1205-01",
+   "role": "landlord",
+   "width": 375,
+   "before": {
+    "score": 100.0,
+    "findings": []
+   },
+   "after": {
+    "score": 100.0,
+    "findings": [],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-charged",
+   "path": "/inspections/INSP-OUT-TEN-1205-01",
+   "role": "landlord",
+   "width": 1280,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-charged",
+   "path": "/inspections/INSP-OUT-TEN-1205-01",
+   "role": "landlord",
+   "width": 1024,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  },
+  {
+   "shot": "inspection-charged",
+   "path": "/inspections/INSP-OUT-TEN-1205-01",
+   "role": "landlord",
+   "width": 375,
+   "before": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ]
+   },
+   "after": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ],
+    "changed": "beam only: the post-and-beam glyph is gone and the section links sit 32px further left; nothing below the beam changed (pixel-diff-before-after.txt)"
+   }
+  }
+ ],
+ "minBefore": 98.5,
+ "minAfter": 98.5,
+ "criticalAfter": 0,
+ "themePreviews": {
+  "note": "Inactive themes built with the one-line switch flipped locally (not committed); scored for the record, not shipped.",
+  "screens": [
+   {
+    "theme": "narra-evergreen",
+    "shot": "sign-in-error",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "properties",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "unit-detail",
+    "width": 1280,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ]
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "bills",
+    "width": 1024,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "payment-dialog",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "statement-detail",
+    "width": 375,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ]
+   },
+   {
+    "theme": "narra-evergreen",
+    "shot": "inspection-charged",
+    "width": 1280,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ]
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "sign-in-error",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "properties",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "unit-detail",
+    "width": 1280,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Room rows leave the availability cell empty because the contract derives availability for units and beds only (ADR0020 D1) (kept from the UI foundation record)."
+     }
+    ]
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "bills",
+    "width": 1024,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "payment-dialog",
+    "width": 1280,
+    "score": 100.0,
+    "findings": []
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "statement-detail",
+    "width": 375,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "Billing cycle and stay are shown as their codes; the contract carries codes only (kept from the statements record)."
+     }
+    ]
+   },
+   {
+    "theme": "narra-gold",
+    "shot": "inspection-charged",
+    "width": 1280,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "finding": "An evidence reference (EV- plus a UUID) wraps inside the charge column (kept from the inspections record)."
+     }
+    ]
+   }
+  ],
+  "observations": [
+   "Narra Evergreen: the sage-ink Vacant and Paid words sit close to the evergreen beam in hue (the palette catalogue risk); they stay distinct by weight and position. Not scored as a finding: status colours are kept on purpose.",
+   "Narra & Gold: the brick-red danger text sits near the narra beam in hue; distinct in lightness (danger 6.6:1 on white against the beam 11.35:1)."
+  ]
+ }
+}

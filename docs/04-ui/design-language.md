@@ -10,16 +10,16 @@ The vernacular of the subject is the building itself: a beam carrying a load, ro
 
 ## Palette
 
-The six base colors are the locked brand palette. Text and control steps are derived from them to pass WCAG AA; the derivations are named so nobody reaches for a framework default.
+The six base colors are the locked brand palette. Text and control steps are derived from them to pass WCAG AA; the derivations are named so nobody reaches for a framework default. Each CSS variable is named for its role (what it does), not its hue, so a brand theme can replace the values without renaming anything; the Tailwind class names stay as before (column Class).
 
-| Token | Hex | Role and reason |
-|---|---|---|
-| `--lt-slate` (Deep slate blue) | #2F4156 | The beam: the top bar, primary buttons, focus ring, the wordmark. Building steel, calm, the brand primary. |
-| `--lt-plaster` (Off-white plaster) | #F6F3EE | Page ground. Brand background. Used only behind panels, never as a panel fill. |
-| `--lt-concrete` (Warm concrete gray) | #C8C3BA | Hairlines between table rows and panel edges. Brand secondary. |
-| `--lt-brick` (Terracotta / brick) | #C2603F | The lintel beam in the mark and the beam under the active section. Nowhere else. |
-| `--lt-sage` (Muted sage) | #6B8F71 | Vacant places and paid bills, through its text step `--lt-sage-ink`. |
-| `--lt-amber` (Amber) | #D9A441 | Restricted places and overdue bills: meter hatch (with an amber-ink edge) and, through its tint, the one badge ground. |
+| Token | Class | Hex | Role and reason |
+|---|---|---|---|
+| `--lt-beam` (Deep slate blue) | `beam` | #2F4156 | The beam: the top bar, primary buttons, focus ring, the wordmark. Building steel, calm, the brand primary. |
+| `--lt-ground` (Off-white plaster) | `plaster` | #F6F3EE | Page ground. Brand background. Used only behind panels, never as a panel fill. |
+| `--lt-line` (Warm concrete gray) | `concrete` | #C8C3BA | Hairlines between table rows and panel edges. Brand secondary. |
+| `--lt-accent` (Terracotta / brick) | `brick` | #C2603F | The bar under the active section. Nowhere else. |
+| `--lt-sage` (Muted sage) | `sage` | #6B8F71 | Vacant places and paid bills, through its text step `--lt-sage-ink`. |
+| `--lt-amber` (Amber) | `amber` | #D9A441 | Restricted places and overdue bills: meter hatch (with an amber-ink edge) and, through its tint, the one badge ground. |
 
 Derived steps (contrast measured against `--lt-surface` #FFFFFF and plaster):
 
@@ -33,8 +33,10 @@ Derived steps (contrast measured against `--lt-surface` #FFFFFF and plaster):
 | `--lt-amber-ink` | #6E4C0E | "Restricted", "Overdue" words | 7.8:1 on white; 6.4:1 on the amber tint |
 | `--lt-amber-tint` | #F6E7C6 | The one badge ground (restricted, overdue) | n/a |
 | `--lt-danger` | #A23A26 | Error text and destructive confirmation; brick deepened | 6.6:1 on white |
-| `--lt-slate-hover` | #243446 | Primary button hover | n/a |
-| `--lt-slate-tint` | #E4E8ED | Selected row, hover row | n/a |
+| `--lt-beam-hover` | #243446 | Primary button hover | n/a |
+| `--lt-beam-tint` | #E4E8ED | Selected row, hover row | n/a |
+| `--lt-on-beam` | #F6F3EE | Text on the beam and on primary buttons | 9.4:1 on the beam |
+| `--lt-on-beam-2` | #C8C3BA | Inactive sections and the account menu on the beam | 6.0:1 on the beam |
 
 Tailwind's default palette is removed at the theme layer (`--color-*: initial`); a class such as `bg-indigo-500` produces nothing.
 
@@ -64,13 +66,42 @@ Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented w
 
 The logo and palette are still being chosen. The [identity exploration](../06-brand/identity/README.md) holds the candidates: 26 marks, 10 palettes, a brand guidelines draft on a superseded mark, and a tournament judged by AI subagents (a structured AI critique, not user research) that left three finalists: Q Due-day door with Narra & Gold, X Door hanger with Narra Evergreen, and P Receipt L with Narra Evergreen. CK has not picked one.
 
-Until a pick lands, nothing on this page changes: the tokens above stay on the locked Slate and Brick palette, and the beam keeps its current mark. Rules from the exploration that already agree with this page and carry over whatever is chosen:
+Until a pick lands, the tokens above stay on the locked Slate and Brick palette. The beam no longer draws the post-and-beam glyph, which the project lead rejected in October 2026 ([brand guide](../06-brand/brand-guide.md)); it sets the plain wordmark `lintel` in the display face, a neutral placeholder with no invented symbol. Rules from the exploration that already agree with this page and carry over whatever is chosen:
 
 - The accent is never a button fill. Buttons use the dark tile colour, because light text on the warm accents falls under 4.5:1 (white on copper is 3.5:1 in the guide draft).
 - The accent is never body text; brass and gold accents sit near 3.2 to 3.4:1 on light grounds, which is graphics-only contrast.
 - Work Sans stays the text and data face with tabular figures, and Archivo stays the display face; Figtree is reserved for the wordmark and marketing.
 
-When CK picks a finalist, the colour tables above, `web/src/styles/tokens.css` and the critique evidence change together in one PR, with contrast measured again (see the next steps in the [identity README](../06-brand/identity/README.md#next-steps)).
+When CK picks a finalist, the colour tables above, `web/src/styles/tokens.css` and the critique evidence change together in one PR, with contrast measured again (see the next steps in the [identity README](../06-brand/identity/README.md#next-steps)). The next section is how that PR is made.
+
+## Theme and brand swap
+
+Every colour in web/ comes from the `:root` block of [web/src/styles/tokens.css](../../web/src/styles/tokens.css); the Tailwind theme, `index.css`, the capacity meter and the floating shadow read those variables, and `web/tests/brand.test.tsx` fails on a colour literal anywhere else in `web/src/` (theme files excepted). The brand mark, the favicons, the app icons and the web manifest come from one folder, [web/public/brand/](../../web/public/brand/), and one config, [web/src/brand.ts](../../web/src/brand.ts).
+
+Brand themes. A theme file overrides the brand roles and nothing else: `--lt-beam`, `--lt-beam-hover`, `--lt-beam-tint`, `--lt-on-beam`, `--lt-on-beam-2`, `--lt-ground`, `--lt-line`, `--lt-line-strong`, `--lt-accent`, `--lt-ink`, `--lt-ink-2`. The status roles (sage, amber, danger) and the white surface are left alone because they carry meaning, not brand. Two themes are ready and not active:
+
+| File | Palette | Finalists | Beam | Ground | Accent |
+|---|---|---|---|---|---|
+| [narra-evergreen.css](../../web/src/styles/themes/narra-evergreen.css) | Narra Evergreen | X Door hanger, P Receipt L | #173B34 | #F2F3EE | #A87A22 (brass) |
+| [narra-gold.css](../../web/src/styles/themes/narra-gold.css) | Narra & Gold | Q Due-day door | #5C2D1F | #F7F3EA | #B57F12 (old gold) |
+
+Tile, main and accent are the catalogue hex ([palette catalogue](../06-brand/identity/palette-catalogue.md)); hover, tint, ink, ink-2, the two line steps and on-beam-2 are derived in the theme file and measured like every other pair. The switch is one line in `web/src/styles/index.css`: uncomment the theme's `@import` under the tokens import.
+
+```css
+@import './tokens.css';
+@import './themes/narra-evergreen.css';
+```
+
+Contrast check. `web/tests/contrast.test.ts` (part of `npm --prefix web test`; alone `npm --prefix web run contrast`) measures 33 foreground and ground pairs taken from the components (text, large text and non-text UI) for the live tokens and for every file in `web/src/styles/themes/`. It fails a text pair under 4.5:1, a large-text pair under 3:1 and a UI pair (input borders, the focus ring, meter cells, the active-section bar) under 3:1, the WCAG 2.2 AA floors of SC 1.4.3 and 1.4.11; disabled controls are exempt. One live failure is recorded rather than hidden: the brick bar on the slate beam is 2.51:1 (the catalogue's "accent on tile"); both finalist themes pass every pair (brass 3.20:1, gold 3.25:1 on their beams).
+
+Logo slot. `BrandMark` (web/src/components/BrandMark.tsx) is the only mark the app header and the sign-in header render. With `brand.logo` null it sets the wordmark `lintel` in Archivo, the display face. Dropping in the chosen logo:
+
+1. Put the files in `web/public/brand/`: `logo-on-beam.svg`, the horizontal lockup drawn for the dark beam (light main shape, accent as drawn, no background, viewBox cropped to the artwork); `mark.svg`, the square app icon on its own tile; optionally `mark-maskable.svg`, a full-bleed version whose artwork sits inside the central 80% circle.
+2. In `web/src/brand.ts` set `logo: { src: '/brand/logo-on-beam.svg', width, height }` with the SVG viewBox size; the header shows it 24px high and the image is named "Lintel" for assistive technology.
+3. Uncomment the matching theme line in `index.css`, then run `npm --prefix web run brand:icons`. It renders `mark.svg` with headless Chromium to `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (the maskable file is `mark-maskable.svg`, or `mark.svg` scaled into the 80% safe zone on the beam colour), and writes `manifest.webmanifest` and the `theme-color` in `index.html` from the live theme. A hand-drawn 16px master, when it exists, replaces `favicon-16.png` after the run.
+4. Run `npm --prefix web test`: the brand test checks that every linked file exists at its size, that the manifest lists 192, 512 and the maskable 512, and that its colours match the live beam and ground; the contrast test checks the theme. Then rerun the critique loop and update the colour tables above.
+
+Without `mark.svg` the script draws the placeholder: the wordmark in Archivo on the beam colour, and its first letter at 16 and 32px, where the whole word cannot be read.
 
 ## Space, radius, elevation
 
@@ -90,11 +121,11 @@ Motion only answers an action: a dialog or menu opens (opacity and a 4px transla
 
 ## Layout concept
 
-The shell is a doorway. A full-width slate beam (48px) carries the mark, the section links and the account menu; the page below is the opening. The active section is marked by a 3px brick bar under its link, the same beam as in the mark. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
+The shell is a doorway. A full-width slate beam (48px) carries the brand mark (the `BrandMark` slot: the plain wordmark until a logo is chosen), the section links and the account menu; the page below is the opening. The active section is marked by a 3px brick bar under its link. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
 
 ```
 +--------------------------------------------------------------------------+
-| [mark] lintel   Properties  Occupancy  Statements  Payments    you@ v    |  slate beam
+| lintel          Properties  Occupancy  Statements  Payments    you@ v    |  slate beam
 |                 ==========                                               |  brick bar under active
 +--------------------------------------------------------------------------+
   Properties / PROP-001                                                        breadcrumb only when nested
@@ -146,6 +177,10 @@ The plan was written, then checked against the two sources' default clusters and
 4. Status pills. The first unit table had a colored pill per availability value. Revised: vacant and occupied are plain words (sage ink for vacant), and only restricted gets the amber badge, so a row carries one badge at most and the exception is what stands out.
 5. Monospace codes. Unit and bed codes were first set in a monospace face. Revised to Work Sans 560 with tabular figures; codes are names people say aloud, not terminal output.
 6. One radius everywhere. The first token draft had 8px on all surfaces. Revised to the three-step scale above (4 controls, 6 panels, 0 tables and the beam).
+
+## Print
+
+Statements print on A4 (`@page` 16 x 14 mm margins); payment receipts print on an 80 mm thermal roll (named page `receipt80`, 80 x 200 mm, since CSS cannot size a page to its content) or on A4. The rules live in web/src/styles/print.css as static CSS (the CSP allows no inline style element). Paper is ink on white: no plaster ground, no beam, no colored badge (status is a word), 2px ink rules under the header and around the total, hairline rows. The brand area is the plain "lintel" wordmark set in Archivo; no mark is drawn until a logo is chosen. Every amount is tabular; the footer states the currency and the Asia/Manila print time. On screen the sheet sits on the plaster under a toolbar (back link, paper choice, the one Print button) that never prints.
 
 ## Critique loop
 

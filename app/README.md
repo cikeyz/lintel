@@ -133,7 +133,25 @@ npm --prefix app run worker -- --once
 
 The login role in `DATABASE_URL` must be able to assume `lintel_app`; every
 pooled connection sets it as a startup parameter and fails to connect otherwise.
-The server binds 127.0.0.1 on APP_PORT. The client address for rate buckets is
+The server binds APP_HOST (default 127.0.0.1) on APP_PORT.
+
+Production serving (ADR0026 D1, D2): with APP_WEB_ROOT set to the absolute
+path of the built web/dist, core/static.ts serves the SPA from the same
+process after every /v1 route. A file inside the root is returned as itself
+(files under /assets/ with `Cache-Control: public, max-age=31536000, immutable`,
+others with `no-cache`); a missing /assets/ file is the 404 problem; any other
+GET or HEAD outside /v1 returns index.html (`no-cache`) for client routes; an
+unknown /v1 path stays the 404 NOT_FOUND problem. A root without index.html
+stops the start with a configuration error. Without APP_WEB_ROOT no file is
+served. Tests: TC-NFR-SEC-006-APP-03..09 (tests/web-static.test.ts).
+
+Demo dataset (ADR0026 D5): `npm --prefix app run seed:demo` with DATABASE_URL
+naming a migrated database that has no property loads the fictional demo data
+through the routes in process (demo/seed-demo.ts); direct SQL, as lintel_app,
+covers only the first admin, the billing run of each cycle and maintenance
+schedules and tasks, which have no route. LINTEL_DEMO_PASSWORD overrides the
+documented demo-only password. It skips a database that already holds the demo
+properties and refuses one with any other property. The client address for rate buckets is
 the socket peer; forwarded headers are not trusted.
 
 ## Implementation choices recorded for review
@@ -164,7 +182,11 @@ value. Each is a reviewable choice, not a new business rule.
 - Same-key requests are serialized with a transaction advisory lock before the
   business write; the partial unique index remains the final arbiter.
 - Replay returns 200 with the original resultId/resource and code
-  DUPLICATE_IGNORED; the KEY_REUSE problem carries rule FR-024.
+  DUPLICATE_IGNORED; the KEY_REUSE problem carries rule FR-024. Every 200/201
+  success of a committed-domain-key route (routes.json idempotent, 45 routes,
+  all MutationResult) carries X-Idempotent-Replay: "true" on a replay and
+  "false" on the first commit, set by the shared response writer
+  (core/http.ts respond); problems, reads and auth routes carry none.
 - Role/status/grant changes revoke the target's sessions rather than rotating
   them (an admin cannot hand the target a new cookie); the stored
   revoke_reason is access_changed.
@@ -811,9 +833,6 @@ Upkeep gaps not covered by ADR0020:
   inspection's applicable asset list (the web derives it and the server
   rechecks); the NFR-SEC-005 30/min bucket is not applied (no document names a
   bucket for care writes); performedBy has no readable name on the wire.
-- The contract documents an X-Idempotent-Replay response header, but no route
-  in app/ sends it; a replay is told by its body code DUPLICATE_IGNORED (as
-  recorded above). App-wide, unchanged by the inspection perform write.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.

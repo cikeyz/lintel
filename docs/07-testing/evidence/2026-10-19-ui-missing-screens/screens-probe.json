@@ -1,0 +1,376 @@
+[
+ {
+  "shot": "dashboard-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "dashboard-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "dashboard-375",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "dashboard-admin-1280",
+  "role": "admin",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-open-pool-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-open-pool-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-open-pool-375",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-settled-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-settled-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-dialog-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-dialog-375",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-over-held-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-settle-early-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-apply-no-final-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-apply-over-due-1280",
+  "role": "landlord",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-refund-submit-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-settle-submit-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-after-settle-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-after-settle-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-tenant-1280",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-tenant-1024",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "deposit-tenant-375",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "adjustment-dialog-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "adjustment-dialog-375",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "adjustment-missing-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "adjustment-submit-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "bill-adjusted-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "bill-adjusted-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "account-password-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "account-password-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-mismatch-1280",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-mismatch-1024",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-mismatch-375",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-common-1280",
+  "role": "tenant",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-common-1024",
+  "role": "tenant",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-common-375",
+  "role": "tenant",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-wrong-current-1280",
+  "role": "landlord",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-final-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-tenant-1280",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-tenant-1024",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-tenant-375",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "print-statement-paper-1280",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-80-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-80-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-80-paper-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-a4-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-a4-1024",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-missing-1280",
+  "role": "landlord",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "receipt-tenant-375",
+  "role": "tenant",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "shot": "password-submit-1280",
+  "role": "admin",
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ }
+]

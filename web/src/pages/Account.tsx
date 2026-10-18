@@ -1,4 +1,5 @@
 import { useSession } from '../session/session';
+import { PasswordChange } from '../components/PasswordChange';
 import { Panel } from '../components/ui';
 import { formatDateTime } from '../lib/format';
 import { PageHeader } from '../shell/PageHeader';
@@ -19,7 +20,7 @@ export function AccountPage() {
         : `Own records of tenant ${propertyScope.tenantCode}`;
   return (
     <>
-      <PageHeader title="Account" summary="Your sign-in and what it can see." />
+      <PageHeader title="Account" summary="Your sign-in, what it can see, and your password." />
       <Panel className="max-w-[720px]">
         <dl className="grid grid-cols-1 gap-x-32 text-md md:grid-cols-[max-content_1fr] md:gap-y-12 [&>dd]:mb-12 md:[&>dd]:mb-0 [&>dt]:text-sm md:[&>dt]:text-md">
           <dt className="text-ink-2">Email</dt>
@@ -38,6 +39,9 @@ export function AccountPage() {
           <dd className="tabular-nums">{formatDateTime(user.createdAt)}</dd>
         </dl>
       </Panel>
+      <div className="mt-24">
+        <PasswordChange />
+      </div>
     </>
   );
 }

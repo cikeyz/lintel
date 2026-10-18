@@ -1,0 +1,22 @@
+# Build context hygiene for the Dockerfile (ADR0026). The image needs only
+# app/, web/, contracts/, db/ and docker/; nothing secret or generated.
+.git
+.github
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/coverage
+**/.vite
+**/*.log
+**/__pycache__
+.evidence
+backups
+pgdata
+docs
+scripts
+web/e2e
+MEMORY.md
+JOURNAL.md
+.agents
