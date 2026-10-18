@@ -21,7 +21,7 @@ in [src/styles/themes/](src/styles/themes/) (not active). Components:
 | scripts/ | Contract type check, the theme reader (theme.ts) and the brand icon writer (brand-icons.ts) |
 | src/pages/ | One file per screen |
 | tests/ | Vitest: formatting, navigation, components, client, source guards, WCAG contrast of every theme (contrast.test.ts), brand slot and assets (brand.test.tsx) |
-| e2e/ | Critique-loop screenshot runner and its fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) and the receipt payment OR-UI-0001 (POST /v1/payments) |
+| e2e/ | Accessibility scan (a11y.mjs: axe-core through @axe-core/playwright plus keyboard and focus checks), the critique-loop screenshot runner and their fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) and the receipt payment OR-UI-0001 (POST /v1/payments) |
 
 ## Commands
 
@@ -36,6 +36,24 @@ npm --prefix web run build
 npm --prefix web run contrast      # the WCAG AA pairs alone, every theme
 npm --prefix web run brand:icons   # rewrite public/brand/ icons and manifest (needs Chromium)
 ```
+
+Accessibility scan, against the running SPA and API on a disposable database
+built from the four seeds, after web/e2e/seed-accounts.ts, seed-move-in.ts and
+seed-inspections.ts --reports-only (CI job `web-a11y` runs exactly this):
+
+```sh
+LINTEL_UI_PASSWORD=... npm --prefix web run a11y -- <out-dir>
+```
+
+It runs axe-core (WCAG 2.0/2.1/2.2 A and AA tags plus best practice) over every
+screen and role, the dialogs and the account menu open, at 1280 and at 375 for
+tenant and phone-sized staff screens, then six keyboard checks: the skip link is
+the first stop and moves focus to the content, focus rings on links and dialog
+controls, dialog focus trap and return, the account menu by keyboard, the bill
+filter tabs by arrow keys, and no dialog animation under
+prefers-reduced-motion. It exits 1 on any serious or critical violation or
+failed check and writes a11y.json. The run writes one condition record and one
+inspection perform on INSP-OUT-TEN-1205-02, so use a fresh copy each time.
 
 Against a running API (app/README.md), set APP_ORIGIN for the API to the SPA
 origin (http://127.0.0.1:5173 for dev, http://127.0.0.1:4173 for preview) and
@@ -98,7 +116,11 @@ apply as in production, where the SPA and the API share one origin.
     before sending.
   - Inspection.performedBy and VerifiedCharge.verifiedBy are user UUIDs with
     no readable name on the wire, so the screens do not show who performed or
-    verified.
+    verified (no screen prints a UUID). A readable actor needs a contract and
+    data change first: app_user has no name column (email only), no
+    requirement says staff see who acted, and showing a staff email to other
+    staff is a privacy ruling security-privacy.md does not make. Until a
+    requirement and that ruling exist, no contract change is made.
   - Evidence references are free text checked against the contract pattern
     only: SR-29 evidence storage is not built, so nothing can be uploaded,
     resolved or previewed, and the server stores the references as given
@@ -153,7 +175,18 @@ apply as in production, where the SPA and the API share one origin.
   - The password form checks length, the email and the repeat in the page;
     the SecLists common-password check is the server's (400 INVALID_INPUT on
     newPassword), and the page does not bundle the list.
-- Staff screens other than inspections were built for 1024 and above; at 375
-  the bills table wraps bill codes mid-code (seen in the shell regression
-  shot). The shell itself now moves staff sections into the account menu
-  below 768px.
+- Staff screens were built for 1024 and above. At 375 the bills and
+  properties tables become lists (as the inspection screens do) and the
+  property, unit and occupancy tables keep every code whole and scroll inside
+  their panel; there is no phone layout for those three. The shell moves
+  staff sections into the account menu below 768px. Evidence:
+  docs/07-testing/evidence/2026-10-19-ui-a11y.
+- Accessibility is checked by axe-core and six keyboard checks in CI
+  (`web-a11y`), not by an assistive technology walkthrough: no screen reader or
+  manual WCAG audit is recorded. The credit refund payout dialog is not in the
+  scan because no fixture creates a refund owed (the scenario is posted by hand
+  in docs/07-testing/evidence/2026-10-17-ui-credit-refund); it uses the same
+  Dialog component as the scanned dialogs. The live docs/01-requirements/nfr.md
+  has no accessibility requirement (the planning snapshot's NFR-A11Y-002 was
+  not carried over), so the checks trace to NFR-USE-001 and the
+  design-language.md quality floor.

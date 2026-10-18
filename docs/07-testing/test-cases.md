@@ -419,3 +419,18 @@ PostgreSQL 16 in the critique loop. Observed output is in the
 | TC-FR-008-WEB-04 | FR-008 | a changed password re-reads GET /v1/auth/me for the new CSRF token, clears the fields and confirms | Executed in web/ (Vitest); passes |
 | TC-FR-005-WEB-03 | FR-005 | the printable statement shows the server figures on the A4 sheet under a text wordmark with no drawn mark, Asia/Manila dates and tabular PHP; a statement whose lines do not add up offers no Print | Executed in web/ (Vitest); passes |
 | TC-FR-003-WEB-03 | FR-003 | the payment receipt prints one payment on the 80 mm roll by default and A4 on request, with the paid time on the Asia/Manila clock; an unknown reference says so | Executed in web/ (Vitest); passes |
+
+## Web accessibility cases
+
+The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).
+The live axe-core and keyboard scan (web/e2e/a11y.mjs, CI job web-a11y) runs
+against the real API on PostgreSQL 16. The live nfr.md has no accessibility
+requirement, so the cases trace to NFR-USE-001 and the design-language.md
+quality floor. Observed output is in the
+[UI accessibility evidence](evidence/2026-10-19-ui-a11y/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-NFR-USE-001-WEB-02 | NFR-USE-001 | below 768px the bills page lists each bill as a block with its code whole and no table; at desktop width the table keeps bill and stay codes unbroken; the active status tab controls a real tab panel | Executed in web/ (Vitest); passes |
+| TC-NFR-USE-001-WEB-03 | NFR-USE-001 | a dialog takes focus on open and returns it to the button that opened it; when that button is gone after the write, focus goes to the page content (#main) | Executed in web/ (Vitest); passes |
+| TC-NFR-USE-001-WEB-04 | NFR-USE-001 | the open account menu leaves the page in the accessibility tree (no aria-hidden on the root) and stays inside its trigger's landmark | Executed in web/ (Vitest); passes |

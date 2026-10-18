@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client';
 import { brand } from '../brand';
@@ -17,6 +18,14 @@ export function AppShell() {
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
   const narrow = useNarrow();
+  // After a client-side navigation, start keyboard and screen reader users at the new page's content
+  // (the link they used is often gone); the first load keeps the browser's own start point.
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [pathname]);
   if (!me) return null;
   const items = navFor(me.user.role);
   const active = sectionOf(items, pathname);
@@ -90,7 +99,7 @@ export function AppShell() {
           </Menu>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-[1248px] px-16 pb-48 pt-24 lg:px-24 lg:pt-32">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1248px] px-16 pb-48 pt-24 outline-none focus:shadow-none lg:px-24 lg:pt-32">
         <Outlet />
       </main>
     </div>
