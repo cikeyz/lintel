@@ -46,3 +46,17 @@ files pass; tests/history-run-reads.test.ts inserted lone synthetic
 transfer_in rows, which the pairing check now refuses at commit, so its
 fixture rows use move_out (the test checks date bounds and scope, not the event
 name) and then pass 4 of 4.
+
+## Route (app/)
+
+`POST /v1/tenancies/{id}/transfer` in app/rent/tenancy-write-routes.ts; tests
+in app/tests/tenancy-transfer.test.ts (TC-FR-002-APP-23..27, unique fixture
+prefix TX). The template database is migrated through 018.
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The five cases without the route: every call is 404 (no handler mounted), 5 of 5 fail. |
+| [app-green.txt](app-green.txt) | 5 of 5 pass with the route. |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Four mutations of the route, each killed: no transfer setting (move_out/assign recorded), no same-space check, no same-property check, no ALREADY_ENDED check. |
+| [app-suite.txt](app-suite.txt) | The full app suite on the 018 template: 33 of 33 files, 199 of 199 tests pass. An earlier full run on the same tree had one failure, TC-FR-004-APP-02 in tests/billing-reads.test.ts: it lists every utility charge in the shared template while tests/tenant-charge-writes.test.ts inserts CHG-TC-* rows in parallel; that file passes 7 of 7 alone and the next full run passed. The race is in tests already on main, not in the transfer change. |
+| [app-typecheck.txt](app-typecheck.txt) | `tsc --noEmit` on app/. |
