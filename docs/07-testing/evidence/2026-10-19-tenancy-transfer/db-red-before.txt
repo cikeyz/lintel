@@ -1,0 +1,22 @@
+FF
+======================================================================
+FAIL: test_FR_002_PG16_03_transfer_records_one_paired_transfer_out_and_transfer_in (db.tests.test_database.DatabaseBehaviorTests.test_FR_002_PG16_03_transfer_records_one_paired_transfer_out_and_transfer_in)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertEqual(self.sql("SELECT string_agg(h.event,',' ORDER BY h.history_id) FROM occupancy_history h JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-02';"), 'assign,transfer_out')
+AssertionError: 'assign,move_out' != 'assign,transfer_out'
+- assign,move_out
++ assign,transfer_out
+
+
+======================================================================
+FAIL: test_FR_002_PG16_04_a_lone_or_broken_transfer_leg_never_commits (db.tests.test_database.DatabaseBehaviorTests.test_FR_002_PG16_04_a_lone_or_broken_transfer_leg_never_commits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertNotEqual(result.returncode, 0, name)
+AssertionError: 0 == 0 : close with the setting and no insert
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.425s
+
+FAILED (failures=2)

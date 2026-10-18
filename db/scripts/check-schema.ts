@@ -84,10 +84,16 @@ for (const [name, target] of exclusions) {
   const found = constraints.get(name);
   if (!found || found.kind !== 'x' || found.table_name !== 'tenancy' || !same(found.columns, [target,'stay'])) errors.push(`SQL-owned exclusion: ${name}`);
 }
-for (const c of native.constraints) if (!seenConstraints.has(c.name) && !exclusions.has(c.name)) errors.push(`unmirrored constraint: ${c.name}`);
+// Constraint triggers are trigger behavior, not table constraints, so Drizzle cannot mirror them; each is listed by name.
+const sqlOwnedTriggers = new Map([['check_transfer_pair', 'occupancy_history']]);
+for (const [name, table] of sqlOwnedTriggers) {
+  const found = constraints.get(name);
+  if (!found || found.kind !== 't' || found.table_name !== table) errors.push(`SQL-owned constraint trigger: ${name}`);
+}
+for (const c of native.constraints) if (!seenConstraints.has(c.name) && !exclusions.has(c.name) && !sqlOwnedTriggers.has(c.name)) errors.push(`unmirrored constraint: ${c.name}`);
 for (const i of native.indexes) if (!constraints.has(i.name) && !seenIndexes.has(i.name)) errors.push(`unmirrored index: ${i.name}`);
 console.log(JSON.stringify({tables, tableColumns: native.columns.filter(c => c.kind === 'r').length, views,
   foreignKeys: native.constraints.filter(c => c.kind === 'f').length, checks: native.constraints.filter(c => c.kind === 'c').length,
-  sqlOwnedExclusions: exclusions.size, explicitIndexes: seenIndexes.size, mismatches: errors,
+  sqlOwnedExclusions: exclusions.size, sqlOwnedConstraintTriggers: sqlOwnedTriggers.size, explicitIndexes: seenIndexes.size, mismatches: errors,
   limits: 'Compares types, nullability, default presence, identities, key columns/actions, and check/index inventory. Native PG16 tests exercise selected behavior; SQL expression equivalence and exhaustive trigger/index semantics are not checked.'}, null, 2));
 if (errors.length) process.exit(1);

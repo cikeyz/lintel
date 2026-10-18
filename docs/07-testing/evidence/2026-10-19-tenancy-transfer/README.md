@@ -1,0 +1,32 @@
+# Tenancy transfer (ADR0025) - evidence
+
+Date: 2026-10-19. Decided by Hark under delegation from CK (ADR0025). Node 22,
+PostgreSQL 16.15 (local PGDG build, not the CI container). Each part lands in
+its own PR; CI on each PR head is the record of the CI run.
+
+## Migration 018 (db/)
+
+db/migrations/018_transfer_history.sql replaces lintel_tenancy_effects (a
+close of the tenancy named in `lintel.transfer_from_tenancy_id` records
+transfer_out, an insert made while it is set records transfer_in and must
+continue that ended stay of the same tenant) and adds the deferred constraint
+trigger check_transfer_pair on occupancy_history. No table, column or index
+change. The native behavior suite ran through a local shim that maps the
+db/pg.py docker calls onto a native PG16 cluster (no Docker in the sandbox);
+CI runs the same suite in its container.
+
+| File | What it shows |
+|---|---|
+| [db-red-before.txt](db-red-before.txt) | TC-FR-002-PG16-03/04 against migrations 001 to 017: both fail (move_out recorded instead of transfer_out; a close with the setting and no insert commits). |
+| [db-behavior-tests.txt](db-behavior-tests.txt) | The full native suite with 018: 44 run, 43 pass, 1 live-URL case skipped, including the explicit reverse chain (TC-FR-006-PG16-03) through the 018 reverse header. |
+| [db-app-suite.txt](db-app-suite.txt) | The app suite against 018, before and after the fixture change. |
+| [db-drizzle-check.json](db-drizzle-check.json) | The Drizzle mirror checker on a clean 001 to 018 apply: no mismatches; check_transfer_pair listed as a SQL-owned constraint trigger. |
+
+Clean apply of 001 to 018 with the four fixtures: verify core 14 and care 26
+assertions, no mismatches (the 004_transfer fixture is unchanged, ADR0025 D17).
+
+The app suite on a template migrated through 018 (db-app-suite.txt): 31 of 32
+files pass; tests/history-run-reads.test.ts inserted lone synthetic
+transfer_in rows, which the pairing check now refuses at commit, so its
+fixture rows use move_out (the test checks date bounds and scope, not the event
+name) and then pass 4 of 4.
