@@ -9,7 +9,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 3133.8)">
 <title>Logical</title>
 <polygon fill="white" stroke="transparent" points="-28.8,28.8 -28.8,-3133.8 3964.8,-3133.8 3964.8,28.8 -28.8,28.8"/>
-<text text-anchor="middle" x="1968" y="-3089.8" font-family="DejaVu Sans" font-size="14.00">Lintel logical ERD | 2026&#45;10&#45;19 | Authored, G1 review pending; applied on PostgreSQL 16 through migration 017</text>
+<text text-anchor="middle" x="1968" y="-3089.8" font-family="DejaVu Sans" font-size="14.00">Lintel logical ERD | 2026&#45;10&#45;19 | Authored, G1 review pending; applied on PostgreSQL 16 through migration 018</text>
 <text text-anchor="middle" x="1968" y="-3074.8" font-family="DejaVu Sans" font-size="14.00">36 tables: 31 domain T01&#45;T31 (16 Ledger, 9 Upkeep, 6 T26&#45;T31 with no PRD module range) + 5 infra; 4 derived views (v_bill_paid, v_tenant_balance, v_repair_history, v_credit_refund). Blue: Ledger; green: Upkeep; teal: later domain tables; grey: infra. PK underlined; FK endpoints show required/optional and crow foot. Full live fields.</text>
 <!-- property -->
 <g id="node1" class="node">
