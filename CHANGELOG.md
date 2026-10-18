@@ -5,6 +5,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 ## Unreleased
 
 - Record v0.13.0 in CHANGELOG.md and docs/releases.md.
+- Document the logo and colour exploration in docs/06-brand/identity/ (docs only; no app change): Vince Gonzaga's concepts, rounds 1 to 4 (marks A to Z) with a per-mark catalogue and SVGs, ten palettes with HEX, RGB, CMYK and WCAG contrast, the A to Z deck, the colour study and the brand guidelines draft (on the superseded O Door bubble and Patina) as PDFs, the 2026-10-18 tournament judged by AI subagents (a structured AI critique, not user research) and its three finalists (Q x Narra & Gold, X x Narra Evergreen, P x Narra Evergreen), and the generator scripts with rebuild steps. No logo or palette is chosen; design-language.md gains a provisional brand note and keeps its tokens.
 
 ## [0.13.0] - 2026-10-17
 

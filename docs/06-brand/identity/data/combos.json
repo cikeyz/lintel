@@ -1,0 +1,2342 @@
+{
+ "A-current": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "B-current": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "C-current": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "D-current": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "E-current": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "F-current": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "G-current": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "H-current": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "I-current": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "J-current": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "K-current": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "L-current": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "M-current": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "N-current": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "O-current": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "P-current": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "Q-current": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "R-current": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "S-current": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "T-current": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "U-current": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "V-current": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "W-current": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "X-current": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "Y-current": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "Z-current": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "current",
+  "palette": "Current: Slate & Brick",
+  "main_on_tile": 9.43,
+  "acc_on_tile": 2.51,
+  "acc_on_main": 3.77
+ },
+ "A-patina": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "B-patina": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "C-patina": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "D-patina": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "E-patina": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "F-patina": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "G-patina": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "H-patina": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "I-patina": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "J-patina": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "K-patina": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "L-patina": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "M-patina": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "N-patina": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "O-patina": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "P-patina": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "Q-patina": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "R-patina": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "S-patina": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "T-patina": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "U-patina": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "V-patina": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "W-patina": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "X-patina": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "Y-patina": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "Z-patina": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "patina",
+  "palette": "Patina",
+  "main_on_tile": 10.26,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 3.18
+ },
+ "A-evergreen": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "B-evergreen": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "C-evergreen": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "D-evergreen": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "E-evergreen": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "F-evergreen": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "G-evergreen": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "H-evergreen": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "I-evergreen": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "J-evergreen": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "K-evergreen": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "L-evergreen": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "M-evergreen": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "N-evergreen": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "O-evergreen": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "P-evergreen": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "Q-evergreen": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "R-evergreen": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "S-evergreen": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "T-evergreen": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "U-evergreen": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "V-evergreen": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "W-evergreen": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "X-evergreen": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "Y-evergreen": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "Z-evergreen": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "evergreen",
+  "palette": "Narra Evergreen",
+  "main_on_tile": 11.0,
+  "acc_on_tile": 3.2,
+  "acc_on_main": 3.44
+ },
+ "A-treasury": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "B-treasury": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "C-treasury": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "D-treasury": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "E-treasury": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "F-treasury": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "G-treasury": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "H-treasury": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "I-treasury": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "J-treasury": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "K-treasury": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "L-treasury": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "M-treasury": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "N-treasury": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "O-treasury": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "P-treasury": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "Q-treasury": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "R-treasury": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "S-treasury": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "T-treasury": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "U-treasury": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "V-treasury": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "W-treasury": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "X-treasury": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "Y-treasury": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "Z-treasury": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "treasury",
+  "palette": "Treasury Ink",
+  "main_on_tile": 13.0,
+  "acc_on_tile": 3.23,
+  "acc_on_main": 4.03
+ },
+ "A-graphite": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "B-graphite": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "C-graphite": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "D-graphite": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "E-graphite": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "F-graphite": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "G-graphite": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "H-graphite": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "I-graphite": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "J-graphite": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "K-graphite": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "L-graphite": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "M-graphite": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "N-graphite": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "O-graphite": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "P-graphite": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "Q-graphite": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "R-graphite": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "S-graphite": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "T-graphite": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "U-graphite": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "V-graphite": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "W-graphite": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "X-graphite": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "Y-graphite": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "Z-graphite": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "graphite",
+  "palette": "Graphite Signal",
+  "main_on_tile": 13.22,
+  "acc_on_tile": 3.21,
+  "acc_on_main": 4.11
+ },
+ "A-capiz": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "B-capiz": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "C-capiz": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "D-capiz": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "E-capiz": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "F-capiz": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "G-capiz": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "H-capiz": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "I-capiz": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "J-capiz": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "K-capiz": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "L-capiz": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "M-capiz": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "N-capiz": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "O-capiz": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "P-capiz": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "Q-capiz": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "R-capiz": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "S-capiz": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "T-capiz": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "U-capiz": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "V-capiz": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "W-capiz": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "X-capiz": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "Y-capiz": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "Z-capiz": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "capiz",
+  "palette": "Narra at Capiz",
+  "main_on_tile": 13.15,
+  "acc_on_tile": 3.54,
+  "acc_on_main": 3.72
+ },
+ "A-pintura": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "B-pintura": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "C-pintura": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "D-pintura": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "E-pintura": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "F-pintura": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "G-pintura": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "H-pintura": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "I-pintura": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "J-pintura": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "K-pintura": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "L-pintura": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "M-pintura": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "N-pintura": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "O-pintura": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "P-pintura": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "Q-pintura": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "R-pintura": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "S-pintura": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "T-pintura": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "U-pintura": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "V-pintura": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "W-pintura": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "X-pintura": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "Y-pintura": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "Z-pintura": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "pintura",
+  "palette": "Pintura",
+  "main_on_tile": 14.41,
+  "acc_on_tile": 3.53,
+  "acc_on_main": 4.08
+ },
+ "A-palayan": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "B-palayan": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "C-palayan": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "D-palayan": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "E-palayan": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "F-palayan": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "G-palayan": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "H-palayan": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "I-palayan": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "J-palayan": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "K-palayan": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "L-palayan": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "M-palayan": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "N-palayan": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "O-palayan": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "P-palayan": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "Q-palayan": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "R-palayan": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "S-palayan": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "T-palayan": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "U-palayan": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "V-palayan": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "W-palayan": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "X-palayan": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "Y-palayan": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "Z-palayan": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "palayan",
+  "palette": "Palayan",
+  "main_on_tile": 13.25,
+  "acc_on_tile": 4.13,
+  "acc_on_main": 3.21
+ },
+ "A-narragold": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "B-narragold": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "C-narragold": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "D-narragold": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "E-narragold": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "F-narragold": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "G-narragold": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "H-narragold": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "I-narragold": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "J-narragold": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "K-narragold": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "L-narragold": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "M-narragold": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "N-narragold": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "O-narragold": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "P-narragold": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "Q-narragold": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "R-narragold": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "S-narragold": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "T-narragold": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "U-narragold": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "V-narragold": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "W-narragold": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "X-narragold": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "Y-narragold": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "Z-narragold": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "narragold",
+  "palette": "Narra & Gold",
+  "main_on_tile": 10.25,
+  "acc_on_tile": 3.25,
+  "acc_on_main": 3.16
+ },
+ "A-gumamela": {
+  "logo": "A",
+  "logo_name": "Doorway L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "B-gumamela": {
+  "logo": "B",
+  "logo_name": "Swing",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "C-gumamela": {
+  "logo": "C",
+  "logo_name": "Shared arch",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "D-gumamela": {
+  "logo": "D",
+  "logo_name": "Lit windows",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "E-gumamela": {
+  "logo": "E",
+  "logo_name": "Room key tag",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "F-gumamela": {
+  "logo": "F",
+  "logo_name": "Door-dot wordmark",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "G-gumamela": {
+  "logo": "G",
+  "logo_name": "Lights on",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "H-gumamela": {
+  "logo": "H",
+  "logo_name": "Stacked units",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "I-gumamela": {
+  "logo": "I",
+  "logo_name": "Room plate",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "J-gumamela": {
+  "logo": "J",
+  "logo_name": "Shutter-dot wordmark",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "K-gumamela": {
+  "logo": "K",
+  "logo_name": "Capiz slide",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "L-gumamela": {
+  "logo": "L",
+  "logo_name": "Bunk L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "M-gumamela": {
+  "logo": "M",
+  "logo_name": "Bill in the slot",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "N-gumamela": {
+  "logo": "N",
+  "logo_name": "Doormat",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "O-gumamela": {
+  "logo": "O",
+  "logo_name": "Door bubble",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "P-gumamela": {
+  "logo": "P",
+  "logo_name": "Receipt L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "Q-gumamela": {
+  "logo": "Q",
+  "logo_name": "Due-day door",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "R-gumamela": {
+  "logo": "R",
+  "logo_name": "Hanging shingle",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "S-gumamela": {
+  "logo": "S",
+  "logo_name": "Jeepney signboard",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "T-gumamela": {
+  "logo": "T",
+  "logo_name": "Awning door",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "U-gumamela": {
+  "logo": "U",
+  "logo_name": "Stairwell L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "V-gumamela": {
+  "logo": "V",
+  "logo_name": "Plan L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "W-gumamela": {
+  "logo": "W",
+  "logo_name": "Keystone-dot wordmark",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "X-gumamela": {
+  "logo": "X",
+  "logo_name": "Door hanger",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "Y-gumamela": {
+  "logo": "Y",
+  "logo_name": "Tower l",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ },
+ "Z-gumamela": {
+  "logo": "Z",
+  "logo_name": "Barrel bolt L",
+  "palette_id": "gumamela",
+  "palette": "Gumamela",
+  "main_on_tile": 6.8,
+  "acc_on_tile": 1.05,
+  "acc_on_main": 7.15
+ }
+}

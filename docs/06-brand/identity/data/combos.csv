@@ -1,0 +1,261 @@
+id,logo,logo_name,palette_id,palette,main_on_tile,acc_on_tile,acc_on_main
+A-current,A,Doorway L,current,Current: Slate & Brick,9.43,2.51,3.77
+B-current,B,Swing,current,Current: Slate & Brick,9.43,2.51,3.77
+C-current,C,Shared arch,current,Current: Slate & Brick,9.43,2.51,3.77
+D-current,D,Lit windows,current,Current: Slate & Brick,9.43,2.51,3.77
+E-current,E,Room key tag,current,Current: Slate & Brick,9.43,2.51,3.77
+F-current,F,Door-dot wordmark,current,Current: Slate & Brick,9.43,2.51,3.77
+G-current,G,Lights on,current,Current: Slate & Brick,9.43,2.51,3.77
+H-current,H,Stacked units,current,Current: Slate & Brick,9.43,2.51,3.77
+I-current,I,Room plate,current,Current: Slate & Brick,9.43,2.51,3.77
+J-current,J,Shutter-dot wordmark,current,Current: Slate & Brick,9.43,2.51,3.77
+K-current,K,Capiz slide,current,Current: Slate & Brick,9.43,2.51,3.77
+L-current,L,Bunk L,current,Current: Slate & Brick,9.43,2.51,3.77
+M-current,M,Bill in the slot,current,Current: Slate & Brick,9.43,2.51,3.77
+N-current,N,Doormat,current,Current: Slate & Brick,9.43,2.51,3.77
+O-current,O,Door bubble,current,Current: Slate & Brick,9.43,2.51,3.77
+P-current,P,Receipt L,current,Current: Slate & Brick,9.43,2.51,3.77
+Q-current,Q,Due-day door,current,Current: Slate & Brick,9.43,2.51,3.77
+R-current,R,Hanging shingle,current,Current: Slate & Brick,9.43,2.51,3.77
+S-current,S,Jeepney signboard,current,Current: Slate & Brick,9.43,2.51,3.77
+T-current,T,Awning door,current,Current: Slate & Brick,9.43,2.51,3.77
+U-current,U,Stairwell L,current,Current: Slate & Brick,9.43,2.51,3.77
+V-current,V,Plan L,current,Current: Slate & Brick,9.43,2.51,3.77
+W-current,W,Keystone-dot wordmark,current,Current: Slate & Brick,9.43,2.51,3.77
+X-current,X,Door hanger,current,Current: Slate & Brick,9.43,2.51,3.77
+Y-current,Y,Tower l,current,Current: Slate & Brick,9.43,2.51,3.77
+Z-current,Z,Barrel bolt L,current,Current: Slate & Brick,9.43,2.51,3.77
+A-patina,A,Doorway L,patina,Patina,10.26,3.23,3.18
+B-patina,B,Swing,patina,Patina,10.26,3.23,3.18
+C-patina,C,Shared arch,patina,Patina,10.26,3.23,3.18
+D-patina,D,Lit windows,patina,Patina,10.26,3.23,3.18
+E-patina,E,Room key tag,patina,Patina,10.26,3.23,3.18
+F-patina,F,Door-dot wordmark,patina,Patina,10.26,3.23,3.18
+G-patina,G,Lights on,patina,Patina,10.26,3.23,3.18
+H-patina,H,Stacked units,patina,Patina,10.26,3.23,3.18
+I-patina,I,Room plate,patina,Patina,10.26,3.23,3.18
+J-patina,J,Shutter-dot wordmark,patina,Patina,10.26,3.23,3.18
+K-patina,K,Capiz slide,patina,Patina,10.26,3.23,3.18
+L-patina,L,Bunk L,patina,Patina,10.26,3.23,3.18
+M-patina,M,Bill in the slot,patina,Patina,10.26,3.23,3.18
+N-patina,N,Doormat,patina,Patina,10.26,3.23,3.18
+O-patina,O,Door bubble,patina,Patina,10.26,3.23,3.18
+P-patina,P,Receipt L,patina,Patina,10.26,3.23,3.18
+Q-patina,Q,Due-day door,patina,Patina,10.26,3.23,3.18
+R-patina,R,Hanging shingle,patina,Patina,10.26,3.23,3.18
+S-patina,S,Jeepney signboard,patina,Patina,10.26,3.23,3.18
+T-patina,T,Awning door,patina,Patina,10.26,3.23,3.18
+U-patina,U,Stairwell L,patina,Patina,10.26,3.23,3.18
+V-patina,V,Plan L,patina,Patina,10.26,3.23,3.18
+W-patina,W,Keystone-dot wordmark,patina,Patina,10.26,3.23,3.18
+X-patina,X,Door hanger,patina,Patina,10.26,3.23,3.18
+Y-patina,Y,Tower l,patina,Patina,10.26,3.23,3.18
+Z-patina,Z,Barrel bolt L,patina,Patina,10.26,3.23,3.18
+A-evergreen,A,Doorway L,evergreen,Narra Evergreen,11.0,3.2,3.44
+B-evergreen,B,Swing,evergreen,Narra Evergreen,11.0,3.2,3.44
+C-evergreen,C,Shared arch,evergreen,Narra Evergreen,11.0,3.2,3.44
+D-evergreen,D,Lit windows,evergreen,Narra Evergreen,11.0,3.2,3.44
+E-evergreen,E,Room key tag,evergreen,Narra Evergreen,11.0,3.2,3.44
+F-evergreen,F,Door-dot wordmark,evergreen,Narra Evergreen,11.0,3.2,3.44
+G-evergreen,G,Lights on,evergreen,Narra Evergreen,11.0,3.2,3.44
+H-evergreen,H,Stacked units,evergreen,Narra Evergreen,11.0,3.2,3.44
+I-evergreen,I,Room plate,evergreen,Narra Evergreen,11.0,3.2,3.44
+J-evergreen,J,Shutter-dot wordmark,evergreen,Narra Evergreen,11.0,3.2,3.44
+K-evergreen,K,Capiz slide,evergreen,Narra Evergreen,11.0,3.2,3.44
+L-evergreen,L,Bunk L,evergreen,Narra Evergreen,11.0,3.2,3.44
+M-evergreen,M,Bill in the slot,evergreen,Narra Evergreen,11.0,3.2,3.44
+N-evergreen,N,Doormat,evergreen,Narra Evergreen,11.0,3.2,3.44
+O-evergreen,O,Door bubble,evergreen,Narra Evergreen,11.0,3.2,3.44
+P-evergreen,P,Receipt L,evergreen,Narra Evergreen,11.0,3.2,3.44
+Q-evergreen,Q,Due-day door,evergreen,Narra Evergreen,11.0,3.2,3.44
+R-evergreen,R,Hanging shingle,evergreen,Narra Evergreen,11.0,3.2,3.44
+S-evergreen,S,Jeepney signboard,evergreen,Narra Evergreen,11.0,3.2,3.44
+T-evergreen,T,Awning door,evergreen,Narra Evergreen,11.0,3.2,3.44
+U-evergreen,U,Stairwell L,evergreen,Narra Evergreen,11.0,3.2,3.44
+V-evergreen,V,Plan L,evergreen,Narra Evergreen,11.0,3.2,3.44
+W-evergreen,W,Keystone-dot wordmark,evergreen,Narra Evergreen,11.0,3.2,3.44
+X-evergreen,X,Door hanger,evergreen,Narra Evergreen,11.0,3.2,3.44
+Y-evergreen,Y,Tower l,evergreen,Narra Evergreen,11.0,3.2,3.44
+Z-evergreen,Z,Barrel bolt L,evergreen,Narra Evergreen,11.0,3.2,3.44
+A-treasury,A,Doorway L,treasury,Treasury Ink,13.0,3.23,4.03
+B-treasury,B,Swing,treasury,Treasury Ink,13.0,3.23,4.03
+C-treasury,C,Shared arch,treasury,Treasury Ink,13.0,3.23,4.03
+D-treasury,D,Lit windows,treasury,Treasury Ink,13.0,3.23,4.03
+E-treasury,E,Room key tag,treasury,Treasury Ink,13.0,3.23,4.03
+F-treasury,F,Door-dot wordmark,treasury,Treasury Ink,13.0,3.23,4.03
+G-treasury,G,Lights on,treasury,Treasury Ink,13.0,3.23,4.03
+H-treasury,H,Stacked units,treasury,Treasury Ink,13.0,3.23,4.03
+I-treasury,I,Room plate,treasury,Treasury Ink,13.0,3.23,4.03
+J-treasury,J,Shutter-dot wordmark,treasury,Treasury Ink,13.0,3.23,4.03
+K-treasury,K,Capiz slide,treasury,Treasury Ink,13.0,3.23,4.03
+L-treasury,L,Bunk L,treasury,Treasury Ink,13.0,3.23,4.03
+M-treasury,M,Bill in the slot,treasury,Treasury Ink,13.0,3.23,4.03
+N-treasury,N,Doormat,treasury,Treasury Ink,13.0,3.23,4.03
+O-treasury,O,Door bubble,treasury,Treasury Ink,13.0,3.23,4.03
+P-treasury,P,Receipt L,treasury,Treasury Ink,13.0,3.23,4.03
+Q-treasury,Q,Due-day door,treasury,Treasury Ink,13.0,3.23,4.03
+R-treasury,R,Hanging shingle,treasury,Treasury Ink,13.0,3.23,4.03
+S-treasury,S,Jeepney signboard,treasury,Treasury Ink,13.0,3.23,4.03
+T-treasury,T,Awning door,treasury,Treasury Ink,13.0,3.23,4.03
+U-treasury,U,Stairwell L,treasury,Treasury Ink,13.0,3.23,4.03
+V-treasury,V,Plan L,treasury,Treasury Ink,13.0,3.23,4.03
+W-treasury,W,Keystone-dot wordmark,treasury,Treasury Ink,13.0,3.23,4.03
+X-treasury,X,Door hanger,treasury,Treasury Ink,13.0,3.23,4.03
+Y-treasury,Y,Tower l,treasury,Treasury Ink,13.0,3.23,4.03
+Z-treasury,Z,Barrel bolt L,treasury,Treasury Ink,13.0,3.23,4.03
+A-graphite,A,Doorway L,graphite,Graphite Signal,13.22,3.21,4.11
+B-graphite,B,Swing,graphite,Graphite Signal,13.22,3.21,4.11
+C-graphite,C,Shared arch,graphite,Graphite Signal,13.22,3.21,4.11
+D-graphite,D,Lit windows,graphite,Graphite Signal,13.22,3.21,4.11
+E-graphite,E,Room key tag,graphite,Graphite Signal,13.22,3.21,4.11
+F-graphite,F,Door-dot wordmark,graphite,Graphite Signal,13.22,3.21,4.11
+G-graphite,G,Lights on,graphite,Graphite Signal,13.22,3.21,4.11
+H-graphite,H,Stacked units,graphite,Graphite Signal,13.22,3.21,4.11
+I-graphite,I,Room plate,graphite,Graphite Signal,13.22,3.21,4.11
+J-graphite,J,Shutter-dot wordmark,graphite,Graphite Signal,13.22,3.21,4.11
+K-graphite,K,Capiz slide,graphite,Graphite Signal,13.22,3.21,4.11
+L-graphite,L,Bunk L,graphite,Graphite Signal,13.22,3.21,4.11
+M-graphite,M,Bill in the slot,graphite,Graphite Signal,13.22,3.21,4.11
+N-graphite,N,Doormat,graphite,Graphite Signal,13.22,3.21,4.11
+O-graphite,O,Door bubble,graphite,Graphite Signal,13.22,3.21,4.11
+P-graphite,P,Receipt L,graphite,Graphite Signal,13.22,3.21,4.11
+Q-graphite,Q,Due-day door,graphite,Graphite Signal,13.22,3.21,4.11
+R-graphite,R,Hanging shingle,graphite,Graphite Signal,13.22,3.21,4.11
+S-graphite,S,Jeepney signboard,graphite,Graphite Signal,13.22,3.21,4.11
+T-graphite,T,Awning door,graphite,Graphite Signal,13.22,3.21,4.11
+U-graphite,U,Stairwell L,graphite,Graphite Signal,13.22,3.21,4.11
+V-graphite,V,Plan L,graphite,Graphite Signal,13.22,3.21,4.11
+W-graphite,W,Keystone-dot wordmark,graphite,Graphite Signal,13.22,3.21,4.11
+X-graphite,X,Door hanger,graphite,Graphite Signal,13.22,3.21,4.11
+Y-graphite,Y,Tower l,graphite,Graphite Signal,13.22,3.21,4.11
+Z-graphite,Z,Barrel bolt L,graphite,Graphite Signal,13.22,3.21,4.11
+A-capiz,A,Doorway L,capiz,Narra at Capiz,13.15,3.54,3.72
+B-capiz,B,Swing,capiz,Narra at Capiz,13.15,3.54,3.72
+C-capiz,C,Shared arch,capiz,Narra at Capiz,13.15,3.54,3.72
+D-capiz,D,Lit windows,capiz,Narra at Capiz,13.15,3.54,3.72
+E-capiz,E,Room key tag,capiz,Narra at Capiz,13.15,3.54,3.72
+F-capiz,F,Door-dot wordmark,capiz,Narra at Capiz,13.15,3.54,3.72
+G-capiz,G,Lights on,capiz,Narra at Capiz,13.15,3.54,3.72
+H-capiz,H,Stacked units,capiz,Narra at Capiz,13.15,3.54,3.72
+I-capiz,I,Room plate,capiz,Narra at Capiz,13.15,3.54,3.72
+J-capiz,J,Shutter-dot wordmark,capiz,Narra at Capiz,13.15,3.54,3.72
+K-capiz,K,Capiz slide,capiz,Narra at Capiz,13.15,3.54,3.72
+L-capiz,L,Bunk L,capiz,Narra at Capiz,13.15,3.54,3.72
+M-capiz,M,Bill in the slot,capiz,Narra at Capiz,13.15,3.54,3.72
+N-capiz,N,Doormat,capiz,Narra at Capiz,13.15,3.54,3.72
+O-capiz,O,Door bubble,capiz,Narra at Capiz,13.15,3.54,3.72
+P-capiz,P,Receipt L,capiz,Narra at Capiz,13.15,3.54,3.72
+Q-capiz,Q,Due-day door,capiz,Narra at Capiz,13.15,3.54,3.72
+R-capiz,R,Hanging shingle,capiz,Narra at Capiz,13.15,3.54,3.72
+S-capiz,S,Jeepney signboard,capiz,Narra at Capiz,13.15,3.54,3.72
+T-capiz,T,Awning door,capiz,Narra at Capiz,13.15,3.54,3.72
+U-capiz,U,Stairwell L,capiz,Narra at Capiz,13.15,3.54,3.72
+V-capiz,V,Plan L,capiz,Narra at Capiz,13.15,3.54,3.72
+W-capiz,W,Keystone-dot wordmark,capiz,Narra at Capiz,13.15,3.54,3.72
+X-capiz,X,Door hanger,capiz,Narra at Capiz,13.15,3.54,3.72
+Y-capiz,Y,Tower l,capiz,Narra at Capiz,13.15,3.54,3.72
+Z-capiz,Z,Barrel bolt L,capiz,Narra at Capiz,13.15,3.54,3.72
+A-pintura,A,Doorway L,pintura,Pintura,14.41,3.53,4.08
+B-pintura,B,Swing,pintura,Pintura,14.41,3.53,4.08
+C-pintura,C,Shared arch,pintura,Pintura,14.41,3.53,4.08
+D-pintura,D,Lit windows,pintura,Pintura,14.41,3.53,4.08
+E-pintura,E,Room key tag,pintura,Pintura,14.41,3.53,4.08
+F-pintura,F,Door-dot wordmark,pintura,Pintura,14.41,3.53,4.08
+G-pintura,G,Lights on,pintura,Pintura,14.41,3.53,4.08
+H-pintura,H,Stacked units,pintura,Pintura,14.41,3.53,4.08
+I-pintura,I,Room plate,pintura,Pintura,14.41,3.53,4.08
+J-pintura,J,Shutter-dot wordmark,pintura,Pintura,14.41,3.53,4.08
+K-pintura,K,Capiz slide,pintura,Pintura,14.41,3.53,4.08
+L-pintura,L,Bunk L,pintura,Pintura,14.41,3.53,4.08
+M-pintura,M,Bill in the slot,pintura,Pintura,14.41,3.53,4.08
+N-pintura,N,Doormat,pintura,Pintura,14.41,3.53,4.08
+O-pintura,O,Door bubble,pintura,Pintura,14.41,3.53,4.08
+P-pintura,P,Receipt L,pintura,Pintura,14.41,3.53,4.08
+Q-pintura,Q,Due-day door,pintura,Pintura,14.41,3.53,4.08
+R-pintura,R,Hanging shingle,pintura,Pintura,14.41,3.53,4.08
+S-pintura,S,Jeepney signboard,pintura,Pintura,14.41,3.53,4.08
+T-pintura,T,Awning door,pintura,Pintura,14.41,3.53,4.08
+U-pintura,U,Stairwell L,pintura,Pintura,14.41,3.53,4.08
+V-pintura,V,Plan L,pintura,Pintura,14.41,3.53,4.08
+W-pintura,W,Keystone-dot wordmark,pintura,Pintura,14.41,3.53,4.08
+X-pintura,X,Door hanger,pintura,Pintura,14.41,3.53,4.08
+Y-pintura,Y,Tower l,pintura,Pintura,14.41,3.53,4.08
+Z-pintura,Z,Barrel bolt L,pintura,Pintura,14.41,3.53,4.08
+A-palayan,A,Doorway L,palayan,Palayan,13.25,4.13,3.21
+B-palayan,B,Swing,palayan,Palayan,13.25,4.13,3.21
+C-palayan,C,Shared arch,palayan,Palayan,13.25,4.13,3.21
+D-palayan,D,Lit windows,palayan,Palayan,13.25,4.13,3.21
+E-palayan,E,Room key tag,palayan,Palayan,13.25,4.13,3.21
+F-palayan,F,Door-dot wordmark,palayan,Palayan,13.25,4.13,3.21
+G-palayan,G,Lights on,palayan,Palayan,13.25,4.13,3.21
+H-palayan,H,Stacked units,palayan,Palayan,13.25,4.13,3.21
+I-palayan,I,Room plate,palayan,Palayan,13.25,4.13,3.21
+J-palayan,J,Shutter-dot wordmark,palayan,Palayan,13.25,4.13,3.21
+K-palayan,K,Capiz slide,palayan,Palayan,13.25,4.13,3.21
+L-palayan,L,Bunk L,palayan,Palayan,13.25,4.13,3.21
+M-palayan,M,Bill in the slot,palayan,Palayan,13.25,4.13,3.21
+N-palayan,N,Doormat,palayan,Palayan,13.25,4.13,3.21
+O-palayan,O,Door bubble,palayan,Palayan,13.25,4.13,3.21
+P-palayan,P,Receipt L,palayan,Palayan,13.25,4.13,3.21
+Q-palayan,Q,Due-day door,palayan,Palayan,13.25,4.13,3.21
+R-palayan,R,Hanging shingle,palayan,Palayan,13.25,4.13,3.21
+S-palayan,S,Jeepney signboard,palayan,Palayan,13.25,4.13,3.21
+T-palayan,T,Awning door,palayan,Palayan,13.25,4.13,3.21
+U-palayan,U,Stairwell L,palayan,Palayan,13.25,4.13,3.21
+V-palayan,V,Plan L,palayan,Palayan,13.25,4.13,3.21
+W-palayan,W,Keystone-dot wordmark,palayan,Palayan,13.25,4.13,3.21
+X-palayan,X,Door hanger,palayan,Palayan,13.25,4.13,3.21
+Y-palayan,Y,Tower l,palayan,Palayan,13.25,4.13,3.21
+Z-palayan,Z,Barrel bolt L,palayan,Palayan,13.25,4.13,3.21
+A-narragold,A,Doorway L,narragold,Narra & Gold,10.25,3.25,3.16
+B-narragold,B,Swing,narragold,Narra & Gold,10.25,3.25,3.16
+C-narragold,C,Shared arch,narragold,Narra & Gold,10.25,3.25,3.16
+D-narragold,D,Lit windows,narragold,Narra & Gold,10.25,3.25,3.16
+E-narragold,E,Room key tag,narragold,Narra & Gold,10.25,3.25,3.16
+F-narragold,F,Door-dot wordmark,narragold,Narra & Gold,10.25,3.25,3.16
+G-narragold,G,Lights on,narragold,Narra & Gold,10.25,3.25,3.16
+H-narragold,H,Stacked units,narragold,Narra & Gold,10.25,3.25,3.16
+I-narragold,I,Room plate,narragold,Narra & Gold,10.25,3.25,3.16
+J-narragold,J,Shutter-dot wordmark,narragold,Narra & Gold,10.25,3.25,3.16
+K-narragold,K,Capiz slide,narragold,Narra & Gold,10.25,3.25,3.16
+L-narragold,L,Bunk L,narragold,Narra & Gold,10.25,3.25,3.16
+M-narragold,M,Bill in the slot,narragold,Narra & Gold,10.25,3.25,3.16
+N-narragold,N,Doormat,narragold,Narra & Gold,10.25,3.25,3.16
+O-narragold,O,Door bubble,narragold,Narra & Gold,10.25,3.25,3.16
+P-narragold,P,Receipt L,narragold,Narra & Gold,10.25,3.25,3.16
+Q-narragold,Q,Due-day door,narragold,Narra & Gold,10.25,3.25,3.16
+R-narragold,R,Hanging shingle,narragold,Narra & Gold,10.25,3.25,3.16
+S-narragold,S,Jeepney signboard,narragold,Narra & Gold,10.25,3.25,3.16
+T-narragold,T,Awning door,narragold,Narra & Gold,10.25,3.25,3.16
+U-narragold,U,Stairwell L,narragold,Narra & Gold,10.25,3.25,3.16
+V-narragold,V,Plan L,narragold,Narra & Gold,10.25,3.25,3.16
+W-narragold,W,Keystone-dot wordmark,narragold,Narra & Gold,10.25,3.25,3.16
+X-narragold,X,Door hanger,narragold,Narra & Gold,10.25,3.25,3.16
+Y-narragold,Y,Tower l,narragold,Narra & Gold,10.25,3.25,3.16
+Z-narragold,Z,Barrel bolt L,narragold,Narra & Gold,10.25,3.25,3.16
+A-gumamela,A,Doorway L,gumamela,Gumamela,6.8,1.05,7.15
+B-gumamela,B,Swing,gumamela,Gumamela,6.8,1.05,7.15
+C-gumamela,C,Shared arch,gumamela,Gumamela,6.8,1.05,7.15
+D-gumamela,D,Lit windows,gumamela,Gumamela,6.8,1.05,7.15
+E-gumamela,E,Room key tag,gumamela,Gumamela,6.8,1.05,7.15
+F-gumamela,F,Door-dot wordmark,gumamela,Gumamela,6.8,1.05,7.15
+G-gumamela,G,Lights on,gumamela,Gumamela,6.8,1.05,7.15
+H-gumamela,H,Stacked units,gumamela,Gumamela,6.8,1.05,7.15
+I-gumamela,I,Room plate,gumamela,Gumamela,6.8,1.05,7.15
+J-gumamela,J,Shutter-dot wordmark,gumamela,Gumamela,6.8,1.05,7.15
+K-gumamela,K,Capiz slide,gumamela,Gumamela,6.8,1.05,7.15
+L-gumamela,L,Bunk L,gumamela,Gumamela,6.8,1.05,7.15
+M-gumamela,M,Bill in the slot,gumamela,Gumamela,6.8,1.05,7.15
+N-gumamela,N,Doormat,gumamela,Gumamela,6.8,1.05,7.15
+O-gumamela,O,Door bubble,gumamela,Gumamela,6.8,1.05,7.15
+P-gumamela,P,Receipt L,gumamela,Gumamela,6.8,1.05,7.15
+Q-gumamela,Q,Due-day door,gumamela,Gumamela,6.8,1.05,7.15
+R-gumamela,R,Hanging shingle,gumamela,Gumamela,6.8,1.05,7.15
+S-gumamela,S,Jeepney signboard,gumamela,Gumamela,6.8,1.05,7.15
+T-gumamela,T,Awning door,gumamela,Gumamela,6.8,1.05,7.15
+U-gumamela,U,Stairwell L,gumamela,Gumamela,6.8,1.05,7.15
+V-gumamela,V,Plan L,gumamela,Gumamela,6.8,1.05,7.15
+W-gumamela,W,Keystone-dot wordmark,gumamela,Gumamela,6.8,1.05,7.15
+X-gumamela,X,Door hanger,gumamela,Gumamela,6.8,1.05,7.15
+Y-gumamela,Y,Tower l,gumamela,Gumamela,6.8,1.05,7.15
+Z-gumamela,Z,Barrel bolt L,gumamela,Gumamela,6.8,1.05,7.15

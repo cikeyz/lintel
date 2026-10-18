@@ -55,7 +55,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 | [`03-architecture/`](03-architecture/README.md) | System structure, deployment, security |
 | [`04-ui/`](04-ui/README.md) | Pages, flows, role visibility |
 | [`05-api/`](05-api/README.md) | Human API reference mirroring the contract |
-| [`06-brand/`](06-brand/README.md) | The Lintel brand guide and naming rules |
+| [`06-brand/`](06-brand/README.md) | The Lintel brand guide and naming rules; the logo and colour exploration in [`06-brand/identity/`](06-brand/identity/README.md) (three finalists, none chosen) |
 | [`07-testing/`](07-testing/README.md) | Test plan, UAT scripts, evidence |
 | [`08-operations/`](08-operations/README.md) | Deployment runbook, user manual |
 | [`09-development/`](09-development/README.md) | Development standards and definition of done |

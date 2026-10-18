@@ -1,0 +1,470 @@
+{
+ "note": "Judge ballots from the 2026-10-18 tournament, rankings only. The judges were AI subagents role-playing lenses; this is a structured AI critique, not user research or a human review. Prose notes are summarised in tournament.md.",
+ "rounds": {
+  "r1": [
+   {
+    "lens": "brand identity director",
+    "logos_ranked": [
+     "X",
+     "O",
+     "P",
+     "Q",
+     "R",
+     "Y",
+     "F",
+     "J",
+     "G",
+     "K"
+    ],
+    "palettes_ranked": [
+     "patina",
+     "evergreen",
+     "narragold",
+     "treasury",
+     "palayan",
+     "capiz"
+    ],
+    "logo_cuts": [
+     "B",
+     "C",
+     "D",
+     "E",
+     "H",
+     "L",
+     "M",
+     "N",
+     "S",
+     "T",
+     "U",
+     "Z"
+    ]
+   },
+   {
+    "lens": "landlord",
+    "logos_ranked": [
+     "P",
+     "Q",
+     "I",
+     "X",
+     "O",
+     "R",
+     "F",
+     "V",
+     "G",
+     "U"
+    ],
+    "palettes_ranked": [
+     "treasury",
+     "evergreen",
+     "palayan",
+     "graphite",
+     "patina",
+     "narragold"
+    ],
+    "logo_cuts": [
+     "N",
+     "S",
+     "K",
+     "T",
+     "E",
+     "Z",
+     "L",
+     "H",
+     "D",
+     "M",
+     "W",
+     "Y",
+     "B"
+    ]
+   },
+   {
+    "lens": "accessibility and icon-legibility engineer",
+    "logos_ranked": [
+     "O",
+     "I",
+     "X",
+     "P",
+     "G",
+     "Q",
+     "L",
+     "V",
+     "H",
+     "E"
+    ],
+    "palettes_ranked": [
+     "treasury",
+     "palayan",
+     "graphite",
+     "evergreen",
+     "capiz",
+     "pintura"
+    ],
+    "logo_cuts": [
+     "D",
+     "F",
+     "J",
+     "K",
+     "M",
+     "N",
+     "S",
+     "W",
+     "Y",
+     "Z"
+    ]
+   },
+   {
+    "lens": "market (founder taste + Philippine market)",
+    "logos_ranked": [
+     "G",
+     "Q",
+     "R",
+     "X",
+     "P",
+     "O",
+     "F",
+     "I",
+     "J",
+     "V"
+    ],
+    "palettes_ranked": [
+     "narragold",
+     "evergreen",
+     "patina",
+     "capiz",
+     "palayan",
+     "treasury"
+    ],
+    "logo_cuts": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "H",
+     "K",
+     "L",
+     "M",
+     "N",
+     "S",
+     "T",
+     "U",
+     "W",
+     "Y",
+     "Z"
+    ]
+   },
+   {
+    "lens": "tenant (20-year-old bedspace renter in Sampaloc, icon beside GCash/Shopee/Messenger)",
+    "logos_ranked": [
+     "X",
+     "Q",
+     "R",
+     "O",
+     "G",
+     "P",
+     "I",
+     "F",
+     "M",
+     "V"
+    ],
+    "palettes_ranked": [
+     "narragold",
+     "evergreen",
+     "capiz",
+     "palayan",
+     "treasury",
+     "patina"
+    ],
+    "logo_cuts": [
+     "E",
+     "T",
+     "N",
+     "S",
+     "D",
+     "K",
+     "H",
+     "B",
+     "U",
+     "L",
+     "Y",
+     "W",
+     "Z",
+     "A",
+     "C"
+    ]
+   }
+  ],
+  "r2": [
+   {
+    "lens": "brand",
+    "ranked": [
+     "X-patina",
+     "X-evergreen",
+     "Q-narragold",
+     "G-patina",
+     "X-treasury",
+     "P-evergreen",
+     "R-narragold",
+     "Q-evergreen",
+     "X-narragold",
+     "P-patina",
+     "O-patina",
+     "G-evergreen"
+    ]
+   },
+   {
+    "lens": "landlord",
+    "ranked": [
+     "P-treasury",
+     "P-evergreen",
+     "Q-treasury",
+     "X-treasury",
+     "Q-evergreen",
+     "X-evergreen",
+     "F-treasury",
+     "O-treasury",
+     "P-palayan",
+     "F-evergreen",
+     "R-treasury",
+     "P-narragold"
+    ]
+   },
+   {
+    "lens": "legibility",
+    "ranked": [
+     "P-treasury",
+     "P-evergreen",
+     "I-treasury",
+     "Q-treasury",
+     "X-treasury",
+     "O-treasury",
+     "Q-evergreen",
+     "I-evergreen",
+     "R-treasury",
+     "P-palayan",
+     "X-evergreen",
+     "O-evergreen"
+    ]
+   },
+   {
+    "lens": "market",
+    "ranked": [
+     "X-narragold",
+     "X-evergreen",
+     "R-narragold",
+     "Q-evergreen",
+     "X-patina",
+     "P-narragold",
+     "Q-narragold",
+     "R-evergreen",
+     "P-evergreen",
+     "X-palayan",
+     "O-narragold",
+     "X-treasury"
+    ]
+   },
+   {
+    "lens": "tenant",
+    "ranked": [
+     "X-narragold",
+     "Q-narragold",
+     "X-patina",
+     "R-narragold",
+     "Q-patina",
+     "X-evergreen",
+     "P-narragold",
+     "R-patina",
+     "Q-evergreen",
+     "X-palayan",
+     "P-patina",
+     "R-evergreen"
+    ]
+   }
+  ],
+  "r3": [
+   {
+    "lens": "brand",
+    "A": [
+     "X-evergreen",
+     "P-treasury",
+     "R-narragold"
+    ],
+    "B": [
+     "P-evergreen",
+     "X-treasury",
+     "Q-treasury"
+    ],
+    "C": [
+     "Q-narragold",
+     "Q-evergreen",
+     "P-narragold"
+    ],
+    "D": [
+     "X-patina",
+     "X-narragold",
+     "O-treasury"
+    ]
+   },
+   {
+    "lens": "ops",
+    "A": [
+     "P-treasury",
+     "X-evergreen",
+     "R-narragold"
+    ],
+    "B": [
+     "P-evergreen",
+     "Q-treasury",
+     "X-treasury"
+    ],
+    "C": [
+     "P-narragold",
+     "Q-evergreen",
+     "Q-narragold"
+    ],
+    "D": [
+     "X-patina",
+     "X-narragold",
+     "O-treasury"
+    ]
+   },
+   {
+    "lens": "people",
+    "A": [
+     "X-evergreen",
+     "R-narragold",
+     "P-treasury"
+    ],
+    "B": [
+     "X-treasury",
+     "Q-treasury",
+     "P-evergreen"
+    ],
+    "C": [
+     "Q-narragold",
+     "Q-evergreen",
+     "P-narragold"
+    ],
+    "D": [
+     "X-narragold",
+     "X-patina",
+     "O-treasury"
+    ]
+   }
+  ],
+  "r4": [
+   {
+    "lens": "brand",
+    "ranked": [
+     "X-evergreen",
+     "Q-narragold",
+     "P-evergreen",
+     "X-patina",
+     "Q-evergreen",
+     "P-treasury",
+     "X-narragold",
+     "X-treasury"
+    ],
+    "final_three": [
+     "X-evergreen",
+     "Q-narragold",
+     "P-evergreen"
+    ]
+   },
+   {
+    "lens": "founder",
+    "ranked": [
+     "X-patina",
+     "Q-narragold",
+     "X-evergreen",
+     "X-narragold",
+     "P-evergreen",
+     "Q-evergreen",
+     "X-treasury",
+     "P-treasury"
+    ],
+    "final_three": [
+     "X-patina",
+     "Q-narragold",
+     "P-evergreen"
+    ]
+   },
+   {
+    "lens": "landlord",
+    "ranked": [
+     "P-treasury",
+     "X-evergreen",
+     "Q-evergreen",
+     "P-evergreen",
+     "X-treasury",
+     "Q-narragold",
+     "X-narragold",
+     "X-patina"
+    ],
+    "final_three": [
+     "P-treasury",
+     "X-evergreen",
+     "Q-evergreen"
+    ]
+   },
+   {
+    "lens": "legibility",
+    "ranked": [
+     "P-treasury",
+     "P-evergreen",
+     "Q-evergreen",
+     "Q-narragold",
+     "X-treasury",
+     "X-patina",
+     "X-evergreen",
+     "X-narragold"
+    ],
+    "final_three": [
+     "P-treasury",
+     "Q-evergreen",
+     "X-treasury"
+    ]
+   },
+   {
+    "lens": "tenant",
+    "ranked": [
+     "X-patina",
+     "Q-narragold",
+     "X-narragold",
+     "X-evergreen",
+     "Q-evergreen",
+     "P-evergreen",
+     "X-treasury",
+     "P-treasury"
+    ],
+    "final_three": [
+     "X-patina",
+     "Q-narragold",
+     "P-evergreen"
+    ]
+   }
+  ],
+  "r3_groups": {
+   "A": [
+    "X-evergreen",
+    "R-narragold",
+    "P-treasury"
+   ],
+   "B": [
+    "P-evergreen",
+    "X-treasury",
+    "Q-treasury"
+   ],
+   "C": [
+    "Q-evergreen",
+    "Q-narragold",
+    "P-narragold"
+   ],
+   "D": [
+    "X-patina",
+    "X-narragold",
+    "O-treasury"
+   ]
+  }
+ }
+}

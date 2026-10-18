@@ -1,0 +1,420 @@
+{
+ "A": {
+  "idea": "An arched door slab with the L carved out of it and a knob dot.",
+  "meaning": "Every stay starts at a door, and the L is the way in.",
+  "risks": "You found it too abstract in round 1. The knob beside the stem reads as \"L.\" and the slab as a tombstone.",
+  "fix": "Move the knob to the door's edge so it reads as hardware. Otherwise O carries the same door more warmly.",
+  "score": 20,
+  "verdict": "Park",
+  "breakdown": "My score 22, independent critic 18"
+ },
+ "B": {
+  "idea": "The wall and threshold make an L, and the door swing is a quarter circle.",
+  "meaning": "An architect's plan symbol for a door, the language of rooms.",
+  "risks": "Reads as a pie chart or an analytics dashboard, which is the wrong signal next to bills.",
+  "fix": "None. Rejected in round 1.",
+  "score": 19,
+  "verdict": "Cut",
+  "breakdown": "My score 21, independent critic 17"
+ },
+ "C": {
+  "idea": "Two pieces close one doorway: an arched hood and an L.",
+  "meaning": "Landlord and tenant are two halves of one home.",
+  "risks": "Horseshoe magnet, paperclip, or an n stacked on an L. It needs the story told first.",
+  "fix": "None.",
+  "score": 16,
+  "verdict": "Cut",
+  "breakdown": "My score 19, independent critic 13"
+ },
+ "D": {
+  "idea": "A building at night where the lit windows spell L.",
+  "meaning": "Your room, lit up inside a shared building.",
+  "risks": "My round 2 pick, but a 3x3 grid is the app-launcher and keypad cliché, and at 16 px the building disappears.",
+  "fix": "None. The lit-window idea survives better as a UI empty-state illustration.",
+  "score": 17,
+  "verdict": "Cut",
+  "breakdown": "My score 21, independent critic 13"
+ },
+ "E": {
+  "idea": "The motel key fob you get on move-in day, with the L punched through.",
+  "meaning": "Move-in day, keys handed over.",
+  "risks": "Reads as a Shopee or Lazada sale tag, so it says discount. Keys are also a category cliché.",
+  "fix": "None.",
+  "score": 15,
+  "verdict": "Cut",
+  "breakdown": "My score 17, independent critic 13"
+ },
+ "F": {
+  "idea": "The dot on the i becomes a small arched front door.",
+  "meaning": "The name is the house. Quiet and grown-up.",
+  "risks": "As an icon it's a stock door (Material's door_front). Only the wordmark accent earns its place.",
+  "fix": "Keep as a wordmark accent, capped at the ascender, and only beside a mark that isn't a door (X or P).",
+  "score": 18,
+  "verdict": "Develop",
+  "breakdown": "My score 19, independent critic 17"
+ },
+ "G": {
+  "idea": "A door left open with the light on. Someone is home.",
+  "meaning": "Warmth and welcome, the feeling of coming home.",
+  "risks": "An open door with a floor wedge is the universal log-out icon, which is the opposite of home.",
+  "fix": "Close the door further and turn the spill into light, not a shadow. Better as an illustration.",
+  "score": 18,
+  "verdict": "Park",
+  "breakdown": "My score 20, independent critic 16"
+ },
+ "H": {
+  "idea": "Three homes stacked into an L, one building with many tenants.",
+  "meaning": "Many units, one owner, one system.",
+  "risks": "Tetris piece, storage boxes, a checkbox list. Uneven gutters too.",
+  "fix": "None.",
+  "score": 16,
+  "verdict": "Cut",
+  "breakdown": "My score 18, independent critic 13"
+ },
+ "I": {
+  "idea": "The number plate on your unit door, and the number is L.",
+  "meaning": "Every unit has an address. Lintel knows them all.",
+  "risks": "Reads as the learner-driver L plate or a name badge.",
+  "fix": "Four screws, not two. Keep it for signage: it makes a great real plaque.",
+  "score": 19,
+  "verdict": "Park",
+  "breakdown": "My score 19, independent critic 18"
+ },
+ "J": {
+  "idea": "The i's dot is a lit window with its shutters open.",
+  "meaning": "The window of your own room, open and lit.",
+  "risks": "The shutters read as a bird or a gate on the i, and they crowd the l and n at small sizes.",
+  "fix": "Park. F does the dot swap more clearly.",
+  "score": 17,
+  "verdict": "Park",
+  "breakdown": "My score 19, independent critic 15"
+ },
+ "K": {
+  "idea": "A capiz sliding window half open, with the room glowing behind.",
+  "meaning": "Unmistakably Filipino: privacy you slide shut yourself.",
+  "risks": "Twelve squares read as a calculator or keypad, and turn to grey noise at 16 px.",
+  "fix": "Use capiz as a pattern in the UI or on printed bills, not as the logo.",
+  "score": 13,
+  "verdict": "Cut",
+  "breakdown": "My score 15, independent critic 11"
+ },
+ "L": {
+  "idea": "Side view of a double-deck bed: the post and lower bunk make the L.",
+  "meaning": "Bedspaces are core to Lintel, and the double deck is how most bedspacers live.",
+  "risks": "Reads as an align-left icon, an E or a bar chart before it reads as a bed.",
+  "fix": "Redraw as a real bunk with a ladder and no floating pillows. The idea is right, the drawing isn't.",
+  "score": 17,
+  "verdict": "Park",
+  "breakdown": "My score 19, independent critic 15"
+ },
+ "M": {
+  "idea": "An envelope pushed halfway through the door's mail slot.",
+  "meaning": "The bill arrives at your door, and Lintel sends it.",
+  "risks": "An envelope is the email icon, and the whole thing reads as a hat.",
+  "fix": "None.",
+  "score": 14,
+  "verdict": "Cut",
+  "breakdown": "My score 15, independent critic 12"
+ },
+ "N": {
+  "idea": "A coir doormat that says lintel instead of welcome.",
+  "meaning": "The first thing you step over at your unit. The lintel is above the door, the mat below it.",
+  "risks": "A novelty, not a logo, and unreadable at 16 px. The old fringe looked like a microchip.",
+  "fix": "Keep for merch and real doormats at managed properties.",
+  "score": 14,
+  "verdict": "Park",
+  "breakdown": "My score 15, independent critic 13"
+ },
+ "O": {
+  "idea": "A speech bubble shaped like an arched door, with a knob.",
+  "meaning": "Lintel is where landlord, staff and tenant talk about the home. Every message is a knock.",
+  "risks": "Can read as a chat app (Messenger, Viber) or a ghost. Shares the door idea with A and F.",
+  "fix": "Done this round: flatter arch, bigger knob. Next: test beside Messenger and Viber on a home screen.",
+  "score": 21,
+  "verdict": "Shortlist",
+  "breakdown": "My score 22, independent critic 20"
+ },
+ "P": {
+  "idea": "A receipt folded at a right angle into an L.",
+  "meaning": "Billing and payments, the heart of the app, turned into the initial.",
+  "risks": "Ticket stub, bookmark or a generic document icon. Less warm than O.",
+  "fix": "Done: re-centred, 3 teeth instead of 7. Next: a stripped-down build for 32 px and below.",
+  "score": 20,
+  "verdict": "Shortlist",
+  "breakdown": "My score 21, independent critic 19"
+ },
+ "Q": {
+  "idea": "A calendar page whose day square is a little door.",
+  "meaning": "Move-in days and due dates are doorways.",
+  "risks": "It's a calendar, so people read booking app. The door vanishes at small sizes.",
+  "fix": "None.",
+  "score": 15,
+  "verdict": "Cut",
+  "breakdown": "My score 15, independent critic 14"
+ },
+ "R": {
+  "idea": "A brick board on a wall bracket, carrying an L.",
+  "meaning": "\"This is the place\": the sign at the property gate.",
+  "risks": "Gallows, or a For Rent sign. At 16 px it turns into I.",
+  "fix": "None.",
+  "score": 15,
+  "verdict": "Cut",
+  "breakdown": "My score 16, independent critic 13"
+ },
+ "S": {
+  "idea": "lintel painted on a jeepney route board.",
+  "meaning": "Filipino, everyday, friendly. A route board tells you where you're going.",
+  "risks": "Pastiche, and it reads as a transport or ride-hail brand. Useless at 16 px.",
+  "fix": "Keep as a campaign or launch graphic only.",
+  "score": 13,
+  "verdict": "Park",
+  "breakdown": "My score 13, independent critic 12"
+ },
+ "T": {
+  "idea": "A scalloped awning over a brick doorway, a friendly lintel.",
+  "meaning": "Shelter over the entrance, a property cared for.",
+  "risks": "An awning says shop: sari-sari, café, Google Business.",
+  "fix": "None.",
+  "score": 14,
+  "verdict": "Cut",
+  "breakdown": "My score 15, independent critic 13"
+ },
+ "U": {
+  "idea": "An L whose inside corner steps down like a stair, with a handrail.",
+  "meaning": "The shared stairs every condo tenant climbs.",
+  "risks": "Reads as a falling bar chart, which is a bad signal on a billing app.",
+  "fix": "None.",
+  "score": 17,
+  "verdict": "Cut",
+  "breakdown": "My score 18, independent critic 15"
+ },
+ "V": {
+  "idea": "The corner of a floor plan, with one bed drawn in plan view.",
+  "meaning": "Lintel thinks in rooms and bedspaces, the landlord's view of a unit.",
+  "risks": "Only architects read a bed in plan. Others see a battery or a card reader.",
+  "fix": "Draw the bed as a bed: headboard and folded blanket.",
+  "score": 19,
+  "verdict": "Park",
+  "breakdown": "My score 20, independent critic 17"
+ },
+ "W": {
+  "idea": "The i's dot is the keystone that locks an arch.",
+  "meaning": "A lintel holds the opening; the keystone holds the arch. Architecture in one letter.",
+  "risks": "The icon is a paintbrush. The wordmark dot can read as a flower pot.",
+  "fix": "Wordmark accent only, narrowed. A quiet alternative to F.",
+  "score": 19,
+  "verdict": "Develop",
+  "breakdown": "My score 20, independent critic 17"
+ },
+ "X": {
+  "idea": "A door-hanger tag with an L, the polite note on your handle.",
+  "meaning": "Property care with respect: maintenance done, room cleaned, a note rather than a knock.",
+  "risks": "Can read as a remote or hotel do-not-disturb sign. Brick on slate was too low-contrast.",
+  "fix": "Done: plaster tag, brick L, straight slit. Next: a hanger-shaped UI system for status notes.",
+  "score": 20,
+  "verdict": "Shortlist",
+  "breakdown": "My score 20, independent critic 20"
+ },
+ "Y": {
+  "idea": "The first l is a slim tower with a lit door at its base.",
+  "meaning": "The condo building reduced to one stroke.",
+  "risks": "Candle, battery, a pause bar. At 16 px it's a white bar.",
+  "fix": "None.",
+  "score": 14,
+  "verdict": "Cut",
+  "breakdown": "My score 16, independent critic 12"
+ },
+ "Z": {
+  "idea": "The sliding barrel bolt on every Filipino door; its handle makes the L.",
+  "meaning": "Your space is yours when you slide it shut. Secure without a key cliché.",
+  "risks": "A toy train or a pipe fitting until someone explains it.",
+  "fix": "Keep in the back pocket. It's the most local idea here, but it needs drawing by hand.",
+  "score": 19,
+  "verdict": "Park",
+  "breakdown": "My score 20, independent critic 17"
+ },
+ "_brief": {
+  "summary": "Lintel needs a mark that a tenant recognises on their home screen and a landlord is proud to put on a building. Friendly and concrete, but not a stock house icon.",
+  "learned": [
+   "Round 1 post-and-beam read as the pi sign, and was rightly thrown out.",
+   "Round 1 doors (A to C) were too abstract to read without a story.",
+   "Round 2 and 3 were friendlier, but several turned out to be stock pictograms with an L added.",
+   "The marks that last are one specific object with one job."
+  ],
+  "criteria": [
+   "Read as one thing in one second, with no explanation.",
+   "Not a roof, key, pin, skyline or handshake.",
+   "Still recognisable at 16 px, in one colour, and in greyscale.",
+   "Warm enough for tenants, sober enough for landlords.",
+   "Work as an app icon, a favicon, a stamp on a bill and a plaque on a wall.",
+   "Pair with the Figtree wordmark without doubling the idea."
+  ]
+ },
+ "_cliches": [
+  [
+   "Roof chevron, house outline",
+   "Extreme",
+   "Nearly every developer and portal; Zillow is still \"a house with a Z\""
+  ],
+  [
+   "Key and keyhole",
+   "Very high",
+   "Agencies, rental apps, smart-lock brands"
+  ],
+  [
+   "Skyline, condo tower",
+   "Very high",
+   "PH condo developers in particular"
+  ],
+  [
+   "Location pin",
+   "High",
+   "Proptech, travel; part of Airbnb's Bélo reading"
+  ],
+  [
+   "Literal front door",
+   "High",
+   "Agencies; also several of our own earlier rounds"
+  ],
+  [
+   "Swoosh over a roof",
+   "High, dated",
+   "Older brokerages"
+  ],
+  [
+   "Handshake",
+   "High",
+   "B2B and agency marks"
+  ],
+  [
+   "Blue and green trust palette",
+   "Very high",
+   "Opendoor, Zillow, AppFolio and most SaaS"
+  ]
+ ],
+ "_landscape_note": "The good news: slate and brick already stand apart from a sea of blue. The strongest brands in the category hide the idea in a letter or a specific object (Opendoor's O, Compass's needle, Common's floor-tile grid). Lamudi rebranded in September 2026 and MyTown is the closest local peer; their current marks still need a visual check before we lock a final.",
+ "_inspiration": [
+  [
+   "FedEx, Landor 1994",
+   "An arrow hidden between the E and the x says speed without a single swoosh.",
+   "Put the architecture inside the letters, not beside them.",
+   "transformmagazine.net"
+  ],
+  [
+   "Mastercard, Pentagram 2016",
+   "Two circles overlap; recognised by 81% without the name.",
+   "Two things sharing one space is the shared-condo story.",
+   "pentagram.com"
+  ],
+  [
+   "Deliveroo, DesignStudio",
+   "A friendly kangaroo cut down to a few angles carries the whole system.",
+   "One concrete figure, simplified hard, beats ten clever ones.",
+   "design.studio"
+  ],
+  [
+   "Common co-living, Mayday",
+   "The mark comes from the floor-tile grids of its own buildings.",
+   "Draw from real buildings, not stock houses.",
+   "mayday.is"
+  ],
+  [
+   "Engel & Völkers",
+   "The symbol is the actual 1977 townhouse where the firm began.",
+   "A specific Filipino object beats a generic house.",
+   "logomint.co"
+  ],
+  [
+   "DOT jeepney type, 2019",
+   "Jeepney-sign lettering reads as Filipino instantly.",
+   "Use local cues as accents, keep the core calm.",
+   "gridmagazine.ph"
+  ]
+ ],
+ "_ph": [
+  [
+   "Bedspace",
+   "The market sells beds, not units. Double-deck bunks are the everyday reality for students and young workers."
+  ],
+  [
+   "Unit number plates",
+   "Every door has one. It's how a building is navigated, and how a tenant knows which bill is theirs."
+  ],
+  [
+   "Barrel bolts and padlocks",
+   "The sliding bolt on almost every apartment door. Security in a gesture everyone knows."
+  ],
+  [
+   "Capiz windows",
+   "Translucent shell panes from the bahay na bato. Warm light through a grid."
+  ],
+  [
+   "Jeepney signboards",
+   "Route boards painted for reading in seconds. Friendly, loud, unmistakably ours."
+  ],
+  [
+   "Sari-sari storefronts",
+   "Home and business sharing one opening, like a landlord running a business inside a home."
+  ]
+ ],
+ "_recommendation": {
+  "intro": "Three survived both my review and the critic's. Each is one specific object with one job, and each pairs with the plain wordmark.",
+  "shortlist": [
+   [
+    "O",
+    "The friendliest shape here and the clearest at 16 px. A tenant gets \"messages about my home\" at a glance. It needs a home-screen test beside Messenger and Viber."
+   ],
+   [
+    "X",
+    "The most ownable property-care object; nobody in PH proptech uses it. The L sits naturally, and it holds at 16 px."
+   ],
+   [
+    "P",
+    "The most specific to billing and the strongest L. Less warm than O, and it needs a simplified small build."
+   ]
+  ],
+  "system": "Plain Figtree wordmark, O as the app icon, brick only as the accent. Here's how it holds up on a phone, in a browser tab and on a building."
+ },
+ "_next": [
+  "You pick one from O, X and P, or name two to combine.",
+  "I hand-refine it: optical corrections, one corner rule, one stroke weight, and a dedicated 16 px master.",
+  "Check it visually against Lamudi's 2026 mark, MyTown and the main chat apps so it doesn't clash.",
+  "Deliver the kit: SVG, PDF and PNG in colour, one colour and reverse, app icons for iOS and Android, a favicon, and clear-space rules.",
+  "Place it in Figma under Brand / Logo exploration, and wire it into the web app's sign-in and header."
+ ],
+ "_honest": {
+  "lead": "Lined up together, too many of these are the same template: a plaster object on a slate square with a brick accent.",
+  "points": [
+   "Several are stock pictograms with an L added: the storefront (T), the mail icon (M), the calendar (Q) and the stairs (U) were cut for it. The bed in plan (V) is parked for the same reason.",
+   "The ones that survive are each one specific object with one job. That's the test the final has to pass.",
+   "Brick on slate is too low-contrast for a main shape (2.5 to 1), so brick stays the accent, never the field. X was redrawn for this.",
+   "The next round is not more ideas. It's careful drawing of the shortlist: one corner rule, one L weight, a true 16 px master."
+  ],
+  "dupes": [
+   [
+    "Arched doors",
+    "A, F, O, Y, Q. Keep O."
+   ],
+   [
+    "Dot-of-the-i swaps",
+    "F, J, W. Keep F as an accent, at most."
+   ],
+   [
+    "Plate or tag with an L",
+    "I, R, X. Keep X, now a plaster tag."
+   ],
+   [
+    "L plus one prop",
+    "L, U, V, Z. Park Z."
+   ],
+   [
+    "Grids",
+    "D, H, K. Cut all three."
+   ],
+   [
+    "Wordmark in a badge",
+    "N, S. Merch and campaigns only."
+   ]
+  ]
+ }
+}

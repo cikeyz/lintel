@@ -42,7 +42,7 @@ The slate and concrete tones suggest building materials; terracotta adds warmth 
 
 ## Logo direction
 
-A horizontal bar resting on two short vertical posts (a doorway outline, like the Greek letter Pi). A thicker or differently colored beam can be the visual hero. Wordmark in lowercase or sentence case (lintel) in a sturdy sans-serif. Avoid techy gradients and glow effects.
+The post-and-beam doorway outline (which reads as the Greek letter Pi) was rejected by the project lead in October 2026. The direction is now a friendly, recognisable door-and-L mark: not abstract, not generic. No final mark is chosen yet; the three finalists (Q Due-day door, X Door hanger, P Receipt L) and the full exploration are in [identity/](identity/README.md). Wordmark in lowercase (lintel) in a sturdy sans-serif (Figtree in the explorations). Avoid techy gradients and glow effects.
 
 ## Voice and tone
 
