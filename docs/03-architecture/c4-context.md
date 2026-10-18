@@ -1,6 +1,6 @@
 # Lintel System Context
 
-Date: 2026-10-19. Status: as built on main. The API, worker and SPA run locally against PostgreSQL 16; nothing is deployed. Source: ADR0010/0013; PRD personas; frozen C06 section 2; app/README.md and web/README.md.
+Date: 2026-10-19. Status: as built on main. The API, worker and SPA run locally against PostgreSQL 16, as separate processes or as one Docker image (the API serves the SPA on one origin) in the local Compose stack of ADR0026; no public deployment exists. Source: ADR0010/0013/0026; PRD personas; frozen C06 section 2; app/README.md and web/README.md.
 
 One system serves landlord, admin/staff and tenant. Maintenance is a landlord/admin responsibility. The instructor receives the documented submission or walkthrough; no live grading integration exists. The internal worker is inside Lintel, not a fourth user or external service.
 
