@@ -182,7 +182,11 @@ value. Each is a reviewable choice, not a new business rule.
 - Same-key requests are serialized with a transaction advisory lock before the
   business write; the partial unique index remains the final arbiter.
 - Replay returns 200 with the original resultId/resource and code
-  DUPLICATE_IGNORED; the KEY_REUSE problem carries rule FR-024.
+  DUPLICATE_IGNORED; the KEY_REUSE problem carries rule FR-024. Every 200/201
+  success of a committed-domain-key route (routes.json idempotent, 45 routes,
+  all MutationResult) carries X-Idempotent-Replay: "true" on a replay and
+  "false" on the first commit, set by the shared response writer
+  (core/http.ts respond); problems, reads and auth routes carry none.
 - Role/status/grant changes revoke the target's sessions rather than rotating
   them (an admin cannot hand the target a new cookie); the stored
   revoke_reason is access_changed.
@@ -829,9 +833,6 @@ Upkeep gaps not covered by ADR0020:
   inspection's applicable asset list (the web derives it and the server
   rechecks); the NFR-SEC-005 30/min bucket is not applied (no document names a
   bucket for care writes); performedBy has no readable name on the wire.
-- The contract documents an X-Idempotent-Replay response header, but no route
-  in app/ sends it; a replay is told by its body code DUPLICATE_IGNORED (as
-  recorded above). App-wide, unchanged by the inspection perform write.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
