@@ -78,7 +78,7 @@ export function OccupancyPage() {
                   <Fragment key={u.unitCode}>
                     {list.length === 0 ? (
                       <tr>
-                        <Td>
+                        <Td className="whitespace-nowrap">
                           <Link to={`/units/${encodeURIComponent(u.unitCode)}`} className="lt-link">
                             {u.unitCode}
                           </Link>
@@ -91,13 +91,13 @@ export function OccupancyPage() {
                       list.map((o, j) => (
                         <tr key={o.roomCode}>
                           {j === 0 ? (
-                            <Td rowSpan={list.length} className="align-top">
+                            <Td rowSpan={list.length} className="whitespace-nowrap align-top">
                               <Link to={`/units/${encodeURIComponent(u.unitCode)}`} className="lt-link">
                                 {u.unitCode}
                               </Link>
                             </Td>
                           ) : null}
-                          <Td>{o.roomCode}</Td>
+                          <Td className="whitespace-nowrap">{o.roomCode}</Td>
                           <Td numeric>{o.capacity}</Td>
                           <Td numeric>{o.occupants}</Td>
                           <Td className="pl-24">

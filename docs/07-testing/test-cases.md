@@ -396,3 +396,18 @@ database named by DATABASE_URL_UNPOOLED. Observed output is in the
 | TC-NFR-MAIN-005-PG-04 | NFR-MAIN-005 | non-postgres URLs and unsupported parameters fail without echoing the secret | Executed; passes |
 | TC-NFR-MAIN-005-PG-05 | NFR-MAIN-005 | no target is still refused | Executed; passes |
 | TC-NFR-MAIN-005-PG-06 | NFR-MAIN-005 | psql connects to the URL database as the URL user on PG16 | Executed on local PG16; passes |
+
+## Web accessibility cases
+
+The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).
+The live axe-core and keyboard scan (web/e2e/a11y.mjs, CI job web-a11y) runs
+against the real API on PostgreSQL 16. The live nfr.md has no accessibility
+requirement, so the cases trace to NFR-USE-001 and the design-language.md
+quality floor. Observed output is in the
+[UI accessibility evidence](evidence/2026-10-19-ui-a11y/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-NFR-USE-001-WEB-02 | NFR-USE-001 | below 768px the bills page lists each bill as a block with its code whole and no table; at desktop width the table keeps bill and stay codes unbroken; the active status tab controls a real tab panel | Executed in web/ (Vitest); passes |
+| TC-NFR-USE-001-WEB-03 | NFR-USE-001 | a dialog takes focus on open and returns it to the button that opened it; when that button is gone after the write, focus goes to the page content (#main) | Executed in web/ (Vitest); passes |
+| TC-NFR-USE-001-WEB-04 | NFR-USE-001 | the open account menu leaves the page in the accessibility tree (no aria-hidden on the root) and stays inside its trigger's landmark | Executed in web/ (Vitest); passes |

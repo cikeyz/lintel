@@ -1,0 +1,285 @@
+// Accessibility scan: axe-core (@axe-core/playwright) over every screen and
+// role, headless Chromium against the running SPA (vite preview, /v1 proxied
+// to the real API on a seeded PostgreSQL 16 database). Fails (exit 1) on any
+// serious or critical violation; moderate and minor ones are listed only.
+// Fixtures, in order, on a DISPOSABLE database built from the four seeds:
+// seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only.
+// The run writes through the UI on that database (one condition record and
+// one inspection perform on INSP-OUT-TEN-1205-02) so the performed view and
+// the damage charge dialog are scanned too; never point it at a shared DB.
+// Usage: LINTEL_UI_PASSWORD=... node e2e/a11y.mjs [out-dir] [base-url]
+// CHROMIUM_PATH overrides the browser binary (default /usr/bin/chromium).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AxeBuilder } from '@axe-core/playwright';
+import { chromium } from 'playwright-core';
+
+const out = process.argv[2] ?? 'a11y';
+const base = process.argv[3] ?? 'http://127.0.0.1:4173';
+const password = process.env.LINTEL_UI_PASSWORD;
+if (!password) throw new Error('LINTEL_UI_PASSWORD is required');
+mkdirSync(out, { recursive: true });
+
+const ACCOUNTS = { admin: 'ui.admin@example.test', landlord: 'ui.landlord@example.test', tenant: 'ui.tenant@example.test' };
+const FAIL_ON = new Set(['serious', 'critical']);
+const STAFF = [1280];
+const NARROW = [1280, 375];
+const INSP = '/inspections/INSP-OUT-TEN-1205-02';
+
+const openDialog = name => async page => {
+  await page.getByRole('button', { name }).first().waitFor({ timeout: 15000 });
+  await page.getByRole('button', { name }).first().click();
+  await page.getByRole('dialog').waitFor({ timeout: 15000 });
+};
+const submitEmpty = (open, name) => async page => {
+  await open(page);
+  await page.getByRole('dialog').getByRole('button', { name }).click();
+};
+const recordCondition = async page => {
+  await page.getByRole('button', { name: 'Record condition' }).first().click();
+  await page.getByLabel('Condition', { exact: true }).fill('damaged');
+  await page.getByLabel('Notes', { exact: true }).fill('Synthetic cabinet door split at the hinge');
+  await page.getByRole('dialog').getByRole('button', { name: 'Record condition' }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
+const perform = async page => {
+  await page.getByRole('button', { name: 'Mark inspection performed' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
+const openAccountMenu = async page => {
+  await page.locator('header button[aria-haspopup="menu"]').click();
+  await page.getByRole('menu').waitFor({ timeout: 15000 });
+};
+
+// name, role (null = signed out), path, widths, ready text, optional action before the scan.
+// Order matters: the condition and perform writes come after the pending checklist scans.
+const SCANS = [
+  ['sign-in', null, '/sign-in', NARROW, 'Sign in'],
+  ['sign-in-error', null, '/sign-in', [1280], 'do not match', async page => {
+    await page.getByLabel('Email').fill(ACCOUNTS.landlord);
+    await page.getByLabel('Password').fill('not-the-password-for-this');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+  }],
+  ['properties', 'landlord', '/properties', STAFF, 'Synthetic Lintel Property'],
+  ['property-detail', 'landlord', '/properties/PROP-001', STAFF, 'U-1205'],
+  ['unit-detail', 'landlord', '/units/U-1205', STAFF, 'Rooms and bed spaces'],
+  ['occupancy', 'landlord', '/occupancy', STAFF, 'U-2104'],
+  ['bills', 'landlord', '/bills', NARROW, 'BILL-TEN-1205-01'],
+  ['bills-overdue', 'landlord', '/bills?status=overdue', STAFF, 'BILL-TEN-1205-01'],
+  ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Payments on this bill'],
+  ['payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Still due on this bill', openDialog('Record payment')],
+  ['payment-missing', 'landlord', '/bills/BILL-TEN-1205-04', STAFF, 'Enter', submitEmpty(openDialog('Record payment'), 'Record payment')],
+  ['bill-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01', STAFF, 'No credit refund'],
+  ['inspections', 'landlord', '/inspections', NARROW, 'INSP-OUT-TEN-1205-02'],
+  ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', STAFF, 'match these filters'],
+  ['inspections-empty', 'landlord', '/inspections?assetCode=ASSET-U-9999', STAFF, 'No inspections match'],
+  ['inspection-move-in', 'landlord', '/inspections/INSP-IN-TEN-1205-01', STAFF, 'Condition recorded'],
+  ['inspection-charged', 'landlord', '/inspections/INSP-OUT-TEN-1205-01', NARROW, 'Charged on the final bill'],
+  ['inspection-checklist-move-in', 'landlord', '/inspections/INSP-IN-TEN-1205-07', STAFF, '0 of 1 asset recorded'],
+  ['inspection-checklist', 'landlord', INSP, NARROW, '0 of 1 asset recorded'],
+  ['condition-dialog', 'landlord', INSP, NARROW, 'A recorded condition cannot be changed', openDialog('Record condition')],
+  ['condition-missing', 'landlord', INSP, STAFF, 'Describe the condition', submitEmpty(openDialog('Record condition'), 'Record condition')],
+  ['condition-recorded', 'landlord', INSP, STAFF, 'has a recorded condition', recordCondition],
+  ['perform-dialog', 'landlord', INSP, NARROW, 'becomes final', openDialog('Mark inspection performed')],
+  ['inspection-performed', 'landlord', INSP, STAFF, 'Condition at move-in and move-out', perform],
+  ['charge-dialog', 'landlord', INSP, NARROW, 'Damage reports to charge', openDialog('Record damage charge')],
+  ['charge-missing', 'landlord', INSP, STAFF, 'Choose at least one damage report', submitEmpty(openDialog('Record damage charge'), 'Record damage charge')],
+  ['account-menu', 'landlord', '/properties', NARROW, 'Synthetic Lintel Property', openAccountMenu],
+  ['not-found', 'landlord', '/units/U-9999', STAFF, 'Nothing with that code'],
+  ['properties-admin', 'admin', '/properties', STAFF, 'Synthetic Lintel Property'],
+  ['inspections-admin', 'admin', '/inspections', STAFF, 'INSP-OUT-TEN-1205-01'],
+  ['account-admin', 'admin', '/account', STAFF, 'Every property'],
+  ['statements', 'tenant', '/statements', NARROW, 'BILL-TEN-1205-03'],
+  ['statement-detail', 'tenant', '/statements/BILL-TEN-1205-03', NARROW, 'Lines and totals'],
+  ['statement-not-found', 'tenant', '/statements/BILL-TEN-1205-04', [375], 'Statement not found'],
+  ['account-tenant', 'tenant', '/account', NARROW, 'T-0003'],
+  ['account-menu-tenant', 'tenant', '/statements', [375], 'BILL-TEN-1205-03', openAccountMenu],
+  ['not-allowed-tenant', 'tenant', '/properties', NARROW, 'Not available'],
+  ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', [375], 'Not available'],
+];
+
+const only = process.env.LINTEL_ONLY ? new RegExp(process.env.LINTEL_ONLY) : null;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
+const contexts = {};
+
+async function contextFor(role) {
+  if (role === null) return browser.newContext({ reducedMotion: 'reduce' });
+  if (contexts[role]) return contexts[role];
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/sign-in`);
+  await page.getByLabel('Email').fill(ACCOUNTS[role]);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(url => !url.pathname.startsWith('/sign-in'), { timeout: 15000 });
+  await page.close();
+  contexts[role] = ctx;
+  return ctx;
+}
+
+const results = [];
+let failing = 0;
+for (const [name, role, path, widths, ready, action] of SCANS) {
+  if (only && !only.test(name)) continue;
+  const ctx = await contextFor(role);
+  for (const [i, width] of widths.entries()) {
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
+    await page.goto(`${base}${path}`);
+    // A write runs once; the other widths scan the state it left behind.
+    if (action && (i === 0 || !['condition-recorded', 'inspection-performed'].includes(name))) await action(page);
+    await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+    const violations = axe.violations.map(v => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.map(n => ({ target: n.target.join(' '), summary: n.failureSummary?.split('\n').slice(0, 3).join(' ') })),
+    }));
+    const blocking = violations.filter(v => FAIL_ON.has(v.impact ?? ''));
+    failing += blocking.length;
+    results.push({ name, role, width, passes: axe.passes.length, violations });
+    console.log(`${blocking.length ? 'FAIL' : 'ok  '} ${name}-${width} ${violations.map(v => `${v.id}(${v.impact}x${v.nodes.length})`).join(' ') || 'no violations'}`);
+    await page.close();
+  }
+}
+
+// Keyboard and focus checks (read-only): skip link, visible focus, dialog and menu focus trap and
+// restore, tab keyboard use and reduced motion. Each failure is counted like a serious violation.
+const keyboard = [];
+async function check(name, fn) {
+  if (only && !only.test(name)) return;
+  try {
+    await fn();
+    keyboard.push({ name, ok: true });
+    console.log(`ok   keyboard ${name}`);
+  } catch (error) {
+    keyboard.push({ name, ok: false, error: String(error?.message ?? error) });
+    failing += 1;
+    console.log(`FAIL keyboard ${name}: ${error?.message ?? error}`);
+  }
+}
+const assert = (cond, message) => {
+  if (!cond) throw new Error(message);
+};
+const active = page =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    const box = el?.getBoundingClientRect();
+    return {
+      tag: el?.tagName,
+      id: el?.id,
+      text: el?.textContent?.trim().slice(0, 60),
+      inDialog: !!el?.closest('[role="dialog"]'),
+      inMenu: !!el?.closest('[role="menu"]'),
+      shadow: el ? getComputedStyle(el).boxShadow : 'none',
+      visible: !!box && box.width > 1 && box.height > 1,
+    };
+  });
+async function staffPage(path, width = 1280, reducedMotion = 'reduce') {
+  const ctx = await contextFor('landlord');
+  const page = await ctx.newPage();
+  await page.emulateMedia({ reducedMotion });
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto(`${base}${path}`);
+  await page.locator('main h1').first().waitFor({ timeout: 15000 });
+  return page;
+}
+
+await check('skip-link-first-and-moves-focus', async () => {
+  const page = await staffPage('/properties');
+  await page.keyboard.press('Tab');
+  let a = await active(page);
+  assert(a.text === 'Skip to content' && a.visible, `first Tab stop is ${JSON.stringify(a)}`);
+  assert(a.shadow !== 'none', 'skip link has no visible focus ring');
+  await page.keyboard.press('Enter');
+  a = await active(page);
+  assert(a.id === 'main', `Enter on the skip link focused ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('focus-ring-on-nav-link-and-controls', async () => {
+  const page = await staffPage('/properties');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  const a = await active(page);
+  assert(a.tag === 'A' && a.shadow !== 'none', `third Tab stop has no focus ring: ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('dialog-traps-and-restores-focus', async () => {
+  const page = await staffPage('/bills/BILL-TEN-1205-04');
+  const trigger = page.getByRole('button', { name: 'Record payment' }).first();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').waitFor({ timeout: 15000 });
+  let a = await active(page);
+  assert(a.inDialog, `focus did not move into the dialog: ${JSON.stringify(a)}`);
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press(i % 3 === 2 ? 'Shift+Tab' : 'Tab');
+    a = await active(page);
+    assert(a.inDialog, `Tab left the open dialog: ${JSON.stringify(a)}`);
+    assert(a.shadow !== 'none', `no focus ring inside the dialog on ${JSON.stringify(a)}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+  a = await active(page);
+  assert(a.text === 'Record payment' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('menu-opens-by-keyboard-and-restores-focus', async () => {
+  const page = await staffPage('/properties', 375);
+  const trigger = page.locator('header button[aria-haspopup="menu"]');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menu').waitFor({ timeout: 15000 });
+  let a = await active(page);
+  assert(a.inMenu, `focus did not move into the menu: ${JSON.stringify(a)}`);
+  await page.keyboard.press('ArrowDown');
+  a = await active(page);
+  assert(a.inMenu, `ArrowDown left the menu: ${JSON.stringify(a)}`);
+  await page.keyboard.press('Escape');
+  await page.getByRole('menu').waitFor({ state: 'detached', timeout: 15000 });
+  a = await active(page);
+  assert(!a.inMenu && (await trigger.evaluate(el => el === document.activeElement)), `focus after Escape is ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('bill-tabs-by-keyboard', async () => {
+  const page = await staffPage('/bills');
+  await page.getByRole('tab', { name: 'All' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  // A client-side navigation fires no load event; wait for the address instead.
+  await page.waitForFunction(() => location.search === '?status=overdue', null, { timeout: 15000 });
+  const panel = await page.getByRole('tabpanel').getAttribute('aria-labelledby');
+  assert(panel?.endsWith('trigger-overdue'), `tab panel is labelled by ${panel}`);
+  await page.close();
+});
+
+await check('reduced-motion-stops-dialog-animation', async () => {
+  const durationOf = async reducedMotion => {
+    const page = await staffPage('/bills/BILL-TEN-1205-04', 1280, reducedMotion);
+    await page.getByRole('button', { name: 'Record payment' }).first().click();
+    const d = await page.getByRole('dialog').evaluate(el => parseFloat(getComputedStyle(el).animationDuration));
+    await page.close();
+    return d;
+  };
+  const reduced = await durationOf('reduce');
+  const full = await durationOf('no-preference');
+  assert(reduced <= 0.001, `dialog animates for ${reduced}s under prefers-reduced-motion`);
+  assert(full > 0 && full <= 0.2, `dialog animation is ${full}s without the preference (expected up to 0.2s)`);
+});
+
+await browser.close();
+writeFileSync(join(out, 'a11y.json'), JSON.stringify({ scans: results, keyboard }, null, 2) + '\n');
+const scans = results.length;
+const byImpact = results.flatMap(r => r.violations).reduce((acc, v) => ({ ...acc, [v.impact]: (acc[v.impact] ?? 0) + 1 }), {});
+console.log(JSON.stringify({ scans, keyboard_checks: keyboard.length, failing, rules_by_impact: byImpact }));
+if (failing) {
+  console.error(`${failing} serious or critical axe violation(s) or keyboard failure(s); see ${join(out, 'a11y.json')}`);
+  process.exit(1);
+}
