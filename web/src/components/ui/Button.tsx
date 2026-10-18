@@ -29,6 +29,11 @@ const variants: Record<Variant, string> = {
 
 const sizes = { md: 'h-36 px-16 text-md', sm: 'h-30 px-12 text-sm' };
 
+/** Button look for a router link whose job is to go somewhere (a link, not a button, for assistive tech). */
+export function buttonClass(variant: Variant = 'secondary', size: 'md' | 'sm' = 'md', className?: string): string {
+  return cx(base, variants[variant], sizes[size], 'no-underline', className);
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', loading = false, loadingLabel, disabled, className, children, type = 'button', ...rest },
   ref,

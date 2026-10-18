@@ -16,7 +16,7 @@ Tokens: [src/styles/tokens.css](src/styles/tokens.css). Components:
 | src/components/ | Shared components, the mark and the capacity meter |
 | src/pages/ | One file per screen |
 | tests/ | Vitest: formatting, navigation, components, client, source guards |
-| e2e/ | Critique-loop screenshot runner and its fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies) and the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) |
+| e2e/ | Critique-loop screenshot runner and its fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) and the receipt payment OR-UI-0001 (POST /v1/payments) |
 
 ## Commands
 
@@ -46,17 +46,22 @@ apply as in production, where the SPA and the API share one origin.
 | Path | Roles | Reads |
 |---|---|---|
 | /sign-in | signed out | POST /v1/auth/login, GET /v1/auth/me |
+| /dashboard | admin, landlord (staff home) | GET /v1/properties, GET /v1/dashboard/summary?propertyCode, GET /v1/inspections?propertyCode, GET /v1/maintenance-tasks?propertyCode |
 | /properties | admin, landlord | GET /v1/properties |
 | /properties/:propertyCode | admin, landlord | GET /v1/properties/{id}, GET /v1/properties/{id}/units |
 | /units/:unitCode | admin, landlord | GET /v1/units/{unitCode}, GET /v1/occupancy |
 | /occupancy | admin, landlord | GET /v1/properties/{id}/units, GET /v1/occupancy per unit |
 | /bills | admin, landlord | GET /v1/bills (status filter) |
-| /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments, POST /v1/payments |
+| /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments, POST /v1/payments, POST /v1/bills/{id}/adjustments |
+| /bills/:billNumber/print | admin, landlord (no shell) | GET /v1/bills/{id} |
+| /bills/:billNumber/receipts/:reference | admin, landlord (no shell; ?paper=a4, 80 mm roll by default) | GET /v1/bills/{id}, GET /v1/payments?billId |
+| /stays/:tenancyCode/deposit | admin, landlord | GET /v1/tenancies/{id}, GET /v1/tenancies/{id}/deposit-settlements, GET /v1/bills?tenancyId (final bill for an apply), POST /v1/tenancies/{id}/deposit-settlements |
 | /inspections | admin, landlord | GET /v1/inspections (CareQuery propertyCode, tenancyCode, assetCode) |
 | /inspections/:inspectionCode | admin, landlord | GET /v1/inspections/{inspectionCode}, GET /v1/condition-records and GET /v1/damage-reports by tenancyCode, GET /v1/inspections?tenancyCode (move-in baseline), GET and POST /v1/inspections/{inspectionCode}/verified-charge (move-out only) |
 | /statements | tenant | GET /v1/statements (own bills only) |
 | /statements/:billNumber | tenant | GET /v1/statements/{id} |
-| /account | every role | the session from GET /v1/auth/me |
+| /statements/:billNumber/print | tenant (no shell) | GET /v1/statements/{id} |
+| /account | every role | the session from GET /v1/auth/me; PATCH /v1/auth/me (password change), then GET /v1/auth/me for the new CSRF token |
 
 ## Gaps
 
@@ -95,6 +100,48 @@ apply as in production, where the SPA and the API share one origin.
   - The eligible-report filter (verified, tenant-caused, of this inspection
     and stay) mirrors ADR0023 D1 for the choice list only; the server checks
     it again and its answer wins.
+- Dashboard, deposit, adjustment, password and print screens (evidence in
+  docs/07-testing/evidence/2026-10-19-ui-missing-screens); no contract change
+  was made and no route was added:
+  - GET /v1/dashboard/summary carries no billing figure, and GET /v1/bills has
+    no propertyCode filter (BillQuery: tenancyId, billingCycleId, status), so
+    the dashboard cannot show overdue bills or money owed for one property.
+    It shows the summary's counts and per-unit occupancy, and the pending
+    inspections and maintenance tasks behind the counts.
+  - MaintenanceQuery has no status filter; the dashboard reads the property's
+    tasks and keeps the pending ones. There is no maintenance screen to link
+    to, and POST /v1/maintenance-tasks/{taskCode}/complete is not implemented
+    in app/ yet, so a task cannot be completed from the web.
+  - restrictedSpaces is a count only; with no clearance screen the dashboard
+    names it in the sentence and links nowhere.
+  - No tenancy list or stay screen exists in web/, so the deposit page is
+    reached from a bill ("Deposit for this stay") or by address. The
+    still-held figure is the sum of the server's entries; no read returns the
+    pool balance itself, and the server checks conservation again (422 rule
+    FR-007). The 422 refusals carry only a detail string, so the page matches
+    the three known details to plain copy and otherwise shows the server
+    reason.
+  - DepositSettlement rows carry no public entry code and no actor, so the
+    ledger cannot name who posted an entry or link to one.
+  - The adjustment write returns resultId `<billNumber>/adj:<n>` but no read
+    exposes who posted a line or why beyond its description.
+  - Statement carries no property name or address and no tenant name, so the
+    printed statement and receipt show the stay, cycle and bill codes only.
+    The brand area is the plain "lintel" wordmark in text until a logo is
+    chosen (another branch adds a BrandMark component).
+  - A tenant cannot read payments (GET /v1/payments is staff only), so a
+    tenant has no printable receipt; the tenant prints the statement, which
+    carries the paid total.
+  - Payment has no receipt or OR number, cashier or payment method on the
+    wire, so the receipt is keyed by the transaction reference and is not an
+    official receipt.
+  - CSS cannot size a page to its content: the 80 mm roll prints on an
+    80 x 200 mm page (one receipt fits). The receipt's "Balance of this bill
+    when printed" is the bill read at print time, not a balance stored with
+    the payment.
+  - The password form checks length, the email and the repeat in the page;
+    the SecLists common-password check is the server's (400 INVALID_INPUT on
+    newPassword), and the page does not bundle the list.
 - Staff screens other than inspections were built for 1024 and above; at 375
   the bills table wraps bill codes mid-code (seen in the shell regression
   shot). The shell itself now moves staff sections into the account menu
