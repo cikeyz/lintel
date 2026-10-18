@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Refresh the model and architecture renders (docs and generator only; no app or schema change): scripts/render_models.py derives every count from erd.dbml, db/migrations (table set and CREATE VIEW definitions, now 36 tables and 4 views including v_credit_refund) and the PRD module ranges instead of hard-coding them, stops if the DBML and migration table sets differ, takes the sheet date from `--as-of` (default the run date) and rewrites the Scripted inventory of docs/02-data/erd-draft.md. The ERD, use-case, damage-flow and C4 exports are re-rendered; c4-context.md, c4-containers.md, deployment.md and the architecture README describe main as built (API, worker and SPA run locally; nothing deployed; evidence store not built).
 - Record v0.13.0 in CHANGELOG.md and docs/releases.md.
 - Document the logo and colour exploration in docs/06-brand/identity/ (docs only; no app change): Vince Gonzaga's concepts, rounds 1 to 4 (marks A to Z) with a per-mark catalogue and SVGs, ten palettes with HEX, RGB, CMYK and WCAG contrast, the A to Z deck, the colour study and the brand guidelines draft (on the superseded O Door bubble and Patina) as PDFs, the 2026-10-18 tournament judged by AI subagents (a structured AI critique, not user research) and its three finalists (Q x Narra & Gold, X x Narra Evergreen, P x Narra Evergreen), and the generator scripts with rebuild steps. No logo or palette is chosen; design-language.md gains a provisional brand note and keeps its tokens.
 

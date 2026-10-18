@@ -1,6 +1,6 @@
 # Lintel Deployment Design
 
-Date: 2026-10-13. Status: authored target; no build or deployment exists.
+Date: 2026-10-13; status refreshed 2026-10-19. Status: authored target; nothing is deployed. On main the API (`npm --prefix app start`), the worker (`npm --prefix app run worker`) and the SPA (Vite dev or preview, proxying /v1 to the API) run locally; no production build, container image or hosted environment exists. The rest of this page is the target.
 
 Local PostgreSQL16 is graded truth. Development uses Bun/TypeScript; Node22 runs the submission/defense build. API port 3000, PG 5432 and Vite preview 4173 remain planned fixed ports. Current executor availability is recorded in evidence; it is not a defense-runtime claim.
 

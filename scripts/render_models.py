@@ -1,12 +1,65 @@
 """Render the live model and actor diagrams with Graphviz; no application code."""
+from datetime import date
 from html import escape
 from pathlib import Path
+import argparse
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 
 from check_baseline import parse_dbml
 
 ROOT = Path(__file__).resolve().parents[1]
+AS_OF = date.today().isoformat()
+
+
+def schema_inventory():
+    """Derive the table, group, module and view inventory from the sources.
+
+    Tables and fields come from docs/02-data/erd.dbml; a table preceded by a
+    `// Tnn` marker is a domain table, the rest are infra (check_baseline.py
+    counts domain tables the same way). The table set must equal the CREATE
+    TABLE set of db/migrations. Views are the CREATE VIEW names of
+    db/migrations; each view's sources are the tables and views its latest
+    definition reads. Module ranges are the `owns ... Tnn-Tnn` lines of
+    docs/01-requirements/prd.md. Nothing here is a hard-coded count.
+    """
+    dbml = (ROOT / 'docs/02-data/erd.dbml').read_text()
+    tables = parse_dbml(dbml)
+    numbers, marker = {}, None
+    for line in dbml.splitlines():
+        found = re.fullmatch(r'// T(\d\d)', line)
+        if found:
+            marker = int(found[1])
+            continue
+        table = re.match(r'^Table (\w+) \{', line)
+        if table:
+            if marker is not None:
+                numbers[table[1]] = marker
+            marker = None
+    domain = [t for t in tables if t in numbers]
+    infra = [t for t in tables if t not in numbers]
+    sql = {path.name: path.read_text() for path in sorted((ROOT / 'db/migrations').glob('*.sql'))}
+    created = {name.lower() for body in sql.values() for name in re.findall(r'CREATE TABLE (?:IF NOT EXISTS )?(?:\w+\.)?(\w+)', body, re.I)}
+    if created != set(tables):
+        raise SystemExit(f'erd.dbml and db/migrations disagree: only DBML {sorted(set(tables) - created)}, only SQL {sorted(created - set(tables))}')
+    definitions = {}
+    for name, body in sql.items():
+        for view in re.finditer(r'CREATE (?:OR REPLACE )?VIEW (?:\w+\.)?(\w+)(.*?);\s*$', body, re.S | re.M | re.I):
+            definitions[view[1]] = (name, view[2])
+    views = {}
+    for view, (migration, body) in definitions.items():
+        reads = re.findall(r'\b(?:FROM|JOIN)\s+(?:\w+\.)?(\w+)', body, re.I)
+        sources = list(dict.fromkeys(r for r in reads if r in tables or r in definitions))
+        views[view] = {'migration': migration, 'sources': sources}
+    prd = (ROOT / 'docs/01-requirements/prd.md').read_text()
+    modules = []
+    for line in prd.splitlines():
+        found = re.match(r'^- Module (M\d), (Lintel \w+) .*?\bT(\d\d)-T(\d\d)\b', line)
+        if found:
+            modules.append((found[2], int(found[3]), int(found[4])))
+    module_of = {t: next((m for m, low, high in modules if low <= numbers[t] <= high), None) for t in domain}
+    return tables, domain, infra, views, module_of, numbers, sorted(sql)[-1][:3]
 
 
 def quoted(value):
@@ -21,15 +74,21 @@ def render(path, lines):
 
 
 def model_diagrams():
-    tables = parse_dbml((ROOT / 'docs/02-data/erd.dbml').read_text())
+    tables, domain_list, infra, views, module_of, numbers, last_migration = schema_inventory()
     names = list(tables)
-    domain = set(names[:25])
+    domain = set(domain_list)
+    unassigned = [t for t in domain_list if module_of[t] is None]
+    first, last = min(numbers.values()), max(numbers.values())
+    groups = ', '.join(f'{sum(1 for t in domain_list if module_of[t] == m)} {m.split()[-1]}' for m in dict.fromkeys(v for v in module_of.values() if v))
+    later = f', {len(unassigned)} T{min(numbers[t] for t in unassigned):02d}-T{max(numbers[t] for t in unassigned):02d} with no PRD module range' if unassigned else ''
     base = ['graph [fontname="DejaVu Sans", bgcolor="white", pad="0.4", nodesep="0.35", ranksep="0.8"];',
             'node [fontname="DejaVu Sans", fontsize=11];', 'edge [fontname="DejaVu Sans", fontsize=9, color="#607080"];']
+    view_names = ', '.join(views)
     logical = ['digraph Logical {', 'rankdir=LR;', *base,
-               'label="Lintel logical ERD | 2026-10-13 | Authored, G1 review pending\\n25 domain + 5 infra tables; 3 derived views. PK underlined; FK endpoints show required/optional and crow foot. Full live fields.";', 'labelloc=t;']
-    for index, (table, fields) in enumerate(tables.items()):
-        color = '#00599C' if index < 16 else '#446844' if index < 25 else '#505766'
+               f'label="Lintel logical ERD | {AS_OF} | Authored, G1 review pending; applied on PostgreSQL 16 through migration {last_migration}\\n{len(tables)} tables: {len(domain_list)} domain T{first:02d}-T{last:02d} ({groups}{later}) + {len(infra)} infra; {len(views)} derived views ({view_names}). Blue: Ledger; green: Upkeep; teal: later domain tables; grey: infra. PK underlined; FK endpoints show required/optional and crow foot. Full live fields.";', 'labelloc=t;']
+    palette = {'Lintel Ledger': '#00599C', 'Lintel Upkeep': '#446844', None: '#1F6F78'}
+    for table, fields in tables.items():
+        color = palette[module_of[table]] if table in domain else '#505766'
         rows = []
         for field, spec in fields.items():
             name = '<U>' + escape(field) + '</U>' if 'pk' in spec['options'] else escape(field)
@@ -45,16 +104,17 @@ def model_diagrams():
             head = 'teeodot' if spec['nullable'] else 'teetee'
             tail = 'teeodot' if 'unique' in spec['options'] else 'crowodot'
             logical.append(f'{parent} -> {child} [dir=both, arrowtail="{head}", arrowhead="{tail}", label={quoted(field)}];')
-    for view, parent in [('v_bill_paid', 'bill'), ('v_tenant_balance', 'tenancy'), ('v_repair_history', 'repair')]:
-        logical.append(f'{view} [shape=box, style=dashed, label="{view}\\nderived view"]; {parent} -> {view} [style=dashed, arrowhead=none];')
+    for view, info in views.items():
+        logical.append(f'{view} [shape=box, style=dashed, label="{view}\\nderived view ({info["migration"][:3]})"];')
+        logical.extend(f'{source} -> {view} [style=dashed, arrowhead=none, color="#9AA5B1"];' for source in info['sources'])
     logical.append('}')
     render(ROOT / 'docs/02-data/exports/erd-logical.dot', logical)
 
     chen = ['graph Chen {', 'rankdir=LR;', *base,
-            'label="Lintel Chen conceptual ERD | 2026-10-13 | Authored, G1 review pending\\n25 domain entities + dashed repair-history view; infra excluded. Double box: weak; diamond-in-box: associative. Double line: total child participation. Key attributes underlined. Other attributes: logical sheet/dictionary.";', 'labelloc=t;']
+            f'label="Lintel Chen conceptual ERD | {AS_OF} | Authored, G1 review pending\\n{len(domain_list)} domain entities + dashed repair-history view; {len(infra)} infra tables excluded. Double box: weak; diamond-in-box: associative. Double line: total child participation. Key attributes underlined. Other attributes: logical sheet/dictionary.";', 'labelloc=t;']
     weak = {'bed_space', 'bill_item'}
     associative = {'tenancy', 'bill_item', 'utility_allocation', 'verified_charge'}
-    for table in names[:25]:
+    for table in domain_list:
         title = table.upper() + ('\nassociative' if table in associative else '')
         label = f'<<TABLE BORDER="0"><TR><TD>{table.upper()}</TD></TR><TR><TD><FONT POINT-SIZE="22">&#9671;</FONT> associative</TD></TR></TABLE>>' if table in associative else quoted(title)
         chen.append(f'{table} [shape=box, peripheries={2 if table in weak else 1}, color="#00599C", label={label}];')
@@ -63,7 +123,7 @@ def model_diagrams():
         attribute = f'{table}_key'
         chen.append(f'{attribute} [shape=ellipse, label=<<U>{escape(key)}</U>>]; {table} -- {attribute};')
     number = 0
-    for child in names[:25]:
+    for child in domain_list:
         for field, spec in tables[child].items():
             if not spec['ref'] or spec['ref'][0] not in domain:
                 continue
@@ -74,10 +134,37 @@ def model_diagrams():
             chen.append(f'{parent} -- {rel} [label="1"];')
             total = ', color="#00599C:#00599C"' if not spec['nullable'] else ''
             chen.append(f'{rel} -- {child} [label="{ "0..1" if "unique" in spec["options"] else "N" }"{total}];')
+    if 'v_repair_history' not in views:
+        raise SystemExit('v_repair_history is not defined in db/migrations')
     chen.append('v_repair_history [shape=box, style=dashed, label="V_REPAIR_HISTORY\\nderived"]; repair -- v_repair_history [style=dashed, label="derived"];')
     chen.append('}')
     render(ROOT / 'docs/02-data/exports/erd-chen.dot', chen)
-    return len(tables), number
+    return {'tables': len(tables), 'domain': len(domain_list), 'infra': len(infra), 'views': len(views), 'relations': number}
+
+
+def inventory_table():
+    """Rewrite the Scripted inventory section of erd-draft.md from the sources."""
+    tables, domain, infra, views, module_of, numbers, last_migration = schema_inventory()
+    rows = ['| No. | Domain table | Module (PRD range) | Fields | Parent FK links |', '|---|---|---|---|---|']
+    for table in domain:
+        links = ', '.join(f'{field} -> {spec["ref"][0]}' for field, spec in tables[table].items() if spec['ref']) or '-'
+        rows.append(f'| T{numbers[table]:02d} | {table} | {module_of[table] or "not stated"} | {len(tables[table])} | {links} |')
+    columns = sum(len(fields) for fields in tables.values())
+    fks = sum(bool(spec['ref']) for fields in tables.values() for spec in fields.values())
+    view_list = '; '.join(f'{view} (migration {info["migration"][:3]}, reads {", ".join(info["sources"])})' for view, info in views.items())
+    unassigned = [t for t in domain if module_of[t] is None]
+    body = '\n'.join([
+        '## Scripted inventory', '',
+        f'Generated by scripts/render_models.py from erd.dbml and db/migrations (001 to {last_migration}); do not edit by hand.', '',
+        *rows, '',
+        f'{len(domain)} domain tables + {len(infra)} infra ({", ".join(infra)}) = {len(tables)} Table blocks, {columns} columns, {fks} FK links; the CREATE TABLE set of db/migrations matches. '
+        f'Derived views ({len(views)}): {view_list}. '
+        + (f'The PRD module ranges cover T{min(numbers[t] for t in domain if module_of[t]):02d}-T{max(numbers[t] for t in domain if module_of[t]):02d}; {", ".join(unassigned)} came with later migrations and the PRD states no module range for them. ' if unassigned else '')
+        + 'Field, FK and nullability agreement with the dictionary and catalog is checked by scripts/check_baseline.py.', ''])
+    path = ROOT / 'docs/02-data/erd-draft.md'
+    text = path.read_text()
+    start, end = text.index('## Scripted inventory'), text.index('## Notation and participation')
+    path.write_text(text[:start] + body + '\n' + text[end:])
 
 
 def use_cases():
@@ -89,7 +176,7 @@ def use_cases():
     actors = {'landlord': 'Landlord', 'admin': 'Admin / staff', 'tenant': 'Tenant', 'worker': 'Internal worker'}
     associations = [(a, key) for a in ('landlord', 'admin') for key in list(names)[:8]] + [('tenant', 'UC-05'), ('tenant', 'UC-08'), ('worker', 'UC-02'), ('worker', 'UC-07')]
     fragments = [('UC-02', 'UC-02A', 'include'), ('UC-02', 'UC-02B', 'include'), ('UC-04', 'UC-04A', 'include'), ('UC-04B', 'UC-04', 'extend')]
-    dot = ['digraph UseCases {', 'rankdir=LR;', 'graph [fontname="DejaVu Sans", label="Lintel use cases | 2026-10-13 | Authored; not executed", labelloc=t, bgcolor=white];', 'node [fontname="DejaVu Sans"];', 'edge [fontname="DejaVu Sans", fontsize=10];']
+    dot = ['digraph UseCases {', 'rankdir=LR;', 'graph [fontname="DejaVu Sans", label="Lintel use cases | ' + AS_OF + ' | Authored; not executed", labelloc=t, bgcolor=white];', 'node [fontname="DejaVu Sans"];', 'edge [fontname="DejaVu Sans", fontsize=10];']
     dot += [f'{a} [shape=plaintext, label={quoted(label)}];' for a, label in actors.items()]
     dot += ['subgraph cluster_lintel { label="One Lintel application"; color="#00599C";']
     dot += [f'{quoted(key)} [shape=ellipse, label={quoted(key + chr(10) + title)}];' for key, title in names.items()]
@@ -107,7 +194,7 @@ def use_cases():
     def vertex(key, value, style, x, y, width, height):
         cell = ET.SubElement(root, 'mxCell', id=key, value=value, style=style, vertex='1', parent='1')
         ET.SubElement(cell, 'mxGeometry', x=str(x), y=str(y), width=str(width), height=str(height), **{'as': 'geometry'})
-    vertex('boundary', 'Lintel: one application | 2026-10-13 | authored, G1 review pending', 'swimlane;startSize=45;fillColor=#FFFFFF;strokeColor=#00599C;', 320, 40, 1300, 1080)
+    vertex('boundary', f'Lintel: one application | {AS_OF} | authored, G1 review pending', 'swimlane;startSize=45;fillColor=#FFFFFF;strokeColor=#00599C;', 320, 40, 1300, 1080)
     for index, (key, title) in enumerate(names.items()):
         vertex(key, key+'\n'+title, 'ellipse;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#00599C;', 420+(index//6)*550, 130+(index%6)*150, 420, 85)
     for index, (key, label) in enumerate(actors.items()):
@@ -120,11 +207,13 @@ def use_cases():
 
 
 def architecture():
-    common = ['digraph C4 {', 'rankdir=LR;', 'node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];', 'edge [fontname="DejaVu Sans"];', 'graph [label="Lintel target architecture | 2026-10-13 | not deployed", labelloc=t, bgcolor=white];']
-    render(ROOT/'docs/03-architecture/exports/c4-context.dot', common + ['landlord [label="Landlord"]; admin [label="Admin / staff"]; tenant [label="Tenant"]; app [label="Lintel: one product"]; db [label="One PostgreSQL 16 schema"]; landlord -> app; admin -> app; tenant -> app; app -> db;', '}'])
-    render(ROOT/'docs/03-architecture/exports/c4-containers.dot', common + ['spa [label="React browser SPA"]; api [label="Hono API: Ledger, Upkeep, shared core"]; worker [label="Internal worker"]; db [label="Single PostgreSQL 16"]; evidence [label="Private evidence root"]; spa -> api [label="same-origin session HTTP"]; api -> db [label="scoped transaction"]; worker -> db; api -> evidence [label="scoped opaque refs"];', '}'])
+    # As of main: nothing is deployed; the API, worker and SPA run locally.
+    # Evidence storage (SR-29) is not built (app/README.md, Upkeep gaps).
+    common = ['digraph C4 {', 'rankdir=LR;', 'node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];', 'edge [fontname="DejaVu Sans"];', f'graph [label="Lintel architecture as built on main | {AS_OF} | runs locally; not deployed", labelloc=t, bgcolor=white];']
+    render(ROOT/'docs/03-architecture/exports/c4-context.dot', common + ['landlord [label="Landlord"]; admin [label="Admin / staff"]; tenant [label="Tenant: own statements and reports"]; app [label="Lintel: one product\\n(Ledger + Upkeep)"]; db [label="One PostgreSQL 16 schema"]; landlord -> app; admin -> app; tenant -> app; app -> db;', '}'])
+    render(ROOT/'docs/03-architecture/exports/c4-containers.dot', common + ['spa [label="Browser SPA (web/)\\nReact 19 + Vite, served by Vite dev/preview"]; api [label="API (app/main.ts)\\nHono on Node 22: shared core, Ledger, Upkeep"]; worker [label="Worker (app/worker.ts)\\nsession cleanup every 5 minutes"]; db [label="Single PostgreSQL 16\\nordered SQL migrations, Drizzle mirror"]; evidence [label="Private evidence store (SR-29)\\nnot built", style="rounded,dashed", fillcolor="white", color="#9AA5B1", fontcolor="#505766"]; spa -> api [label="same origin: Vite proxies /v1"]; api -> db [label="scoped transaction"]; worker -> db; api -> evidence [style=dashed, color="#9AA5B1", label="planned"];', '}'])
     steps = ['Assign tenancy + move-in inspection', 'Capture asset baseline; photos optional', 'Keep ongoing reports/repairs', 'Close stay + move-out inspection + final header', 'Compare with matching baseline', 'Classify: no baseline stays undetermined', 'Authorized tenant-caused verification', 'One charge + damage line + audit', 'Hold 4000 = apply 1500 + refund 2500', 'Unfit issue: restrict + history/audit', 'Repair/resolution + explicit clearance']
-    damage = ['digraph Damage {', 'rankdir=TB;', 'graph [label="Lintel damage flow | 2026-10-13 | authored, not executed", labelloc=t, bgcolor=white];', 'node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];']
+    damage = ['digraph Damage {', 'rankdir=TB;', f'graph [label="Lintel damage flow | {AS_OF} | authored, not executed", labelloc=t, bgcolor=white];', 'node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];']
     damage += [f's{i} [label={quoted(str(i+1)+". "+step)}];' for i, step in enumerate(steps)]
     damage += [f's{i} -> s{i+1};' for i in range(len(steps)-1)]
     damage.append('}')
@@ -132,7 +221,12 @@ def architecture():
 
 
 if __name__ == '__main__':
-    tables, relations = model_diagrams()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--as-of', default=AS_OF, help='date printed on every diagram (default: today)')
+    AS_OF = parser.parse_args().as_of
+    counts = model_diagrams()
+    inventory_table()
     use_cases()
     architecture()
-    print(f'Rendered: logical {tables} tables + 3 views; Chen 25 entities + repair view, {relations} domain FK relationships; 8 use cases + 4 fragments; 2 C4 views. SVG/XML parsed.')
+    print(f"Rendered as of {AS_OF}: logical {counts['tables']} tables ({counts['domain']} domain + {counts['infra']} infra) + {counts['views']} views; "
+          f"Chen {counts['domain']} entities + repair view, {counts['relations']} domain FK relationships; 8 use cases + 4 fragments; 2 C4 views. SVG/XML parsed.")
