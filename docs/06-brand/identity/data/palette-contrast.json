@@ -1,0 +1,862 @@
+[
+ {
+  "id": "current",
+  "name": "Current: Slate & Brick",
+  "roles": {
+   "tile": {
+    "hex": "#2F4156",
+    "rgb": [
+     47,
+     65,
+     86
+    ],
+    "cmyk": [
+     45,
+     24,
+     0,
+     66
+    ]
+   },
+   "main": {
+    "hex": "#F6F3EE",
+    "rgb": [
+     246,
+     243,
+     238
+    ],
+    "cmyk": [
+     0,
+     1,
+     3,
+     4
+    ]
+   },
+   "acc": {
+    "hex": "#C2603F",
+    "rgb": [
+     194,
+     96,
+     63
+    ],
+    "cmyk": [
+     0,
+     51,
+     68,
+     24
+    ]
+   },
+   "sec": {
+    "hex": "#4A5D72",
+    "rgb": [
+     74,
+     93,
+     114
+    ],
+    "cmyk": [
+     35,
+     18,
+     0,
+     55
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 9.43,
+   "acc_on_tile": 2.51,
+   "acc_on_main": 3.77,
+   "sec_on_tile": 1.54,
+   "tile_on_dark_screen": 1.59
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 9.07,
+    "acc_on_tile": 2.0,
+    "acc_on_main": 4.54
+   },
+   "deutan": {
+    "main_on_tile": 9.67,
+    "acc_on_tile": 2.85,
+    "acc_on_main": 3.39
+   },
+   "tritan": {
+    "main_on_tile": 9.36,
+    "acc_on_tile": 2.47,
+    "acc_on_main": 3.79
+   }
+  }
+ },
+ {
+  "id": "patina",
+  "name": "Patina",
+  "roles": {
+   "tile": {
+    "hex": "#10413E",
+    "rgb": [
+     16,
+     65,
+     62
+    ],
+    "cmyk": [
+     75,
+     0,
+     5,
+     75
+    ]
+   },
+   "main": {
+    "hex": "#F7F3EA",
+    "rgb": [
+     247,
+     243,
+     234
+    ],
+    "cmyk": [
+     0,
+     2,
+     5,
+     3
+    ]
+   },
+   "acc": {
+    "hex": "#DB6633",
+    "rgb": [
+     219,
+     102,
+     51
+    ],
+    "cmyk": [
+     0,
+     53,
+     77,
+     14
+    ]
+   },
+   "sec": {
+    "hex": "#2C6A64",
+    "rgb": [
+     44,
+     106,
+     100
+    ],
+    "cmyk": [
+     58,
+     0,
+     6,
+     58
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 10.26,
+   "acc_on_tile": 3.23,
+   "acc_on_main": 3.18,
+   "sec_on_tile": 1.81,
+   "tile_on_dark_screen": 1.46
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 9.72,
+    "acc_on_tile": 2.46,
+    "acc_on_main": 3.96
+   },
+   "deutan": {
+    "main_on_tile": 10.65,
+    "acc_on_tile": 3.77,
+    "acc_on_main": 2.82
+   },
+   "tritan": {
+    "main_on_tile": 10.11,
+    "acc_on_tile": 3.15,
+    "acc_on_main": 3.2
+   }
+  }
+ },
+ {
+  "id": "evergreen",
+  "name": "Narra Evergreen",
+  "roles": {
+   "tile": {
+    "hex": "#173B34",
+    "rgb": [
+     23,
+     59,
+     52
+    ],
+    "cmyk": [
+     61,
+     0,
+     12,
+     77
+    ]
+   },
+   "main": {
+    "hex": "#F2F3EE",
+    "rgb": [
+     242,
+     243,
+     238
+    ],
+    "cmyk": [
+     0,
+     0,
+     2,
+     5
+    ]
+   },
+   "acc": {
+    "hex": "#A87A22",
+    "rgb": [
+     168,
+     122,
+     34
+    ],
+    "cmyk": [
+     0,
+     27,
+     80,
+     34
+    ]
+   },
+   "sec": {
+    "hex": "#4E6B63",
+    "rgb": [
+     78,
+     107,
+     99
+    ],
+    "cmyk": [
+     27,
+     0,
+     7,
+     58
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 11.0,
+   "acc_on_tile": 3.2,
+   "acc_on_main": 3.44,
+   "sec_on_tile": 2.11,
+   "tile_on_dark_screen": 1.35
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 10.6,
+    "acc_on_tile": 2.8,
+    "acc_on_main": 3.79
+   },
+   "deutan": {
+    "main_on_tile": 11.28,
+    "acc_on_tile": 3.47,
+    "acc_on_main": 3.25
+   },
+   "tritan": {
+    "main_on_tile": 11.01,
+    "acc_on_tile": 3.16,
+    "acc_on_main": 3.48
+   }
+  }
+ },
+ {
+  "id": "treasury",
+  "name": "Treasury Ink",
+  "roles": {
+   "tile": {
+    "hex": "#1B2B45",
+    "rgb": [
+     27,
+     43,
+     69
+    ],
+    "cmyk": [
+     61,
+     38,
+     0,
+     73
+    ]
+   },
+   "main": {
+    "hex": "#F5F5F1",
+    "rgb": [
+     245,
+     245,
+     241
+    ],
+    "cmyk": [
+     0,
+     0,
+     2,
+     4
+    ]
+   },
+   "acc": {
+    "hex": "#2B8580",
+    "rgb": [
+     43,
+     133,
+     128
+    ],
+    "cmyk": [
+     68,
+     0,
+     4,
+     48
+    ]
+   },
+   "sec": {
+    "hex": "#5E6E84",
+    "rgb": [
+     94,
+     110,
+     132
+    ],
+    "cmyk": [
+     29,
+     17,
+     0,
+     48
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 13.0,
+   "acc_on_tile": 3.23,
+   "acc_on_main": 4.03,
+   "sec_on_tile": 2.73,
+   "tile_on_dark_screen": 1.17
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 12.58,
+    "acc_on_tile": 3.39,
+    "acc_on_main": 3.71
+   },
+   "deutan": {
+    "main_on_tile": 13.27,
+    "acc_on_tile": 3.11,
+    "acc_on_main": 4.27
+   },
+   "tritan": {
+    "main_on_tile": 12.88,
+    "acc_on_tile": 3.27,
+    "acc_on_main": 3.93
+   }
+  }
+ },
+ {
+  "id": "graphite",
+  "name": "Graphite Signal",
+  "roles": {
+   "tile": {
+    "hex": "#24282D",
+    "rgb": [
+     36,
+     40,
+     45
+    ],
+    "cmyk": [
+     20,
+     11,
+     0,
+     82
+    ]
+   },
+   "main": {
+    "hex": "#F2F2EF",
+    "rgb": [
+     242,
+     242,
+     239
+    ],
+    "cmyk": [
+     0,
+     0,
+     1,
+     5
+    ]
+   },
+   "acc": {
+    "hex": "#3572D8",
+    "rgb": [
+     53,
+     114,
+     216
+    ],
+    "cmyk": [
+     75,
+     47,
+     0,
+     15
+    ]
+   },
+   "sec": {
+    "hex": "#646A72",
+    "rgb": [
+     100,
+     106,
+     114
+    ],
+    "cmyk": [
+     12,
+     7,
+     0,
+     55
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 13.22,
+   "acc_on_tile": 3.21,
+   "acc_on_main": 4.11,
+   "sec_on_tile": 2.72,
+   "tile_on_dark_screen": 1.12
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 13.11,
+    "acc_on_tile": 3.6,
+    "acc_on_main": 3.64
+   },
+   "deutan": {
+    "main_on_tile": 13.28,
+    "acc_on_tile": 2.98,
+    "acc_on_main": 4.46
+   },
+   "tritan": {
+    "main_on_tile": 13.2,
+    "acc_on_tile": 3.61,
+    "acc_on_main": 3.66
+   }
+  }
+ },
+ {
+  "id": "capiz",
+  "name": "Narra at Capiz",
+  "roles": {
+   "tile": {
+    "hex": "#3E1C13",
+    "rgb": [
+     62,
+     28,
+     19
+    ],
+    "cmyk": [
+     0,
+     55,
+     69,
+     76
+    ]
+   },
+   "main": {
+    "hex": "#EEEFE8",
+    "rgb": [
+     238,
+     239,
+     232
+    ],
+    "cmyk": [
+     0,
+     0,
+     3,
+     6
+    ]
+   },
+   "acc": {
+    "hex": "#D2457C",
+    "rgb": [
+     210,
+     69,
+     124
+    ],
+    "cmyk": [
+     0,
+     67,
+     41,
+     18
+    ]
+   },
+   "sec": {
+    "hex": "#7C3E2A",
+    "rgb": [
+     124,
+     62,
+     42
+    ],
+    "cmyk": [
+     0,
+     50,
+     66,
+     51
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 13.15,
+   "acc_on_tile": 3.54,
+   "acc_on_main": 3.72,
+   "sec_on_tile": 1.87,
+   "tile_on_dark_screen": 1.09
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 13.89,
+    "acc_on_tile": 2.93,
+    "acc_on_main": 4.75
+   },
+   "deutan": {
+    "main_on_tile": 12.7,
+    "acc_on_tile": 3.91,
+    "acc_on_main": 3.25
+   },
+   "tritan": {
+    "main_on_tile": 13.16,
+    "acc_on_tile": 3.57,
+    "acc_on_main": 3.69
+   }
+  }
+ },
+ {
+  "id": "pintura",
+  "name": "Pintura",
+  "roles": {
+   "tile": {
+    "hex": "#1E2124",
+    "rgb": [
+     30,
+     33,
+     36
+    ],
+    "cmyk": [
+     17,
+     8,
+     0,
+     86
+    ]
+   },
+   "main": {
+    "hex": "#F2F2EE",
+    "rgb": [
+     242,
+     242,
+     238
+    ],
+    "cmyk": [
+     0,
+     0,
+     2,
+     5
+    ]
+   },
+   "acc": {
+    "hex": "#D93A26",
+    "rgb": [
+     217,
+     58,
+     38
+    ],
+    "cmyk": [
+     0,
+     73,
+     82,
+     15
+    ]
+   },
+   "sec": {
+    "hex": "#3A3F45",
+    "rgb": [
+     58,
+     63,
+     69
+    ],
+    "cmyk": [
+     16,
+     9,
+     0,
+     73
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 14.41,
+   "acc_on_tile": 3.53,
+   "acc_on_main": 4.08,
+   "sec_on_tile": 1.52,
+   "tile_on_dark_screen": 1.02
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 14.33,
+    "acc_on_tile": 2.52,
+    "acc_on_main": 5.69
+   },
+   "deutan": {
+    "main_on_tile": 14.46,
+    "acc_on_tile": 4.2,
+    "acc_on_main": 3.44
+   },
+   "tritan": {
+    "main_on_tile": 14.39,
+    "acc_on_tile": 3.64,
+    "acc_on_main": 3.95
+   }
+  }
+ },
+ {
+  "id": "palayan",
+  "name": "Palayan",
+  "roles": {
+   "tile": {
+    "hex": "#262B1F",
+    "rgb": [
+     38,
+     43,
+     31
+    ],
+    "cmyk": [
+     12,
+     0,
+     28,
+     83
+    ]
+   },
+   "main": {
+    "hex": "#F5F5EE",
+    "rgb": [
+     245,
+     245,
+     238
+    ],
+    "cmyk": [
+     0,
+     0,
+     3,
+     4
+    ]
+   },
+   "acc": {
+    "hex": "#B87D16",
+    "rgb": [
+     184,
+     125,
+     22
+    ],
+    "cmyk": [
+     0,
+     32,
+     88,
+     28
+    ]
+   },
+   "sec": {
+    "hex": "#5F6A45",
+    "rgb": [
+     95,
+     106,
+     69
+    ],
+    "cmyk": [
+     10,
+     0,
+     35,
+     58
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 13.25,
+   "acc_on_tile": 4.13,
+   "acc_on_main": 3.21,
+   "sec_on_tile": 2.51,
+   "tile_on_dark_screen": 1.14
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 13.2,
+    "acc_on_tile": 3.67,
+    "acc_on_main": 3.6
+   },
+   "deutan": {
+    "main_on_tile": 13.28,
+    "acc_on_tile": 4.43,
+    "acc_on_main": 3.0
+   },
+   "tritan": {
+    "main_on_tile": 13.26,
+    "acc_on_tile": 4.09,
+    "acc_on_main": 3.24
+   }
+  }
+ },
+ {
+  "id": "narragold",
+  "name": "Narra & Gold",
+  "roles": {
+   "tile": {
+    "hex": "#5C2D1F",
+    "rgb": [
+     92,
+     45,
+     31
+    ],
+    "cmyk": [
+     0,
+     51,
+     66,
+     64
+    ]
+   },
+   "main": {
+    "hex": "#F7F3EA",
+    "rgb": [
+     247,
+     243,
+     234
+    ],
+    "cmyk": [
+     0,
+     2,
+     5,
+     3
+    ]
+   },
+   "acc": {
+    "hex": "#B57F12",
+    "rgb": [
+     181,
+     127,
+     18
+    ],
+    "cmyk": [
+     0,
+     30,
+     90,
+     29
+    ]
+   },
+   "sec": {
+    "hex": "#7E4A38",
+    "rgb": [
+     126,
+     74,
+     56
+    ],
+    "cmyk": [
+     0,
+     41,
+     56,
+     51
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 10.25,
+   "acc_on_tile": 3.25,
+   "acc_on_main": 3.16,
+   "sec_on_tile": 1.58,
+   "tile_on_dark_screen": 1.46
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 11.2,
+    "acc_on_tile": 3.21,
+    "acc_on_main": 3.49
+   },
+   "deutan": {
+    "main_on_tile": 9.71,
+    "acc_on_tile": 3.27,
+    "acc_on_main": 2.97
+   },
+   "tritan": {
+    "main_on_tile": 10.27,
+    "acc_on_tile": 3.22,
+    "acc_on_main": 3.19
+   }
+  }
+ },
+ {
+  "id": "gumamela",
+  "name": "Gumamela",
+  "roles": {
+   "tile": {
+    "hex": "#A61F48",
+    "rgb": [
+     166,
+     31,
+     72
+    ],
+    "cmyk": [
+     0,
+     81,
+     57,
+     35
+    ]
+   },
+   "main": {
+    "hex": "#FAF8F3",
+    "rgb": [
+     250,
+     248,
+     243
+    ],
+    "cmyk": [
+     0,
+     1,
+     3,
+     2
+    ]
+   },
+   "acc": {
+    "hex": "#0E5E5A",
+    "rgb": [
+     14,
+     94,
+     90
+    ],
+    "cmyk": [
+     85,
+     0,
+     4,
+     63
+    ]
+   },
+   "sec": {
+    "hex": "#C5486E",
+    "rgb": [
+     197,
+     72,
+     110
+    ],
+    "cmyk": [
+     0,
+     63,
+     44,
+     23
+    ]
+   }
+  },
+  "contrast": {
+   "main_on_tile": 6.8,
+   "acc_on_tile": 1.05,
+   "acc_on_main": 7.15,
+   "sec_on_tile": 1.55,
+   "tile_on_dark_screen": 2.3
+  },
+  "cvd": {
+   "protan": {
+    "main_on_tile": 8.89,
+    "acc_on_tile": 1.34,
+    "acc_on_main": 6.63
+   },
+   "deutan": {
+    "main_on_tile": 5.88,
+    "acc_on_tile": 1.28,
+    "acc_on_main": 7.53
+   },
+   "tritan": {
+    "main_on_tile": 6.53,
+    "acc_on_tile": 1.06,
+    "acc_on_main": 6.92
+   }
+  }
+ }
+]

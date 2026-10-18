@@ -189,7 +189,7 @@ repository and are never edited.
 | [`docs/03-architecture/`](docs/03-architecture/README.md) | C4 diagrams, deployment, security and privacy |
 | [`docs/04-ui/`](docs/04-ui/README.md) | Page map, flow specs, role visibility |
 | [`docs/05-api/`](docs/05-api/README.md) | Human API reference mirroring the contract |
-| [`docs/06-brand/`](docs/06-brand/README.md) | Brand guide, naming conventions |
+| [`docs/06-brand/`](docs/06-brand/README.md) | Brand guide, naming conventions, logo and colour exploration (no logo chosen yet) |
 | [`docs/07-testing/`](docs/07-testing/README.md) | Test plan, test cases, evidence |
 | [`docs/08-operations/`](docs/08-operations/README.md) | Deployment runbook, user manual |
 | [`docs/09-development/`](docs/09-development/README.md) | Development standards and definition of done |

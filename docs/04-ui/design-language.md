@@ -60,6 +60,18 @@ Scale (px / line height), set per size instead of one 1.5 everywhere:
 
 Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented word in a heading, no monospace for unit, room or bed codes (they are set in Work Sans with tabular figures, weight 560).
 
+## Brand (provisional)
+
+The logo and palette are still being chosen. The [identity exploration](../06-brand/identity/README.md) holds the candidates: 26 marks, 10 palettes, a brand guidelines draft on a superseded mark, and a tournament judged by AI subagents (a structured AI critique, not user research) that left three finalists: Q Due-day door with Narra & Gold, X Door hanger with Narra Evergreen, and P Receipt L with Narra Evergreen. CK has not picked one.
+
+Until a pick lands, nothing on this page changes: the tokens above stay on the locked Slate and Brick palette, and the beam keeps its current mark. Rules from the exploration that already agree with this page and carry over whatever is chosen:
+
+- The accent is never a button fill. Buttons use the dark tile colour, because light text on the warm accents falls under 4.5:1 (white on copper is 3.5:1 in the guide draft).
+- The accent is never body text; brass and gold accents sit near 3.2 to 3.4:1 on light grounds, which is graphics-only contrast.
+- Work Sans stays the text and data face with tabular figures, and Archivo stays the display face; Figtree is reserved for the wordmark and marketing.
+
+When CK picks a finalist, the colour tables above, `web/src/styles/tokens.css` and the critique evidence change together in one PR, with contrast measured again (see the next steps in the [identity README](../06-brand/identity/README.md#next-steps)).
+
 ## Space, radius, elevation
 
 Spacing is a 4px base with a deliberate compressed step for dense tables: 2, 4, 6, 8, 12, 16, 24, 32, 48. Table rows use 6/12 (vertical/horizontal) padding; forms use 8/12; page gutters 24 at 1024 and above and 16 below.
