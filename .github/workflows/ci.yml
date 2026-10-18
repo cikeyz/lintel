@@ -1,8 +1,20 @@
 name: CI
 
+# Minutes budget (Oct 2026): the private repo shares 3,000 GitHub-hosted
+# minutes a month with the owner's other repos, and every job bills at least
+# one whole minute. So each change runs once, on its pull request: GitHub
+# tests the PR merged onto main, and PRs merge only when up to date, so a
+# second run on the push to main would repeat it. A newer push cancels the
+# older run, and a job runs only when the files it checks changed. Run every
+# job by hand with "Run workflow" (workflow_dispatch) when a full pass is
+# wanted, for example before tagging a release.
 on:
-  push:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,6 +25,48 @@ env:
   PG16_IMAGE: postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
 
 jobs:
+  changes:
+    name: Decide which jobs this change needs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+      database: ${{ steps.filter.outputs.database }}
+      app: ${{ steps.filter.outputs.app }}
+      web: ${{ steps.filter.outputs.web }}
+      a11y: ${{ steps.filter.outputs.a11y }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - name: Check out the repository with history for the diff
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: List the changed paths and set one flag per job
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          all=false
+          case "$EVENT" in
+            pull_request) base="$(git merge-base "$PR_BASE" HEAD)" ;;
+            *) all=true ;;
+          esac
+          if [ "$all" = false ] && { [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; }; then all=true; fi
+          if [ "$all" = true ]; then files=""; else files="$(git diff --name-only "$base" HEAD)"; fi
+          printf '%s\n' "$files"
+          hit() { [ "$all" = true ] || printf '%s\n' "$files" | grep -qE "$1"; }
+          # A change to this workflow re-runs every job.
+          wf='^\.github/workflows/'
+          flag() { if hit "$wf|$2"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
+          flag contracts '^contracts/'
+          flag database '^db/'
+          flag app '^(app|db|contracts)/'
+          flag web '^(web|contracts)/'
+          flag a11y '^(web|app|db)/'
+          flag docker '^(Dockerfile|\.dockerignore|docker-compose\.yml|docker/|app/package(-lock)?\.json|web/package(-lock)?\.json)'
+          cat "$GITHUB_OUTPUT"
+
   docs-baseline:
     name: Document and model consistency
     runs-on: ubuntu-latest
@@ -33,6 +87,8 @@ jobs:
 
   contracts:
     name: API contract checks and regressions
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,6 +111,8 @@ jobs:
 
   database:
     name: PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -126,6 +184,8 @@ jobs:
 
   database-behavior:
     name: Native PostgreSQL 16 behavior suite in an isolated container
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -163,6 +223,8 @@ jobs:
 
   app:
     name: Application typecheck and suite on PostgreSQL 16
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -216,6 +278,8 @@ jobs:
 
   web:
     name: Web SPA contract types, typecheck, tests and build
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -240,6 +304,8 @@ jobs:
 
   web-a11y:
     name: Web accessibility scan (axe-core and keyboard) on the real API and PostgreSQL 16
+    needs: changes
+    if: needs.changes.outputs.a11y == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -328,6 +394,8 @@ jobs:
 
   docker:
     name: Docker image build and compose smoke test
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
