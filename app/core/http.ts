@@ -229,15 +229,26 @@ export function readQuery<T>(c: Context<Env>): T {
   return result.data as T;
 }
 
-/** Serialize a success body after checking it against the route's response schema. */
+/**
+ * Serialize a success body after checking it against the route's response
+ * schema. On a committed-domain-key route (routes.json idempotent; every one
+ * answers a MutationResult) the success carries X-Idempotent-Replay: "true"
+ * on a same-key, same-body replay (code DUPLICATE_IGNORED, no new domain
+ * writes) and "false" on the first commit (contract 1.0.0 onward, the
+ * X-Idempotent-Replay header of every committed-domain-key 200/201 response).
+ */
 export function respond(c: Context<Env>, body: unknown, status: number = c.get('meta').success, headers: Record<string, string> = {}): Response {
-  const name = c.get('meta').response;
+  const meta = c.get('meta');
+  const name = meta.response;
   if (name) {
     const result = schemas[name].safeParse(body);
     if (!result.success) throw new Error(`response does not match contract schema ${name}`);
   }
   const h = new Headers(headers);
   h.set('Content-Type', 'application/json');
+  if (meta.idempotent && (status === 200 || status === 201)) {
+    h.set('X-Idempotent-Replay', (body as { code?: unknown }).code === 'DUPLICATE_IGNORED' ? 'true' : 'false');
+  }
   return new Response(JSON.stringify(body), { status, headers: h });
 }
 

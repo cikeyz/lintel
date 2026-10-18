@@ -7,11 +7,14 @@ import { Loading, ToastHost, TooltipProvider } from './components/ui';
 import { AccountPage } from './pages/Account';
 import { BillDetailPage } from './pages/BillDetail';
 import { BillsPage } from './pages/Bills';
+import { DashboardPage } from './pages/Dashboard';
+import { DepositPage } from './pages/Deposit';
 import { InspectionDetailPage } from './pages/InspectionDetail';
 import { InspectionsPage } from './pages/Inspections';
 import { NotAllowedPage, NotFoundPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
 import { PropertiesPage } from './pages/Properties';
+import { ReceiptPrintPage, StatementPrintPage } from './pages/Print';
 import { PropertyDetailPage } from './pages/PropertyDetail';
 import { SignIn } from './pages/SignIn';
 import { StatementDetailPage, StatementsPage } from './pages/Statements';
@@ -46,14 +49,15 @@ function SessionGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function RequireSession() {
+/** A signed-in page: inside the app shell, or bare for the print views (the paper carries only the document). */
+function RequireSession({ bare = false }: { bare?: boolean }) {
   const status = useSession(s => s.status);
   const location = useLocation();
   if (status !== 'signed-in') {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/sign-in?next=${next}`} replace />;
   }
-  return <AppShell />;
+  return bare ? <Outlet /> : <AppShell />;
 }
 
 function RequireRole({ roles }: { roles: Role[] }) {
@@ -72,6 +76,22 @@ const STAFF: Role[] = ['admin', 'landlord'];
 const router = createBrowserRouter([
   { path: '/sign-in', element: <SignIn /> },
   {
+    element: <RequireSession bare />,
+    children: [
+      {
+        element: <RequireRole roles={STAFF} />,
+        children: [
+          { path: 'bills/:billNumber/print', element: <StatementPrintPage viewer="staff" /> },
+          { path: 'bills/:billNumber/receipts/:reference', element: <ReceiptPrintPage /> },
+        ],
+      },
+      {
+        element: <RequireRole roles={['tenant']} />,
+        children: [{ path: 'statements/:billNumber/print', element: <StatementPrintPage viewer="tenant" /> }],
+      },
+    ],
+  },
+  {
     element: <RequireSession />,
     children: [
       { index: true, element: <Home /> },
@@ -79,12 +99,14 @@ const router = createBrowserRouter([
       {
         element: <RequireRole roles={STAFF} />,
         children: [
+          { path: 'dashboard', element: <DashboardPage /> },
           { path: 'properties', element: <PropertiesPage /> },
           { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
           { path: 'units/:unitCode', element: <UnitDetailPage /> },
           { path: 'occupancy', element: <OccupancyPage /> },
           { path: 'bills', element: <BillsPage /> },
           { path: 'bills/:billNumber', element: <BillDetailPage /> },
+          { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
           { path: 'inspections', element: <InspectionsPage /> },
           { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
         ],

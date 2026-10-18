@@ -6,7 +6,8 @@
 // for a city FAIL-AFTER-WRITE body raises after the business write.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { schemas } from '../../contracts/zod/index.ts';
-import { authed, count, get, createUser, expectProblem, harness, login, nextIp, post, type Harness, type Session } from './helpers.ts';
+import { CONTRACT_ROUTES } from '../core/http.ts';
+import { ORIGIN, authed, count, get, createUser, expectProblem, harness, login, nextIp, post, type Harness, type Session } from './helpers.ts';
 
 interface CreateProperty { propertyCode: string; propertyName: string; addressLine: string; city: string }
 
@@ -139,5 +140,40 @@ describe('FR-024 domain Idempotency-Key replay', () => {
     expect(meta.meta.idempotency.request_digest).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.stringify(meta.meta)).not.toContain('key-shape-1');
     expect(meta.after_row.propertyCode).toBe(b.propertyCode);
+  });
+
+  it('TC-FR-024-APP-09 X-Idempotent-Replay is "false" on the first commit and "true" on a same-key replay, on 201 and 200 routes; a refusal, a read and an auth route carry none', async () => {
+    const b = body();
+    const first = await create(admin, b, 'key-header-1');
+    expect(first.status).toBe(201);
+    expect(first.headers.get('X-Idempotent-Replay')).toBe('false');
+    const again = await create(admin, b, 'key-header-1');
+    expect(again.status).toBe(200);
+    expect(again.headers.get('X-Idempotent-Replay')).toBe('true');
+    const reuse = await create(admin, body(), 'key-header-1');
+    expect(reuse.headers.get('X-Idempotent-Replay')).toBeNull();
+    await expectProblem(reuse, 422, 'KEY_REUSE');
+    const patch = (key: string) => Promise.resolve(h.app.request(`/v1/properties/${b.propertyCode}`, {
+      method: 'PATCH', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', ...authed(admin, { 'Idempotency-Key': key }) },
+      body: JSON.stringify({ propertyName: 'Renamed synthetic' }),
+    }));
+    const updated = await patch('key-header-2');
+    expect(updated.status).toBe(200);
+    expect((await updated.json()).code).toBe('UPDATED');
+    expect(updated.headers.get('X-Idempotent-Replay')).toBe('false');
+    const replayed = await patch('key-header-2');
+    expect((await replayed.json()).code).toBe('DUPLICATE_IGNORED');
+    expect(replayed.headers.get('X-Idempotent-Replay')).toBe('true');
+    const read = await get(h, '/v1/properties', authed(admin));
+    expect(read.status).toBe(200);
+    expect(read.headers.get('X-Idempotent-Replay')).toBeNull();
+    const me = await get(h, '/v1/auth/me', authed(admin));
+    expect(me.headers.get('X-Idempotent-Replay')).toBeNull();
+  });
+
+  it('TC-FR-024-APP-10 every committed-domain-key route answers a MutationResult, so the shared response writer covers the header app-wide', () => {
+    const keyed = CONTRACT_ROUTES.filter(r => r.idempotent);
+    expect(keyed.length).toBeGreaterThan(0);
+    for (const r of keyed) expect([r.method, r.path, r.response]).toEqual([r.method, r.path, 'MutationResult']);
   });
 });

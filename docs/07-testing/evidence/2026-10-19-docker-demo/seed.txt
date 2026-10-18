@@ -1,0 +1,7 @@
+$ node_modules/.bin/tsx demo/seed-demo.ts   (first start)
+{"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}
+$ node_modules/.bin/tsx demo/seed-demo.ts   (second start)
+{"seed":"demo","skipped":true,"reason":"demo properties already present"}
+$ DATABASE_URL=<core1205 fixture database> tsx demo/seed-demo.ts
+[lintel-demo-seed] The demo seed needs a database with no properties (load it on a fresh migrate, never on the graded fixtures)
+exit 1

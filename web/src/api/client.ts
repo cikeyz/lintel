@@ -112,6 +112,7 @@ export const api = {
   get: <N extends SchemaName>(path: string, response: N, query?: Query) => request('GET', path, response, { query }),
   post: <N extends SchemaName>(path: string, response: N | null, body?: unknown, idempotencyKey?: string) =>
     request('POST', path, response, { body, idempotencyKey }),
+  patch: <N extends SchemaName>(path: string, response: N | null, body?: unknown) => request('PATCH', path, response, { body }),
 };
 
 /** A fresh Idempotency-Key per user intent (wire-rules.md). */

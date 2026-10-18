@@ -69,7 +69,7 @@ export function UnitDetailPage() {
                   <Fragment key={r.roomCode}>
                     <tr className="bg-plaster/60">
                       <Td className="font-strong">{r.roomLabel}</Td>
-                      <Td>{r.roomCode}</Td>
+                      <Td className="whitespace-nowrap">{r.roomCode}</Td>
                       <Td>{KIND[r.roomKind]}</Td>
                       <Td>{r.hasAc ? 'Yes' : 'No'}</Td>
                       <Td numeric>{r.capacity}</Td>
@@ -90,7 +90,7 @@ export function UnitDetailPage() {
                     {r.bedSpaces.map(b => (
                       <tr key={b.spaceCode}>
                         <Td className="pl-32">{b.spaceLabel}</Td>
-                        <Td className="text-ink-2">{b.spaceCode}</Td>
+                        <Td className="whitespace-nowrap text-ink-2">{b.spaceCode}</Td>
                         <Td />
                         <Td />
                         <Td numeric />

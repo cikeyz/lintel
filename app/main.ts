@@ -15,9 +15,19 @@ try {
   throw error;
 }
 const database = createDatabase(config.databaseUrl);
-const app = createApp({ config, database });
-const server = serve({ fetch: app.fetch, port: config.appPort, hostname: '127.0.0.1' }, info => {
-  console.log(`[lintel] listening on http://127.0.0.1:${info.port}`);
+let app;
+try {
+  app = createApp({ config, database });
+} catch (error) {
+  if (error instanceof ConfigError) {
+    console.error(`[lintel] configuration error: ${error.message}`);
+    await database.close();
+    process.exit(1);
+  }
+  throw error;
+}
+const server = serve({ fetch: app.fetch, port: config.appPort, hostname: config.appHost ?? '127.0.0.1' }, info => {
+  console.log(`[lintel] listening on http://${config.appHost ?? '127.0.0.1'}:${info.port}${config.webRoot ? ' (serving the web bundle)' : ''}`);
 });
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
