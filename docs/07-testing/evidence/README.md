@@ -65,3 +65,5 @@ The [credit refund application](2026-10-17-credit-refund/README.md) record captu
 The [tenant refund read](2026-10-17-tenant-refund-read/README.md) record captures contract 1.5.0 (a tenant reads the credit refunds of its own stays; the payout stays staff only) with its regressions red before and green after, the application tenant read (cases failing before, four killed mutations), the application suite in one process, and the tenant statement refund screens with critique scores before and after.
 
 The [verified-charge write](2026-10-17-verified-charge-write/README.md) record captures ADR0023: migration 017 (clean apply, 14/26 verify assertions, native behavior cases with the reverse chain through 017, the Drizzle mirror, the backfill rehearsal, cases failing on main and six mutation controls), then contract 1.6.0 and the route.
+
+The [tenancy transfer](2026-10-19-tenancy-transfer/README.md) record captures ADR0025: migration 018 (clean apply with 14/26 verify assertions, the native behavior cases with the reverse chain through 018, the Drizzle mirror and the cases failing on main), then the contract and the route.

@@ -1,0 +1,6 @@
+ FAIL  tests/history-run-reads.test.ts [ tests/history-run-reads.test.ts ]
+ Test Files  1 failed | 31 passed (32)
+      Tests  190 passed | 4 skipped (194)
+--- after the fixture change (move_out instead of a lone transfer_in):
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

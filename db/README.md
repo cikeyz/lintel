@@ -6,7 +6,9 @@ credit_application for ADR0021 credit forward; migration 016 added
 credit_refund, credit_refund_part, credit_refund_payout and v_credit_refund for
 the ADR0022 refund of leftover credit at move-out; migration 017 added
 verified_charge_report, the reports one verified charge charges, for the
-ADR0023 verified-charge write). Ordered SQL is authoritative; schema.ts is a
+ADR0023 verified-charge write; migration 018 makes a tenancy transfer record paired
+transfer_out/transfer_in history instead of move_out/assign, for the ADR0025
+transfer, with no table change). Ordered SQL is authoritative; schema.ts is a
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
 
@@ -96,7 +98,8 @@ npm --prefix db run check
 Node 22.21.1 is the captured verification runtime. The mirror checker compares
 column types/nullability, default presence, identities, key columns/actions,
 and constraint/index inventory against native PostgreSQL metadata. It checks
-the three hand-SQL exclusions separately. It does not prove expression
+the three hand-SQL exclusions and the check_transfer_pair constraint trigger
+(migration 018) separately. It does not prove expression
 equivalence, every index predicate or trigger semantics. The native regressions
 exercise selected behavior. No drizzle-kit push/generate command is used to
 replace the reviewed SQL chain.

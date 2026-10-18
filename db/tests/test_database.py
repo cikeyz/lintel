@@ -267,6 +267,60 @@ class DatabaseBehaviorTests(unittest.TestCase):
         pg.seed('001_core1205', self.database)
         self.assertEqual(self.sql('SELECT count(*) FROM tenancy UNION ALL SELECT count(*) FROM inspection UNION ALL SELECT count(*) FROM occupancy_history;'), before)
 
+    TRANSFER_PREP = """SELECT set_config('lintel.actor_id','00000000-0000-4000-8000-000000000001',true);
+          SELECT set_config('lintel.billing_cycle_id',(SELECT cycle_id::text FROM billing_cycle WHERE cycle_code='CYC-2026-09'),true);
+          SELECT set_config('lintel.transfer_from_tenancy_id',(SELECT tenancy_id::text FROM tenancy WHERE tenancy_code='TEN-1205-02'),true);"""
+    TRANSFER_CLOSE = "UPDATE tenancy SET status='ended',stay=daterange(lower(stay),'2026-09-30','[)'),closed_at=now() WHERE tenancy_code='TEN-1205-02';"
+    TRANSFER_OPEN = """INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,bed_space_id,stay,deposit_amount)
+          SELECT 'TEN-XFER-{tail}',o.tenant_id,r.rate_id,r.bed_space_id,daterange('{start}',NULL,'[)'),0
+          FROM tenant o, rental_rate r JOIN bed_space b USING(bed_space_id) WHERE o.tenant_code='{tenant}' AND b.space_code='U-1205-BR1-B1' AND r.is_active;"""
+
+    def _transfer_tx(self, *statements):
+        return pg.execute('BEGIN;\nSET LOCAL ROLE lintel_app;\n' + self.TRANSFER_PREP + '\n' + '\n'.join(statements) + '\nCOMMIT;', self.database)
+
+    def test_FR_002_PG16_03_transfer_records_one_paired_transfer_out_and_transfer_in(self):
+        # ADR0025 D3/D4/D6 (migration 018): close old and open new in one transaction with the transfer setting.
+        pg.seed('003_move_out', self.database)
+        before = self.sql("SELECT row_to_json(x)::text FROM (SELECT tenancy_id,tenancy_code,tenant_id,rate_id,unit_id,room_id,bed_space_id,lower(stay) AS move_in,deposit_amount,expected_move_out FROM tenancy WHERE tenancy_code='TEN-1205-02') x;")
+        result = self._transfer_tx(self.TRANSFER_CLOSE, self.TRANSFER_OPEN.format(tail='A', start='2026-09-30', tenant='T-0002'))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.sql("SELECT row_to_json(x)::text FROM (SELECT tenancy_id,tenancy_code,tenant_id,rate_id,unit_id,room_id,bed_space_id,lower(stay) AS move_in,deposit_amount,expected_move_out FROM tenancy WHERE tenancy_code='TEN-1205-02') x;"), before)
+        self.assertEqual(self.sql("SELECT string_agg(h.event,',' ORDER BY h.history_id) FROM occupancy_history h JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-02';"), 'assign,transfer_out')
+        self.assertEqual(self.sql("SELECT string_agg(h.event,',' ORDER BY h.history_id) FROM occupancy_history h JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-XFER-A';"), 'transfer_in')
+        self.assertEqual(self.sql("""SELECT count(DISTINCT h.recorded_at)||'/'||string_agg(h.space_snapshot->>'spaceCode',',' ORDER BY h.history_id)
+          FROM occupancy_history h WHERE h.event IN ('transfer_out','transfer_in');"""), '1/U-1205-BR1-B2,U-1205-BR1-B1')
+        self.assertEqual(self.sql("""SELECT string_agg(i.inspection_code||':'||i.kind||':'||i.status,',' ORDER BY i.inspection_code) FROM inspection i JOIN tenancy t USING(tenancy_id)
+          WHERE t.tenancy_code IN ('TEN-1205-02','TEN-XFER-A') AND i.inspection_code IN ('INSP-OUT-TEN-1205-02','INSP-IN-TEN-XFER-A');"""),
+          'INSP-IN-TEN-XFER-A:move_in:pending,INSP-OUT-TEN-1205-02:move_out:pending')
+        self.assertEqual(self.sql("SELECT count(*) FROM bill WHERE bill_number='FINAL-CYC-2026-09-TEN-1205-02' AND kind='final' AND issue_date='2026-09-30';"), '1')
+        self.assertEqual(self.sql("""SELECT string_agg(a.action||':'||a.actor_type,',' ORDER BY a.id) FROM audit_log a
+          WHERE a.target_type='tenancy' AND a.target_id IN (SELECT tenancy_id::text FROM tenancy WHERE tenancy_code IN ('TEN-1205-02','TEN-XFER-A')) AND a.action LIKE 'TRANSFER_%';"""),
+          'TRANSFER_OUT:user,TRANSFER_IN:user')
+        # A plain close and a plain assign keep move_out and assign (migration 008 behavior).
+        self.assertEqual(self.sql("SELECT string_agg(h.event,',' ORDER BY h.history_id) FROM occupancy_history h JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND h.event IN ('assign','move_out','transfer_out','transfer_in');"), 'assign,move_out')
+
+    def test_FR_002_PG16_04_a_lone_or_broken_transfer_leg_never_commits(self):
+        # ADR0025 D4 (BR-TEN-06): the deferred pairing check and the continuation check refuse half-moves.
+        pg.seed('003_move_out', self.database)
+        self.sql("INSERT INTO tenant(registration_property_id,tenant_code,full_name) SELECT property_id,'T-XFER-OTHER','Synthetic other tenant' FROM property;")
+        snapshot = 'SELECT count(*) FROM tenancy UNION ALL SELECT count(*) FROM occupancy_history UNION ALL SELECT count(*) FROM inspection UNION ALL SELECT count(*) FROM bill UNION ALL SELECT count(*) FROM audit_log;'
+        before = self.sql(snapshot)
+        cases = {
+            'close with the setting and no insert': self._transfer_tx(self.TRANSFER_CLOSE),
+            'insert that does not continue the closed stay': self._transfer_tx(self.TRANSFER_CLOSE, self.TRANSFER_OPEN.format(tail='GAP', start='2026-10-01', tenant='T-0002')),
+            'insert for another tenant': self._transfer_tx(self.TRANSFER_CLOSE, self.TRANSFER_OPEN.format(tail='OTHER', start='2026-09-30', tenant='T-XFER-OTHER')),
+            'insert with the setting and no close': self._transfer_tx(self.TRANSFER_OPEN.format(tail='NOCLOSE', start='2026-09-30', tenant='T-XFER-OTHER')),
+            'direct transfer_out row': pg.execute("""BEGIN; SET LOCAL ROLE lintel_app; INSERT INTO occupancy_history(tenancy_id,event,space_snapshot)
+              SELECT tenancy_id,'transfer_out','{}' FROM tenancy WHERE tenancy_code='TEN-1205-01'; COMMIT;""", self.database),
+            'direct transfer_in row': pg.execute("""BEGIN; SET LOCAL ROLE lintel_app; INSERT INTO occupancy_history(tenancy_id,event,space_snapshot)
+              SELECT tenancy_id,'transfer_in','{}' FROM tenancy WHERE tenancy_code='TEN-1205-03'; COMMIT;""", self.database),
+        }
+        for name, result in cases.items():
+            self.assertNotEqual(result.returncode, 0, name)
+            self.assertIn('23514', result.stderr, name)
+        self.assertEqual(self.sql(snapshot), before)
+        self.assertEqual(self.sql("SELECT status||'/'||upper_inf(stay) FROM tenancy WHERE tenancy_code='TEN-1205-02';"), 'active/true')
+
     def test_FR_005_PG16_02_posted_regular_rent_accepts_no_new_line(self):
         self.rejected("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'MORE-RENT','rent','Synthetic invalid extra rent',1 FROM bill WHERE kind='regular' LIMIT 1;", '55000')
 

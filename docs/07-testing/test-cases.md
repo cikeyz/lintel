@@ -80,6 +80,8 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-001-PG16-04 | FR-001 | last room slot serializes two bed writers | Executed on isolated PG16; passes |
 | TC-FR-002-PG16-01 | FR-002 | overlap and cross level assignment fail | Executed on isolated PG16; passes |
 | TC-FR-002-PG16-02 | FR-002 | transfer retains two nonoverlapping stays | Executed on isolated PG16; passes |
+| TC-FR-002-PG16-03 | FR-002 | a transfer (close with lintel.transfer_from_tenancy_id, then insert) records one transfer_out on the old stay and one transfer_in on the new stay with the same recorded_at and both space snapshots, audits TRANSFER_OUT/TRANSFER_IN, writes INSP-OUT, the final header and INSP-IN, and leaves the old row's other fields byte-identical; a plain close keeps move_out (ADR0025 D2 to D6) | Executed on native PG16; passes |
+| TC-FR-002-PG16-04 | FR-002 | a lone transfer leg never commits: a close with the setting and no insert, an insert that does not continue the closed stay or is for another tenant, an insert with no close, and direct transfer_out or transfer_in rows are refused with 23514 and write nothing; the old stay stays open (ADR0025 D4, BR-TEN-06) | Executed on native PG16; passes |
 | TC-FR-003-PG16-01 | FR-003 | seed replay changes no domain rows | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-02 | FR-003 | real bill lock blocks second payment writer | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-03 | FR-003 | app role can lock and pay but never change bill | Executed on isolated PG16; passes |

@@ -34,11 +34,12 @@ beforeAll(async () => {
   await tenancy(h.fixtures, 'TEN-HS-A1', 'U-HS-A-R1-B1');
   await tenancy(h.fixtures, 'TEN-HS-A2', 'U-HS-A-R1-B2');
   await tenancy(h.fixtures, 'TEN-HS-B1', 'U-HS-B-R1-B1');
+  // Synthetic single rows use move_out: a lone transfer leg cannot commit (migration 018, ADR0025 D4).
   // 15:59Z is 23:59 on 31 March in Manila; 16:30Z is 00:30 on 1 April in Manila.
-  await historyRow('TEN-HS-A1', 'transfer_in', 'U-HS-A', '2026-03-31T15:59:00Z');
+  await historyRow('TEN-HS-A1', 'move_out', 'U-HS-A', '2026-03-31T15:59:00Z');
   await historyRow(null, 'restrict', 'U-HS-A', '2026-03-31T16:30:00Z');
   await historyRow(null, 'clear', 'U-HS-A', '2026-04-02T02:00:00Z');
-  await historyRow('TEN-HS-B1', 'transfer_in', 'U-HS-B', '2026-03-31T16:30:00Z');
+  await historyRow('TEN-HS-B1', 'move_out', 'U-HS-B', '2026-03-31T16:30:00Z');
   await cycle(h.fixtures, 'PROP-HS-A', 'CYC-HS-A-04', '2026-04-01', '2026-05-01', '2026-05-01', '2026-05-05');
   await cycle(h.fixtures, 'PROP-HS-B', 'CYC-HS-B-04', '2026-04-01', '2026-05-01', '2026-05-01', '2026-05-05');
   await bill(h.fixtures, 'BILL-HS-A1', 'CYC-HS-A-04', 'TEN-HS-A1', '2026-05-01', '2026-05-05', [{ key: 'rent', kind: 'rent', description: 'April rent', amount: '1000.00' }]);
@@ -97,13 +98,13 @@ describe('FR-006 occupancy and payment history', () => {
     expect(april1.items[0].spaceSnapshot).toMatchObject({ propertyCode: 'PROP-HS-A', unitCode: 'U-HS-A', roomCode: 'U-HS-A-R1', restrictionState: 'restricted', restrictedAt: '2026-03-31T16:30:00.000Z', restrictionReason: 'Synthetic ceiling leak' });
     expect(JSON.stringify(april1)).not.toMatch(/propertyId|unitId|roomId/);
     const march31 = await day('from=2026-03-31&to=2026-03-31');
-    expect(march31.items.map(i => [i.tenancyCode, i.event])).toEqual([['TEN-HS-A1', 'transfer_in']]);
+    expect(march31.items.map(i => [i.tenancyCode, i.event])).toEqual([['TEN-HS-A1', 'move_out']]);
     const both = await day('from=2026-03-31&to=2026-04-02&limit=2');
     expect(both.total).toBe(3);
-    expect(both.items.map(i => i.event)).toEqual(['transfer_in', 'restrict']);
+    expect(both.items.map(i => i.event)).toEqual(['move_out', 'restrict']);
     // Open-ended bounds and the tenancy filter (which keeps the assign row written at insert).
     const mine = await day('tenancyId=TEN-HS-A1');
-    expect(mine.items.map(i => i.event).sort()).toEqual(['assign', 'transfer_in']);
+    expect(mine.items.map(i => i.event).sort()).toEqual(['assign', 'move_out']);
     const fromOnly = await day('from=2026-04-02');
     expect(fromOnly.items.some(i => i.event === 'clear')).toBe(true);
     expect(fromOnly.items.some(i => i.event === 'restrict')).toBe(false);

@@ -313,7 +313,7 @@ Relationships: tenancy_id -> tenancy.tenancy_id; bill_id -> bill.bill_id
 
 ## T16 occupancy_history - Occupancy History
 
-Purpose: the append-only occupancy and space-state event log, including transfer pairing and restrict/clear trail.
+Purpose: the append-only occupancy and space-state event log, including transfer pairing and restrict/clear trail. A transfer records one transfer_out row on the old tenancy and one transfer_in row on the new tenancy in one transaction (migration 018, ADR0025 D3 to D5); the pair is derived (same tenant, same recorded_at, old upper bound = new lower bound) and a deferred trigger refuses a lone leg at commit.
 
 Granularity: one row per event.
 
