@@ -252,6 +252,9 @@ await check('bill-tabs-by-keyboard', async () => {
   const page = await staffPage('/bills');
   await page.getByRole('tab', { name: 'All' }).focus();
   await page.keyboard.press('ArrowRight');
+  // Radix moves roving focus in a setTimeout, so Enter pressed at once can land on
+  // the old tab on a slow runner. Wait until the arrow key has moved focus.
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Overdue', null, { timeout: 15000 });
   await page.keyboard.press('Enter');
   // A client-side navigation fires no load event; wait for the address instead.
   await page.waitForFunction(() => location.search === '?status=overdue', null, { timeout: 15000 });
