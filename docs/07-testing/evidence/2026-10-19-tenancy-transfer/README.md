@@ -19,6 +19,7 @@ CI runs the same suite in its container.
 |---|---|
 | [db-red-before.txt](db-red-before.txt) | TC-FR-002-PG16-03/04 against migrations 001 to 017: both fail (move_out recorded instead of transfer_out; a close with the setting and no insert commits). |
 | [db-behavior-tests.txt](db-behavior-tests.txt) | The full native suite with 018: 44 run, 43 pass, 1 live-URL case skipped, including the explicit reverse chain (TC-FR-006-PG16-03) through the 018 reverse header. |
+| [db-app-suite.txt](db-app-suite.txt) | The app suite against 018, before and after the fixture change. |
 | [db-drizzle-check.json](db-drizzle-check.json) | The Drizzle mirror checker on a clean 001 to 018 apply: no mismatches; check_transfer_pair listed as a SQL-owned constraint trigger. |
 
 Clean apply of 001 to 018 with the four fixtures: verify core 14 and care 26
@@ -29,5 +30,3 @@ files pass; tests/history-run-reads.test.ts inserted lone synthetic
 transfer_in rows, which the pairing check now refuses at commit, so its
 fixture rows use move_out (the test checks date bounds and scope, not the event
 name) and then pass 4 of 4.
-
-| [db-app-suite.txt](db-app-suite.txt) | The app suite against 018, before and after the fixture change. |
