@@ -1,0 +1,45 @@
+# Control: the before build shot twice on the same database (rendering noise floor)
+# Columns: shot, changed pixels, trim, changed pixels below the 48px beam
+account-admin-1024.png 0  0
+account-admin-1280.png 0  0
+account-tenant-1024.png 0  0
+account-tenant-1280.png 0  0
+account-tenant-375.png 0  0
+bill-detail-1024.png 0  0
+bill-detail-1280.png 0  0
+bills-1024.png 0  0
+bills-1280.png 0  0
+bills-overdue-1280.png 0  0
+inspection-charged-1024.png 0  0
+inspection-charged-1280.png 0  0
+inspection-charged-375.png 0  0
+inspection-move-in-1024.png 52 976x192+0+0 52
+inspection-move-in-1280.png 65 1200x306+0+0 65
+inspection-move-in-375.png 0  0
+inspections-1024.png 0  0
+inspections-1280.png 0  0
+inspections-375.png 0  0
+not-allowed-tenant-1280.png 0  0
+not-allowed-tenant-375.png 0  0
+not-found-1024.png 0  0
+not-found-1280.png 0  0
+occupancy-1024.png 0  0
+occupancy-1280.png 0  0
+payment-dialog-1024.png 0  0
+payment-dialog-1280.png 0  0
+properties-1024.png 0  0
+properties-1280.png 0  0
+property-detail-1024.png 0  0
+property-detail-1280.png 0  0
+sign-in-1024.png 0  0
+sign-in-1280.png 0  0
+sign-in-375.png 0  0
+sign-in-error-1280.png 0  0
+statement-detail-1024.png 0  0
+statement-detail-1280.png 0  0
+statement-detail-375.png 0  0
+statements-1024.png 0  0
+statements-1280.png 0  0
+statements-375.png 0  0
+unit-detail-1024.png 0  0
+unit-detail-1280.png 0  0

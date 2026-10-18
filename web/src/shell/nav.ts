@@ -11,9 +11,10 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
+  { to: '/dashboard', label: 'Dashboard', roles: ['admin', 'landlord'], owns: ['/dashboard'] },
   { to: '/properties', label: 'Properties', roles: ['admin', 'landlord'], owns: ['/properties', '/units'] },
   { to: '/occupancy', label: 'Occupancy', roles: ['admin', 'landlord'], owns: ['/occupancy'] },
-  { to: '/bills', label: 'Bills', roles: ['admin', 'landlord'], owns: ['/bills'] },
+  { to: '/bills', label: 'Bills', roles: ['admin', 'landlord'], owns: ['/bills', '/stays'] },
   { to: '/inspections', label: 'Inspections', roles: ['admin', 'landlord'], owns: ['/inspections'] },
   { to: '/statements', label: 'Statements', roles: ['tenant'], owns: ['/statements'] },
 ];
@@ -28,5 +29,5 @@ export function navFor(role: Role): NavItem[] {
 
 /** Where a role lands after sign-in. */
 export function homeFor(role: Role): string {
-  return role === 'tenant' ? '/statements' : '/properties';
+  return role === 'tenant' ? '/statements' : '/dashboard';
 }

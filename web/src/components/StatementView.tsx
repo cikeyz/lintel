@@ -9,6 +9,19 @@ import { cx } from './ui/cx';
 
 const KIND = { regular: 'Regular', final: 'Final' } as const;
 
+/** Codes such as CHG-WA-UNIT break at their hyphens on a phone; keep each one on one line. */
+function wholeCodes(text: string): ReactNode {
+  return text.split(/([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * One statement: the total due is the single large figure; lines carry their
  * own trace; every figure is the server's (SUM-derived, ADR0020 D4).
@@ -89,7 +102,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
                   <tr key={item.itemKey}>
                     <Td size="md">
                       {item.description}
-                      {note ? <span className="mt-2 block text-sm text-ink-2">{note}</span> : null}
+                      {note ? <span className="mt-2 block text-sm text-ink-2">{wholeCodes(note)}</span> : null}
                     </Td>
                     <Td numeric size="md" className="align-top">
                       <Money centavos={item.amountCentavos} />

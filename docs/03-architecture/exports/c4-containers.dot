@@ -2,6 +2,6 @@ digraph C4 {
 rankdir=LR;
 node [shape=box, style="rounded,filled", fillcolor="#EAF2F8", color="#00599C", fontname="DejaVu Sans"];
 edge [fontname="DejaVu Sans"];
-graph [label="Lintel target architecture | 2026-10-13 | not deployed", labelloc=t, bgcolor=white];
-spa [label="React browser SPA"]; api [label="Hono API: Ledger, Upkeep, shared core"]; worker [label="Internal worker"]; db [label="Single PostgreSQL 16"]; evidence [label="Private evidence root"]; spa -> api [label="same-origin session HTTP"]; api -> db [label="scoped transaction"]; worker -> db; api -> evidence [label="scoped opaque refs"];
+graph [label="Lintel architecture as built on main | 2026-10-19 | one Docker image, local Compose stack; no public deployment", labelloc=t, bgcolor=white];
+spa [label="Browser SPA (web/)\nReact 19 + Vite bundle"]; subgraph cluster_image { label="Docker runtime image (ADR0026)"; style="rounded,dashed"; color="#00599C"; fontname="DejaVu Sans"; api [label="API (app/main.ts)\nHono on Node 22: shared core, Ledger, Upkeep\nserves the SPA bundle (APP_WEB_ROOT), port 3000"]; worker [label="Worker (app/worker.ts)\nsession cleanup every 5 minutes"]; } db [label="Single PostgreSQL 16\nordered SQL migrations, Drizzle mirror"]; evidence [label="Private evidence store (SR-29)\nnot built", style="rounded,dashed", fillcolor="white", color="#9AA5B1", fontcolor="#505766"]; spa -> api [label="same origin: API serves the bundle\n(Vite proxies /v1 in development)"]; api -> db [label="scoped transaction"]; worker -> db; api -> evidence [style=dashed, color="#9AA5B1", label="planned"];
 }
