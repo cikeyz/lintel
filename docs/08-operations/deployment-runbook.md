@@ -27,7 +27,23 @@ Load 001_core1205, run the native suite against that isolated template, then loa
 
 The Docker rehearsal has no network or published ports and uses synthetic non-login accounts. This does not configure the application DATABASE_URL, prove login, or deploy to the graded/demo database. Trusted server services still bind identity/property scope and prelock SR-10 rows; full audit redaction and worker execution remain to be implemented.
 
-The application foundation supplies [app commands](../../app/README.md), probed on Node 22 with native PostgreSQL 16 in the [app foundation evidence](../07-testing/evidence/2026-10-17-app-foundation/README.md): npm ci --prefix app --ignore-scripts, npm --prefix app run typecheck, npm --prefix app test with TEST_DATABASE_URL naming a migrated core-seeded disposable database (the suite clones and drops its own copy), and npm --prefix app start with DATABASE_URL, SESSION_SECRET, IP_HASH_SALT and APP_ORIGIN set. Start binds 127.0.0.1 on APP_PORT and connects as lintel_app. The worker runs with npm --prefix app run worker (DATABASE_URL required; session cleanup every 5 minutes) or npm --prefix app run worker -- --once for one pass, probed in the [session cleanup evidence](../07-testing/evidence/2026-10-17-session-cleanup/README.md). Worker reminder delivery, UI build/launch and a production TLS deployment remain pending their implementation cards; the developer updates this catalog with actual paths and observed output in the same change.
+The application foundation supplies [app commands](../../app/README.md), probed on Node 22 with native PostgreSQL 16 in the [app foundation evidence](../07-testing/evidence/2026-10-17-app-foundation/README.md): npm ci --prefix app --ignore-scripts, npm --prefix app run typecheck, npm --prefix app test with TEST_DATABASE_URL naming a migrated core-seeded disposable database (the suite clones and drops its own copy), and npm --prefix app start with DATABASE_URL, SESSION_SECRET, IP_HASH_SALT and APP_ORIGIN set. Start binds 127.0.0.1 on APP_PORT and connects as lintel_app. The worker runs with npm --prefix app run worker (DATABASE_URL required; session cleanup every 5 minutes) or npm --prefix app run worker -- --once for one pass, probed in the [session cleanup evidence](../07-testing/evidence/2026-10-17-session-cleanup/README.md). Worker reminder delivery and a production TLS deployment remain pending their implementation cards; the developer updates this catalog with actual paths and observed output in the same change.
+
+## Container build and demo stack (ADR0026)
+
+The [deployment design](../03-architecture/deployment.md) describes the image and the Compose services. Commands, run from the repository root with Docker and Compose v2:
+
+| Purpose | Command |
+|---|---|
+| Local demo: build, migrate an empty database, load the fictional demo seed, start worker and app | `docker compose up --build`, then open http://localhost:3000 |
+| Empty system instead of the demo data | `LINTEL_DEMO_SEED=0 docker compose up --build` |
+| Stop, keeping the database | `docker compose down` |
+| Stop and delete the demo database | `docker compose down --volumes` |
+| Smoke test a running stack | `bash docker/smoke.sh http://localhost:3000` |
+| Runtime image only | `docker build -t lintel .` |
+| Migration image only | `docker build --target migrate -t lintel-migrate .` |
+
+The migrate step applies the chain only to an empty public schema and otherwise exits 0 without writing; it never resets a database. The demo seed refuses a database that already holds any property, so it never mixes with the graded fixtures, and skips a database that already holds the demo data. Production runs the runtime image with NODE_ENV=production, an https APP_ORIGIN behind TLS, DATABASE_URL (a login that can assume lintel_app) and SESSION_SECRET and IP_HASH_SALT from a secret store; the entrypoint refuses to start without the two secrets. The authoring executor has no Docker; the CI docker job is the build and smoke evidence (ADR0026 D6), and the [docker demo evidence](../07-testing/evidence/2026-10-19-docker-demo/README.md) records the non-container rehearsal of the same steps.
 
 ## Backup, restore and rollback
 

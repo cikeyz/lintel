@@ -1,0 +1,804 @@
+{
+ "source": "web/tests/contrast.test.ts pairs, web/scripts/theme.ts WCAG 2.x contrast",
+ "pairs": 33,
+ "themes": {
+  "current": [
+   {
+    "pair": "ink on surface",
+    "kind": "text",
+    "ratio": 14.4,
+    "floor": 4.5,
+    "pass": true,
+    "where": "body text on panels and tables"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "text",
+    "ratio": 13.01,
+    "floor": 4.5,
+    "pass": true,
+    "where": "page titles and text on the page ground"
+   },
+   {
+    "pair": "ink on beam-tint",
+    "kind": "text",
+    "ratio": 11.71,
+    "floor": 4.5,
+    "pass": true,
+    "where": "menu and select items under the highlight"
+   },
+   {
+    "pair": "ink on beam-tint/60",
+    "kind": "text",
+    "ratio": 12.73,
+    "floor": 4.5,
+    "pass": true,
+    "where": "hovered table row and checkbox row"
+   },
+   {
+    "pair": "ink on ground/60",
+    "kind": "text",
+    "ratio": 13.59,
+    "floor": 4.5,
+    "pass": true,
+    "where": "grouped row in the unit table"
+   },
+   {
+    "pair": "ink on danger-tint",
+    "kind": "text",
+    "ratio": 11.66,
+    "floor": 4.5,
+    "pass": true,
+    "where": "server reason in a problem notice"
+   },
+   {
+    "pair": "ink on danger-tint/60",
+    "kind": "text",
+    "ratio": 12.69,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid checkbox row"
+   },
+   {
+    "pair": "ink on danger-tint/40",
+    "kind": "text",
+    "ratio": 13.28,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid input"
+   },
+   {
+    "pair": "ink-2 on surface",
+    "kind": "text",
+    "ratio": 7.49,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text, column heads, placeholders"
+   },
+   {
+    "pair": "ink-2 on ground",
+    "kind": "text",
+    "ratio": 6.77,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text on the page ground"
+   },
+   {
+    "pair": "ink-2 on beam-tint/60",
+    "kind": "text",
+    "ratio": 6.62,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text in a hovered row"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "text",
+    "ratio": 10.44,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary and quiet buttons, links"
+   },
+   {
+    "pair": "beam on ground",
+    "kind": "text",
+    "ratio": 9.43,
+    "floor": 4.5,
+    "pass": true,
+    "where": "links on the page ground"
+   },
+   {
+    "pair": "beam on beam-tint",
+    "kind": "text",
+    "ratio": 8.48,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary button hover"
+   },
+   {
+    "pair": "on-beam on beam",
+    "kind": "text",
+    "ratio": 9.43,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button, active section, wordmark"
+   },
+   {
+    "pair": "on-beam on beam-hover",
+    "kind": "text",
+    "ratio": 11.47,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button hover"
+   },
+   {
+    "pair": "on-beam on ink",
+    "kind": "text",
+    "ratio": 13.01,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button pressed, tooltip"
+   },
+   {
+    "pair": "on-beam-2 on beam",
+    "kind": "text",
+    "ratio": 5.95,
+    "floor": 4.5,
+    "pass": true,
+    "where": "inactive sections and the account menu on the beam"
+   },
+   {
+    "pair": "sage-ink on surface",
+    "kind": "text",
+    "ratio": 7.16,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Vacant and Paid"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "text",
+    "ratio": 7.77,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Overdue, Pending and a changed condition"
+   },
+   {
+    "pair": "amber-ink on amber-tint",
+    "kind": "text",
+    "ratio": 6.35,
+    "floor": 4.5,
+    "pass": true,
+    "where": "the badge"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "field errors and alerts"
+   },
+   {
+    "pair": "danger on danger-tint",
+    "kind": "text",
+    "ratio": 5.36,
+    "floor": 4.5,
+    "pass": true,
+    "where": "problem notice title"
+   },
+   {
+    "pair": "surface on danger",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button"
+   },
+   {
+    "pair": "surface on ink",
+    "kind": "text",
+    "ratio": 14.4,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button hover"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "large",
+    "ratio": 13.01,
+    "floor": 3,
+    "pass": true,
+    "where": "statement total and sign-in title"
+   },
+   {
+    "pair": "line-strong on surface",
+    "kind": "ui",
+    "ratio": 4.02,
+    "floor": 3,
+    "pass": true,
+    "where": "input, select and secondary button borders"
+   },
+   {
+    "pair": "line-strong on ground",
+    "kind": "ui",
+    "ratio": 3.63,
+    "floor": 3,
+    "pass": true,
+    "where": "input borders on the page ground"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "ui",
+    "ratio": 6.63,
+    "floor": 3,
+    "pass": true,
+    "where": "invalid input border"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "ui",
+    "ratio": 10.44,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring, taken meter cell, checkbox"
+   },
+   {
+    "pair": "surface on beam",
+    "kind": "ui",
+    "ratio": 10.44,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring inner band on the beam"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "ui",
+    "ratio": 7.77,
+    "floor": 3,
+    "pass": true,
+    "where": "restricted meter cell edge"
+   },
+   {
+    "pair": "accent on beam",
+    "kind": "ui",
+    "ratio": 2.51,
+    "floor": 3,
+    "pass": false,
+    "where": "active-section bar under the link on the beam"
+   }
+  ],
+  "narra-evergreen": [
+   {
+    "pair": "ink on surface",
+    "kind": "text",
+    "ratio": 15.83,
+    "floor": 4.5,
+    "pass": true,
+    "where": "body text on panels and tables"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "text",
+    "ratio": 14.19,
+    "floor": 4.5,
+    "pass": true,
+    "where": "page titles and text on the page ground"
+   },
+   {
+    "pair": "ink on beam-tint",
+    "kind": "text",
+    "ratio": 12.81,
+    "floor": 4.5,
+    "pass": true,
+    "where": "menu and select items under the highlight"
+   },
+   {
+    "pair": "ink on beam-tint/60",
+    "kind": "text",
+    "ratio": 13.99,
+    "floor": 4.5,
+    "pass": true,
+    "where": "hovered table row and checkbox row"
+   },
+   {
+    "pair": "ink on ground/60",
+    "kind": "text",
+    "ratio": 14.85,
+    "floor": 4.5,
+    "pass": true,
+    "where": "grouped row in the unit table"
+   },
+   {
+    "pair": "ink on danger-tint",
+    "kind": "text",
+    "ratio": 12.81,
+    "floor": 4.5,
+    "pass": true,
+    "where": "server reason in a problem notice"
+   },
+   {
+    "pair": "ink on danger-tint/60",
+    "kind": "text",
+    "ratio": 13.94,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid checkbox row"
+   },
+   {
+    "pair": "ink on danger-tint/40",
+    "kind": "text",
+    "ratio": 14.59,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid input"
+   },
+   {
+    "pair": "ink-2 on surface",
+    "kind": "text",
+    "ratio": 7.83,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text, column heads, placeholders"
+   },
+   {
+    "pair": "ink-2 on ground",
+    "kind": "text",
+    "ratio": 7.02,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text on the page ground"
+   },
+   {
+    "pair": "ink-2 on beam-tint/60",
+    "kind": "text",
+    "ratio": 6.92,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text in a hovered row"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "text",
+    "ratio": 12.27,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary and quiet buttons, links"
+   },
+   {
+    "pair": "beam on ground",
+    "kind": "text",
+    "ratio": 11,
+    "floor": 4.5,
+    "pass": true,
+    "where": "links on the page ground"
+   },
+   {
+    "pair": "beam on beam-tint",
+    "kind": "text",
+    "ratio": 9.93,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary button hover"
+   },
+   {
+    "pair": "on-beam on beam",
+    "kind": "text",
+    "ratio": 11,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button, active section, wordmark"
+   },
+   {
+    "pair": "on-beam on beam-hover",
+    "kind": "text",
+    "ratio": 13.34,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button hover"
+   },
+   {
+    "pair": "on-beam on ink",
+    "kind": "text",
+    "ratio": 14.19,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button pressed, tooltip"
+   },
+   {
+    "pair": "on-beam-2 on beam",
+    "kind": "text",
+    "ratio": 7.24,
+    "floor": 4.5,
+    "pass": true,
+    "where": "inactive sections and the account menu on the beam"
+   },
+   {
+    "pair": "sage-ink on surface",
+    "kind": "text",
+    "ratio": 7.16,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Vacant and Paid"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "text",
+    "ratio": 7.77,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Overdue, Pending and a changed condition"
+   },
+   {
+    "pair": "amber-ink on amber-tint",
+    "kind": "text",
+    "ratio": 6.35,
+    "floor": 4.5,
+    "pass": true,
+    "where": "the badge"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "field errors and alerts"
+   },
+   {
+    "pair": "danger on danger-tint",
+    "kind": "text",
+    "ratio": 5.36,
+    "floor": 4.5,
+    "pass": true,
+    "where": "problem notice title"
+   },
+   {
+    "pair": "surface on danger",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button"
+   },
+   {
+    "pair": "surface on ink",
+    "kind": "text",
+    "ratio": 15.83,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button hover"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "large",
+    "ratio": 14.19,
+    "floor": 3,
+    "pass": true,
+    "where": "statement total and sign-in title"
+   },
+   {
+    "pair": "line-strong on surface",
+    "kind": "ui",
+    "ratio": 3.94,
+    "floor": 3,
+    "pass": true,
+    "where": "input, select and secondary button borders"
+   },
+   {
+    "pair": "line-strong on ground",
+    "kind": "ui",
+    "ratio": 3.53,
+    "floor": 3,
+    "pass": true,
+    "where": "input borders on the page ground"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "ui",
+    "ratio": 6.63,
+    "floor": 3,
+    "pass": true,
+    "where": "invalid input border"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "ui",
+    "ratio": 12.27,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring, taken meter cell, checkbox"
+   },
+   {
+    "pair": "surface on beam",
+    "kind": "ui",
+    "ratio": 12.27,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring inner band on the beam"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "ui",
+    "ratio": 7.77,
+    "floor": 3,
+    "pass": true,
+    "where": "restricted meter cell edge"
+   },
+   {
+    "pair": "accent on beam",
+    "kind": "ui",
+    "ratio": 3.2,
+    "floor": 3,
+    "pass": true,
+    "where": "active-section bar under the link on the beam"
+   }
+  ],
+  "narra-gold": [
+   {
+    "pair": "ink on surface",
+    "kind": "text",
+    "ratio": 16.72,
+    "floor": 4.5,
+    "pass": true,
+    "where": "body text on panels and tables"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "text",
+    "ratio": 15.09,
+    "floor": 4.5,
+    "pass": true,
+    "where": "page titles and text on the page ground"
+   },
+   {
+    "pair": "ink on beam-tint",
+    "kind": "text",
+    "ratio": 13.75,
+    "floor": 4.5,
+    "pass": true,
+    "where": "menu and select items under the highlight"
+   },
+   {
+    "pair": "ink on beam-tint/60",
+    "kind": "text",
+    "ratio": 14.94,
+    "floor": 4.5,
+    "pass": true,
+    "where": "hovered table row and checkbox row"
+   },
+   {
+    "pair": "ink on ground/60",
+    "kind": "text",
+    "ratio": 15.74,
+    "floor": 4.5,
+    "pass": true,
+    "where": "grouped row in the unit table"
+   },
+   {
+    "pair": "ink on danger-tint",
+    "kind": "text",
+    "ratio": 13.53,
+    "floor": 4.5,
+    "pass": true,
+    "where": "server reason in a problem notice"
+   },
+   {
+    "pair": "ink on danger-tint/60",
+    "kind": "text",
+    "ratio": 14.72,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid checkbox row"
+   },
+   {
+    "pair": "ink on danger-tint/40",
+    "kind": "text",
+    "ratio": 15.41,
+    "floor": 4.5,
+    "pass": true,
+    "where": "invalid input"
+   },
+   {
+    "pair": "ink-2 on surface",
+    "kind": "text",
+    "ratio": 8.32,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text, column heads, placeholders"
+   },
+   {
+    "pair": "ink-2 on ground",
+    "kind": "text",
+    "ratio": 7.51,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text on the page ground"
+   },
+   {
+    "pair": "ink-2 on beam-tint/60",
+    "kind": "text",
+    "ratio": 7.44,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary text in a hovered row"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "text",
+    "ratio": 11.35,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary and quiet buttons, links"
+   },
+   {
+    "pair": "beam on ground",
+    "kind": "text",
+    "ratio": 10.25,
+    "floor": 4.5,
+    "pass": true,
+    "where": "links on the page ground"
+   },
+   {
+    "pair": "beam on beam-tint",
+    "kind": "text",
+    "ratio": 9.33,
+    "floor": 4.5,
+    "pass": true,
+    "where": "secondary button hover"
+   },
+   {
+    "pair": "on-beam on beam",
+    "kind": "text",
+    "ratio": 10.25,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button, active section, wordmark"
+   },
+   {
+    "pair": "on-beam on beam-hover",
+    "kind": "text",
+    "ratio": 12.18,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button hover"
+   },
+   {
+    "pair": "on-beam on ink",
+    "kind": "text",
+    "ratio": 15.09,
+    "floor": 4.5,
+    "pass": true,
+    "where": "primary button pressed, tooltip"
+   },
+   {
+    "pair": "on-beam-2 on beam",
+    "kind": "text",
+    "ratio": 7.22,
+    "floor": 4.5,
+    "pass": true,
+    "where": "inactive sections and the account menu on the beam"
+   },
+   {
+    "pair": "sage-ink on surface",
+    "kind": "text",
+    "ratio": 7.16,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Vacant and Paid"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "text",
+    "ratio": 7.77,
+    "floor": 4.5,
+    "pass": true,
+    "where": "Overdue, Pending and a changed condition"
+   },
+   {
+    "pair": "amber-ink on amber-tint",
+    "kind": "text",
+    "ratio": 6.35,
+    "floor": 4.5,
+    "pass": true,
+    "where": "the badge"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "field errors and alerts"
+   },
+   {
+    "pair": "danger on danger-tint",
+    "kind": "text",
+    "ratio": 5.36,
+    "floor": 4.5,
+    "pass": true,
+    "where": "problem notice title"
+   },
+   {
+    "pair": "surface on danger",
+    "kind": "text",
+    "ratio": 6.63,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button"
+   },
+   {
+    "pair": "surface on ink",
+    "kind": "text",
+    "ratio": 16.72,
+    "floor": 4.5,
+    "pass": true,
+    "where": "destructive button hover"
+   },
+   {
+    "pair": "ink on ground",
+    "kind": "large",
+    "ratio": 15.09,
+    "floor": 3,
+    "pass": true,
+    "where": "statement total and sign-in title"
+   },
+   {
+    "pair": "line-strong on surface",
+    "kind": "ui",
+    "ratio": 4.08,
+    "floor": 3,
+    "pass": true,
+    "where": "input, select and secondary button borders"
+   },
+   {
+    "pair": "line-strong on ground",
+    "kind": "ui",
+    "ratio": 3.68,
+    "floor": 3,
+    "pass": true,
+    "where": "input borders on the page ground"
+   },
+   {
+    "pair": "danger on surface",
+    "kind": "ui",
+    "ratio": 6.63,
+    "floor": 3,
+    "pass": true,
+    "where": "invalid input border"
+   },
+   {
+    "pair": "beam on surface",
+    "kind": "ui",
+    "ratio": 11.35,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring, taken meter cell, checkbox"
+   },
+   {
+    "pair": "surface on beam",
+    "kind": "ui",
+    "ratio": 11.35,
+    "floor": 3,
+    "pass": true,
+    "where": "focus ring inner band on the beam"
+   },
+   {
+    "pair": "amber-ink on surface",
+    "kind": "ui",
+    "ratio": 7.77,
+    "floor": 3,
+    "pass": true,
+    "where": "restricted meter cell edge"
+   },
+   {
+    "pair": "accent on beam",
+    "kind": "ui",
+    "ratio": 3.25,
+    "floor": 3,
+    "pass": true,
+    "where": "active-section bar under the link on the beam"
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 # Lintel Page Map
 
-Date: 2026-10-13. Status: authored target; no UI is built. One shell serves Ledger and Upkeep, with the locked Lintel brand.
+Date: 2026-10-13. Status: authored target; web/ builds the routes listed under Built routes. One shell serves Ledger and Upkeep, with the locked Lintel brand.
 
 | Page | Goal | Visible roles | Requirements |
 |---|---|---|---|
@@ -13,5 +13,16 @@ Date: 2026-10-13. Status: authored target; no UI is built. One shell serves Ledg
 | Restrictions / maintenance | Manage explicit state and schedule tasks | Landlord scoped; admin | FR-013/014/019/022/023 |
 | Reports | View scoped occupancy, billing result and care history | Staff scoped; tenant own submissions | FR-016 |
 | Users / property grants / audit | Administer access and review protected trail | Admin only | FR-008 |
+
+## Built routes for the screens above (web/, 2026-10-19)
+
+| Route | Page | Roles | Requirements |
+|---|---|---|---|
+| /dashboard | Property dashboard: one sentence, the inspections and maintenance tasks waiting, then tables (inspections to perform, maintenance tasks, occupancy by unit) | Landlord scoped; admin | FR-016 |
+| /stays/:tenancyCode/deposit | Deposit entries of a stay, still held, Post deposit entry (hold, apply to the final bill, refund, settle) | Landlord scoped; admin | FR-007, FR-002 |
+| /bills/:billNumber (Post adjustment dialog) | Signed bill adjustment with a reason, appended as a new line | Landlord scoped; admin | FR-006 |
+| /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement | Staff scoped; tenant own | FR-005 |
+| /bills/:billNumber/receipts/:reference | Printable payment receipt, 80 mm roll or A4 | Landlord scoped; admin | FR-003 |
+| /account (Change password) | Own password change | All account roles | FR-008 |
 
 Read/write scope comes from the server, not visible navigation. The empty/blocked/error and offline states are part of each flow. Follow brand-guide.md for palette/type/voice; no UI screenshot or deployed behavior is claimed.

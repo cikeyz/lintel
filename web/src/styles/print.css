@@ -1,0 +1,70 @@
+/*
+ * Printable statement and payment receipt (docs/04-ui/design-language.md,
+ * Print). Static rules only: the CSP allows no inline style element. A4 is
+ * the default page; the 80 mm thermal receipt uses the named page receipt80.
+ * CSS cannot size a page to its content, so the roll page is 80 x 200 mm
+ * (one receipt fits; the printer driver cuts the roll).
+ */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@page receipt80 {
+  size: 80mm 200mm;
+  margin: 4mm 3mm;
+}
+
+.lt-sheet {
+  background: var(--lt-surface);
+  border: 1px solid var(--lt-concrete);
+  color: var(--lt-ink);
+}
+.lt-sheet-a4 {
+  width: 100%;
+  max-width: 210mm;
+  padding: 16px;
+}
+.lt-sheet-80 {
+  width: 80mm;
+  max-width: 100%;
+  padding: 4mm 3mm;
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (min-width: 48rem) {
+  .lt-sheet-a4 {
+    min-height: 297mm;
+    padding: 16mm 14mm;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: var(--lt-surface);
+  }
+  .lt-print-root {
+    padding: 0;
+  }
+  .lt-sheet {
+    border: 0;
+    max-width: none;
+  }
+  .lt-sheet-a4 {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+  }
+  /* The whole body takes the roll page, so nothing after the receipt (toast region, portals) opens an A4 page. */
+  body:has(.lt-sheet-80) {
+    page: receipt80;
+  }
+  .lt-sheet-80 {
+    width: auto;
+    padding: 0;
+  }
+  .lt-sheet table,
+  .lt-sheet tr {
+    break-inside: avoid;
+  }
+}
