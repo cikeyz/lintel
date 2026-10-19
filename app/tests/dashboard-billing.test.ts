@@ -1,15 +1,23 @@
 // ADR0030 dashboard billing figures on real PostgreSQL 16 (contract 1.10.0,
 // GET /v1/dashboard/summary billing). Every figure is read from v_bill_paid,
 // the derivation of the statement reads, over the property's regular and
-// final bills: still owed = balances above zero (D4), overdue = derived status
-// overdue (D5), latestCycle = the posted cycle with the greatest period_start
+// final bills: still owed = balances above zero (D4), overdue = the past-due
+// bills (D5 and D9 as amended: balance above zero and due date before the
+// Asia/Manila date of the read, partly paid or not), latestCycle = the posted cycle with the greatest period_start
 // with its bills, billed and collected = billed - balance (D6). The fixture
 // exercises each kind of money the view counts: a payment, the part of an
 // overpayment carried forward as credit and the credit applied to the next
 // bill, a negative adjustment, a verified damage charge on a final bill, a
-// deposit apply, and a bill pushed below zero by an adjustment.
+// deposit apply, and a bill pushed below zero by an adjustment. Dates near
+// today are set against the Asia/Manila date and kept two days away from it,
+// so the derived status (database current_date) and the past-due rule agree
+// on them whatever the server's time zone; the day boundary itself is tested
+// on PROP-DBB-D through an app connection whose session date differs from
+// the Asia/Manila date. GET /v1/bills takes the matching pastDue and
+// propertyCode filters (ADR0030 D12).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createUser, ensureProperty, expectProblem, get, harness, login, nextIp, type Harness, type Session } from './helpers.ts';
+import { createDatabase } from '../core/db.ts';
+import { createUser, ensureProperty, expectProblem, get, harness, login, nextIp, testConfig, type Harness, type Session } from './helpers.ts';
 import { bill, cycle, payment, rows, space, tenancy } from './ledger-fixtures.ts';
 
 let h: Harness;
@@ -17,6 +25,8 @@ let admin: Session;
 let landlord: Session; // PROP-DBB-A only
 let tenant: Session;
 let adminId: string;
+/** Asia/Manila calendar dates read from the database clock: today, and days relative to it. */
+let manila: { today: string; minus1: string; minus2: string; minus5: string; plus2: string };
 
 const q = (text: string, params: unknown[] = []) => rows(h.fixtures, text, params);
 const rent = (amount: string) => ({ key: 'rent', kind: 'rent' as const, description: 'Synthetic rent', amount });
@@ -26,7 +36,14 @@ type Billing = {
   currency: 'PHP'; outstandingBills: number; outstandingCentavos: number; overdueBills: number; overdueCentavos: number;
   latestCycle: { cycleCode: string; periodStart: string; periodEnd: string; dueDate: string; bills: number; billedCentavos: number; collectedCentavos: number } | null;
 };
-type Statement = { billNumber: string; balanceCentavos: number; status: string };
+type Statement = { billNumber: string; balanceCentavos: number; status: string; dueDate: string };
+type BillPage = { items: Statement[]; total: number };
+
+async function bills(session: Session, query: string, harnessFor: Harness = h): Promise<BillPage> {
+  const res = await get(harnessFor, `/v1/bills?limit=100${query}`, { Cookie: session.cookie });
+  expect(res.status).toBe(200);
+  return (await res.json()) as BillPage;
+}
 
 async function billing(session: Session, property: string): Promise<Billing> {
   const res = await get(h, `/v1/dashboard/summary?propertyCode=${property}`, { Cookie: session.cookie });
@@ -72,12 +89,14 @@ async function closeWithDamage(tenancyCode: string, spaceCode: string, cycleCode
 
 beforeAll(async () => {
   h = harness();
-  for (const code of ['PROP-DBB-A', 'PROP-DBB-B', 'PROP-DBB-C']) await ensureProperty(h.fixtures, code);
+  [manila] = (await rows(h.fixtures, `SELECT d::text AS today, (d - 1)::text AS minus1, (d - 2)::text AS minus2, (d - 5)::text AS minus5, (d + 2)::text AS plus2
+    FROM (SELECT (now() AT TIME ZONE 'Asia/Manila')::date AS d) x`)) as typeof manila[];
+  for (const code of ['PROP-DBB-A', 'PROP-DBB-B', 'PROP-DBB-C', 'PROP-DBB-D']) await ensureProperty(h.fixtures, code);
   const a = await createUser(h.fixtures, 'admin');
   adminId = a.id;
   admin = await login(h, a.email);
   h.ip = nextIp();
-  landlord = await login(h, (await createUser(h.fixtures, 'landlord', { grants: ['PROP-DBB-A'] })).email);
+  landlord = await login(h, (await createUser(h.fixtures, 'landlord', { grants: ['PROP-DBB-A', 'PROP-DBB-D'] })).email);
   h.ip = nextIp();
   tenant = await login(h, (await createUser(h.fixtures, 'tenant')).email);
 
@@ -102,13 +121,10 @@ beforeAll(async () => {
     FROM tenancy t, bill b WHERE t.tenancy_code='TEN-DBB-3' AND b.bill_number='FINAL-CYC-DBB-08-TEN-DBB-3'`);
   await post('CYC-DBB-07');
   await post('CYC-DBB-08');
-  // September (open), around the database clock: TEN-2 due yesterday (overdue), TEN-4 due today (unpaid,
-  // not overdue yet, BR-PAY-05), TEN-1 pushed below zero by a 300.00 negative adjustment on a 100.00 bill.
-  for (const [number, tenancyCode, due] of [['B-DBB-09-2', 'TEN-DBB-2', 'current_date - 1'], ['B-DBB-09-4', 'TEN-DBB-4', 'current_date']]) {
-    await q(`INSERT INTO bill(bill_number,cycle_id,tenancy_id,issue_date,due_date) SELECT $1,c.cycle_id,t.tenancy_id,current_date - 2,${due}
-      FROM billing_cycle c, tenancy t WHERE c.cycle_code='CYC-DBB-09' AND t.tenancy_code=$2`, [number, tenancyCode]);
-    await q(`INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'rent','rent','Synthetic rent',1000 FROM bill WHERE bill_number=$1`, [number]);
-  }
+  // September (open), two days either side of the Asia/Manila date: TEN-2 due two days ago (overdue), TEN-4
+  // due in two days (unpaid, not due yet, BR-PAY-05), TEN-1 pushed below zero by a 300.00 negative adjustment on a 100.00 bill.
+  await bill(h.fixtures, 'B-DBB-09-2', 'CYC-DBB-09', 'TEN-DBB-2', manila.minus5, manila.minus2, [rent('1000.00')]);
+  await bill(h.fixtures, 'B-DBB-09-4', 'CYC-DBB-09', 'TEN-DBB-4', manila.minus5, manila.plus2, [rent('1000.00')]);
   await bill(h.fixtures, 'B-DBB-09-1', 'CYC-DBB-09', 'TEN-DBB-1', '2026-09-30', '2099-12-31', [rent('100.00'), adj(1, '-300.00')]);
 
   // PROP-DBB-B: one posted cycle with one unpaid, overdue bill (never counted for PROP-DBB-A).
@@ -123,43 +139,60 @@ beforeAll(async () => {
   await tenancy(h.fixtures, 'TEN-DBB-C', 'U-DBB-C1-R1-B1', `'2026-01-01'::date`);
   await cycle(h.fixtures, 'PROP-DBB-C', 'CYC-DBB-C-09', '2026-09-01', '2026-10-01', '2026-09-30', '2099-12-31');
   await bill(h.fixtures, 'B-DBB-C-09', 'CYC-DBB-C-09', 'TEN-DBB-C', '2026-09-30', '2099-12-31', [rent('750.00')]);
+
+  // PROP-DBB-D, the Asia/Manila day boundary (D9): an open cycle with bills due yesterday and today on the
+  // Manila date. D-1 unpaid and D-3 partly paid, both due yesterday (past due); D-2 unpaid, due today (not past
+  // due yet); D-4 paid in full, due yesterday (nothing owed); D-5 partly paid, due in two days (partial, not past due).
+  await space(h.fixtures, 'PROP-DBB-D', 'U-DBB-D1');
+  for (const n of [1, 2, 3, 4]) await tenancy(h.fixtures, `TEN-DBB-D${n}`, `U-DBB-D1-R1-B${n}`, `'2026-01-01'::date`);
+  await space(h.fixtures, 'PROP-DBB-D', 'U-DBB-D2');
+  await tenancy(h.fixtures, 'TEN-DBB-D5', 'U-DBB-D2-R1-B1', `'2026-01-01'::date`);
+  await cycle(h.fixtures, 'PROP-DBB-D', 'CYC-DBB-D-09', '2026-09-01', '2026-10-01', '2026-09-30', '2099-12-31');
+  const due: [string, string, string][] = [['B-DBB-D-1', 'TEN-DBB-D1', manila.minus1], ['B-DBB-D-2', 'TEN-DBB-D2', manila.today],
+    ['B-DBB-D-3', 'TEN-DBB-D3', manila.minus1], ['B-DBB-D-4', 'TEN-DBB-D4', manila.minus1], ['B-DBB-D-5', 'TEN-DBB-D5', manila.plus2]];
+  for (const [number, tenancyCode, dueDate] of due) await bill(h.fixtures, number, 'CYC-DBB-D-09', tenancyCode, manila.minus5, dueDate, [rent('1000.00')]);
+  const paidAt = new Date().toISOString();
+  await payment(h.fixtures, 'B-DBB-D-3', 'DBB-PAY-D3', '300.00', paidAt);
+  await payment(h.fixtures, 'B-DBB-D-4', 'DBB-PAY-D4', '1000.00', paidAt);
+  await payment(h.fixtures, 'B-DBB-D-5', 'DBB-PAY-D5', '400.00', paidAt);
 });
 afterAll(async () => { await h.close(); });
 beforeEach(() => { h.ip = nextIp(); });
 
 describe('ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing)', () => {
   it('TC-FR-016-APP-03 the fixture bills read as the statement reads derive them (payments, credit forward and apply, adjustments, damage, deposit apply)', async () => {
-    const statements = await q(`SELECT bill_number, (balance*100)::bigint::text AS balance, status FROM v_bill_paid WHERE bill_number LIKE 'B-DBB-%' OR bill_number LIKE 'FINAL-CYC-DBB-%' ORDER BY bill_number`);
+    const statements = await q(`SELECT bill_number, (balance*100)::bigint::text AS balance, status FROM v_bill_paid WHERE (bill_number LIKE 'B-DBB-%' AND bill_number NOT LIKE 'B-DBB-D-%') OR bill_number LIKE 'FINAL-CYC-DBB-%' ORDER BY bill_number`);
     expect(statements).toEqual([
       { bill_number: 'B-DBB-07-1', balance: '0', status: 'paid' }, // 1,500.00 paid, 500.00 carried forward
       { bill_number: 'B-DBB-07-2', balance: '100000', status: 'overdue' },
       { bill_number: 'B-DBB-08-1', balance: '40000', status: 'partial' }, // 900.00 billed, 500.00 credit applied
       { bill_number: 'B-DBB-08-2', balance: '70000', status: 'partial' },
       { bill_number: 'B-DBB-09-1', balance: '-20000', status: 'paid' }, // below zero after the -300.00 adjustment
-      { bill_number: 'B-DBB-09-2', balance: '100000', status: 'overdue' }, // due yesterday
-      { bill_number: 'B-DBB-09-4', balance: '100000', status: 'unpaid' }, // due today: not overdue yet
+      { bill_number: 'B-DBB-09-2', balance: '100000', status: 'overdue' }, // due two days ago
+      { bill_number: 'B-DBB-09-4', balance: '100000', status: 'unpaid' }, // due in two days: not due yet
       { bill_number: 'B-DBB-B-08', balance: '500000', status: 'overdue' },
       { bill_number: 'B-DBB-C-09', balance: '75000', status: 'unpaid' },
       { bill_number: 'FINAL-CYC-DBB-08-TEN-DBB-3', balance: '10000', status: 'partial' }, // 300.00 damage less 200.00 deposit apply
     ]);
   });
 
-  it('TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts the derived status; the latest posted cycle carries its bills, billed and collected', async () => {
+  it('TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts every past-due bill with a balance, partly paid or not; the latest posted cycle carries its bills, billed and collected', async () => {
     expect(await billing(landlord, 'PROP-DBB-A')).toEqual({
       currency: 'PHP',
       // 1,000.00 (07-2) + 400.00 (08-1) + 700.00 (08-2) + 100.00 (final) + 1,000.00 (09-2) + 1,000.00 (09-4); 09-1 below zero and 07-1 paid are not counted.
       outstandingBills: 6, outstandingCentavos: 420000,
-      // 07-2 and 09-2: nothing settled and past due. 08-1, 08-2 and the final bill are past due but partly settled, so partial (ADR0030 open item).
-      overdueBills: 2, overdueCentavos: 200000,
+      // Past due with a balance (ADR0030 D5 as amended): 07-2 and 09-2 (nothing settled) and 08-1, 08-2 and the final bill
+      // (partly settled, status partial): 1,000.00 + 1,000.00 + 400.00 + 700.00 + 100.00. 09-4 is not due yet.
+      overdueBills: 5, overdueCentavos: 320000,
       // CYC-DBB-09 has a later period but is open, so August is the latest run result.
       // Billed 900.00 + 1,000.00 + 300.00; collected 500.00 credit applied + 300.00 paid + 200.00 deposit applied.
       latestCycle: { cycleCode: 'CYC-DBB-08', periodStart: '2026-08-01', periodEnd: '2026-09-01', dueDate: '2026-09-05', bills: 3, billedCentavos: 220000, collectedCentavos: 100000 },
     });
   });
 
-  it('TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills and overdue with GET /v1/bills?status=overdue, bill for bill', async () => {
-    const all = (await (await get(h, '/v1/bills?limit=100', { Cookie: landlord.cookie })).json()) as { items: Statement[]; total: number };
-    const overdue = (await (await get(h, '/v1/bills?status=overdue&limit=100', { Cookie: landlord.cookie })).json()) as { items: Statement[]; total: number };
+  it('TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill', async () => {
+    const all = await bills(landlord, '&propertyCode=PROP-DBB-A');
+    const overdue = await bills(landlord, '&pastDue=true&propertyCode=PROP-DBB-A');
     const owed = all.items.filter(s => s.balanceCentavos > 0);
     const b = await billing(landlord, 'PROP-DBB-A');
     expect(all.total).toBe(all.items.length);
@@ -167,7 +200,7 @@ describe('ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing)'
     expect(b.outstandingCentavos).toBe(owed.reduce((n, s) => n + s.balanceCentavos, 0));
     expect(b.overdueBills).toBe(overdue.total);
     expect(b.overdueCentavos).toBe(overdue.items.reduce((n, s) => n + s.balanceCentavos, 0));
-    expect(overdue.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-07-2', 'B-DBB-09-2']);
+    expect(overdue.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-07-2', 'B-DBB-08-1', 'B-DBB-08-2', 'B-DBB-09-2', 'FINAL-CYC-DBB-08-TEN-DBB-3']);
   });
 
   it('TC-FR-016-APP-06 each property reads only its own bills: an admin reads PROP-DBB-B; a property with no posted cycle reads latestCycle null but still owes its open-cycle bill', async () => {
@@ -196,5 +229,71 @@ describe('ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing)'
     // Billed 1,000.00 + 1,000.00 - 200.00; collected = billed - balance per bill = 0 + 0 + 0 (the bill below zero reads billed -200.00 and balance -200.00).
     expect(after.latestCycle).toEqual({ cycleCode: 'CYC-DBB-09', periodStart: '2026-09-01', periodEnd: '2026-10-01', dueDate: '2099-12-31', bills: 3, billedCentavos: 180000, collectedCentavos: 0 });
     expect(after.outstandingCentavos).toBe(420000);
+  });
+
+  it('TC-FR-016-APP-09 a partly paid bill past its due date counts in overdue while its statement still reads partial; a partly paid bill not yet due does not count', async () => {
+    const pastDue = await bills(landlord, '&pastDue=true&propertyCode=PROP-DBB-A');
+    const partial = pastDue.items.filter(s => s.status === 'partial').map(s => s.billNumber).sort();
+    // The derived status is unchanged (ADR0030 amendment, design b): the three partly settled bills still read partial.
+    expect(partial).toEqual(['B-DBB-08-1', 'B-DBB-08-2', 'FINAL-CYC-DBB-08-TEN-DBB-3']);
+    expect((await bills(landlord, '&status=overdue&propertyCode=PROP-DBB-A')).items.map(s => s.billNumber).sort()).toEqual(['B-DBB-07-2', 'B-DBB-09-2']);
+    const b = await billing(landlord, 'PROP-DBB-A');
+    // Overdue = the two unsettled bills (2,000.00) plus the balances of the three partly settled ones (400.00 + 700.00 + 100.00).
+    expect(b.overdueCentavos).toBe(200000 + 40000 + 70000 + 10000);
+    // PROP-DBB-D: D-5 is partly paid (600.00 left) but due in two days, so it is still owed and not overdue.
+    const d = await billing(landlord, 'PROP-DBB-D');
+    expect(d.outstandingBills).toBe(4);
+    expect(d.outstandingCentavos).toBe(100000 + 100000 + 70000 + 60000);
+    expect((await bills(landlord, '&propertyCode=PROP-DBB-D&status=partial')).items.map(s => s.billNumber).sort()).toEqual(['B-DBB-D-3', 'B-DBB-D-5']);
+  });
+
+  it('TC-FR-016-APP-10 overdue turns over on the Asia/Manila date, not the database session date: due yesterday counts, due today does not, and the bill list agrees', async () => {
+    // An app connection whose session time zone puts current_date one day away from the Asia/Manila date right now.
+    const [{ hour }] = await q(`SELECT extract(hour FROM now() AT TIME ZONE 'Asia/Manila')::int AS hour`);
+    const zone = hour < 20 ? 'Etc/GMT+12' : 'Etc/GMT-14'; // UTC-12 is the day before Manila until 20:00 Manila; UTC+14 the day after from 18:00
+    const skewed = createDatabase(testConfig().databaseUrl);
+    skewed.pool.on('connect', client => { void client.query(`SET TIME ZONE '${zone}'`); });
+    const hs = harness({ database: skewed });
+    try {
+      const [clock] = (await skewed.pool.query(`SELECT current_date::text AS session, (now() AT TIME ZONE 'Asia/Manila')::date::text AS manila`)).rows;
+      expect(clock.session).not.toBe(clock.manila);
+      for (const harnessFor of [h, hs]) {
+        const res = await get(harnessFor, '/v1/dashboard/summary?propertyCode=PROP-DBB-D', { Cookie: landlord.cookie });
+        const b = ((await res.json()) as { billing: Billing }).billing;
+        // D-1 (1,000.00 unpaid) and D-3 (700.00 left after 300.00 paid) are due yesterday; D-2 is due today; D-4 is paid; D-5 is not due.
+        expect({ bills: b.overdueBills, centavos: b.overdueCentavos }).toEqual({ bills: 2, centavos: 170000 });
+        const list = await bills(landlord, '&pastDue=true&propertyCode=PROP-DBB-D', harnessFor);
+        expect(list.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-D-1', 'B-DBB-D-3']);
+        expect(list.items.every(s => s.dueDate === manila.minus1)).toBe(true);
+      }
+    } finally { await hs.close(); }
+  });
+});
+
+describe('ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode)', () => {
+  it('TC-FR-005-APP-06 pastDue=true keeps the past-due bills in scope, propertyCode narrows after scope (ungranted or unknown is an empty page), both combine with status, and the Link header carries them', async () => {
+    // Without propertyCode the landlord's past-due bills span both granted properties, never PROP-DBB-B.
+    const mine = await bills(landlord, '&pastDue=true');
+    expect(mine.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-07-2', 'B-DBB-08-1', 'B-DBB-08-2', 'B-DBB-09-2', 'B-DBB-D-1', 'B-DBB-D-3', 'FINAL-CYC-DBB-08-TEN-DBB-3']);
+    expect(mine.total).toBe(7);
+    expect((await bills(landlord, '&propertyCode=PROP-DBB-B')).total).toBe(0);
+    expect((await bills(landlord, '&propertyCode=PROP-NOPE&pastDue=true')).total).toBe(0);
+    expect((await bills(admin, '&propertyCode=PROP-DBB-B&pastDue=true')).items.map(s => s.billNumber)).toEqual(['B-DBB-B-08']);
+    expect((await bills(landlord, '&propertyCode=PROP-DBB-D&pastDue=true&status=partial')).items.map(s => s.billNumber)).toEqual(['B-DBB-D-3']);
+    const paged = await get(h, '/v1/bills?pastDue=true&propertyCode=PROP-DBB-A&limit=2', { Cookie: landlord.cookie });
+    expect(paged.status).toBe(200);
+    expect(paged.headers.get('X-Total-Count')).toBe('5');
+    const link = paged.headers.get('Link') ?? '';
+    expect(link).toContain('pastDue=true');
+    expect(link).toContain('propertyCode=PROP-DBB-A');
+  });
+
+  it('TC-FR-005-APP-07 pastDue accepts only true, propertyCode keeps the code pattern, and the bill list stays staff only (a tenant is 403 with the new filters)', async () => {
+    for (const bad of ['false', '1', 'TRUE']) {
+      await expectProblem(await get(h, `/v1/bills?pastDue=${bad}`, { Cookie: landlord.cookie }), 400, 'INVALID_INPUT');
+    }
+    await expectProblem(await get(h, '/v1/bills?propertyCode=prop-dbb-a', { Cookie: landlord.cookie }), 400, 'INVALID_INPUT');
+    await expectProblem(await get(h, '/v1/bills?pastDue=true&propertyCode=PROP-DBB-A', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
+    await expectProblem(await get(h, '/v1/bills?pastDue=true'), 401, 'SESSION_INVALID');
   });
 });
