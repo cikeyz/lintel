@@ -1,0 +1,27 @@
+Local CI job web on 16b5e55 (contract:check, typecheck, Vitest, build):
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}
+ ✓ tests/payment-or.test.tsx (18 tests) 3516ms
+ ✓ tests/maintenance.test.tsx (19 tests) 2520ms
+ ✓ tests/inspection-perform.test.tsx (14 tests) 2599ms
+ ✓ tests/inspections.test.tsx (18 tests) 2569ms
+ ✓ tests/deposit-adjustment.test.tsx (8 tests) 2405ms
+ ✓ tests/statement.test.tsx (10 tests) 424ms
+ ✓ tests/payment.test.tsx (3 tests) 1326ms
+ ✓ tests/a11y.test.tsx (6 tests) 769ms
+ ✓ tests/refund.test.tsx (2 tests) 791ms
+ ✓ tests/print.test.tsx (5 tests) 508ms
+ ✓ tests/password-change.test.tsx (4 tests) 960ms
+ ✓ tests/contrast.test.ts (8 tests) 63ms
+ ✓ tests/dashboard.test.tsx (3 tests) 423ms
+ ✓ tests/brand.test.tsx (10 tests) 380ms
+ ✓ tests/tenant-refund.test.tsx (4 tests) 428ms
+ ✓ tests/components.test.tsx (8 tests) 249ms
+ ✓ tests/client.test.ts (4 tests) 42ms
+ ✓ tests/slop-lint.test.ts (6 tests) 12ms
+ ✓ tests/nav.test.ts (7 tests) 10ms
+ ✓ tests/maintenance-guard.test.tsx (2 tests) 1800ms
+ ✓ tests/inspection-guard.test.tsx (1 test) 2431ms
+ ✓ tests/format.test.ts (6 tests) 10ms
+ Test Files  22 passed (22)
+      Tests  166 passed (166)
+✓ built in 2.48s
