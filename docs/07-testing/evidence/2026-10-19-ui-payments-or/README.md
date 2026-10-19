@@ -30,10 +30,10 @@ docs/04-ui/role-visibility.md. Gaps are in web/README.md.
 
 | File | What it shows |
 |---|---|
-| [web-tests.txt](web-tests.txt) | Vitest on the merged branch, including TC-FR-003-WEB-04..07 and TC-FR-005-WEB-04..05 (web/tests/payment-or.test.tsx) and TC-FR-003-WEB-01..02 now choosing a method |
+| [web-tests.txt](web-tests.txt) | Vitest on the merged branch: 22 files, 166 tests pass, including TC-FR-003-WEB-04..07 and TC-FR-005-WEB-04..05 (web/tests/payment-or.test.tsx) and TC-FR-003-WEB-01..02 now choosing a method |
 | [typecheck.txt](typecheck.txt) | Strict tsc --noEmit for web/ |
 | [contract-check.txt](contract-check.txt) | web contract:check: schema.d.ts in sync with contracts/openapi.yaml 1.9.0 |
-| [a11y.txt](a11y.txt) | web/e2e/a11y.mjs (the local CI a11y job) with the new scans: the OR refusal in the dialog, a recorded payment, the payment list, both receipts and both printed statements, plus the keyboard check of the method select |
+| [a11y.txt](a11y.txt) | web/e2e/a11y.mjs (the local CI a11y job): 82 axe scans and 8 keyboard checks, 0 violations of any impact, 0 failed checks; 11 scans (the OR refusal in the dialog at 1280 and 375, a recorded payment, the payment list at 1280 and 375, the 80 mm receipt at 1280 and 375, the A4 receipt, the staff printed statement and the tenant printed statement at 1280 and 375) and the keyboard check of the method select are new |
 
 ## Critique loop
 

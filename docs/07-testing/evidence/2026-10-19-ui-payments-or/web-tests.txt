@@ -1,0 +1,64 @@
+Local CI web job on head 55d31fa (code identical to the PR head; the head adds only these evidence files), PostgreSQL 16.15, Node 22.
+
+> lintel-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /workspace/work/lintel-or-web/web
+
+ ✓ tests/payment-or.test.tsx (18 tests) 3091ms
+   ✓ TC-FR-003-WEB-05 record payment with a method and an OR number (4)
+     ✓ turns the OR number to capitals as typed and refuses a malformed one before sending 770ms
+     ✓ sends the method and the trimmed number, and no number at all when the field is empty 647ms
+     ✓ puts a taken OR number (409) on the field, keeps every value and retries with the same key 373ms
+   ✓ TC-FR-003-WEB-06 server 400 copy and the CSRF re-read on the payment write (3)
+     ✓ shows a 400 on officialReceiptNumber or paymentMethod in plain copy on the field, not the raw message 328ms
+ ✓ tests/maintenance.test.tsx (19 tests) 1576ms
+   ✓ TC-FR-014-WEB-04 task list and Complete (3)
+     ✓ lists pending tasks by default with the overdue word, completes one and confirms it 368ms
+ ✓ tests/inspection-perform.test.tsx (14 tests) 2007ms
+   ✓ TC-FR-012-WEB-03 checklist of a pending inspection (2)
+     ✓ lists the applicable assets with their state, keeps Mark inspection performed off until each is recorded, and records one through POST /v1/condition-records 598ms
+ ✓ tests/inspections.test.tsx (18 tests) 1975ms
+   ✓ TC-FR-012-WEB-01 staff inspection list (2)
+     ✓ lists the inspections the API returns and sends the CareQuery filters 472ms
+ ✓ tests/deposit-adjustment.test.tsx (8 tests) 1681ms
+   ✓ TC-FR-007-WEB-05 deposit entry (4)
+     ✓ posts a refund with the kind, centavos and PHP, and refuses an outflow above the held deposit before sending 489ms
+   ✓ TC-FR-007-WEB-06 deposit refusals from the server (3)
+     ✓ maps ALREADY_PAID on an apply to the amount field and retries with the same key 317ms
+ ✓ tests/statement.test.tsx (10 tests) 286ms
+ ✓ tests/payment.test.tsx (3 tests) 855ms
+   ✓ TC-FR-003-WEB-01 record payment (3)
+     ✓ maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key 550ms
+ ✓ tests/a11y.test.tsx (6 tests) 425ms
+ ✓ tests/refund.test.tsx (2 tests) 513ms
+   ✓ TC-FR-007-WEB-02 record a credit refund payout (2)
+     ✓ lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout 409ms
+ ✓ tests/print.test.tsx (5 tests) 502ms
+   ✓ TC-FR-005-WEB-03 printable statement (2)
+     ✓ prints the server figures under a text wordmark, with no drawn mark and Asia/Manila dates 321ms
+ ✓ tests/password-change.test.tsx (4 tests) 416ms
+ ✓ tests/contrast.test.ts (8 tests) 76ms
+ ✓ tests/brand.test.tsx (10 tests) 482ms
+ ✓ tests/dashboard.test.tsx (3 tests) 309ms
+ ✓ tests/tenant-refund.test.tsx (4 tests) 295ms
+ ✓ tests/components.test.tsx (8 tests) 171ms
+ ✓ tests/client.test.ts (4 tests) 42ms
+ ✓ tests/slop-lint.test.ts (6 tests) 10ms
+ ✓ tests/nav.test.ts (7 tests) 6ms
+ ✓ tests/maintenance-guard.test.tsx (2 tests) 1110ms
+   ✓ TC-FR-014-WEB-07 tenant route guard on maintenance (2)
+     ✓ shows a tenant "not available" on /maintenance and reads nothing from the maintenance routes 1047ms
+ ✓ tests/inspection-guard.test.tsx (1 test) 753ms
+   ✓ TC-FR-018-WEB-05 tenant route guard (1)
+     ✓ shows a tenant "not available" on an inspection page and reads nothing from the inspection routes 752ms
+ ✓ tests/format.test.ts (6 tests) 7ms
+
+ Test Files  22 passed (22)
+      Tests  166 passed (166)
+   Start at  06:00:26
+   Duration  86.13s (environment 53%, import 23%, tests 20%, transform 3%)
+
+    Isolate  22 workers spawned · ~2.15s startup each (spawn + environment, per file)
+             at least ~45.08s faster with isolate: false — reuses workers across files instead of one per file
