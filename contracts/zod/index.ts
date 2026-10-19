@@ -13,6 +13,12 @@ const money = z.int().min(0).max(MAX);
 /** ADR0023 D8: a verified charge is at most PHP 100,000.00 (10,000,000 centavos). */
 export const VERIFIED_CHARGE_MAX = 10_000_000;
 const positive = z.int().min(1).max(MAX);
+/** ADR0029 D7: the closed payment method list. */
+export const PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'bank_transfer', 'check', 'other'] as const;
+const paymentMethod = z.enum(PAYMENT_METHODS);
+/** ADR0029 D4: an OR number is 1 to 20 uppercase letters, digits and hyphens, starting with a letter or digit. */
+export const OFFICIAL_RECEIPT_PATTERN = /^[0-9A-Z][0-9A-Z-]{0,19}$/;
+const officialReceipt = z.string().regex(OFFICIAL_RECEIPT_PATTERN);
 const signed = z.union([positive, z.int().min(-MAX).max(-1)]);
 const aggregate = z.int(); // SUM-derived balances may include credit/reversal totals.
 const role = z.enum(['landlord', 'admin', 'tenant']);
@@ -52,7 +58,8 @@ const item = z.discriminatedUnion('kind', [
   O({ kind: z.literal('adjustment'), itemKey: T, description: T, amountCentavos: signed, currency })]);
 const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(['regular', 'final']), issueDate: D, dueDate: D,
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
-  creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']) });
+  creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']),
+  propertyName: T, tenantName: T });
 const publicSnapshot = O({ propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), restrictionState: z.enum(['clear', 'restricted']), restrictedAt: DT.nullable(), restrictionReason: T.nullable() });
 const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128) };
 
@@ -91,8 +98,8 @@ export const schemas: Record<string, z.ZodType> = {
   AllocationRule: O({ ruleCode: C, ruleName: T, propertyCode: C, unitCode: C.nullable(), scope, method, utilityType: utilityType.nullable(), params, isActive: z.boolean(), createdAt: DT }),
   CreateAllocationRule: O({ ruleCode: C, ruleName: T, propertyCode: C, unitCode: C.nullable().optional(), scope, method, utilityType: utilityType.nullable().optional(), params }),
   PatchAllocationRule: O({ ruleName: T.optional(), method: method.optional(), params: params.optional(), isActive: z.boolean().optional() }),
-  Payment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, creditForwardedCentavos: money, currency, paidAt: DT, createdAt: DT }),
-  CreatePayment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, currency }),
+  Payment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, creditForwardedCentavos: money, currency, paidAt: DT, createdAt: DT, officialReceiptNumber: officialReceipt.nullable(), paymentMethod: paymentMethod.nullable() }),
+  CreatePayment: O({ billNumber: C, transactionReference: T, amountCentavos: positive, currency, paymentMethod, officialReceiptNumber: officialReceipt.nullable().optional() }),
   DepositSettlement: O({ tenancyCode: C, billNumber: C.nullable(), kind: z.enum(['deposit_hold', 'deposit_apply', 'refund', 'settlement']), amountCentavos: money, currency, status: z.enum(['open', 'settled']), createdAt: DT }),
   CreateDepositSettlement: z.discriminatedUnion('kind', [O({ kind: z.literal('deposit_hold'), amountCentavos: positive, currency }), O({ kind: z.literal('deposit_apply'), billNumber: C, amountCentavos: positive, currency }), O({ kind: z.literal('refund'), amountCentavos: positive, currency }), O({ kind: z.literal('settlement'), amountCentavos: z.literal(0), currency })]),
   Adjustment: O({ amountCentavos: signed, currency, reason: T }),

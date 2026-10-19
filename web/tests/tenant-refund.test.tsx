@@ -12,7 +12,7 @@ import { StatementsPage } from '../src/pages/Statements';
 
 const base = {
   cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-03', items: [], billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0,
-  creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid',
+  creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
 };
 const regular = { ...base, billNumber: 'BILL-TEN-1205-03', kind: 'regular', issueDate: '2026-09-01', dueDate: '2026-09-05' };
 const final = { ...base, billNumber: 'FINAL-CYC-2026-09-TEN-1205-03', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05' };

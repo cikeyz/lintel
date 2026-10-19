@@ -53,7 +53,7 @@ function send(s: Session, path: string, payload: Record<string, unknown>, k: str
   }));
 }
 const pay = (billNumber: string, transactionReference: string, amountCentavos: number) =>
-  send(landlord, '/v1/payments', { billNumber, transactionReference, amountCentavos, currency: 'PHP' });
+  send(landlord, '/v1/payments', { billNumber, transactionReference, amountCentavos, currency: 'PHP', paymentMethod: 'cash' });
 const deposit = (tenancyCode: string, payload: Record<string, unknown>) =>
   send(landlord, `/v1/tenancies/${tenancyCode}/deposit-settlements`, { currency: 'PHP', ...payload });
 const payout = (s: Session, refundCode: string, transactionReference: string, k?: string) =>

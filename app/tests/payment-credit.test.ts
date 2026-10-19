@@ -50,7 +50,7 @@ function send(s: Session, path: string, payload: Record<string, unknown>, k: str
   }));
 }
 const pay = (s: Session, billNumber: string, transactionReference: string, amountCentavos: number, k?: string) =>
-  send(s, '/v1/payments', { billNumber, transactionReference, amountCentavos, currency: 'PHP' }, k);
+  send(s, '/v1/payments', { billNumber, transactionReference, amountCentavos, currency: 'PHP', paymentMethod: 'cash' }, k);
 type Statement = { billNumber: string; billedCentavos: number; paidCentavos: number; balanceCentavos: number; creditAppliedCentavos: number;
   creditForwardedCentavos: number; previousBalanceCentavos: number; totalDueCentavos: number; status: string };
 async function statement(billNumber: string): Promise<Statement> {

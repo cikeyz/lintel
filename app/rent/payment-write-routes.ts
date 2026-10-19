@@ -31,7 +31,10 @@ import { staffPropertyPredicate } from '../core/scope.ts';
 import { money } from './space-ref.ts';
 import { TENANCY_SPACE } from './tenancy-routes.ts';
 
-interface CreatePayment { billNumber: string; transactionReference: string; amountCentavos: number; currency: 'PHP' }
+interface CreatePayment {
+  billNumber: string; transactionReference: string; amountCentavos: number; currency: 'PHP';
+  paymentMethod: 'cash' | 'gcash' | 'maya' | 'bank_transfer' | 'check' | 'other'; officialReceiptNumber?: string | null;
+}
 
 const duplicateReference = () => problems.duplicate('transactionReference', 'A payment with this transaction reference already exists.');
 
@@ -68,8 +71,8 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
         let paymentId: string;
         try {
           const inserted = await tx.transaction(async sp => sp.execute<{ payment_id: string }>(sql`
-            INSERT INTO payment (bill_id, amount, transaction_reference)
-            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference})
+            INSERT INTO payment (bill_id, amount, transaction_reference, official_receipt_number, payment_method)
+            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference}, ${body.officialReceiptNumber ?? null}, ${body.paymentMethod})
             RETURNING payment_id::text AS payment_id`));
           paymentId = inserted.rows[0].payment_id;
         } catch (error) {

@@ -205,6 +205,8 @@ Table payment {
   transaction_reference text [unique, not null]
   paid_at timestamptz [not null, default: `now()`]
   created_at timestamptz [not null, default: `now()`]
+  official_receipt_number text [note: 'ADR0029; NULL or ^[0-9A-Z][0-9A-Z-]{0,19}$; unique per property (trigger)']
+  payment_method text [note: 'ADR0029; NULL or cash, gcash, maya, bank_transfer, check, other']
 }
 // T15
 Table deposit_settlement {

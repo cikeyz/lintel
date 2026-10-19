@@ -485,6 +485,84 @@ class DatabaseBehaviorTests(unittest.TestCase):
     def _refunds(self):
         return self.sql("SELECT coalesce(string_agg(refund_code||'='||amount::text||'/'||status,',' ORDER BY refund_id),'') FROM v_credit_refund;")
 
+    SECOND_PROPERTY = """INSERT INTO property(property_code,property_name,address_line,city) VALUES('PROP-OR2','Synthetic second property','Synthetic address','Synthetic city');
+          INSERT INTO rental_unit(property_id,unit_code) SELECT property_id,'U-OR2' FROM property WHERE property_code='PROP-OR2';
+          INSERT INTO room(unit_id,room_code,room_label,room_kind,capacity,has_ac) SELECT unit_id,'U-OR2-BR1','BR1','bedroom',1,false FROM rental_unit WHERE unit_code='U-OR2';
+          INSERT INTO bed_space(room_id,space_code,space_label) SELECT room_id,'U-OR2-BR1-B1','B1' FROM room WHERE room_code='U-OR2-BR1';
+          INSERT INTO tenant(tenant_code,registration_property_id,full_name) SELECT 'T-OR2',property_id,'Synthetic second tenant' FROM property WHERE property_code='PROP-OR2';
+          INSERT INTO rental_rate(rate_code,property_id,bed_space_id,monthly_rent) SELECT 'RATE-OR2',p.property_id,b.bed_space_id,1000 FROM property p, bed_space b WHERE p.property_code='PROP-OR2' AND b.space_code='U-OR2-BR1-B1';
+          INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,bed_space_id,stay,deposit_amount) SELECT 'TEN-OR2',t.tenant_id,r.rate_id,r.bed_space_id,daterange('2026-09-01',NULL,'[)'),0 FROM tenant t, rental_rate r WHERE t.tenant_code='T-OR2' AND r.rate_code='RATE-OR2';
+          INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date) SELECT property_id,'CYC-OR2','2026-09-01','2026-10-01','2026-10-01','2026-10-05' FROM property WHERE property_code='PROP-OR2';
+          INSERT INTO bill(bill_number,cycle_id,tenancy_id,kind,issue_date,due_date) SELECT 'BILL-OR2',c.cycle_id,t.tenancy_id,'regular','2026-10-01','2026-10-05' FROM billing_cycle c, tenancy t WHERE c.cycle_code='CYC-OR2' AND t.tenancy_code='TEN-OR2';
+          INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'rent','rent','Synthetic rent',1000 FROM bill WHERE bill_number='BILL-OR2';"""
+
+    def _pay(self, bill, reference, receipt=None, method='cash'):
+        number = 'NULL' if receipt is None else f"'{receipt}'"
+        return pg.execute(f"""BEGIN; SET LOCAL ROLE lintel_app;
+          INSERT INTO payment(bill_id,amount,transaction_reference,official_receipt_number,payment_method)
+          SELECT bill_id,1,'{reference}',{number},'{method}' FROM bill WHERE bill_number='{bill}'; COMMIT;""", self.database)
+
+    def test_FR_003_PG16_06_payment_or_number_and_method_are_nullable_checked_columns(self):
+        # ADR0029 D4/D7/D8 (migration 019): existing rows stay valid with NULL; the route's values are stored; CHECKs refuse the rest.
+        self.assertEqual(self.sql("""SELECT string_agg(column_name||':'||data_type||':'||is_nullable,',' ORDER BY column_name) FROM information_schema.columns
+          WHERE table_name='payment' AND column_name IN ('official_receipt_number','payment_method');"""), 'official_receipt_number:text:YES,payment_method:text:YES')
+        self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'LEGACY-NO-OR' FROM bill WHERE bill_number='BILL-TEN-1205-01';")
+        self.assertEqual(self.sql("SELECT coalesce(official_receipt_number,'null')||'/'||coalesce(payment_method,'null') FROM payment WHERE transaction_reference='LEGACY-NO-OR';"), 'null/null')
+        result = self._pay('BILL-TEN-1205-01', 'OR-STORED', '0001234', 'bank_transfer')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.sql("SELECT official_receipt_number||'/'||payment_method FROM payment WHERE transaction_reference='OR-STORED';"), '0001234/bank_transfer')
+        for method in ('cash', 'gcash', 'maya', 'bank_transfer', 'check', 'other'):
+            self.assertEqual(self._pay('BILL-TEN-1205-02', 'M-' + method, None, method).returncode, 0, method)
+        for method in ('card', 'GCash', ''):
+            self.rejected(f"INSERT INTO payment(bill_id,amount,transaction_reference,payment_method) SELECT bill_id,1,'BAD-M','{method}' FROM bill WHERE bill_number='BILL-TEN-1205-03';", '23514')
+        for number in ('', 'or-1', '-1', 'OR 1', 'A' * 21):
+            self.rejected(f"INSERT INTO payment(bill_id,amount,transaction_reference,official_receipt_number) SELECT bill_id,1,'BAD-OR','{number}' FROM bill WHERE bill_number='BILL-TEN-1205-03';", '23514')
+        self.assertEqual(self.sql("SELECT count(*) FROM payment WHERE transaction_reference IN ('BAD-M','BAD-OR');"), '0')
+
+    def test_FR_003_PG16_07_or_number_is_unique_per_property_not_globally(self):
+        # ADR0029 D5: the same number twice at one property is 23505 uq_payment_official_receipt_property; another property may reuse it; NULLs never clash.
+        self.sql(self.SECOND_PROPERTY)
+        self.assertEqual(self._pay('BILL-TEN-1205-01', 'P1-A', 'OR-0001').returncode, 0)
+        clash = self._pay('BILL-TEN-1205-02', 'P1-B', 'OR-0001')
+        self.assertNotEqual(clash.returncode, 0)
+        self.assertIn('23505', pg.execute("""\\set VERBOSITY verbose
+          BEGIN; SET LOCAL ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference,official_receipt_number,payment_method)
+          SELECT bill_id,1,'P1-C','OR-0001','cash' FROM bill WHERE bill_number='BILL-TEN-1205-03'; COMMIT;""", self.database).stderr)
+        self.assertIn('uq_payment_official_receipt_property', pg.execute("""\\set VERBOSITY verbose
+          BEGIN; INSERT INTO payment(bill_id,amount,transaction_reference,official_receipt_number,payment_method)
+          SELECT bill_id,1,'P1-D','OR-0001','cash' FROM bill WHERE bill_number='BILL-TEN-1205-01'; COMMIT;""", self.database).stderr)
+        self.assertEqual(self._pay('BILL-OR2', 'P2-A', 'OR-0001').returncode, 0)
+        self.assertEqual(self._pay('BILL-TEN-1205-04', 'P1-E', 'OR-0002').returncode, 0)
+        self.assertEqual(self._pay('BILL-TEN-1205-05', 'P1-NULL-1').returncode, 0)
+        self.assertEqual(self._pay('BILL-TEN-1205-05', 'P1-NULL-2').returncode, 0)
+        self.assertEqual(self.sql("SELECT string_agg(transaction_reference,',' ORDER BY payment_id) FROM payment WHERE official_receipt_number='OR-0001';"), 'P1-A,P2-A')
+
+    def test_FR_003_PG16_08_two_concurrent_payments_with_one_or_number_commit_once(self):
+        # ADR0029 D5: the advisory lock serializes the check, so two writers on different bills of one property commit one row.
+        def start(text, name):
+            args, env = pg.command(self.database, name)
+            process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+            process.stdin.write(text); process.stdin.close(); process.stdin = None
+            return process
+        insert = "INSERT INTO payment(bill_id,amount,transaction_reference,official_receipt_number,payment_method) SELECT bill_id,1,'{ref}','OR-RACE','cash' FROM bill WHERE bill_number='{bill}';"
+        first = start("BEGIN; SET LOCAL ROLE lintel_app; " + insert.format(ref='RACE-A', bill='BILL-TEN-1205-01') + " SELECT pg_sleep(2); COMMIT;", 'lintel-or-a')
+        deadline = time.monotonic()+5
+        while time.monotonic()<deadline and self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-or-a' AND query LIKE '%pg_sleep%';") != '1':
+            time.sleep(.02)
+        second = start("BEGIN; SET LOCAL ROLE lintel_app; " + insert.format(ref='RACE-B', bill='BILL-TEN-1205-02') + " COMMIT;", 'lintel-or-b')
+        waited = False
+        while time.monotonic()<deadline:
+            if self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-or-b' AND wait_event_type='Lock' AND wait_event='advisory';") == '1':
+                waited = True
+                break
+            time.sleep(.02)
+        first.communicate(timeout=10); out = second.communicate(timeout=10)
+        self.assertTrue(waited, 'the second writer must wait on the advisory lock')
+        self.assertEqual(first.returncode, 0)
+        self.assertNotEqual(second.returncode, 0)
+        self.assertIn('23505', out[1])
+        self.assertEqual(self.sql("SELECT string_agg(transaction_reference,',') FROM payment WHERE official_receipt_number='OR-RACE';"), 'RACE-A')
+
     def test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement(self):
         # ADR0022 D2/D4: an overpaid later bill leaves credit while the earlier bill is unpaid (ADR0021 D3);
         # the close offsets it against the earlier bill, and only the settlement marker turns the rest into a refund.

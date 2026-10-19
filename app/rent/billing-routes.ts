@@ -195,12 +195,12 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
       billId === null ? null : sql`py.bill_id = ${billId}`,
       tenancyId === null ? null : sql`bl.tenancy_id = ${tenancyId}`,
     ]);
-    const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; credit_centavos: string; paid_at: string; created_at: string }>(sql`
-      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`coalesce(pc.amount, 0)`)} AS credit_centavos,
+    const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; credit_centavos: string; paid_at: string; created_at: string; official_receipt_number: string | null; payment_method: string | null }>(sql`
+      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`coalesce(pc.amount, 0)`)} AS credit_centavos, py.official_receipt_number, py.payment_method,
              ${iso(sql`py.paid_at`)} AS paid_at, ${iso(sql`py.created_at`)} AS created_at
       ${from} WHERE ${where} ORDER BY py.created_at, py.payment_id ${pageSql(q)}`);
     const total = await count(deps, from, where);
-    const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), creditForwardedCentavos: Number(r.credit_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at }));
+    const items = rows.rows.map(r => ({ billNumber: r.bill_number, transactionReference: r.transaction_reference, amountCentavos: Number(r.amount_centavos), creditForwardedCentavos: Number(r.credit_centavos), currency: 'PHP', paidAt: r.paid_at, createdAt: r.created_at, officialReceiptNumber: r.official_receipt_number, paymentMethod: r.payment_method }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { billId: q.billId, tenancyId: q.tenancyId }));
   });
 

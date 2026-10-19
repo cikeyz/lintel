@@ -21,7 +21,7 @@ const entry = (kind: DepositSettlement['kind'], amountCentavos: number, billNumb
 const FINAL = {
   billNumber: 'FINAL-CYC-2026-09-TEN-1205-02', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-02', kind: 'final', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 50000, currency: 'PHP' }],
-  billedCentavos: 50000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 50000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 50000, currency: 'PHP', status: 'unpaid',
+  billedCentavos: 50000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 50000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 50000, currency: 'PHP', status: 'unpaid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
 };
 
 async function choose(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {

@@ -297,12 +297,17 @@ export const payment = pgTable('payment', {
   transaction_reference: text('transaction_reference').notNull(),
   paid_at: timestamp('paid_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  official_receipt_number: text('official_receipt_number'),
+  payment_method: text('payment_method'),
 }, t => [
   primaryKey({ name: 'pk_payment', columns: [t.payment_id] }),
   unique('uq_payment_transaction_reference').on(t.transaction_reference),
   foreignKey({ name: 'fk_payment_bill', columns: [t.bill_id], foreignColumns: [bill.bill_id] }).onDelete('restrict').onUpdate('cascade'),
   check('ck_payment_amount', sql.raw("(amount > 0) AND amount<>'NaN'::numeric")),
   index('ix_payment_bill_id').on(t.bill_id),
+  check('ck_payment_official_receipt_number', sql.raw("(official_receipt_number IS NULL) OR (official_receipt_number ~ '^[0-9A-Z][0-9A-Z-]{0,19}$'::text)")),
+  check('ck_payment_method', sql.raw("(payment_method IS NULL) OR (payment_method = ANY (ARRAY['cash'::text, 'gcash'::text, 'maya'::text, 'bank_transfer'::text, 'check'::text, 'other'::text]))")),
+  index('ix_payment_official_receipt_number').on(t.official_receipt_number),
 ]);
 
 export const deposit_settlement = pgTable('deposit_settlement', {
