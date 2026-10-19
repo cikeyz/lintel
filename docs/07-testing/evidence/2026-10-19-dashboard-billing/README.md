@@ -8,14 +8,18 @@ its own PR; CI on each PR head is the record of the CI run.
 
 Dashboard (`GET /v1/dashboard/summary?propertyCode`) gains the required
 object billing: currency PHP, outstandingBills and outstandingCentavos (bills
-with a balance above zero), overdueBills and overdueCentavos (bills whose
-derived status is overdue, so the figure matches
-`GET /v1/bills?status=overdue`), and latestCycle (the posted cycle with the
+with a balance above zero), overdueBills and overdueCentavos (as amended
+the same day: every bill past its due date with a balance above zero, partly
+paid or not, against the Asia/Manila date of the read; the derived statuses
+are unchanged), and latestCycle (the posted cycle with the
 greatest periodStart, or null: cycleCode, periodStart, periodEnd, dueDate,
 bills, billedCentavos, collectedCentavos). Counts and the owed and overdue
 amounts are nonnegative integers; the two cycle amounts are SUM-derived
-integers. No path, query parameter, role or Problem code changes and there is
-no migration. wire-rules.md gains "Rulings applied in 1.10.0" (D2 to D9); the
+integers. BillQuery (`GET /v1/bills`) gains the optional pastDue (true only)
+and propertyCode (narrows after scope), so the dashboard's link lists the
+same bills as the overdue figure (ADR0030 D12). No path, role or Problem code
+changes and there is no migration. wire-rules.md gains "Rulings applied in
+1.10.0" (D2 to D9 and D12); the
 version moves to 1.10.0 in the YAML, routes.json, the inventory, the package
 files and the documents that name it.
 

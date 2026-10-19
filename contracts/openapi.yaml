@@ -4438,6 +4438,22 @@ paths:
               - unpaid
               - overdue
           description: Public code or typed filter; final predicate is scoped.
+        - name: propertyCode
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            pattern: ^[A-Z][A-Z0-9-]*$
+          description: Public code or typed filter; final predicate is scoped.
+        - name: pastDue
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+          description: Public code or typed filter; final predicate is scoped.
       responses:
         "200":
           description: Authorized success; business/SQL guards in the live requirement and schema design.
@@ -15172,6 +15188,14 @@ components:
             - partial
             - unpaid
             - overdue
+        propertyCode:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9-]*$
+        pastDue:
+          type: string
+          enum:
+            - "true"
       additionalProperties: false
     AuditQuery:
       type: object

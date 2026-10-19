@@ -19,8 +19,10 @@
 // every bill of the property, regular and final, through the bill's tenancy
 // and space leg; there is no second money formula. outstanding sums balance
 // over bills whose balance is above zero (D4); overdue sums balance over
-// bills whose derived status is overdue (D5, the BR-PAY-05/07 status on
-// read, so it matches GET /v1/bills?status=overdue); latestCycle is the
+// the past-due bills (D5 and D9 as amended: balance above zero and due_date
+// before the Asia/Manila date of the read, partly paid or not, the
+// BR-PAY-05 overdue clause; the derived status is not changed), the same
+// predicate as GET /v1/bills?pastDue=true (PAST_DUE); latestCycle is the
 // posted cycle with the greatest period_start, with its bill count, billed
 // and collected = billed - balance (D6). Credit refunds owed and deposits
 // held are not bill money and are not read.
@@ -29,6 +31,7 @@ import type { Hono } from 'hono';
 import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
+import { PAST_DUE } from '../rent/statement-routes.ts';
 import { centavos, TENANCY_SPACE } from '../rent/tenancy-routes.ts';
 
 type DashboardQuery = { propertyCode: string };
@@ -69,8 +72,8 @@ export function mountDashboardRoutes(app: Hono<Env>, deps: Deps): void {
     const money = await db.execute<{ outstanding_bills: number; outstanding: string; overdue_bills: number; overdue: string }>(sql`
       SELECT count(*) FILTER (WHERE v.balance > 0)::int AS outstanding_bills,
              ${centavos(sql`coalesce(sum(v.balance) FILTER (WHERE v.balance > 0), 0)`)} AS outstanding,
-             count(*) FILTER (WHERE v.status = 'overdue')::int AS overdue_bills,
-             ${centavos(sql`coalesce(sum(v.balance) FILTER (WHERE v.status = 'overdue'), 0)`)} AS overdue
+             count(*) FILTER (WHERE ${PAST_DUE})::int AS overdue_bills,
+             ${centavos(sql`coalesce(sum(v.balance) FILTER (WHERE ${PAST_DUE}), 0)`)} AS overdue
       FROM v_bill_paid v JOIN tenancy t ON t.tenancy_id = v.tenancy_id ${TENANCY_SPACE}
       WHERE p.property_id = ${pid}`);
     const cycle = await db.execute<{ cycle_code: string; period_start: string; period_end: string; due_date: string; bills: number; billed: string; collected: string }>(sql`

@@ -15,7 +15,12 @@
 // carry public codes; an out-of-scope or unknown code is the same 404.
 // Statement and bill reads share the published statements bucket (NFR-SEC-005,
 // 60 per minute per user). Billing history filters on the bill issue date with
-// inclusive bounds (D2).
+// inclusive bounds (D2). GET /v1/bills also takes the ADR0030 D12 filters
+// (contract 1.10.0): pastDue=true keeps the past-due bills (PAST_DUE: balance
+// above zero and due_date before the Asia/Manila date of the read, partly
+// paid or not; the dashboard's overdue figure uses the same predicate) and
+// propertyCode narrows after scope (an ungranted or unknown code is an empty
+// page).
 import { sql, type SQL } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -24,12 +29,20 @@ import { problems } from '../core/problem.ts';
 import { RATE_LIMITS } from '../core/rate-limit.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { pageSql, pathCode, type PageQuery } from './common.ts';
-import { historyFilters, historyLinks, type HistoryQuery } from './history-routes.ts';
+import { historyFilters, historyLinks, manilaDate, type HistoryQuery } from './history-routes.ts';
 import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
 import { tenantScope } from './tenant-routes.ts';
 
 type StatementQuery = PageQuery & { tenancyId?: string; from?: string; to?: string };
-type BillQuery = PageQuery & { tenancyId?: string; billingCycleId?: string; status?: 'paid' | 'partial' | 'unpaid' | 'overdue' };
+type BillQuery = PageQuery & { tenancyId?: string; billingCycleId?: string; status?: 'paid' | 'partial' | 'unpaid' | 'overdue'; propertyCode?: string; pastDue?: 'true' };
+
+/**
+ * ADR0030 D5, D9 and D12: a bill is past due when its v_bill_paid balance is
+ * above zero and its due_date is before the Asia/Manila calendar date of the
+ * read, whatever its derived status (a partly paid bill counts). Needs the
+ * view aliased v.
+ */
+export const PAST_DUE = sql`(v.balance > 0 AND v.due_date < ${manilaDate(sql`now()`)})`;
 
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
@@ -192,7 +205,10 @@ export function mountStatementRoutes(app: Hono<Env>, deps: Deps): void {
       parts.push(sql`bl.cycle_id = ${cycle.rows[0].cycle_id}`);
     }
     if (q.status !== undefined) parts.push(sql`v.status = ${q.status}`);
-    return page(c, q, sql.join(parts, sql` AND `), { tenancyId: q.tenancyId, billingCycleId: q.billingCycleId, status: q.status });
+    if (q.propertyCode !== undefined) parts.push(sql`p.property_code = ${q.propertyCode}`);
+    if (q.pastDue === 'true') parts.push(PAST_DUE);
+    return page(c, q, sql.join(parts, sql` AND `),
+      { tenancyId: q.tenancyId, billingCycleId: q.billingCycleId, status: q.status, propertyCode: q.propertyCode, pastDue: q.pastDue });
   });
 
   mount(app, deps, 'GET', '/v1/history/billing', async c => {
