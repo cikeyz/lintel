@@ -108,3 +108,16 @@ contract-check.txt record 1.10.0 before the amendment.
 
 The earlier app-red-before.txt and app-mutation-controls.txt (M12 equivalent)
 record the figures before the amendment.
+
+### Web
+
+| File | What it shows |
+|---|---|
+| [web-amendment-red-before.txt](web-amendment-red-before.txt) | The amendment's web/tests/dashboard.test.tsx (ced376b) against web/src before the amendment: 4 failed, 4 passed of 8 (the dashboard's past-due link and amount, the no-bill state, and both TC-FR-005-WEB-06 Past due list cases). |
+
+The dashboard says "past-due bills" and "Go to past-due bills" and opens
+/bills?pastDue=true&propertyCode=...; Bills has a "Past due" tab. The whole
+web suite, the axe scan and the keyboard checks run in the local CI jobs web
+and a11y on this PR's head; the critique loop on the amendment is in
+docs/07-testing/evidence/2026-10-19-ui-dashboard-billing ("Amendment:
+past-due bills").

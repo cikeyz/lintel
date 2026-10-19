@@ -11,6 +11,7 @@ Hiding an action is not authorization. Server SQL scopes every request/secondary
 | Screen | Admin | Landlord | Tenant |
 |---|---|---|---|
 | Dashboard (`/dashboard`, the staff start page) | any property | granted properties | not shown; the route answers "Not available" |
+| Dashboard billing figures (money still owed, overdue bills, latest billing run; ADR0030) | any property | granted properties | never shown: property-wide money is staff only (the summary read answers a tenant 403) |
 | Deposit entry (`/stays/:tenancyCode/deposit`) | any stay | stays of granted properties | not shown |
 | Post adjustment (dialog on `/bills/:billNumber`) | yes | granted properties | not shown |
 | Printable statement | `/bills/:billNumber/print` | `/bills/:billNumber/print` | own statements at `/statements/:billNumber/print` |

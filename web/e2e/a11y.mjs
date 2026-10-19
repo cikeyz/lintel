@@ -90,8 +90,13 @@ const SCANS = [
   ['property-detail', 'landlord', '/properties/PROP-001', STAFF, 'U-1205'],
   ['unit-detail', 'landlord', '/units/U-1205', STAFF, 'Rooms and bed spaces'],
   ['occupancy', 'landlord', '/occupancy', STAFF, 'U-2104'],
+  // ADR0030 (contract 1.10.0): the dashboard with its billing figures (overdue bills, the latest billing run).
+  ['dashboard-billing', 'landlord', '/dashboard', [1280, 1024, 375], 'Latest billing run'],
+  ['dashboard-billing-admin', 'admin', '/dashboard', STAFF, 'Latest billing run'],
   ['bills', 'landlord', '/bills', NARROW, 'BILL-TEN-1205-01'],
   ['bills-overdue', 'landlord', '/bills?status=overdue', STAFF, 'BILL-TEN-1205-01'],
+  // ADR0030 D12: the past-due bills of one property, as opened from the dashboard.
+  ['bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-001', [1280, 1024, 375], 'Show every property'],
   ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Payments on this bill'],
   ['payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Still due on this bill', openDialog('Record payment')],
   ['payment-missing', 'landlord', '/bills/BILL-TEN-1205-04', STAFF, 'Enter', submitEmpty(openDialog('Record payment'), 'Record payment')],
@@ -317,6 +322,23 @@ await check('maintenance-dialog-traps-and-restores-focus', async () => {
   await page.close();
 });
 
+// ADR0030: the past-due bills link on the dashboard is reachable by Tab with a visible ring and opens the property's past-due list (D12).
+await check('dashboard-overdue-link-by-keyboard', async () => {
+  const page = await staffPage('/dashboard');
+  const link = page.getByRole('link', { name: 'Go to past-due bills' });
+  await link.waitFor({ timeout: 15000 });
+  let a;
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    a = await active(page);
+    if (a.text === 'Go to past-due bills') break;
+  }
+  assert(a.text === 'Go to past-due bills' && a.tag === 'A' && a.shadow !== 'none' && a.visible, `Tab never reached the overdue link with a ring: ${JSON.stringify(a)}`);
+  await page.keyboard.press('Enter');
+  await page.waitForURL(url => url.pathname === '/bills' && url.searchParams.get('pastDue') === 'true' && url.searchParams.get('propertyCode') === 'PROP-001', { timeout: 15000 });
+  await page.close();
+});
+
 await check('menu-opens-by-keyboard-and-restores-focus', async () => {
   const page = await staffPage('/properties', 375);
   const trigger = page.locator('header button[aria-haspopup="menu"]');
@@ -341,6 +363,8 @@ await check('bill-tabs-by-keyboard', async () => {
   await page.keyboard.press('ArrowRight');
   // Radix moves roving focus in a setTimeout, so Enter pressed at once can land on
   // the old tab on a slow runner. Wait until the arrow key has moved focus.
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Past due', null, { timeout: 15000 });
+  await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Overdue', null, { timeout: 15000 });
   await page.keyboard.press('Enter');
   // A client-side navigation fires no load event; wait for the address instead.

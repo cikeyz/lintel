@@ -1,0 +1,899 @@
+web/tests/dashboard.test.tsx from ced376b (the amendment's dashboard and Past due cases) against web/src before the amendment (58c9f6c^), Node 22:
+
+ RUN  v5.0.5 /workspace/work/lintel-dash/web
+
+ ❯ tests/dashboard.test.tsx (8 tests | 4 failed) 2432ms
+   ✓ TC-FR-016-WEB-01 property dashboard (3)
+     ✓ builds the sentence from the summary numbers 2ms
+     ✓ reads the summary for the property, leads to the one pending inspection and lists overdue tasks as text 248ms
+     ✓ shows the scope 404 as a problem with the way back 33ms
+   ❯ TC-FR-016-WEB-03 dashboard billing figures (3)
+     ✓ words the money still owed from the server figures, and the period end is exclusive 2ms
+     × shows the overdue bills with their amount still owed and a way to this property's past-due bills, the latest billing run as a table, and keeps one filled action 73ms
+     × with nothing overdue and no posted cycle, says so and links nowhere 39ms
+   ❯ TC-FR-005-WEB-06 past-due bills for one property (2)
+     × opens the Past due tab for the property, sums what is still owed, keeps the property across tabs and offers every property again 1020ms
+     × says plainly when nothing is past due 1014ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dashboard.test.tsx > TC-FR-016-WEB-03 dashboard billing figures > shows the overdue bills with their amount still owed and a way to this property's past-due bills, the latest billing run as a table, and keeps one filled action
+TestingLibraryElementError: Unable to find an element with the text: /still owed/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Waiting on you"
+  class="rounded-panel border border-concrete bg-surface"
+>
+  <header
+    class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+  >
+    <h2
+      class="lt-display text-lg text-ink"
+    >
+      Waiting on you
+    </h2>
+  </header>
+  <div
+    class="p-16"
+  >
+    <ul
+      class="flex flex-col gap-16"
+    >
+      <li
+        class="flex items-start gap-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          2
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          overdue bills
+          <span
+            class="mt-2 block text-sm font-label text-amber-ink"
+          >
+            <span
+              class="tabular-nums whitespace-nowrap"
+            >
+              ₱10,698.09
+            </span>
+             unpaid
+          </span>
+          <div
+            class="mt-8"
+          >
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-surface text-beam border border-line-strong hover:bg-beam-tint active:bg-concrete disabled:text-ink-2 disabled:border-concrete disabled:bg-surface h-30 px-12 text-sm no-underline"
+              data-discover="true"
+              href="/bills?status=overdue"
+            >
+              Go to overdue bills
+            </a>
+          </div>
+        </div>
+      </li>
+      <li
+        class="flex items-start gap-16 border-t border-concrete pt-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          1
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          inspection to perform
+          <div
+            class="mt-8"
+          >
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-beam text-on-beam border border-beam hover:bg-beam-hover hover:border-beam-hover active:bg-ink disabled:bg-concrete disabled:border-concrete disabled:text-ink-2 h-30 px-12 text-sm no-underline"
+              data-discover="true"
+              href="/inspections/INSP-OUT-TEN-1205-02"
+            >
+              Perform the inspection
+            </a>
+          </div>
+        </div>
+      </li>
+      <li
+        class="flex items-start gap-16 border-t border-concrete pt-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          1
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          maintenance task pending
+          <div
+            class="mt-8"
+          >
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-surface text-beam border border-line-strong hover:bg-beam-tint active:bg-concrete disabled:text-ink-2 disabled:border-concrete disabled:bg-surface h-30 px-12 text-sm no-underline"
+              data-discover="true"
+              href="/maintenance?propertyCode=PROP-001"
+            >
+              Go to maintenance tasks
+            </a>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/dashboard.test.tsx:117:28
+    115|     expect(within(waiting).getByText('overdue bills')).toBeTruthy();
+    116|     expect(within(waiting).getByText('₱10,698.09')).toBeTruthy();
+    117|     expect(within(waiting).getByText(/still owed/)).toBeTruthy();
+       |                            ^
+    118|     const go = within(waiting).getByRole('link', { name: 'Go to overdu…
+    119|     // ADR0030 D12: the same bills as the figure, one property's past-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/dashboard.test.tsx > TC-FR-016-WEB-03 dashboard billing figures > with nothing overdue and no posted cycle, says so and links nowhere
+TestingLibraryElementError: Unable to find an element with the text: A bill appears here when its due date passes with money still owed on it.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Waiting on you"
+  class="rounded-panel border border-concrete bg-surface"
+>
+  <header
+    class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+  >
+    <h2
+      class="lt-display text-lg text-ink"
+    >
+      Waiting on you
+    </h2>
+  </header>
+  <div
+    class="p-16"
+  >
+    <ul
+      class="flex flex-col gap-16"
+    >
+      <li
+        class="flex items-start gap-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          0
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          overdue bills
+          <span
+            class="mt-2 block text-sm text-ink-2"
+          >
+            A bill appears here when its due date passes with nothing paid.
+          </span>
+        </div>
+      </li>
+      <li
+        class="flex items-start gap-16 border-t border-concrete pt-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          1
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          inspection to perform
+          <div
+            class="mt-8"
+          >
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-beam text-on-beam border border-beam hover:bg-beam-hover hover:border-beam-hover active:bg-ink disabled:bg-concrete disabled:border-concrete disabled:text-ink-2 h-30 px-12 text-sm no-underline"
+              data-discover="true"
+              href="/inspections?propertyCode=PROP-001"
+            >
+              Go to inspections
+            </a>
+          </div>
+        </div>
+      </li>
+      <li
+        class="flex items-start gap-16 border-t border-concrete pt-16"
+      >
+        <p
+          class="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink"
+        >
+          1
+        </p>
+        <div
+          class="min-w-0 pt-4 text-md text-ink"
+        >
+          maintenance task pending
+          <div
+            class="mt-8"
+          >
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-surface text-beam border border-line-strong hover:bg-beam-tint active:bg-concrete disabled:text-ink-2 disabled:border-concrete disabled:bg-surface h-30 px-12 text-sm no-underline"
+              data-discover="true"
+              href="/maintenance?propertyCode=PROP-001"
+            >
+              Go to maintenance tasks
+            </a>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/dashboard.test.tsx:139:28
+    137|     const waiting = await screen.findByRole('region', { name: 'Waiting…
+    138|     expect(within(waiting).getByText('overdue bills')).toBeTruthy();
+    139|     expect(within(waiting).getByText('A bill appears here when its due…
+       |                            ^
+    140|     expect(within(waiting).queryByRole('link', { name: 'Go to overdue …
+    141|     expect(screen.getByText('No billing cycle is posted yet')).toBeTru…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/dashboard.test.tsx > TC-FR-005-WEB-06 past-due bills for one property > opens the Past due tab for the property, sums what is still owed, keeps the property across tabs and offers every property again
+TestingLibraryElementError: Unable to find an element with the text: 2 bills past their due date at PROP-DEMO-SMP, ₱10,698.09 still owed on them.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="mb-24 flex flex-wrap items-end justify-between gap-16"
+    >
+      <div
+        class="min-w-0"
+      >
+        <h1
+          class="text-ink"
+        >
+          Bills
+        </h1>
+        <p
+          class="mt-6 max-w-[72ch] text-md text-ink-2"
+        >
+          0 bills, ₱0.00 still owed on them.
+        </p>
+      </div>
+    </div>
+    <div
+      data-orientation="horizontal"
+      dir="ltr"
+    >
+      <div
+        aria-label="Filter bills by status"
+        aria-orientation="horizontal"
+        class="flex gap-24 border-b border-concrete"
+        data-orientation="horizontal"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
+      >
+        <button
+          aria-controls="radix-_r_f_-content-all"
+          aria-selected="true"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-_r_f_-trigger-all"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          All
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-overdue"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-overdue"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Overdue
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-unpaid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-unpaid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Unpaid
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-partial"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-partial"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Partly paid
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-paid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-paid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Paid
+        </button>
+      </div>
+      <div
+        aria-labelledby="radix-_r_f_-trigger-all"
+        class="pt-16"
+        data-orientation="horizontal"
+        data-state="active"
+        id="radix-_r_f_-content-all"
+        role="tabpanel"
+        style="animation-duration: 0s;"
+        tabindex="0"
+      >
+        <section
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <div
+            class=""
+          >
+            <div
+              class="px-16 py-32"
+            >
+              <p
+                class="text-md font-strong text-ink"
+              >
+                No bills match
+              </p>
+              <p
+                class="mt-4 max-w-[60ch] text-md text-ink-2"
+              >
+                Bills appear here after a billing cycle is posted.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications (F8)"
+      role="region"
+      style="pointer-events: none;"
+      tabindex="-1"
+    >
+      <ol
+        class="fixed bottom-16 right-16 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-8 outline-none"
+        tabindex="-1"
+      />
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="mb-24 flex flex-wrap items-end justify-between gap-16"
+    >
+      <div
+        class="min-w-0"
+      >
+        <h1
+          class="text-ink"
+        >
+          Bills
+        </h1>
+        <p
+          class="mt-6 max-w-[72ch] text-md text-ink-2"
+        >
+          0 bills, ₱0.00 still owed on them.
+        </p>
+      </div>
+    </div>
+    <div
+      data-orientation="horizontal"
+      dir="ltr"
+    >
+      <div
+        aria-label="Filter bills by status"
+        aria-orientation="horizontal"
+        class="flex gap-24 border-b border-concrete"
+        data-orientation="horizontal"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
+      >
+        <button
+          aria-controls="radix-_r_f_-content-all"
+          aria-selected="true"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-_r_f_-trigger-all"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          All
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-overdue"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-overdue"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Overdue
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-unpaid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-unpaid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Unpaid
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-partial"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-partial"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Partly paid
+        </button>
+        <button
+          aria-controls="radix-_r_f_-content-paid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_f_-trigger-paid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Paid
+        </button>
+      </div>
+      <div
+        aria-labelledby="radix-_r_f_-trigger-all"
+        class="pt-16"
+        data-orientation="horizontal"
+        data-state="active"
+        id="radix-_r_f_-content-all"
+        role="tabpanel"
+        style="animation-duration: 0s;"
+        tabindex="0"
+      >
+        <section
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <div
+            class=""
+          >
+            <div
+              class="px-16 py-32"
+            >
+              <p
+                class="text-md font-strong text-ink"
+              >
+                No bills match
+              </p>
+              <p
+                class="mt-4 max-w-[60ch] text-md text-ink-2"
+              >
+                Bills appear here after a billing cycle is posted.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications (F8)"
+      role="region"
+      style="pointer-events: none;"
+      tabindex="-1"
+    >
+      <ol
+        class="fixed bottom-16 right-16 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-8 outline-none"
+        tabindex="-1"
+      />
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/dashboard.test.tsx:160:25
+    158|     );
+    159|     renderRoute('/bills?pastDue=true&propertyCode=PROP-DEMO-SMP', '/bi…
+    160|     expect(await screen.findByText('2 bills past their due date at PRO…
+       |                         ^
+    161|     expect(calls[0].url).toBe('/v1/bills?page=1&limit=100&propertyCode…
+    162|     expect(screen.getByRole('tab', { name: 'Past due' }).getAttribute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/dashboard.test.tsx > TC-FR-005-WEB-06 past-due bills for one property > says plainly when nothing is past due
+TestingLibraryElementError: Unable to find an element with the text: No bill is past its due date with money still owed.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="mb-24 flex flex-wrap items-end justify-between gap-16"
+    >
+      <div
+        class="min-w-0"
+      >
+        <h1
+          class="text-ink"
+        >
+          Bills
+        </h1>
+        <p
+          class="mt-6 max-w-[72ch] text-md text-ink-2"
+        >
+          0 bills, ₱0.00 still owed on them.
+        </p>
+      </div>
+    </div>
+    <div
+      data-orientation="horizontal"
+      dir="ltr"
+    >
+      <div
+        aria-label="Filter bills by status"
+        aria-orientation="horizontal"
+        class="flex gap-24 border-b border-concrete"
+        data-orientation="horizontal"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
+      >
+        <button
+          aria-controls="radix-_r_l_-content-all"
+          aria-selected="true"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-_r_l_-trigger-all"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          All
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-overdue"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-overdue"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Overdue
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-unpaid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-unpaid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Unpaid
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-partial"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-partial"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Partly paid
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-paid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-paid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Paid
+        </button>
+      </div>
+      <div
+        aria-labelledby="radix-_r_l_-trigger-all"
+        class="pt-16"
+        data-orientation="horizontal"
+        data-state="active"
+        id="radix-_r_l_-content-all"
+        role="tabpanel"
+        style="animation-duration: 0s;"
+        tabindex="0"
+      >
+        <section
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <div
+            class=""
+          >
+            <div
+              class="px-16 py-32"
+            >
+              <p
+                class="text-md font-strong text-ink"
+              >
+                No bills match
+              </p>
+              <p
+                class="mt-4 max-w-[60ch] text-md text-ink-2"
+              >
+                Bills appear here after a billing cycle is posted.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications (F8)"
+      role="region"
+      style="pointer-events: none;"
+      tabindex="-1"
+    >
+      <ol
+        class="fixed bottom-16 right-16 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-8 outline-none"
+        tabindex="-1"
+      />
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="mb-24 flex flex-wrap items-end justify-between gap-16"
+    >
+      <div
+        class="min-w-0"
+      >
+        <h1
+          class="text-ink"
+        >
+          Bills
+        </h1>
+        <p
+          class="mt-6 max-w-[72ch] text-md text-ink-2"
+        >
+          0 bills, ₱0.00 still owed on them.
+        </p>
+      </div>
+    </div>
+    <div
+      data-orientation="horizontal"
+      dir="ltr"
+    >
+      <div
+        aria-label="Filter bills by status"
+        aria-orientation="horizontal"
+        class="flex gap-24 border-b border-concrete"
+        data-orientation="horizontal"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
+      >
+        <button
+          aria-controls="radix-_r_l_-content-all"
+          aria-selected="true"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-_r_l_-trigger-all"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          All
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-overdue"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-overdue"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Overdue
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-unpaid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-unpaid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Unpaid
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-partial"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-partial"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Partly paid
+        </button>
+        <button
+          aria-controls="radix-_r_l_-content-paid"
+          aria-selected="false"
+          class="-mb-px h-36 border-b-2 border-transparent text-md font-label text-ink-2 hover:text-ink data-[state=active]:border-beam data-[state=active]:text-ink"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-_r_l_-trigger-paid"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Paid
+        </button>
+      </div>
+      <div
+        aria-labelledby="radix-_r_l_-trigger-all"
+        class="pt-16"
+        data-orientation="horizontal"
+        data-state="active"
+        id="radix-_r_l_-content-all"
+        role="tabpanel"
+        style="animation-duration: 0s;"
+        tabindex="0"
+      >
+        <section
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <div
+            class=""
+          >
+            <div
+              class="px-16 py-32"
+            >
+              <p
+                class="text-md font-strong text-ink"
+              >
+                No bills match
+              </p>
+              <p
+                class="mt-4 max-w-[60ch] text-md text-ink-2"
+              >
+                Bills appear here after a billing cycle is posted.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications (F8)"
+      role="region"
+      style="pointer-events: none;"
+      tabindex="-1"
+    >
+      <ol
+        class="fixed bottom-16 right-16 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-8 outline-none"
+        tabindex="-1"
+      />
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/dashboard.test.tsx:174:25
+    172|     stubFetch(() => json(200, page([])));
+    173|     renderRoute('/bills?pastDue=true', '/bills', <BillsPage />);
+    174|     expect(await screen.findByText('No bill is past its due date with …
+       |                         ^
+    175|     expect(screen.queryByRole('link', { name: 'Show every property' })…
+    176|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  09:23:10
+   Duration  57.11s (environment 66%, import 27%, tests 4%, transform 3%)
+

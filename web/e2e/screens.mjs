@@ -15,7 +15,8 @@ const password = process.env.LINTEL_UI_PASSWORD;
 if (!password) throw new Error('LINTEL_UI_PASSWORD is required');
 mkdirSync(out, { recursive: true });
 
-const ACCOUNTS = { admin: 'ui.admin@example.test', landlord: 'ui.landlord@example.test', tenant: 'ui.tenant@example.test' };
+// LINTEL_ACCOUNTS (JSON, role to email) signs in other accounts, such as the demo seed's (app/demo/seed-demo.ts).
+const ACCOUNTS = JSON.parse(process.env.LINTEL_ACCOUNTS ?? 'null') ?? { admin: 'ui.admin@example.test', landlord: 'ui.landlord@example.test', tenant: 'ui.tenant@example.test' };
 const DESKTOP = [1280, 1024];
 const TENANT = [1280, 1024, 375];
 const ALL = [1280, 1024, 375];
@@ -161,6 +162,19 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['maint-complete-stale', 'landlord', '/maintenance#mt-stale-TASK-UI-ADHOC-01', [1280], 'This task is already done'],
   ['maint-schedules-after', 'landlord', '/maintenance/schedules', [1280, 1024, 375], 'SCHED-UI-NEW'],
   ['maint-tasks-after', 'landlord', '/maintenance?show=all', [1280, 1024, 375], 'TASK-SCHED-EXTRA-01-2026-10-29'],
+  // Dashboard billing figures (ADR0030, contract 1.10.0). On the four seeds after seed-accounts.ts,
+  // seed-move-in.ts and seed-inspections.ts --reports-only (the a11y job's database), LINTEL_ONLY='^dash-'.
+  ['dash-billing', 'landlord', '/dashboard', ALL, 'Waiting on you'],
+  ['dash-billing-admin', 'admin', '/dashboard', DESKTOP, 'Waiting on you'],
+  ['dash-billing-tenant', 'tenant', '/dashboard', [375], 'Not available'],
+  // ADR0030 D12: the list the dashboard's overdue link opens (past due, one property).
+  ['dash-bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-001', ALL, 'Show every property'],
+  // The same screen on the demo seed (app/demo/seed-demo.ts), LINTEL_ONLY='^demo-' with LINTEL_ACCOUNTS naming
+  // demo.admin, demo.landlord and demo.tenant01 and LINTEL_UI_PASSWORD the documented demo-only password.
+  ['demo-dash-owed', 'landlord', '/dashboard?property=PROP-DEMO-SMP', ALL, 'Waiting on you'],
+  ['demo-dash-settled', 'landlord', '/dashboard?property=PROP-DEMO-KTP', ALL, 'Waiting on you'],
+  ['demo-dash-admin', 'admin', '/dashboard', DESKTOP, 'Waiting on you'],
+  ['demo-bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-DEMO-SMP', ALL, 'BILL-2026-09-TEN-DEMO-02'],
   // Payment OR number, method and statement names (ADR0029, contract 1.9.0), on its own fresh database
   // after web/e2e/seed-payment.ts (OR-UI-0001, cash, OR 0001234) and web/e2e/seed-payment-or.ts (OR-UI-0002,
   // GCash, no OR; OR-UI-LEGACY, inserted in SQL with neither, as before migration 019). LINTEL_ONLY='^or-'

@@ -1,0 +1,101 @@
+[
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-owed-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-owed-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 375,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-owed-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-settled-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-settled-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 375,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-settled-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-admin",
+    "role": "admin",
+    "width": 1280,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-admin-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-admin",
+    "role": "admin",
+    "width": 1024,
+    "file": "/workspace/work/dashfin2/after-demo/demo-dash-admin-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-bills-past-due",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/workspace/work/dashfin2/after-demo/demo-bills-past-due-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-bills-past-due",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/workspace/work/dashfin2/after-demo/demo-bills-past-due-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-bills-past-due",
+    "role": "landlord",
+    "width": 375,
+    "file": "/workspace/work/dashfin2/after-demo/demo-bills-past-due-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]

@@ -60,7 +60,7 @@ export function useOccupancy(unitCode: string) {
 export const billingKeys = {
   statements: ['statements'] as const,
   statement: (billNumber: string) => ['statement', billNumber] as const,
-  bills: (status: string) => ['bills', status] as const,
+  bills: (status: string, propertyCode?: string) => ['bills', status, propertyCode ?? 'all'] as const,
   bill: (billNumber: string) => ['bill', billNumber] as const,
   payments: (billNumber: string) => ['payments', billNumber] as const,
   creditRefunds: (tenancyCode: string) => ['credit-refunds', tenancyCode] as const,
@@ -81,11 +81,21 @@ export function useStatement(billNumber: string) {
 }
 
 /** Staff bill list (GET /v1/bills) with the optional derived-status filter. */
-export function useBills(status: BillStatus | 'all') {
+/** A bill list filter: one derived status, or 'pastDue' (ADR0030 D12: balance above zero and due date before the Asia/Manila date, partly paid or not). */
+export type BillFilter = BillStatus | 'pastDue' | 'all';
+
+/** The staff bill list (GET /v1/bills), optionally one property's (propertyCode narrows after scope, contract 1.10.0). */
+export function useBills(filter: BillFilter, propertyCode?: string) {
   return useQuery({
-    queryKey: billingKeys.bills(status),
+    queryKey: billingKeys.bills(filter, propertyCode),
     queryFn: () =>
-      allPages<Statement>(page => api.get('/v1/bills', 'StatementPage', { page, limit: LIMIT, status: status === 'all' ? undefined : status })),
+      allPages<Statement>(page =>
+        api.get('/v1/bills', 'StatementPage', {
+          page, limit: LIMIT, propertyCode,
+          status: filter === 'all' || filter === 'pastDue' ? undefined : filter,
+          pastDue: filter === 'pastDue' ? 'true' : undefined,
+        }),
+      ),
   });
 }
 

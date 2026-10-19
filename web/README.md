@@ -76,7 +76,7 @@ Docker image builds it in its web stage.
 | Path | Roles | Reads |
 |---|---|---|
 | /sign-in | signed out | POST /v1/auth/login, GET /v1/auth/me |
-| /dashboard | admin, landlord (staff home) | GET /v1/properties, GET /v1/dashboard/summary?propertyCode, GET /v1/inspections?propertyCode, GET /v1/maintenance-tasks?propertyCode |
+| /dashboard | admin, landlord (staff home) | GET /v1/properties, GET /v1/dashboard/summary?propertyCode (with the ADR0030 billing figures), GET /v1/inspections?propertyCode, GET /v1/maintenance-tasks?propertyCode |
 | /properties | admin, landlord | GET /v1/properties |
 | /properties/:propertyCode | admin, landlord | GET /v1/properties/{id}, GET /v1/properties/{id}/units |
 | /units/:unitCode | admin, landlord | GET /v1/units/{unitCode}, GET /v1/occupancy |
@@ -140,11 +140,10 @@ Docker image builds it in its web stage.
 - Dashboard, deposit, adjustment, password and print screens (evidence in
   docs/07-testing/evidence/2026-10-19-ui-missing-screens); no contract change
   was made and no route was added:
-  - GET /v1/dashboard/summary carries no billing figure, and GET /v1/bills has
-    no propertyCode filter (BillQuery: tenancyId, billingCycleId, status), so
-    the dashboard cannot show overdue bills or money owed for one property.
-    It shows the summary's counts and per-unit occupancy, and the pending
-    inspections and maintenance tasks behind the counts.
+  - Until contract 1.10.0 GET /v1/dashboard/summary carried no billing
+    figure; the dashboard showed the summary's counts and per-unit occupancy,
+    and the pending inspections and maintenance tasks behind the counts. The
+    billing figures are added by ADR0030 (see below).
   - MaintenanceQuery has no status filter; the dashboard reads the property's
     tasks and keeps the pending ones. Each pending task links to the
     maintenance task list for its asset, where Complete is (see the
@@ -251,3 +250,26 @@ Docker image builds it in its web stage.
     one property.
   - The payment dialog now has four fields. It fits a 375 x 812 screen; on a
     shorter screen its body scrolls inside the dialog's 84vh frame.
+- Dashboard billing figures (ADR0030, contract 1.10.0; evidence in
+  docs/07-testing/evidence/2026-10-19-ui-dashboard-billing):
+  - The header sentence adds the money still owed on the property's bills
+    (outstandingCentavos on outstandingBills), "Waiting on you" leads with
+    the past-due bills (overdueBills, with overdueCentavos still owed) and
+    "Go to past-due bills", and the "Latest billing run" table shows the
+    latest posted cycle with its due date, bills, billed and collected. Every
+    amount is the server's; the page adds and subtracts nothing (the period
+    label shows the day before the exclusive periodEnd, BR-BILL-08).
+  - Past due (ADR0030 amendment): the figure counts every bill with a
+    balance above zero and a due date before today's Asia/Manila date,
+    partly paid bills included. Bill statuses are unchanged, so a partly paid
+    bill past its due date still reads "Partly paid" on its row.
+  - "Go to past-due bills" opens /bills?pastDue=true&propertyCode=..., the
+    Bills page's "Past due" tab for that one property (GET /v1/bills
+    pastDue=true and propertyCode), so the list holds the same bills as the
+    figure. The summary names the property; "Show every property" drops the
+    property and keeps the tab. Changing tabs keeps the property.
+  - The Bills tab row never wraps a label; on a narrow screen it scrolls
+    sideways (shared TabList).
+  - "All bills" opens the whole bill list.
+  - The inspection keeps the one filled action; the past-due bills link is a
+    secondary button, because the payment write lives on each bill.
