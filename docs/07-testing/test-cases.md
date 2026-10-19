@@ -166,7 +166,8 @@ TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-2
 TC-FR-014-APP-23..29 cover the maintenance task create and complete and TC-FR-014-APP-30..36 the schedule create, patch and task generation ([maintenance write evidence](evidence/2026-10-19-maintenance-writes/README.md));
 TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting and bill adjustments ([deposit and adjustment evidence](evidence/2026-10-17-ledger-deposit-adjustment/README.md));
 TC-FR-002-APP-21..22 and TC-FR-004-APP-21..23 cover tenant registration and utility charge create ([tenant and charge evidence](evidence/2026-10-17-ledger-tenant-charge-create/README.md));
-TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md)).
+TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md));
+TC-FR-016-APP-03..10 and TC-FR-005-APP-06..07 cover the ADR0030 dashboard billing figures and the GET /v1/bills pastDue and propertyCode filters ([dashboard billing evidence](evidence/2026-10-19-dashboard-billing/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -395,6 +396,8 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-005-APP-03 | FR-005 | statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden | Executed on local PG16; passes |
 | TC-FR-005-APP-04 | FR-005 | bill list: staff only, billingCycleId resolves under scope, status is the derived status | Executed on local PG16; passes |
 | TC-FR-005-APP-05 | FR-005 | every statement read (statement and bill detail and lists, tenant statements, billing history) carries propertyName and tenantName read at request time; a tenant reads only its own, another tenant's statement is the same 404 and leaks no name (ADR0029 D13, D14) | Executed on local PG16; passes |
+| TC-FR-005-APP-06 | FR-005 | bill list ADR0030 D12 filters: pastDue=true keeps the past-due bills in scope (balance above zero, due before the Asia/Manila date, partly paid or not), propertyCode narrows after scope (an ungranted or unknown code is an empty page), both combine with status, and the Link header carries them | Executed on local PG16; passes |
+| TC-FR-005-APP-07 | FR-005 | bill list ADR0030 D12 refusals: pastDue other than true and a malformed propertyCode are 400 INVALID_INPUT; the list stays staff only with the new filters (tenant 403, signed out 401) | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-02 | NFR-SEC-005 | statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After | Executed on local PG16; passes |
 | TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 | TC-FR-006-APP-06 | FR-006 | adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line | Executed on local PG16; passes |
@@ -404,6 +407,14 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-006-APP-10 | FR-006 | audit-log returns trigger-written rows as stored: system actor, property, the stored numeric target id (recorded gap) | Executed on local PG16; passes |
 | TC-FR-016-APP-01 | FR-016 | dashboard of a granted property: units in creation order with room capacity and current occupants (ended and future stays excluded), pending inspections and maintenance tasks, restricted rooms and beds counted by their own state | Executed on local PG16; passes |
 | TC-FR-016-APP-02 | FR-016 | dashboard: ungranted or unknown propertyCode the same 404; missing propertyCode 400; tenant 403; signed out 401; admin reads any property | Executed on local PG16; passes |
+| TC-FR-016-APP-03 | FR-016 | dashboard billing fixture: the bills read through v_bill_paid as the statement reads derive them (a payment with the overpaid part carried forward as credit and applied to the next bill, a negative adjustment, a verified damage charge on a final bill, a deposit apply, a bill below zero, due two days before the Asia/Manila date overdue and due two days after it unpaid) (ADR0030 D3) | Executed on local PG16; passes |
+| TC-FR-016-APP-04 | FR-016 | a landlord's dashboard billing: still owed sums and counts balances above zero over regular and final bills of open and posted cycles (a bill below zero is not netted); overdue counts every bill past its due date with a balance above zero, partly paid or not (ADR0030 D5 as amended); latestCycle is the latest posted cycle (a later open cycle is skipped) with its bills, billed and collected = billed - balance (ADR0030 D4 to D7) | Executed on local PG16; passes |
+| TC-FR-016-APP-05 | FR-016 | the dashboard figures agree with the statement reads: still owed with the positive balances on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill (ADR0030 D5, D12) | Executed on local PG16; passes |
+| TC-FR-016-APP-06 | FR-016 | each property reads only its own bills: an admin reads another property's figures; a property with no posted cycle reads latestCycle null and still owes its open-cycle bill (ADR0030 D2, D6) | Executed on local PG16; passes |
+| TC-FR-016-APP-07 | FR-016 | property-wide money stays staff only: an ungranted property is the same 404 with no figure; a tenant 403; signed out 401 (ADR0030 D8) | Executed on local PG16; passes |
+| TC-FR-016-APP-08 | FR-016 | the dashboard read writes nothing (audit, bill and payment counts unchanged); posting a later cycle makes it the latest run result (ADR0030 D6, D10) | Executed on local PG16; passes |
+| TC-FR-016-APP-09 | FR-016 | a partly paid bill past its due date counts in the dashboard's overdue figure while its statement still reads partial (status=overdue is unchanged); a partly paid bill not yet due is still owed but not overdue (ADR0030 amendment, D5) | Executed on local PG16; passes |
+| TC-FR-016-APP-10 | FR-016 | overdue turns over on the Asia/Manila date: through an app connection whose session date is a day away from the Asia/Manila date, a bill due yesterday (Manila) counts, one due today does not, and GET /v1/bills?pastDue=true lists the same bills (ADR0030 D9) | Executed on local PG16; passes |
 
 ## Web inspection and damage charge cases
 

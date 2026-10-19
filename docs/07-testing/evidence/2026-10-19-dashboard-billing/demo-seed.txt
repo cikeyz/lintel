@@ -1,0 +1,18 @@
+Demo seed (app/demo/seed-demo.ts) on a fresh 001 to 019 PostgreSQL 16.15 database, API on feat/ck-dashboard-billing-app 674f848 (ADR0030 as amended: overdue = past due, balance above zero and due date before the Asia/Manila date), read on Mon 2026-10-19 (Asia/Manila), signed in as demo.landlord@example.test.
+
+billing object of GET /v1/dashboard/summary:
+PROP-DEMO-SMP
+{"currency": "PHP", "outstandingBills": 2, "outstandingCentavos": 1069809, "overdueBills": 2, "overdueCentavos": 1069809, "latestCycle": {"cycleCode": "CYC-SMP-2026-09", "periodStart": "2026-09-01", "periodEnd": "2026-10-01", "dueDate": "2026-10-05", "bills": 9, "billedCentavos": 5808505, "collectedCentavos": 4738696}}
+PROP-DEMO-KTP
+{"currency": "PHP", "outstandingBills": 0, "outstandingCentavos": 0, "overdueBills": 0, "overdueCentavos": 0, "latestCycle": {"cycleCode": "CYC-KTP-2026-09", "periodStart": "2026-09-01", "periodEnd": "2026-10-01", "dueDate": "2026-10-05", "bills": 5, "billedCentavos": 4389905, "collectedCentavos": 4389905}}
+
+GET /v1/bills?pastDue=true&propertyCode=PROP-DEMO-SMP (the dashboard link):
+total 2
+BILL-2026-09-TEN-DEMO-02 partial 2026-10-05 322909
+BILL-2026-09-TEN-DEMO-07 overdue 2026-10-05 746900
+
+GET /v1/bills?status=overdue (derived status, unchanged):
+total 1
+BILL-2026-09-TEN-DEMO-07 overdue 2026-10-05 746900
+
+Before the amendment (c7034cf) PROP-DEMO-SMP read overdueBills 1, overdueCentavos 746900. BILL-2026-09-TEN-DEMO-02 is the demo seed's partly paid bill (3,000.00 paid, due 2026-10-05): it still reads partial on its statement and now counts as overdue, so overdue = still owed = PHP 10,698.09 on 2 bills.

@@ -1,0 +1,13 @@
+app/tests/dashboard-billing.test.ts on feat/ck-dashboard-billing-app (674f848), ADR0030 as amended, on a 001_core1205 template, PostgreSQL 16.15:
+
+ RUN  v3.2.4 /workspace/work/lintel-dash/app
+
+(node:5546) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ tests/dashboard-billing.test.ts (10 tests) 2269ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  09:17:05
+   Duration  7.29s (transform 869ms, setup 0ms, collect 2.12s, tests 2.27s, environment 0ms, prepare 292ms)
+
