@@ -50,3 +50,23 @@ PostgreSQL 16, the mutation controls and the demo seed run are the next PR.
 | [a11y.txt](a11y.txt) | The axe scan over the seeded app (local CI job a11y on 16b5e55): 82 scans and 8 keyboard checks, 0 failing. |
 
 No review, approval or sign-off is recorded by this evidence.
+
+## Amendment: past-due bills
+
+ADR0030 was amended the same day (section "Amendment: past-due bills"): the
+dashboard's overdue figure counts every bill with a balance above zero and a
+due date before today's Asia/Manila date, partly paid bills included, and
+GET /v1/bills gains pastDue=true and propertyCode so the dashboard link
+(/bills?pastDue=true&propertyCode=...) lists the same bills. Bill statuses
+are unchanged. Contract 1.10.0 is still unreleased, so its version stays
+1.10.0.
+
+### Contract
+
+| File | What it shows |
+|---|---|
+| [contract-amendment-red-before.txt](contract-amendment-red-before.txt) | The amended contract tests against the YAML, Zod and wire-rules.md before the amendment (4931638): 2 failed, 38 passed of 40 (TC-NFR-API-001-CONTRACT-13, the amended rulings, and TC-FR-005-CONTRACT-02, the pastDue and propertyCode filters). |
+| [contract-amendment-green.txt](contract-amendment-green.txt) | 40 of 40 contract regressions pass on the amended 1.10.0 (e3cfb24). |
+
+The earlier contract-red-before.txt, contract-green.txt (39 tests) and
+contract-check.txt record 1.10.0 before the amendment.
