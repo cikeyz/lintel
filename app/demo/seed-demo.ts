@@ -307,6 +307,14 @@ async function main(): Promise<void> {
     // (allocations, bills, lines, reminder rows, posting) through the API.
     let reference = 0;
     const nextRef = (channel: string) => `DEMO-${channel}-${String((reference += 1)).padStart(4, '0')}`;
+    // ADR0029: each property issues its own OR series (numbers are unique per
+    // property, so both properties start at 000101).
+    const receipts = new Map<string, number>();
+    const nextReceipt = (property: string) => {
+      const n = (receipts.get(property) ?? 100) + 1;
+      receipts.set(property, n);
+      return String(n).padStart(6, '0');
+    };
     async function due(who: Awaited<ReturnType<typeof session>>, billNumber: string): Promise<number> {
       return (await who.get(`/v1/bills/${billNumber}`)).balanceCentavos as number;
     }
@@ -344,8 +352,9 @@ async function main(): Promise<void> {
         for (const amount of plan) {
           if (amount <= 0) continue;
           const gcash = t.n % 2 === 1;
-          // Contract 1.9.0 requires a method; the reference prefix already names the channel.
-          await who.post('/v1/payments', { billNumber: bill, transactionReference: nextRef(gcash ? 'GCASH' : 'BANK'), amountCentavos: amount, currency: PHP, paymentMethod: gcash ? 'gcash' : 'bank_transfer' });
+          // ADR0029: the method matches the reference channel, and every seeded payment carries an OR number.
+          await who.post('/v1/payments', { billNumber: bill, transactionReference: nextRef(gcash ? 'GCASH' : 'BANK'), amountCentavos: amount, currency: PHP,
+            paymentMethod: gcash ? 'gcash' : 'bank_transfer', officialReceiptNumber: nextReceipt(t.property) });
         }
       }
     }

@@ -1,0 +1,14 @@
+ADR0029 route mutations: each source mutation applied alone to the app, then tests/payment-receipt.test.ts run on a fresh 001 to 019 template (PostgreSQL 16.15). The source is restored after each run.
+
+M1 drop the 23505 uq_payment_official_receipt_property mapping: killed (TC-FR-003-APP-37)
+M2 drop the OR pre-check (the trigger still answers): SURVIVED (no test failed)
+M3 OR pre-check across all properties: killed (TC-FR-003-APP-35)
+M4 audit row without the OR number: killed (TC-FR-003-APP-33)
+M5 OR pattern accepts lowercase: killed (TC-FR-003-APP-34)
+M6 paymentMethod optional: killed (TC-FR-003-APP-34)
+M7 tenantName read from the property: killed (TC-FR-005-APP-05)
+M8 OR stored upper-cased? no: OR not stored: killed (TC-FR-003-APP-33, TC-FR-003-APP-35, TC-FR-003-APP-37)
+
+M2 is an equivalent mutant: without the OR pre-check the insert reaches the migration 019 trigger, which raises 23505 uq_payment_official_receipt_property; the route maps it to the same 409 naming officialReceiptNumber inside the savepoint, so nothing is written and no answer changes. Only the number of queries differs, which no test observes.
+
+M1 was first a survivor too (7 of 8 killed before): the pre-check answered every duplicate, including the Promise.all race. TC-FR-003-APP-37 now also holds the number in another open transaction so the route passes its pre-check and waits in the trigger; with M1 that payment is 500 instead of 409.

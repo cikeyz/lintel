@@ -1,0 +1,94 @@
+
+ RUN  v3.2.4 /workspace/work/or-red2/app
+
+stderr | tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first
+[lintel] unhandled Error (SQLSTATE 23505) on POST /v1/payments
+
+stderr | tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber
+[lintel] unhandled Error (SQLSTATE 23505) on POST /v1/payments
+
+ ❯ tests/payment-receipt.test.ts (6 tests | 3 failed) 1433ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 128ms
+     → expected { currency: 'PHP', …(6) } to match object { …(2) }
+(7 matching properties omitted from actual)
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing 61ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first 29ms
+     → expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/payments","code":"INTERNAL","retryable":true}
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-36 a same-key replay is 200 DUPLICATE_IGNORED; the same key with another OR number or method is 422 KEY_REUSE and writes nothing 41ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber 42ms
+     → expected [ 201, 500 ] to deeply equal [ 201, 409 ]
+   ✓ FR-005 statement names (ADR0029 D13, D14) > TC-FR-005-APP-05 every statement read carries the property name and the tenant name under the statement scope; a tenant sees only its own 139ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null
+AssertionError: expected { currency: 'PHP', …(6) } to match object { …(2) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "officialReceiptNumber": "0001234",
+-   "paymentMethod": "gcash",
++   "amountCentavos": 1000,
++   "billNumber": "BILL-OR-A1-1",
++   "creditCentavos": 0,
++   "currency": "PHP",
++   "remainingAfterCentavos": 499000,
++   "remainingBeforeCentavos": 500000,
++   "transactionReference": "GCASH-OR-1",
+  }
+
+ ❯ tests/payment-receipt.test.ts:89:29
+     87|     expect(legacy.items.map(p => [p.transactionReference, p.officialRe…
+     88|     const [audit] = await rows(h.fixtures, `SELECT after_row FROM audi…
+     89|     expect(audit.after_row).toMatchObject({ officialReceiptNumber: '00…
+       |                             ^
+     90|     const [none] = await rows(h.fixtures, `SELECT after_row FROM audit…
+     91|     expect(none.after_row).toMatchObject({ officialReceiptNumber: null…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first
+Error: expected 409 DUPLICATE_RESOURCE, got 500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The server could not complete the request.","instance":"/v1/payments","code":"INTERNAL","retryable":true}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ tests/payment-receipt.test.ts:112:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber
+AssertionError: expected [ 201, 500 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   409,
++   500,
+  ]
+
+ ❯ tests/payment-receipt.test.ts:144:44
+    142|       pay(admin, body('BILL-OR-A2', 'REF-RACE-2', { officialReceiptNum…
+    143|     ]);
+    144|     expect(race.map(r => r.status).sort()).toEqual([201, 409]);
+       |                                            ^
+    145|     const loser = await expectProblem(race.find(r => r.status === 409)…
+    146|     expect(loser.details).toEqual([{ path: 'officialReceiptNumber', me…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  05:02:46
+   Duration  5.89s (transform 999ms, setup 0ms, collect 2.27s, tests 1.43s, environment 0ms, prepare 437ms)
+
+EXIT 1

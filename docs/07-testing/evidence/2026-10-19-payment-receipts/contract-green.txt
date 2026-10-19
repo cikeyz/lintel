@@ -1,0 +1,20 @@
+> lintel-contracts@1.9.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /workspace/work/lintel-or/contracts
+
+ ✓ tests/contract.test.ts (37 tests) 6990ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  748ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  655ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  867ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  483ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  420ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  416ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  474ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  433ms
+
+ Test Files  1 passed (1)
+      Tests  37 passed (37)
+   Start at  04:57:15
+   Duration  7.94s (transform 168ms, setup 0ms, collect 556ms, tests 6.99s, environment 0ms, prepare 164ms)
