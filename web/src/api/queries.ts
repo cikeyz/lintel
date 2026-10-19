@@ -4,10 +4,10 @@ import { ApiProblem, api } from './client';
 import type { StayLeg } from '../lib/care';
 import type { Asset, ConditionRecord, CreditRefund, DamageReport, DepositSettlement, Inspection, MaintenanceTask, Occupancy, Payment, Property, Statement, Unit } from './types';
 
-const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
+export const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
 /** Read every page of an offset-paged list (Link / X-Total-Count, page and total in the body). */
-async function allPages<T>(load: (page: number) => Promise<{ items: T[]; total: number }>): Promise<T[]> {
+export async function allPages<T>(load: (page: number) => Promise<{ items: T[]; total: number }>): Promise<T[]> {
   const items: T[] = [];
   for (let page = 1; ; page += 1) {
     const res = await load(page);

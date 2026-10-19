@@ -6,7 +6,8 @@
 // seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only.
 // The run writes through the UI on that database (one condition record and
 // one inspection perform on INSP-OUT-TEN-1205-02) so the performed view and
-// the damage charge dialog are scanned too; never point it at a shared DB.
+// the damage charge dialog are scanned too, and completes TASK-EXTRA-01 so the
+// Generate task dialog is scanned; never point it at a shared DB.
 // Usage: LINTEL_UI_PASSWORD=... node e2e/a11y.mjs [out-dir] [base-url]
 // CHROMIUM_PATH overrides the browser binary (default /usr/bin/chromium).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -47,6 +48,11 @@ const perform = async page => {
   await page.getByRole('dialog').getByRole('button', { name: 'Mark performed' }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
 };
+const completeTask = async page => {
+  await page.getByRole('button', { name: 'Complete TASK-EXTRA-01' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Complete task' }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
 const openAccountMenu = async page => {
   await page.locator('header button[aria-haspopup="menu"]').click();
   await page.getByRole('menu').waitFor({ timeout: 15000 });
@@ -85,6 +91,20 @@ const SCANS = [
   ['inspection-performed', 'landlord', INSP, STAFF, 'Condition at move-in and move-out', perform],
   ['charge-dialog', 'landlord', INSP, NARROW, 'Damage reports to charge', openDialog('Record damage charge')],
   ['charge-missing', 'landlord', INSP, STAFF, 'Choose at least one damage report', submitEmpty(openDialog('Record damage charge'), 'Record damage charge')],
+  // Maintenance (FR-014, ADR0028): read-only on the seeds' SCHED-EXTRA-01 and TASK-EXTRA-01; the dialogs
+  // are opened (and New schedule sent empty, refused in the page) but nothing is written.
+  ['maintenance-tasks', 'landlord', '/maintenance', NARROW, 'TASK-EXTRA-01'],
+  ['maintenance-tasks-all', 'landlord', '/maintenance?show=all', STAFF, 'TASK-EXTRA-01'],
+  ['maintenance-complete-dialog', 'landlord', '/maintenance', NARROW, 'cannot be reopened', openDialog('Complete TASK-EXTRA-01')],
+  ['maintenance-schedules', 'landlord', '/maintenance/schedules', NARROW, 'SCHED-EXTRA-01'],
+  ['maintenance-new-dialog', 'landlord', '/maintenance/schedules', NARROW, 'Creating it adds no task', openDialog('New schedule')],
+  ['maintenance-new-missing', 'landlord', '/maintenance/schedules', STAFF, 'Choose the asset this schedule is for', submitEmpty(openDialog('New schedule'), 'Create schedule')],
+  ['maintenance-edit-dialog', 'landlord', '/maintenance/schedules', NARROW, 'Change a field to save', openDialog('Edit SCHED-EXTRA-01')],
+  // The seeds' SCHED-EXTRA-01 already has its task on the next due date, so Generate task shows only
+  // after TASK-EXTRA-01 is completed through the dialog (one write, which moves the schedule on).
+  ['maintenance-completed', 'landlord', '/maintenance', STAFF, 'Task completed', completeTask],
+  ['maintenance-generate-dialog', 'landlord', '/maintenance/schedules', NARROW, "the schedule's next due date", openDialog('Generate task from SCHED-EXTRA-01')],
+  ['maintenance-admin', 'admin', '/maintenance/schedules', STAFF, 'SCHED-EXTRA-01'],
   ['account-menu', 'landlord', '/properties', NARROW, 'Synthetic Lintel Property', openAccountMenu],
   ['not-found', 'landlord', '/units/U-9999', STAFF, 'Nothing with that code'],
   ['properties-admin', 'admin', '/properties', STAFF, 'Synthetic Lintel Property'],
@@ -97,6 +117,7 @@ const SCANS = [
   ['account-menu-tenant', 'tenant', '/statements', [375], 'BILL-TEN-1205-03', openAccountMenu],
   ['not-allowed-tenant', 'tenant', '/properties', NARROW, 'Not available'],
   ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', [375], 'Not available'],
+  ['maintenance-tenant', 'tenant', '/maintenance', NARROW, 'Not available'],
 ];
 
 const only = process.env.LINTEL_ONLY ? new RegExp(process.env.LINTEL_ONLY) : null;
@@ -128,7 +149,7 @@ for (const [name, role, path, widths, ready, action] of SCANS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     await page.goto(`${base}${path}`);
     // A write runs once; the other widths scan the state it left behind.
-    if (action && (i === 0 || !['condition-recorded', 'inspection-performed'].includes(name))) await action(page);
+    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed'].includes(name))) await action(page);
     await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
     await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
@@ -227,6 +248,26 @@ await check('dialog-traps-and-restores-focus', async () => {
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
   a = await active(page);
   assert(a.text === 'Record payment' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('maintenance-dialog-traps-and-restores-focus', async () => {
+  const page = await staffPage('/maintenance/schedules');
+  const trigger = page.getByRole('button', { name: 'Edit SCHED-EXTRA-01' });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').waitFor({ timeout: 15000 });
+  let a = await active(page);
+  assert(a.inDialog, `focus did not move into the dialog: ${JSON.stringify(a)}`);
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press(i % 3 === 2 ? 'Shift+Tab' : 'Tab');
+    a = await active(page);
+    assert(a.inDialog && a.shadow !== 'none', `focus left the dialog or lost its ring: ${JSON.stringify(a)}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+  a = await active(page);
+  assert(a.text === 'Edit' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
   await page.close();
 });
 

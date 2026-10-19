@@ -16,6 +16,7 @@ export const NAV: NavItem[] = [
   { to: '/occupancy', label: 'Occupancy', roles: ['admin', 'landlord'], owns: ['/occupancy'] },
   { to: '/bills', label: 'Bills', roles: ['admin', 'landlord'], owns: ['/bills', '/stays'] },
   { to: '/inspections', label: 'Inspections', roles: ['admin', 'landlord'], owns: ['/inspections'] },
+  { to: '/maintenance', label: 'Maintenance', roles: ['admin', 'landlord'], owns: ['/maintenance'] },
   { to: '/statements', label: 'Statements', roles: ['tenant'], owns: ['/statements'] },
 ];
 

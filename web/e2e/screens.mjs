@@ -131,6 +131,36 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['receipt-missing', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-9999', [1280], 'Receipt not found'],
   ['receipt-tenant', 'tenant', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', [375], 'Not available'],
   ['password-submit', 'admin', '/account#pw-submit', [1280], 'Password changed'],
+  // Staff maintenance (FR-014, ADR0028), on its own fresh database after web/e2e/seed-maintenance.ts
+  // (SCHED-UI-AC-1205 and the hand-made TASK-UI-ADHOC-01 through the routes; SCHED-EXTRA-01 and
+  // TASK-EXTRA-01 come from 002_extra_demo). LINTEL_ONLY='^maint-' selects the run. The read-only
+  // states come first; the writes follow in this order: complete TASK-EXTRA-01 (moves SCHED-EXTRA-01
+  // to 2026-10-29), generate that date while another page generates it first (409), generate
+  // SCHED-UI-AC-1205, create a schedule (and a taken code, 409), generate while another page
+  // deactivates the schedule (422) and complete a task another page completed first (422).
+  ['maint-tasks', 'landlord', '/maintenance', ALL, 'TASK-EXTRA-01'],
+  ['maint-tasks-admin', 'admin', '/maintenance?show=all', [1280], 'TASK-UI-ADHOC-01'],
+  ['maint-tasks-filtered-empty', 'landlord', '/maintenance?assetCode=ASSET-U-9999', [1280], 'No tasks match'],
+  ['maint-schedules', 'landlord', '/maintenance/schedules', ALL, 'SCHED-UI-AC-1205'],
+  ['maint-dashboard', 'landlord', '/dashboard', ALL, 'Go to maintenance tasks'],
+  ['maint-tenant', 'tenant', '/maintenance', TENANT, 'Not available'],
+  ['maint-tenant-schedules', 'tenant', '/maintenance/schedules', [375], 'Not available'],
+  ['maint-complete-dialog', 'landlord', '/maintenance#mt-open-TASK-EXTRA-01', [1280, 1024, 375], 'cannot be reopened'],
+  ['maint-new-dialog', 'landlord', '/maintenance/schedules#ms-new-open', [1280, 1024, 375], 'Creating it adds no task'],
+  ['maint-new-missing', 'landlord', '/maintenance/schedules#ms-new-empty', [1280, 375], 'Choose the asset this schedule is for'],
+  ['maint-edit-dialog', 'landlord', '/maintenance/schedules#ms-edit-open-SCHED-EXTRA-01', [1280, 1024, 375], 'Change a field to save'],
+  ['maint-edit-changed', 'landlord', '/maintenance/schedules#ms-edit-change-SCHED-EXTRA-01', [1280], 'Save changes'],
+  ['maint-generate-dialog', 'landlord', '/maintenance/schedules#ms-gen-open-SCHED-UI-AC-1205', [1280, 1024, 375], 'the schedule\'s next due date'],
+  ['maint-complete-submit', 'landlord', '/maintenance#mt-submit-TASK-EXTRA-01', [1280], 'Task completed'],
+  ['maint-tasks-done', 'landlord', '/maintenance?show=done', [1280, 1024, 375], 'TASK-EXTRA-01'],
+  ['maint-generate-duplicate', 'landlord', '/maintenance/schedules#ms-gen-dup-SCHED-EXTRA-01', [1280], 'A task for this date already exists'],
+  ['maint-generate-submit', 'landlord', '/maintenance/schedules#ms-gen-submit-SCHED-UI-AC-1205', [1280], 'Task generated'],
+  ['maint-new-duplicate', 'landlord', '/maintenance/schedules#ms-new-dup', [1280], 'already used. Choose a different one'],
+  ['maint-new-submit', 'landlord', '/maintenance/schedules#ms-new-submit', [1280], 'Schedule created'],
+  ['maint-generate-inactive', 'landlord', '/maintenance/schedules#ms-gen-stale-SCHED-UI-NEW', [1280], 'This schedule is inactive'],
+  ['maint-complete-stale', 'landlord', '/maintenance#mt-stale-TASK-UI-ADHOC-01', [1280], 'This task is already done'],
+  ['maint-schedules-after', 'landlord', '/maintenance/schedules', [1280, 1024, 375], 'SCHED-UI-NEW'],
+  ['maint-tasks-after', 'landlord', '/maintenance?show=all', [1280, 1024, 375], 'TASK-SCHED-EXTRA-01-2026-10-29'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -298,6 +328,71 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       await form.getByLabel('New password again').fill(hash === 'pw-mismatch' ? `${next}x` : next);
       await form.getByRole('button', { name: 'Change password' }).click();
     }
+    if (hash?.startsWith('mt-') || hash?.startsWith('ms-')) {
+      // Maintenance states. mt-<open|submit|stale>-<taskCode>: the Complete dialog, sent, or sent after a
+      // second page completed the task. ms-gen-<open|submit|stale>-<scheduleCode>: Generate task (stale: a
+      // second page deactivates the schedule first; dup: a second page generates it first). ms-edit-<open|change>-<scheduleCode>: Edit, untouched
+      // or with the interval changed (not sent). ms-new-<open|empty|dup|submit>: New schedule, open, sent
+      // empty (refused in the page), sent with the taken code SCHED-EXTRA-01, or sent as SCHED-UI-NEW.
+      const [, area, mode, code] = /^(mt|ms)-((?:gen|edit|new)-[a-z]+|open|submit|stale)(?:-(.+))?$/.exec(hash) ?? [];
+      const dialog = page.getByRole('dialog');
+      const click = async (p, name) => {
+        await p.getByRole('button', { name, exact: true }).first().waitFor({ timeout: WAIT });
+        await p.getByRole('button', { name, exact: true }).first().click();
+      };
+      const other = async run => {
+        const p = await ctx.newPage();
+        await p.setViewportSize({ width: 1280, height: 800 });
+        await p.goto(`${base}${clean}`);
+        await run(p);
+        await p.close();
+      };
+      if (area === 'mt') {
+        if (mode === 'stale') {
+          await other(async p => {
+            await click(p, `Complete ${code}`);
+            await p.getByRole('dialog').getByRole('button', { name: 'Complete task' }).click();
+            await p.getByText('Task completed').first().waitFor({ timeout: WAIT });
+          });
+        }
+        await click(page, `Complete ${code}`);
+        if (mode !== 'open') await dialog.getByRole('button', { name: 'Complete task' }).click();
+        if (mode === 'submit') await dialog.waitFor({ state: 'detached', timeout: WAIT });
+      } else if (mode.startsWith('gen-')) {
+        await click(page, `Generate task from ${code}`);
+        if (mode === 'gen-dup') {
+          await other(async p => {
+            await click(p, `Generate task from ${code}`);
+            await p.getByRole('dialog').getByRole('button', { name: 'Generate task' }).click();
+            await p.getByText('Task generated').first().waitFor({ timeout: WAIT });
+          });
+        }
+        if (mode === 'gen-stale') {
+          await other(async p => {
+            await click(p, `Edit ${code}`);
+            await p.getByRole('dialog').getByRole('checkbox', { name: 'Active' }).click();
+            await p.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click();
+            await p.getByText('Schedule saved').first().waitFor({ timeout: WAIT });
+          });
+        }
+        if (mode !== 'gen-open') await dialog.getByRole('button', { name: 'Generate task' }).click();
+        if (mode === 'gen-submit') await page.getByText(/Task generated|already exists/).first().waitFor({ timeout: WAIT });
+      } else if (mode.startsWith('edit-')) {
+        await click(page, `Edit ${code}`);
+        if (mode === 'edit-change') await dialog.getByLabel('Interval in days').fill('45');
+      } else {
+        await click(page, 'New schedule');
+        if (mode === 'new-dup' || mode === 'new-submit') {
+          await dialog.getByRole('combobox', { name: 'Asset' }).click();
+          await page.getByRole('option', { name: /ASSET-U-2101-BR1-B2/ }).click();
+          await dialog.getByLabel('Schedule code').fill(mode === 'new-dup' ? 'SCHED-EXTRA-01' : 'SCHED-UI-NEW');
+          await dialog.getByLabel('Interval in days').fill('180');
+          await dialog.getByLabel('First due date').fill('2026-12-01');
+        }
+        if (mode !== 'new-open') await dialog.getByRole('button', { name: 'Create schedule' }).click();
+        if (mode === 'new-submit') await dialog.waitFor({ state: 'detached', timeout: WAIT });
+      }
+    }
     if (hash === 'print-media') await page.emulateMedia({ media: 'print' });
     if (hash === 'bad') {
       await page.getByLabel('Email').fill(ACCOUNTS.landlord);
@@ -319,9 +414,10 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.screenshot({
       path: file,
       fullPage:
-        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj')) ||
+        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj') || /^(mt|ms)-/.test(hash ?? '')) ||
         hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit' ||
-        (hash.startsWith('dep-submit') && !hash.includes('deposit_apply')) || hash === 'adj-submit',
+        (hash.startsWith('dep-submit') && !hash.includes('deposit_apply')) || hash === 'adj-submit' ||
+        (/^(mt|ms)-/.test(hash) ? /^(mt-submit|ms-new-submit)/.test(hash) || /Task generated/.test(ready) : false),
     });
     // Overflow probe: no horizontal page scroll, no clipped nav or buttons.
     const probe = await page.evaluate(() => {

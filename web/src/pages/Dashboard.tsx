@@ -4,7 +4,10 @@
 // Every figure is the server's: GET /v1/dashboard/summary for the counts and
 // per-unit occupancy, GET /v1/inspections and GET /v1/maintenance-tasks
 // (propertyCode) for the rows behind the counts. No stat banner
-// (design-language.md, Plan review 3).
+// (design-language.md, Plan review 3). The pending maintenance tasks link to
+// the maintenance task list, where Complete lives: the dashboard keeps one
+// filled action (the inspection), and the complete write, its confirmation
+// and its refusals stay on one screen.
 import { Link, useSearchParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
 import { useDashboard, useInspections, useMaintenanceTasks, useProperties } from '../api/queries';
@@ -81,6 +84,7 @@ export function DashboardPage() {
   const openTasks = (tasks.data ?? []).filter(t => t.status === 'pending');
   const overdue = openTasks.filter(t => t.overdue).length;
   const inspectionsLink = `/inspections?propertyCode=${enc(d.propertyCode)}`;
+  const tasksLink = `/maintenance?propertyCode=${enc(d.propertyCode)}`;
   const next = d.pendingInspections === 1 && pending.length === 1 ? pending[0] : undefined;
 
   return (
@@ -111,7 +115,16 @@ export function DashboardPage() {
                 <div className="min-w-0 pt-4 text-md text-ink">
                   {d.pendingMaintenanceTasks === 1 ? 'maintenance task pending' : 'maintenance tasks pending'}
                   {tasks.data && overdue > 0 ? <span className="mt-2 block text-sm font-label text-amber-ink">{plural(overdue, 'is', 'are')} past the due date</span> : null}
-                  {tasks.data && overdue > 0 ? null : <span className="mt-2 block text-sm text-ink-2">Listed under Maintenance tasks below.</span>}
+                  {d.pendingMaintenanceTasks > 0 ? (
+                    <div className="mt-8">
+                      {/* Complete lives on the task list: one write, one confirmation, one place for its refusals. */}
+                      <Link to={tasksLink} className={buttonClass('secondary', 'sm')}>
+                        Go to maintenance tasks
+                      </Link>
+                    </div>
+                  ) : (
+                    <span className="mt-2 block text-sm text-ink-2">Tasks appear here when a maintenance schedule generates them.</span>
+                  )}
                 </div>
               </li>
             </ul>
@@ -133,7 +146,7 @@ export function DashboardPage() {
         </div>
       </div>
       <div className="mt-24">
-        <Panel title="Maintenance tasks" flush>
+        <Panel title="Maintenance tasks" flush aside={<Link to={tasksLink} className="lt-link text-sm">All maintenance tasks</Link>}>
           {tasks.isPending ? <Loading label="Loading maintenance tasks" /> : null}
           {tasks.error ? (
             <div className="p-16">
@@ -143,7 +156,7 @@ export function DashboardPage() {
           {tasks.data && openTasks.length === 0 ? (
             <EmptyState title="No maintenance task is pending" body="Tasks appear here when a maintenance schedule generates them for this property's assets." />
           ) : null}
-          {openTasks.length > 0 ? <PendingTasks rows={openTasks} narrow={narrow} /> : null}
+          {openTasks.length > 0 ? <PendingTasks rows={openTasks} narrow={narrow} link={t => `${tasksLink}&assetCode=${enc(t.assetCode)}`} /> : null}
         </Panel>
       </div>
       <div className="mt-24">
@@ -259,7 +272,7 @@ function PendingInspections({ rows, narrow }: { rows: Inspection[]; narrow: bool
   );
 }
 
-function PendingTasks({ rows, narrow }: { rows: MaintenanceTask[]; narrow: boolean }) {
+function PendingTasks({ rows, narrow, link }: { rows: MaintenanceTask[]; narrow: boolean; link(task: MaintenanceTask): string }) {
   // Due first: the server's derived overdue flag decides the colored word, never a badge column.
   const sorted = [...rows].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.taskCode.localeCompare(b.taskCode));
   const due = (t: MaintenanceTask) => (t.overdue ? <span className="font-label text-amber-ink">Overdue</span> : 'Pending');
@@ -269,7 +282,11 @@ function PendingTasks({ rows, narrow }: { rows: MaintenanceTask[]; narrow: boole
         label="Maintenance tasks"
         items={sorted.map(t => ({
           key: t.taskCode,
-          title: <span className="break-all">{t.taskCode}</span>,
+          title: (
+            <Link to={link(t)} className="lt-link break-all">
+              {t.taskCode}
+            </Link>
+          ),
           facts: [
             ['Asset', <span className="break-all">{t.assetCode}</span>],
             ['Due', <DateText date={t.dueDate} />],
@@ -291,14 +308,18 @@ function PendingTasks({ rows, narrow }: { rows: MaintenanceTask[]; narrow: boole
       </thead>
       <tbody>
         {sorted.map(t => (
-          <tr key={t.taskCode}>
-            <Td className="whitespace-nowrap">{t.taskCode}</Td>
+          <Tr key={t.taskCode} interactive>
+            <Td className="whitespace-nowrap">
+              <Link to={link(t)} className="lt-link">
+                {t.taskCode}
+              </Link>
+            </Td>
             <Td className="whitespace-nowrap">{t.assetCode}</Td>
             <Td>
               <DateText date={t.dueDate} />
             </Td>
             <Td>{due(t)}</Td>
-          </tr>
+          </Tr>
         ))}
       </tbody>
     </Table>
