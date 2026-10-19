@@ -66,6 +66,7 @@ bill reads in rent/statement-routes.ts (ADR0020 D4): `GET /v1/statements`,
 `GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`,
 `GET /v1/bills/{id}` and `GET /v1/history/billing`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
+billing run in rent/billing-run-routes.ts (ADR0027): `POST /v1/billing/runs`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
@@ -148,9 +149,10 @@ served. Tests: TC-NFR-SEC-006-APP-03..09 (tests/web-static.test.ts).
 
 Demo dataset (ADR0026 D5): `npm --prefix app run seed:demo` with DATABASE_URL
 naming a migrated database that has no property loads the fictional demo data
-through the routes in process (demo/seed-demo.ts); direct SQL, as lintel_app,
-covers only the first admin, the billing run of each cycle and maintenance
-schedules and tasks, which have no route. LINTEL_DEMO_PASSWORD overrides the
+through the routes in process (demo/seed-demo.ts), including the billing run
+of each cycle (`POST /v1/billing/runs`, ADR0027 D15); direct SQL, as
+lintel_app, covers only the first admin and maintenance schedules and tasks,
+which have no route. LINTEL_DEMO_PASSWORD overrides the
 documented demo-only password. It skips a database that already holds the demo
 properties and refuses one with any other property. The client address for rate buckets is
 the socket peer; forwarded headers are not trusted.
@@ -717,6 +719,39 @@ value. Each is a reviewable choice, not a new business rule.
   precedent of grant revocation), resource bill_item, code POSTED (201).
   Audit BILL_ADJUSTMENT on the bill with the line after. Reviewable choice.
 
+- Billing run (POST /v1/billing/runs; FR-003, FR-004, FR-005, FR-024,
+  FR-025; ADR0027, ADR0020 D3; UC-02) runs in the domain replay store. The
+  billing runs bucket (5 per minute per user, NFR-SEC-005) is hit before the
+  body is read. The cycle resolves under staff scope before any replay
+  (unknown and out of scope are the same 404), then again inside the
+  transaction, where it is locked FOR UPDATE first. A posted cycle answers 200
+  MutationResult code POSTED with X-Idempotent-Replay false and no write: no
+  audit row and no replay fact (core/idempotency.ts ExistingOutcome), so a
+  concurrent second run, a seed-posted cycle and a new key all get it. Billed
+  stays: every stay of the property overlapping the period whose status is
+  not cancelled, in tenancy_id order. Each charge needs exactly one active
+  matching rule; unit-scope recipients are the stays in the unit at any grain,
+  room-scope the room- and bed-grain stays of the room, minus stays whose
+  space reads restricted (ADR0020 D1); individual charges go whole to their
+  tenancy. equal and room_based split by Largest Remainder over equal weights,
+  occupancy_day over the days inside the period (days_total = their sum),
+  fixed by params.fixedShares amounts (exact) or basis points (Largest
+  Remainder); ties go to the lower tenancy_id. Every share is checked before
+  the first write; a refusal is 422 UNPROCESSABLE rule FR-004 naming the
+  charge (no rule, two rules, an included rule, invalid fixed shares, no
+  eligible recipient). Then the allocations (with occupant_count, days or the
+  fixed amount or percent), one regular bill `BILL-<YYYY-MM>-<tenancyCode>`
+  per stay (issue billing_date, due due_date) with the full pinned rent
+  ("Bed space rent, November 2026"; no line for a zero rent) and one
+  `util:<charge_id>` line per positive share, a pending reminder outbox row
+  per bill (`REMINDER:<cycle_id>:<tenancy_id>:<due_date + 1>`), and the
+  posting with run_idempotency_key the SHA-256 of the user, route and key.
+  A taken bill number (a second cycle starting in the same month) is 409
+  DUPLICATE_RESOURCE naming cycleCode and rolls everything back. The
+  migration 015 credit_item trigger applies open credit to the new bills.
+  201 resultId the cycleCode, resource billing_cycle, code POSTED; audit
+  BILLING_RUN with before status open and after status posted plus the bill,
+  line, allocation and reminder counts and the billed centavos.
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
   code of a posted cycle (open, unknown and out-of-scope cycles are the same
@@ -816,14 +851,27 @@ Open for the Ledger write routes and not covered by ADR0020:
   allowed on a bill of an open cycle or on a fully paid bill. The route
   accepts any in-scope bill and any nonzero amount.
 - Tenant registration and utility charge create do not use the NFR-SEC-005
-  30/min payments/tenancy/rules bucket (neither route is named in it). Cycle status is open or posted only (ck_billing_cycle_status), and
-  no document says whether a charge may be added to an open cycle while a
-  billing run for it is in progress; the route accepts any open cycle. No document defines a tenant update or
+  30/min payments/tenancy/rules bucket (neither route is named in it). A charge
+  created while a billing run holds its cycle waits on the cycle lock
+  (guard_charge) and is refused once the run posts the cycle (ADR0027 D12). No document defines a tenant update or
   deactivation route, so a mistyped registration cannot be corrected through
   the API.
 - Deposit settlement and bill adjustment do not use the NFR-SEC-005
   30/min payments/tenancy/rules bucket: no document names either route in
   that bucket (see the bucket gap above).
+
+- Billing run (ADR0027 open items): rent is never prorated, so a stay that
+  starts, ends or transfers inside the period is billed the full monthly
+  rent; restriction is read at run time; two cycles of one property that
+  start in the same calendar month cannot both bill a stay (bill number, 409);
+  a run may be posted before the billing date; a reminder row is queued for
+  every regular bill and the reminder worker that would check the derived
+  status and send it is not built; an eligible occupant without a fixed share
+  gets nothing; zero shares are stored as zero allocation rows while
+  restricted stays get none; a posted run is never reversed (corrections are
+  bill adjustments); NFR-PERF-001 is not measured. wire-rules.md does not
+  spell out the run's answer order (ADR0027 D2, D3, D7, D9); no contract
+  change was needed for the route.
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -870,5 +918,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Billing engine, Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
+Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, the billing run, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

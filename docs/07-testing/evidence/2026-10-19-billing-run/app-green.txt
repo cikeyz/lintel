@@ -1,0 +1,3 @@
+# tests/billing-run.test.ts with the route (feat/ck-billing-run, 2026-10-19), same template as app-red-before.txt
+ ✓ tests/billing-run.test.ts (10 tests) 1658ms
+      Tests  10 passed (10)

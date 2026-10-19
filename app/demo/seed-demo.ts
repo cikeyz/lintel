@@ -9,11 +9,10 @@
 // SQL is used only where no route exists yet, and it runs as the same
 // lintel_app role the application uses, so every trigger and privilege holds:
 //   1. the first admin account (no route can create the first user);
-//   2. the billing run of each cycle (POST /v1/billing/runs is not built):
-//      equal and room-based shares by Largest Remainder (BR-UTIL-05/08/09),
-//      one regular bill per stay with its pinned rent and utility lines, then
-//      the cycle is posted (guard_cycle checks zero variance per charge);
-//   3. maintenance schedules and tasks (their write routes are not built).
+//   2. maintenance schedules and tasks (their write routes are not built).
+// Each cycle is posted by POST /v1/billing/runs (ADR0027 D15): equal and
+// room-based shares by Largest Remainder, one regular bill per stay with its
+// pinned rent and utility lines, a reminder row per bill, then the posting.
 // The rate limiter of this offline loader runs on a clock that advances one
 // minute per request, so the per-minute write buckets (NFR-SEC-005), which
 // protect the serving process, never pace the load. Nothing else is bypassed.
@@ -301,8 +300,8 @@ async function main(): Promise<void> {
     }
     for (const t of TENANTS) await perform(staffFor(t.property), `INSP-IN-${tenancyCode(t.n)}`, t.bed);
 
-    // 5. Three billing cycles per property: cycle and charges through the API,
-    // the run (allocations, bills, lines, posting) in SQL as lintel_app.
+    // 5. Three billing cycles per property: cycle, charges and the billing run
+    // (allocations, bills, lines, reminder rows, posting) through the API.
     let reference = 0;
     const nextRef = (channel: string) => `DEMO-${channel}-${String((reference += 1)).padStart(4, '0')}`;
     async function due(who: Awaited<ReturnType<typeof session>>, billNumber: string): Promise<number> {
@@ -324,7 +323,7 @@ async function main(): Promise<void> {
             description: ch.description, amountCentavos: c(pesos), currency: PHP,
           });
         }
-        await billingRun(cycle, m.key);
+        await who.post('/v1/billing/runs', { cycleCode: cycle });
       }
 
       // Payments for the month (POST /v1/payments; credit forward is the migration 015 trigger).
@@ -343,73 +342,6 @@ async function main(): Promise<void> {
           if (amount <= 0) continue;
           await who.post('/v1/payments', { billNumber: bill, transactionReference: nextRef(t.n % 2 ? 'GCASH' : 'BANK'), amountCentavos: amount, currency: PHP });
         }
-      }
-    }
-
-    async function billingRun(cycle: string, month: string): Promise<void> {
-      const client = await sql.connect();
-      try {
-        await client.query('BEGIN');
-        const cyc = (await client.query(
-          `SELECT cycle_id,period_start::text,period_end::text,status FROM billing_cycle WHERE cycle_code=$1 FOR UPDATE`, [cycle],
-        )).rows[0];
-        if (!cyc || cyc.status !== 'open') throw new SeedError(`cycle ${cycle} is not open`);
-        // Recipients: stays of the property overlapping the period (BR-UTIL-13; no demo space is restricted).
-        const stays = (await client.query(
-          `SELECT t.tenancy_id,t.tenancy_code,s.unit_id,s.room_id,r.monthly_rent
-             FROM tenancy t CROSS JOIN LATERAL lintel_space_context(t.unit_id,t.room_id,t.bed_space_id) s
-             JOIN rental_rate r ON r.rate_id=t.rate_id JOIN billing_cycle b ON b.cycle_id=$1
-            WHERE s.property_id=b.property_id AND t.stay && daterange(b.period_start,b.period_end,'[)')
-            ORDER BY t.tenancy_id`, [cyc.cycle_id],
-        )).rows as { tenancy_id: string; tenancy_code: string; unit_id: string; room_id: string | null; monthly_rent: string }[];
-        const charges = (await client.query(
-          `SELECT c.charge_id,c.unit_id,c.room_id,c.scope,(c.amount*100)::bigint AS centavos,
-                  (SELECT rule_id FROM allocation_rule r WHERE r.property_id=b.property_id AND r.is_active AND (r.unit_id IS NULL OR r.unit_id=c.unit_id)
-                     AND r.scope=c.scope AND (r.utility_type IS NULL OR r.utility_type=c.utility_type)) AS rule_id
-             FROM utility_charge c JOIN billing_cycle b USING(cycle_id) WHERE c.cycle_id=$1 ORDER BY c.charge_id`, [cyc.cycle_id],
-        )).rows as { charge_id: string; unit_id: string; room_id: string | null; scope: string; centavos: string; rule_id: string | null }[];
-        for (const ch of charges) {
-          if (!ch.rule_id) throw new SeedError(`no single matching rule for charge ${ch.charge_id}`);
-          const recipients = stays.filter(s => s.unit_id === ch.unit_id && (ch.scope !== 'room' || s.room_id === ch.room_id));
-          if (!recipients.length) throw new SeedError(`charge ${ch.charge_id} has no eligible recipient (BR-BILL-15)`);
-          // Largest Remainder over equal weights: floor shares, leftover centavos by tenancy_id ASC (BR-UTIL-05/08).
-          const total = BigInt(ch.centavos);
-          const n = BigInt(recipients.length);
-          const base = total / n;
-          let leftover = total - base * n;
-          for (const s of recipients) {
-            const share = base + (leftover > 0n ? 1n : 0n);
-            if (leftover > 0n) leftover -= 1n;
-            await client.query(
-              `INSERT INTO utility_allocation(charge_id,tenancy_id,allocation_rule_id,amount,occupant_count) VALUES($1,$2,$3,$4::numeric/100,$5)`,
-              [ch.charge_id, s.tenancy_id, ch.rule_id, share.toString(), recipients.length],
-            );
-          }
-        }
-        for (const s of stays) {
-          const bill = (await client.query(
-            `INSERT INTO bill(bill_number,cycle_id,tenancy_id,kind,issue_date,due_date)
-             SELECT $1,cycle_id,$2,'regular',billing_date,due_date FROM billing_cycle WHERE cycle_id=$3 RETURNING bill_id`,
-            [`BILL-${month}-${s.tenancy_code}`, s.tenancy_id, cyc.cycle_id],
-          )).rows[0];
-          await client.query(`INSERT INTO bill_item(bill_id,item_key,kind,description,amount) VALUES($1,'rent','rent',$2,$3)`,
-            [bill.bill_id, `Bed space rent, ${monthName(month)}`, s.monthly_rent]);
-          await client.query(
-            `INSERT INTO bill_item(bill_id,item_key,kind,description,amount,allocation_id)
-             SELECT $1,'util:'||c.charge_id,'utility',c.description,a.amount,a.allocation_id
-               FROM utility_allocation a JOIN utility_charge c USING(charge_id)
-              WHERE a.tenancy_id=$2 AND c.cycle_id=$3 AND a.amount>0 ORDER BY c.charge_id`,
-            [bill.bill_id, s.tenancy_id, cyc.cycle_id],
-          );
-        }
-        await client.query(`UPDATE billing_cycle SET status='posted',posted_at=now(),run_idempotency_key=$2 WHERE cycle_id=$1`,
-          [cyc.cycle_id, `DEMO-SEED-${cycle}`]);
-        await client.query('COMMIT');
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
       }
     }
 
@@ -507,10 +439,6 @@ async function main(): Promise<void> {
   } finally {
     await database.close();
   }
-}
-
-function monthName(month: string): string {
-  return new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 main().catch(error => {

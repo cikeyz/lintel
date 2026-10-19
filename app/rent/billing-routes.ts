@@ -17,8 +17,8 @@
 // answered as 400 INVALID_INPUT field errors before the write.
 //
 // Billing run reads and the history reads live in history-routes.ts (ADR0020
-// D2/D3), the statement and bill reads in statement-routes.ts (D4); both
-// mount from here.
+// D2/D3), the statement and bill reads in statement-routes.ts (D4) and the
+// billing run itself in billing-run-routes.ts (ADR0027); all mount from here.
 import { sql, type SQL } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -31,6 +31,7 @@ import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
 import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
 import { mountHistoryRoutes } from './history-routes.ts';
 import { mountStatementRoutes } from './statement-routes.ts';
+import { mountBillingRunRoutes } from './billing-run-routes.ts';
 
 type ScopedQuery = PageQuery & { propertyCode?: string };
 type CycleQuery = ScopedQuery & { status?: 'open' | 'posted' };
@@ -81,6 +82,7 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
   const { db } = deps.database;
   mountHistoryRoutes(app, deps);
   mountStatementRoutes(app, deps);
+  mountBillingRunRoutes(app, deps);
 
   mount(app, deps, 'GET', '/v1/rental-rates', async c => {
     const q = readQuery<ScopedQuery>(c);

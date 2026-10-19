@@ -51,7 +51,7 @@ Lintel is a developing prototype at version 0.9.0.
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
 | Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)) |
-| Not built | Billing engine, remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
+| Not built | Remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
 
 Formal G1/G2 sign-off is not recorded, and no independent approving review
 is recorded on PR3 through PR12. Grading compliance is not

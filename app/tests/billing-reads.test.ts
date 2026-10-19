@@ -127,7 +127,7 @@ describe('FR-004/FR-005 utility charge and allocation reads', () => {
     const res = await get(h, '/v1/utility-charges?billingCycleId=CYC-2026-09', { Cookie: core.cookie });
     const body = await res.json() as Page<Row>;
     expect(schemas.UtilityChargePage.safeParse(body).success).toBe(true);
-    const order = (await q(`SELECT charge_code FROM utility_charge ORDER BY created_at, charge_id`)).map(r => r.charge_code).filter(cd => cd !== 'CHG-BL-IND');
+    const order = (await q(`SELECT charge_code FROM utility_charge c JOIN billing_cycle b USING(cycle_id) WHERE b.cycle_code='CYC-2026-09' ORDER BY c.created_at, c.charge_id`)).map(r => r.charge_code);
     expect(body.items.map(i => i.chargeCode)).toEqual(order);
     expect(Object.fromEntries(body.items.map(i => [i.chargeCode, i.amountCentavos]))).toEqual({
       'CHG-EL-COMMON': 300000, 'CHG-AC-BR1': 240000, 'CHG-AC-BR2': 90000, 'CHG-WA-UNIT': 120000, 'CHG-NET-UNIT': 150000 });
