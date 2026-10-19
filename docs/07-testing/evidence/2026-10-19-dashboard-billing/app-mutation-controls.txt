@@ -1,0 +1,16 @@
+ADR0030 dashboard billing mutations: each source mutation applied alone to app/care/dashboard-routes.ts, then tests/dashboard-billing.test.ts and tests/dashboard-audit.test.ts run on a 001_core1205 template (PostgreSQL 16.15). The source is restored after each run.
+
+M1 still owed sums every balance (drop the above-zero filter): killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-06, TC-FR-016-APP-08
+M2 still owed counts every bill: killed by TC-FR-016-APP-04, TC-FR-016-APP-05
+M3 overdue by due date and balance instead of the derived status (counts partly paid bills): killed by TC-FR-016-APP-04, TC-FR-016-APP-05
+M4 overdue amount sums every unsettled balance past due: killed by TC-FR-016-APP-04, TC-FR-016-APP-05
+M5 overdue includes due today (>= instead of the view status): killed by TC-FR-016-APP-04, TC-FR-016-APP-05
+M6 money read not limited to the property: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-06, TC-FR-016-APP-08, TC-FR-016-APP-01, TC-FR-016-APP-02
+M7 latest cycle includes open cycles: killed by TC-FR-016-APP-04, TC-FR-016-APP-06
+M8 latest cycle is the earliest posted cycle: killed by TC-FR-016-APP-04, TC-FR-016-APP-08
+M9 collected is the raw payments (paid) instead of billed minus balance: killed by TC-FR-016-APP-04
+M10 cycle counts regular bills only: killed by TC-FR-016-APP-04
+M11 cycle billed counts regular bills only: killed by TC-FR-016-APP-04
+M12 overdue amount sums billed instead of balance: SURVIVED
+
+M12 is an equivalent mutant: a bill whose derived status is overdue has nothing settled on it (v_bill_paid: paid - credit_forwarded + deposit_applied + credit_applied is zero), so its balance equals its billed and both sums are the same.

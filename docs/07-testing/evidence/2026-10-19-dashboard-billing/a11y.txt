@@ -1,0 +1,102 @@
+Local CI job a11y on 16b5e55 (web/e2e/a11y.mjs, Debian Chromium):
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_insp
+{"seed": "001_core1205", "transaction": "committed"}
+{"seed": "002_extra_demo", "transaction": "committed"}
+{"seed": "003_move_out", "transaction": "committed"}
+{"seed": "004_transfer", "transaction": "committed"}
+{"account":"admin","ready":true}
+{"account":"landlord","ready":true}
+{"account":"tenant","ready":true}
+{"fixture":"INSP-IN-TEN-1205-07","ready":true}
+{"fixture":"INSP-OUT-TEN-1205-02","ready":true,"performed":false}
+ok   sign-in-1280 no violations
+ok   sign-in-375 no violations
+ok   sign-in-error-1280 no violations
+ok   properties-1280 no violations
+ok   property-detail-1280 no violations
+ok   unit-detail-1280 no violations
+ok   occupancy-1280 no violations
+ok   bills-1280 no violations
+ok   bills-375 no violations
+ok   bills-overdue-1280 no violations
+ok   bill-detail-1280 no violations
+ok   bill-detail-375 no violations
+ok   payment-dialog-1280 no violations
+ok   payment-dialog-375 no violations
+ok   payment-missing-1280 no violations
+ok   payment-or-refused-1280 no violations
+ok   payment-or-refused-375 no violations
+ok   payment-recorded-1280 no violations
+ok   bill-payments-1280 no violations
+ok   bill-payments-375 no violations
+ok   receipt-80-1280 no violations
+ok   receipt-80-375 no violations
+ok   receipt-a4-1280 no violations
+ok   print-statement-staff-1280 no violations
+ok   bill-final-1280 no violations
+ok   inspections-1280 no violations
+ok   inspections-375 no violations
+ok   inspections-filtered-1280 no violations
+ok   inspections-empty-1280 no violations
+ok   inspection-move-in-1280 no violations
+ok   inspection-charged-1280 no violations
+ok   inspection-charged-375 no violations
+ok   inspection-checklist-move-in-1280 no violations
+ok   inspection-checklist-1280 no violations
+ok   inspection-checklist-375 no violations
+ok   condition-dialog-1280 no violations
+ok   condition-dialog-375 no violations
+ok   condition-missing-1280 no violations
+ok   condition-recorded-1280 no violations
+ok   perform-dialog-1280 no violations
+ok   perform-dialog-375 no violations
+ok   inspection-performed-1280 no violations
+ok   charge-dialog-1280 no violations
+ok   charge-dialog-375 no violations
+ok   charge-missing-1280 no violations
+ok   maintenance-tasks-1280 no violations
+ok   maintenance-tasks-375 no violations
+ok   maintenance-tasks-all-1280 no violations
+ok   maintenance-complete-dialog-1280 no violations
+ok   maintenance-complete-dialog-375 no violations
+ok   maintenance-schedules-1280 no violations
+ok   maintenance-schedules-375 no violations
+ok   maintenance-new-dialog-1280 no violations
+ok   maintenance-new-dialog-375 no violations
+ok   maintenance-new-missing-1280 no violations
+ok   maintenance-edit-dialog-1280 no violations
+ok   maintenance-edit-dialog-375 no violations
+ok   maintenance-completed-1280 no violations
+ok   maintenance-generate-dialog-1280 no violations
+ok   maintenance-generate-dialog-375 no violations
+ok   maintenance-admin-1280 no violations
+ok   account-menu-1280 no violations
+ok   account-menu-375 no violations
+ok   not-found-1280 no violations
+ok   properties-admin-1280 no violations
+ok   inspections-admin-1280 no violations
+ok   account-admin-1280 no violations
+ok   statements-1280 no violations
+ok   statements-375 no violations
+ok   statement-detail-1280 no violations
+ok   statement-detail-375 no violations
+ok   statement-not-found-375 no violations
+ok   print-statement-tenant-1280 no violations
+ok   print-statement-tenant-375 no violations
+ok   account-tenant-1280 no violations
+ok   account-tenant-375 no violations
+ok   account-menu-tenant-375 no violations
+ok   not-allowed-tenant-1280 no violations
+ok   not-allowed-tenant-375 no violations
+ok   inspection-tenant-375 no violations
+ok   maintenance-tenant-1280 no violations
+ok   maintenance-tenant-375 no violations
+ok   keyboard skip-link-first-and-moves-focus
+ok   keyboard focus-ring-on-nav-link-and-controls
+ok   keyboard dialog-traps-and-restores-focus
+ok   keyboard payment-method-select-by-keyboard
+ok   keyboard maintenance-dialog-traps-and-restores-focus
+ok   keyboard menu-opens-by-keyboard-and-restores-focus
+ok   keyboard bill-tabs-by-keyboard
+ok   keyboard reduced-motion-stops-dialog-animation
+{"scans":82,"keyboard_checks":8,"failing":0,"rules_by_impact":{}}

@@ -1,0 +1,73 @@
+# Dashboard billing figures (ADR0030) - evidence
+
+Date: 2026-10-19. Decided by Hark under delegation from CK (ADR0030). Node 22,
+PostgreSQL 16.15 (local PGDG build, not the CI container). Each part lands in
+its own PR; CI on each PR head is the record of the CI run.
+
+## Contract 1.10.0
+
+Dashboard (`GET /v1/dashboard/summary?propertyCode`) gains the required
+object billing: currency PHP, outstandingBills and outstandingCentavos (bills
+with a balance above zero), overdueBills and overdueCentavos (bills whose
+derived status is overdue, so the figure matches
+`GET /v1/bills?status=overdue`), and latestCycle (the posted cycle with the
+greatest periodStart, or null: cycleCode, periodStart, periodEnd, dueDate,
+bills, billedCentavos, collectedCentavos). Counts and the owed and overdue
+amounts are nonnegative integers; the two cycle amounts are SUM-derived
+integers. No path, query parameter, role or Problem code changes and there is
+no migration. wire-rules.md gains "Rulings applied in 1.10.0" (D2 to D9); the
+version moves to 1.10.0 in the YAML, routes.json, the inventory, the package
+files and the documents that name it.
+
+| File | What it shows |
+|---|---|
+| [contract-red-before.txt](contract-red-before.txt) | The regressions of this change against the 1.9.0 YAML and Zod: 2 failed, 37 passed of 39. Both are new: TC-NFR-API-001-CONTRACT-13 (version 1.10.0 and its rulings) and TC-FR-016-CONTRACT-02 (the required billing object). |
+| [contract-green.txt](contract-green.txt) | 39 of 39 contract regressions pass on 1.10.0 (local CI job contracts on 16b5e55). |
+| [contract-check.txt](contract-check.txt) | The contract checker on 16b5e55: no schema, route or golden drift (150 schemas, 108 authored method and path pairs). |
+
+The contract typecheck passes, web contract:check reports the regenerated
+types in sync, and app tests/http-core.test.ts (contract version 1.10.0)
+passes.
+
+## App and web kept on the contract
+
+So that the app and web contract checks stay green on this PR, the dashboard
+read in app/care/dashboard-routes.ts already fills billing from v_bill_paid
+(the derivation the statement reads use, no second money formula), the
+existing app test (tests/dashboard-audit.test.ts) expects the no-bill zeros
+with latestCycle null, and the web stubs carry the object. The CI path gates
+need this in the same PR, as in PR #87. The tests of each figure on
+PostgreSQL 16, the mutation controls and the demo seed run are the next PR.
+
+| File | What it shows |
+|---|---|
+| [app-suite.txt](app-suite.txt) | App typecheck and the whole suite on a 001_core1205 template (local CI job app on 16b5e55): 38 files, 238 tests pass. |
+| [web-tests.txt](web-tests.txt) | Web contract types in sync, typecheck, 22 files and 166 tests pass, production build (local CI job web on 16b5e55). |
+| [a11y.txt](a11y.txt) | The axe scan over the seeded app (local CI job a11y on 16b5e55): 82 scans and 8 keyboard checks, 0 failing. |
+
+## Dashboard billing figures (app/)
+
+ADR0030 D2 to D10 on `GET /v1/dashboard/summary` in
+app/care/dashboard-routes.ts (filled in the contract PR so its checks stay
+green): every figure comes from v_bill_paid over the property's regular and
+final bills through the bill's tenancy and space leg; still owed sums balance
+over bills above zero; overdue counts the derived status overdue and sums its
+balance; latestCycle is the posted cycle with the greatest period_start with
+its bills, billed and collected (billed minus balance). Tests in
+app/tests/dashboard-billing.test.ts (TC-FR-016-APP-03..08, unique fixture
+prefix DBB): the fixture carries a payment, the part of an overpayment
+carried forward as credit and the credit applied to the next bill, a negative
+adjustment, a verified damage charge on a final bill, a deposit apply, a bill
+pushed below zero, open and posted cycles, a second property, and the
+landlord, admin, tenant and signed-out callers.
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The six cases against main's dashboard read (no billing object): 4 of 6 fail (TC-FR-016-APP-04, -05, -06 and -08). APP-03 (the fixture reads as the statement reads derive it) and APP-07 (staff only: an ungranted property is the same 404, a tenant 403, signed out 401) pass by design, since neither reads a figure. |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Twelve source mutations, each applied alone: 11 killed, 1 survives (M12, summing billed instead of balance for overdue, an equivalent mutant: an overdue bill has nothing settled, so its balance equals its billed). |
+| [demo-seed.txt](demo-seed.txt) | The demo seed on a fresh 001 to 019 database, read through the API as the demo landlord: PROP-DEMO-SMP owes PHP 10,698.09 on 2 bills, PHP 7,469.00 overdue on 1; its latest posted cycle CYC-SMP-2026-09 has 9 bills, PHP 58,085.05 billed and PHP 47,386.96 collected, matching a SQL cross-check over v_bill_paid. PROP-DEMO-KTP owes nothing. |
+
+The whole app suite with these tests runs in the local CI job app on this
+PR's head; the results are posted on the PR.
+
+No review, approval or sign-off is recorded by this evidence.

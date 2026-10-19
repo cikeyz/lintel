@@ -1,0 +1,10 @@
+tests/dashboard-billing.test.ts against the contract PR's dashboard read replaced by main's (88f673e) route, which sends no billing object; PostgreSQL 16.15:
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-03 the fixture bills read as the statement reads derive them (payments, credit forward and apply, adjustments, damage, deposit apply) 4ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts the derived status; the latest posted cycle carries its bills, billed and collected 31ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills and overdue with GET /v1/bills?status=overdue, bill for bill 68ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-06 each property reads only its own bills: an admin reads PROP-DBB-B; a property with no posted cycle reads latestCycle null but still owes its open-cycle bill 10ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-07 property-wide money stays staff only: an ungranted property is the same 404 with no figure; a tenant is 403; signed out is 401 23ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-08 the read writes nothing, and posting a later cycle makes it the latest run result (its bills, billed and collected) 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
