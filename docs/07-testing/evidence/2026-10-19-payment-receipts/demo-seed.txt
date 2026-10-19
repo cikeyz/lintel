@@ -1,0 +1,6 @@
+npm run seed:demo (app/) on a fresh database migrated 001 to 019, PostgreSQL 16.15:
+{"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}
+
+Payments per demo property: property | payments | with OR number | with method | lowest OR | highest OR | methods
+PROP-DEMO-KTP|11|11|11|000101|000111|bank_transfer,gcash
+PROP-DEMO-SMP|24|24|24|000101|000124|bank_transfer,gcash
