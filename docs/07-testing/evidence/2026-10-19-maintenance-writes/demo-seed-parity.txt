@@ -1,0 +1,43 @@
+# Demo seed parity, 2026-10-19: the maintenance SQL of main (62bf9ff app/demo/seed-demo.ts step 8) against the maintenance routes (this branch)
+# Each seed loaded into a freshly migrated database (001 to 018) on local PostgreSQL 16.15; utility item keys util:<charge_id> normalised to util:N
+
+## Schedules (schedule_code, asset_code, interval_days, next_due_date, is_active): 5 rows SQL, 5 rows route
+identical
+SCHED-ASSET-U-KTP-1503-BR1-AC|ASSET-U-KTP-1503-BR1-AC|90|2026-11-05|t
+SCHED-ASSET-U-KTP-1503-BR2-AC|ASSET-U-KTP-1503-BR2-AC|90|2026-11-05|t
+SCHED-ASSET-U-KTP-1504-STUDIO-AC|ASSET-U-KTP-1504-STUDIO-AC|90|2026-11-05|t
+SCHED-ASSET-U-SMP-0801-BR1-AC|ASSET-U-SMP-0801-BR1-AC|90|2026-10-28|t
+SCHED-ASSET-U-SMP-0801-BR2-AC|ASSET-U-SMP-0801-BR2-AC|90|2026-10-28|t
+
+## Tasks by schedule (schedule_code, asset_code, due_date, status, completed): 3 rows SQL, 3 rows route
+identical
+SCHED-ASSET-U-KTP-1503-BR2-AC|ASSET-U-KTP-1503-BR2-AC|2026-10-12|pending|f
+SCHED-ASSET-U-SMP-0801-BR1-AC|ASSET-U-SMP-0801-BR1-AC|2026-07-30|done|t
+SCHED-ASSET-U-SMP-0801-BR1-AC|ASSET-U-SMP-0801-BR1-AC|2026-10-28|pending|f
+
+## Task codes and completion time (task_code, due_date, status, completed_at in Asia/Manila)
+SQL:
+TASK-DEMO-AC-SMP-BR1-JUL|2026-07-30|done|2026-07-30 15:00
+TASK-DEMO-AC-KTP-BR2-OCT|2026-10-12|pending|
+TASK-DEMO-AC-SMP-BR1-OCT|2026-10-28|pending|
+route:
+TASK-DEMO-AC-SMP-BR1-JUL|2026-07-30|done|2026-10-19 11:12
+TASK-DEMO-AC-KTP-BR2-OCT|2026-10-12|pending|
+TASK-SCHED-ASSET-U-SMP-0801-BR1-AC-2026-10-28|2026-10-28|pending|
+
+## Bills and lines (bill_number, kind, item_key, amount): 170 rows SQL, 170 rows route
+identical
+
+## Counts: payments, tenancies, performed inspections, damage reports
+SQL:   35|12|14|3
+route: 35|12|14|3
+
+## Maintenance audit rows
+SQL:   none
+route: SCHEDULE_CREATE|5 TASK_COMPLETE|1 TASK_CREATE|2 TASK_GENERATE|1 
+
+Expected differences (ADR0028 D13): the October Sampaloc task is generated, so its code is TASK-SCHED-ASSET-U-SMP-0801-BR1-AC-2026-10-28 instead of TASK-DEMO-AC-SMP-BR1-OCT; the July task's completed_at is the time the seed ran, because the complete takes no completion time (D8); the routes write one audit row per write (5 SCHEDULE_CREATE, 2 TASK_CREATE, 1 TASK_COMPLETE, 1 TASK_GENERATE). Schedules, due dates, statuses and the final next due dates are identical.
+
+## Seed output
+SQL:   {"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}
+route: {"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}

@@ -102,9 +102,11 @@ care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
 care/verified-charge-routes.ts (ADR0023, the B3 seam):
 `POST /v1/inspections/{inspectionCode}/verified-charge`, and the inspection
 perform write in care/inspection-perform-routes.ts (ADR0024):
-`POST /v1/inspections/{inspectionCode}/complete`, and the maintenance task
-writes in care/maintenance-write-routes.ts (ADR0028): `POST /v1/maintenance-tasks`
-and `POST /v1/maintenance-tasks/{taskCode}/complete`. Every other contract pair
+`POST /v1/inspections/{inspectionCode}/complete`, and the maintenance
+writes in care/maintenance-write-routes.ts (ADR0028):
+`POST /v1/maintenance-schedules`, `PATCH /v1/maintenance-schedules/{scheduleCode}`,
+`POST /v1/maintenance-schedules/{scheduleCode}/generate`,
+`POST /v1/maintenance-tasks` and `POST /v1/maintenance-tasks/{taskCode}/complete`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -152,9 +154,11 @@ served. Tests: TC-NFR-SEC-006-APP-03..09 (tests/web-static.test.ts).
 Demo dataset (ADR0026 D5): `npm --prefix app run seed:demo` with DATABASE_URL
 naming a migrated database that has no property loads the fictional demo data
 through the routes in process (demo/seed-demo.ts), including the billing run
-of each cycle (`POST /v1/billing/runs`, ADR0027 D15); direct SQL, as
-lintel_app, covers only the first admin and maintenance schedules and tasks,
-which have no route. LINTEL_DEMO_PASSWORD overrides the
+of each cycle (`POST /v1/billing/runs`, ADR0027 D15) and the maintenance
+schedules and tasks (ADR0028 D13: a 90-day schedule per aircon, a July task
+created and completed, the October task generated, an overdue task created by
+hand); direct SQL, as lintel_app, covers only the first admin, which no route
+can create. LINTEL_DEMO_PASSWORD overrides the
 documented demo-only password. It skips a database that already holds the demo
 properties and refuses one with any other property. The client address for rate buckets is
 the socket peer; forwarded headers are not trusted.
@@ -607,6 +611,25 @@ value. Each is a reviewable choice, not a new business rule.
   scheduleCode, nextDueDate} (no nextDueDate for an ad-hoc task). Two
   concurrent completes complete once (one 200, one 422). A guard_task refusal
   the service did not catch first is 422 with rule FR-014.
+- Maintenance schedule writes and generate (FR-014/FR-024, ADR0028 D4..D6)
+  follow the same guards; the asset or schedule is resolved under scope before
+  a replay as well. Schedule create: the asset under scope (404); several
+  schedules per asset, any next due date and a retired asset are accepted; the
+  schedule starts active and no task is generated; a taken scheduleCode is 409
+  naming scheduleCode; 201 CREATED, resource maintenance_schedule, audit
+  SCHEDULE_CREATE. Patch: the schedule locked FOR NO KEY UPDATE; intervalDays,
+  nextDueDate and isActive; a body with no field or no changed value is 400
+  "The patch changes nothing."; updated_at now(); existing tasks are never
+  re-dated; 200 UPDATED, audit SCHEDULE_UPDATE with before and after.
+  Generate takes no body: the schedule locked FOR NO KEY UPDATE; inactive 422
+  rule FR-014 "The schedule is inactive."; a task already on the next due
+  date (generated or hand-made) 409 DUPLICATE_RESOURCE naming scheduleCode;
+  otherwise one pending task at the next due date coded
+  TASK-<scheduleCode>-<YYYY-MM-DD> (a code already used by another task is the
+  same 409 with "The generated task code is already taken."); the schedule is
+  not changed (completion advances it); 200 CREATED with resultId the task
+  code, audit TASK_GENERATE. A generate that meets an uncommitted
+  deactivation waits for it and answers 422.
 
 - Verified-charge write (POST /v1/inspections/{inspectionCode}/verified-charge,
   FR-018/FR-021/FR-024, ADR0023, contract 1.6.0) is staff only with Origin,
@@ -938,7 +961,13 @@ Upkeep gaps not covered by ADR0020:
   task due on or after the next due date moves it (no document decides
   either); no route edits, cancels or reopens a task (append-only, a done task
   never changes); no NFR-SEC-005 bucket for care writes; the web dashboard
-  lists pending tasks but has no complete action.
+  lists pending tasks but has no complete, generate or schedule screen.
+  Generation is one task per call at the current next due date (no horizon,
+  batch or scheduler worker); a second generate under a new key is 409, not a
+  zero-write existing result (wire-rules.md publishes that answer for billing
+  cycles only); the generated code format is a choice no document fixes;
+  schedules on retired assets and hand-made tasks on inactive schedules are
+  not refused.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
@@ -953,5 +982,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, the billing run, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write, the inspection perform write and the maintenance task create and complete, the remaining rate buckets, evidence storage, UI and
+Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, the billing run, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write, the inspection perform write and the maintenance writes, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).
