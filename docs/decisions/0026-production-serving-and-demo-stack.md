@@ -9,6 +9,10 @@ this ADR.
 The consequence on the demo billing run is superseded by
 [ADR0027](0027-billing-run.md) D15 (decided by Hark under delegation from CK
 2026-10-19): the demo seed posts each cycle through POST /v1/billing/runs.
+The demo maintenance SQL of D5 is superseded by
+[ADR0028](0028-maintenance-writes.md) D13 (decided by Hark under delegation
+from CK 2026-10-19): the demo seed writes schedules and tasks through the
+maintenance routes.
 
 Supersedes: nothing. Extends ADR0006 (local PostgreSQL truth, optional Neon
 demo face), ADR0010 (one application, database and UI) and the deployment
