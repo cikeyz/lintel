@@ -36,7 +36,8 @@ function printedAt(): string {
 function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; label: string }; children: ReactNode; canPrint: boolean; paper?: ReactNode }) {
   return (
     <div className="lt-print-root min-h-screen px-16 py-16 lg:px-24">
-      <div className="lt-no-print mb-16 flex max-w-[210mm] flex-wrap items-center justify-between gap-12">
+      {/* A landmark of its own, so the way back and the paper choice are not loose content outside main (axe region). */}
+      <header className="lt-no-print mb-16 flex max-w-[210mm] flex-wrap items-center justify-between gap-12">
         <Link to={back.to} className="lt-link">
           {back.label}
         </Link>
@@ -48,7 +49,7 @@ function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; l
             </Button>
           ) : null}
         </div>
-      </div>
+      </header>
       <main id="main">{children}</main>
     </div>
   );

@@ -94,6 +94,8 @@ Score = 100 - (8 x Critical + 4 x High + 1.5 x Medium). Every screen ends at
 | Receipts (80 mm, A4, pre-019) | first | Medium | The OR number was the third of nine rows instead of sitting with the title |
 | Receipts (80 mm, A4, pre-019) | first | Medium | The issuing property was a row instead of standing with the wordmark |
 
+After round 3 the print toolbar became a `header` landmark (same classes, so the shots are unchanged) to clear the axe region notes on the print views.
+
 Fixes between rounds: the payment list puts the recorded time under the
 reference, keeps every code on one line, drops the Carried forward column for
 a line under the amount shown only when credit was carried, and lists each
