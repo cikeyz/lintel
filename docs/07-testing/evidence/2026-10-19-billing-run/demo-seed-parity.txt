@@ -1,0 +1,20 @@
+# Demo seed parity, 2026-10-19: the SQL billing run of main (69d7dec app/demo/seed-demo.ts) against POST /v1/billing/runs (this branch)
+# Each seed loaded into a freshly migrated database (001 to 018) on local PostgreSQL 16.15; item keys util:<charge_id> normalised to util:N
+
+## Bills and lines (bill_number, kind, issue, due, item_key, kind, description, amount): 170 rows SQL, 170 rows route
+identical
+
+## Allocations with input snapshots and rule: 134 rows SQL, 134 rows route
+identical
+
+## v_bill_paid (billed, paid, deposit applied, balance, credit applied, credit forwarded): 37 bills SQL, 37 route
+identical
+
+## Counts: bills, bill items, allocations, outbox rows, credit applications, BILLING_RUN audit rows, run key form
+SQL:   37 170 134 0 1 0 DEMO-SEED-<cycle>
+route: 37 170 134 35 1 6 sha256 hex
+
+Expected differences: the route queues one reminder outbox row per regular bill (35 regular bills; ADR0027 D10), writes one BILLING_RUN audit row per cycle (6) and stores a SHA-256 run key instead of DEMO-SEED-<cycle> (D8).
+
+## Seed output
+{"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}
