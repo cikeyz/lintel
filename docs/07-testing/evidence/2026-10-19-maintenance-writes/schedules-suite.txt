@@ -1,0 +1,43 @@
+# Full app suite, feat/ck-maintenance-schedules, 2026-10-19
+# Node 22, vitest 3.2.4; template lintel_mw_template on a local PostgreSQL 16.15 cluster
+# (migrations 001 to 018, seed 001_core1205), the same build as the CI app job.
+
+ ✓ tests/maintenance-task-writes.test.ts (7 tests) 1434ms
+ ✓ tests/auth-d10.test.ts (5 tests) 7304ms
+ ✓ tests/session-cleanup.test.ts (3 tests) 5710ms
+ ✓ tests/auth-session.test.ts (12 tests) 11907ms
+ ✓ tests/user-admin.test.ts (8 tests) 5242ms
+ ✓ tests/password-routes.test.ts (4 tests) 4871ms
+ ✓ tests/create-routes.test.ts (6 tests) 4338ms
+ ✓ tests/statement-reads.test.ts (5 tests) 2821ms
+ ✓ tests/tenancy-reads.test.ts (8 tests) 1318ms
+ ✓ tests/credit-refund.test.ts (5 tests) 1328ms
+ ✓ tests/payment-writes.test.ts (4 tests) 1586ms
+ ✓ tests/session-rotation.test.ts (3 tests) 2932ms
+ ✓ tests/care-reads.test.ts (7 tests) 1684ms
+ ✓ tests/verified-charge-write.test.ts (8 tests) 1559ms
+ ✓ tests/tenancy-transfer.test.ts (5 tests) 1278ms
+ ✓ tests/care-report-writes.test.ts (8 tests) 2336ms
+ ✓ tests/space-reads.test.ts (5 tests) 1169ms
+ ✓ tests/billing-run.test.ts (10 tests) 2429ms
+ ✓ tests/maintenance-schedule-writes.test.ts (7 tests) 2524ms
+ ✓ tests/tenancy-writes.test.ts (6 tests) 1571ms
+ ✓ tests/inspection-perform.test.ts (8 tests) 1570ms
+ ✓ tests/care-asset-writes.test.ts (7 tests) 962ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 1059ms
+ ✓ tests/billing-reads.test.ts (7 tests) 1157ms
+ ✓ tests/space-availability.test.ts (5 tests) 808ms
+ ✓ tests/space-writes.test.ts (5 tests) 895ms
+ ✓ tests/ledger-create.test.ts (6 tests) 807ms
+ ✓ tests/rate-rule-writes.test.ts (6 tests) 961ms
+ ✓ tests/deposit-adjustment-writes.test.ts (4 tests) 849ms
+ ✓ tests/idempotency.test.ts (10 tests) 1043ms
+ ✓ tests/payment-credit.test.ts (3 tests) 741ms
+ ✓ tests/history-run-reads.test.ts (4 tests) 933ms
+ ✓ tests/dashboard-audit.test.ts (5 tests) 711ms
+ ✓ tests/property-reads.test.ts (4 tests) 737ms
+ ✓ tests/tenant-charge-writes.test.ts (5 tests) 1123ms
+ ✓ tests/http-core.test.ts (13 tests) 638ms
+ ✓ tests/web-static.test.ts (7 tests) 62ms
+ Test Files  37 passed (37)
+      Tests  232 passed (232)

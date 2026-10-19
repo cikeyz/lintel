@@ -45,6 +45,41 @@ FR-014, 404 scope, tenant 403, wire answers); two concurrent completes with the
 first held after its update (one 200, one 422, one audit row, one advance); a
 failure after the task update rolling every row back.
 
+## Schedule create, patch and generate, and the demo seed (app/)
+
+`POST /v1/maintenance-schedules`, `PATCH /v1/maintenance-schedules/{scheduleCode}`
+and `POST /v1/maintenance-schedules/{scheduleCode}/generate` in the same
+file. Tests in app/tests/maintenance-schedule-writes.test.ts
+(TC-FR-014-APP-30..36; fixture prefix MWS). The demo seed writes its schedules
+and tasks through the five routes (ADR0028 D13).
+
+| File | What it shows |
+|---|---|
+| [schedules-red-before.txt](schedules-red-before.txt) | The seven cases with only the task routes built: every schedule call is 404, 7 of 7 fail. |
+| [schedules-green.txt](schedules-green.txt) | 7 of 7 pass with the schedule routes. |
+| [schedules-mutation-controls.txt](schedules-mutation-controls.txt) | Six mutations, each killed: no schedule lock before the generate checks, generate on an inactive schedule, generate also advancing the schedule, a no-change patch accepted, no scope re-check before a replay, a taken generated code reported as a taken due date. |
+| [schedules-suite.txt](schedules-suite.txt) | The full app suite on the same template. |
+| [schedules-typecheck.txt](schedules-typecheck.txt) | `tsc --noEmit` on app/. |
+| [demo-seed-parity.txt](demo-seed-parity.txt) | The demo seed of main (maintenance SQL) and of this branch (the routes), each on a fresh database: schedules, due dates, statuses, next due dates, bills and counts are identical; the generated October task code, the July completion time and the audit rows differ as ADR0028 D13 says. |
+
+What the cases cover: a schedule created (201, the read, no task generated,
+the audit row, the replay and KEY_REUSE; a second schedule on the asset, a past
+date and a retired asset accepted) and refused (404 scope, 409 naming
+scheduleCode, tenant 403, wire 400/403); a patch of each field (200,
+updated_at, the audit before and after, tasks not re-dated, reactivation, a
+no-change or empty patch 400, 404 scope, tenant 403, the replay); generate
+(200 with resultId TASK-<scheduleCode>-<date>, the schedule unchanged, the
+audit row, the replay, generate then complete then generate walking the
+cadence, a retired asset's schedule); the generate refusals (a second
+generate, a hand-made task on the date and a taken code 409 naming
+scheduleCode, an inactive schedule 422 rule FR-014, 404, 403, wire answers);
+two concurrent generates with the first held after its insert (one 200, one
+409, one audit row) and a generate that meets an uncommitted deactivation
+(waits, then 422); a generate failing after its insert rolling back; and the
+404 on replays of committed create, patch and generate keys after the grant
+goes.
+
 Not covered here: the web (the dashboard lists pending tasks but has no
-complete action) and the docker compose smoke test (no Docker in the
-sandbox).
+complete, generate or schedule screen) and the docker compose smoke test (no
+Docker in the sandbox; the compose stack runs `seed:demo`, which now uses the
+routes, and the same seed was run outside Docker, see demo-seed-parity.txt).
