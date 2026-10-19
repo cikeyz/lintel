@@ -364,7 +364,10 @@ describe('requirement-backed contract regression checks', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.10.0', 'ADR0030', 'GET /v1/dashboard/summary returns the required object billing',
       'A credit refund owed to a tenant and a deposit held are not counted', 'whose balance is above zero', 'a bill below zero is not netted',
-      'whose derived status is overdue', 'matches GET /v1/bills?status=overdue bill for bill', 'A partly paid bill past its due date reads partial',
+      'past due when its balance is above zero and its due date is before the Asia/Manila calendar date of the read, partly paid or not',
+      'a bill due today is not past due', 'not on the database session\'s current_date', 'a partly paid bill past its due date still reads partial on its statement and is counted here',
+      'matches GET /v1/bills?pastDue=true&propertyCode={propertyCode} bill for bill', 'pastDue accepts only true', 'propertyCode keeps the bills of that property and narrows after scope',
+      'status=overdue keeps its meaning',
       'posted billing cycle with the greatest periodStart', 'periodEnd is exclusive', 'collectedCentavos sums billed minus balance',
       'A property with no bill returns zeros and latestCycle null', 'a tenant 403']) {
       expect(rules).toContain(phrase);
@@ -372,6 +375,23 @@ describe('requirement-backed contract regression checks', () => {
     const read = document.paths['/v1/dashboard/summary'].get;
     expect(read['x-roles']).toEqual(['admin', 'landlord']);
     expect(read['x-property-scope']).toBe('property');
+  });
+  it('TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status', () => {
+    const document = loadContract();
+    const params = document.paths['/v1/bills'].get.parameters as { name: string; required: boolean; schema: { enum?: string[]; pattern?: string } }[];
+    const byName = Object.fromEntries(params.map(p => [p.name, p]));
+    expect(byName.pastDue.required).toBe(false);
+    expect(byName.pastDue.schema.enum).toEqual(['true']);
+    expect(byName.propertyCode.required).toBe(false);
+    expect(byName.propertyCode.schema.pattern).toBe('^[A-Z][A-Z0-9-]*$');
+    expect(byName.status.schema.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
+    const query = schemas.BillQuery;
+    expect(query.safeParse({ pastDue: 'true', propertyCode: 'PROP-001' }).success).toBe(true);
+    expect(query.safeParse({ pastDue: 'true', status: 'partial' }).success).toBe(true);
+    expect(query.safeParse({}).success).toBe(true);
+    for (const pastDue of ['false', '1', 'yes', 'TRUE', true]) expect(query.safeParse({ pastDue }).success).toBe(false);
+    expect(query.safeParse({ propertyCode: 'prop-001' }).success).toBe(false);
+    expect(query.safeParse({ propertyCode: '' }).success).toBe(false);
   });
   it('TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null', () => {
     const yaml = loadContract().components.schemas;

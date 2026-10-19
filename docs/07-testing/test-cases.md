@@ -51,6 +51,7 @@ The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs 
 | TC-FR-012-CONTRACT-02 | TC-FR-012-02 in the contract source only | allows the empty checklist when no registered assets apply | Authoring regression only |
 | TC-FR-016-CONTRACT-01 | TC-FR-016-01 in the contract source only | requires the property for a single-property dashboard | Authoring regression only |
 | TC-FR-016-CONTRACT-02 | none (added in contract 1.10.0) | the dashboard carries a required billing object: nonnegative bill counts and owed and overdue centavos, currency PHP, the latest posted cycle or null (ADR0030 D7) | Authoring regression only |
+| TC-FR-005-CONTRACT-02 | none (added in contract 1.10.0) | GET /v1/bills takes the optional pastDue (true only) and propertyCode filters beside status (ADR0030 D12) | Authoring regression only |
 | TC-FR-008-CONTRACT-02 | TC-FR-008-02 in the contract source only | detects removal of session authentication | Authoring regression only |
 | TC-FR-008-CONTRACT-03 | TC-FR-008-03 in the contract source only | detects changes to required authentication header definitions | Authoring regression only |
 | TC-NFR-API-001-CONTRACT-04 | TC-NFR-API-001-04 in the contract source only | detects changed query and required path parameters | Authoring regression only |
