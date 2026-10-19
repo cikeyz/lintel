@@ -222,7 +222,7 @@ describe('FR-014 maintenance task generation (ADR0028 D6)', () => {
     await refused(await generate(landlord, 'SCHED-MWS-2', key(), { Origin: 'https://evil.example' }), 403, 'CSRF_ORIGIN', before);
   });
 
-  it('TC-FR-014-APP-35 two concurrent generates of one schedule (the first held after its insert) create one task: one 200 and one 409; one TASK_GENERATE audit row', async () => {
+  it('TC-FR-014-APP-35 two concurrent generates of one schedule (the first held after its insert) create one task: one 200 and one 409; one TASK_GENERATE audit row; a generate that meets an uncommitted deactivation waits and answers 422', async () => {
     expect((await createSchedule(admin, { scheduleCode: 'SCHED-MWS-C', assetCode: 'ASSET-MWS-2', intervalDays: 10, nextDueDate: '2026-11-20' })).status).toBe(201);
     // Hold the asset row: the first generate's task insert waits on its foreign-key check (FOR KEY SHARE) while holding the schedule lock.
     const holder = await h.fixtures.connect();
@@ -240,6 +240,19 @@ describe('FR-014 maintenance task generation (ADR0028 D6)', () => {
     expect(loser.detail).toBe("A task for the schedule's next due date already exists.");
     expect(await tasksOf('SCHED-MWS-C')).toEqual([{ task_code: 'TASK-SCHED-MWS-C-2026-11-20', due_date: '2026-11-20', status: 'pending' }]);
     expect(await q(`SELECT count(*)::int AS n FROM audit_log WHERE action='TASK_GENERATE' AND target_id='TASK-SCHED-MWS-C-2026-11-20'`)).toEqual([{ n: 1 }]);
+    // A generate that meets an uncommitted deactivation of the schedule waits for it and then answers inactive.
+    const patcher = await h.fixtures.connect();
+    let late: Response;
+    try {
+      await patcher.query('BEGIN');
+      await patcher.query(`UPDATE maintenance_schedule SET next_due_date='2026-11-30', is_active=false, updated_at=now() WHERE schedule_code='SCHED-MWS-C'`);
+      const waiting = generate(landlord, 'SCHED-MWS-C');
+      await new Promise(resolve => setTimeout(resolve, 400));
+      await patcher.query('COMMIT');
+      late = await waiting;
+    } finally { patcher.release(); }
+    expect(await expectProblem(late, 422, 'UNPROCESSABLE')).toMatchObject({ rule: 'FR-014', detail: 'The schedule is inactive.' });
+    expect(await tasksOf('SCHED-MWS-C')).toHaveLength(1);
   });
 
   it('TC-FR-014-APP-36 a generate that fails after its task insert rolls back (500, no task, no audit or replay fact); scope is re-checked before a replay on the schedule routes', async () => {

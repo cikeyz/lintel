@@ -1,0 +1,8 @@
+# Mutation controls: each line applies one edit to app/care/maintenance-write-routes.ts, runs tests/maintenance-schedule-writes.test.ts, then restores the file.
+
+S1 no schedule lock before the generate checks:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-35 
+S2 generate on an inactive schedule:  Tests 2 failed | 5 passed (7) ; killed by: TC-FR-014-APP-34 TC-FR-014-APP-35 
+S3 generate also advances the schedule:  Tests 3 failed | 4 passed (7) ; killed by: TC-FR-014-APP-33 TC-FR-014-APP-34 TC-FR-014-APP-35 
+S4 a no-change patch accepted:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-32 
+S5 no scope re-check before a replay on generate:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-36 
+S6 a taken generated code reported as a taken due date:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-34 
