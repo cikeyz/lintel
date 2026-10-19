@@ -1,0 +1,26 @@
+ADR0030 amendment mutation controls: each source mutation applied alone to app/care/dashboard-routes.ts or app/rent/statement-routes.ts in a clean checkout of the amended app, then tests/dashboard-billing.test.ts and tests/dashboard-audit.test.ts run on a 001_core1205 template (PostgreSQL 16.15). The source is restored after each run.
+
+New mutants (the past-due rule and the GET /v1/bills filters): 11 of 11 killed
+
+N1 past due drops the balance above zero test (a paid bill past its due date counts): killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-10, TC-FR-005-APP-06
+N2 past due includes a bill due today (<= instead of <): killed by TC-FR-016-APP-10, TC-FR-005-APP-06
+N3 past due on the database session current_date instead of the Asia/Manila date: killed by TC-FR-016-APP-10
+N4 past due by the derived status overdue only (the original catch: partly paid bills left out): killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-09, TC-FR-016-APP-10, TC-FR-005-APP-06
+N5 past due by status overdue or partial (counts a partly paid bill not yet due): killed by TC-FR-016-APP-10, TC-FR-005-APP-06
+N6 dashboard overdue count back on the derived status: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-10
+N7 dashboard overdue amount sums billed instead of balance: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-09, TC-FR-016-APP-10
+N8 dashboard overdue amount sums every balance above zero: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-06, TC-FR-016-APP-09, TC-FR-016-APP-10
+N9 GET /v1/bills ignores pastDue: killed by TC-FR-016-APP-05, TC-FR-016-APP-10, TC-FR-005-APP-06
+N10 GET /v1/bills ignores propertyCode: killed by TC-FR-016-APP-05, TC-FR-016-APP-09, TC-FR-016-APP-10, TC-FR-005-APP-06
+N11 GET /v1/bills drops pastDue and propertyCode from the Link header: killed by TC-FR-005-APP-06
+
+Earlier mutants re-run on the amended code (M3 and M4 described what is now the amended rule itself, M5 is replaced by N2 (a bill due today), and M12, summing billed instead of balance for overdue, is no longer equivalent once partly paid bills count and is re-run as N7, killed): 8 of 8 killed
+
+M1 still owed sums every balance (drop the above-zero filter): killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-06, TC-FR-016-APP-08
+M2 still owed counts every bill: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-09
+M6 money read not limited to the property: killed by TC-FR-016-APP-04, TC-FR-016-APP-05, TC-FR-016-APP-06, TC-FR-016-APP-08, TC-FR-016-APP-09, TC-FR-016-APP-10, TC-FR-016-APP-01, TC-FR-016-APP-02
+M7 latest cycle includes open cycles: killed by TC-FR-016-APP-04, TC-FR-016-APP-06
+M8 latest cycle is the earliest posted cycle: killed by TC-FR-016-APP-04, TC-FR-016-APP-08
+M9 collected is the raw payments (paid) instead of billed minus balance: killed by TC-FR-016-APP-04
+M10 cycle counts regular bills only: killed by TC-FR-016-APP-04
+M11 cycle billed counts regular bills only: killed by TC-FR-016-APP-04
