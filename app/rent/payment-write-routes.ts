@@ -18,6 +18,15 @@
 // insert runs in a savepoint: uq_payment_transaction_reference is the final
 // arbiter for a concurrent duplicate reference (409 DUPLICATE_RESOURCE).
 //
+// ADR0029 (contract 1.9.0): the body carries a required paymentMethod and an
+// optional officialReceiptNumber (shape checked by the contract body guard,
+// 400). After the transactionReference check, an OR number already recorded
+// on a payment of the bill's property (through bill -> tenancy -> space leg)
+// is 409 DUPLICATE_RESOURCE naming officialReceiptNumber (D5, D6); the
+// migration 019 trigger guard_payment_receipt is the final arbiter for a
+// concurrent duplicate (23505 uq_payment_official_receipt_property, mapped to
+// the same 409). Both values are stored as sent and audited.
+//
 // NFR-SEC-005 publishes 30/min for payments/tenancy/rules; the bucket is hit
 // per authenticated user before the body is read (the users/grants bucket
 // precedent). Only this route uses it so far (app/README.md gaps).
@@ -37,6 +46,7 @@ interface CreatePayment {
 }
 
 const duplicateReference = () => problems.duplicate('transactionReference', 'A payment with this transaction reference already exists.');
+const duplicateReceipt = () => problems.duplicate('officialReceiptNumber', 'A payment with this OR number is already recorded for this property.');
 
 function pgError(error: unknown): { code?: string; constraint?: string; message?: string } | null {
   for (let e: unknown = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
@@ -65,6 +75,13 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
         await tx.execute(sql`SELECT 1 FROM bill WHERE bill_id = ${bill.bill_id} FOR UPDATE`);
         const taken = await tx.execute(sql`SELECT 1 FROM payment WHERE transaction_reference = ${body.transactionReference}`);
         if (taken.rows.length) throw duplicateReference();
+        const receipt = body.officialReceiptNumber ?? null;
+        if (receipt !== null) {
+          const issued = await tx.execute(sql`
+            SELECT 1 FROM payment py JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}
+            WHERE py.official_receipt_number = ${receipt} AND p.property_id = ${bill.property_id}`);
+          if (issued.rows.length) throw duplicateReceipt();
+        }
         const before = await tx.execute<{ remaining_centavos: string }>(sql`
           SELECT (balance * 100)::bigint::text AS remaining_centavos FROM v_bill_paid WHERE bill_id = ${bill.bill_id}`);
         const remaining = BigInt(before.rows[0].remaining_centavos);
@@ -72,12 +89,13 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
         try {
           const inserted = await tx.transaction(async sp => sp.execute<{ payment_id: string }>(sql`
             INSERT INTO payment (bill_id, amount, transaction_reference, official_receipt_number, payment_method)
-            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference}, ${body.officialReceiptNumber ?? null}, ${body.paymentMethod})
+            VALUES (${bill.bill_id}, ${money(body.amountCentavos)}, ${body.transactionReference}, ${receipt}, ${body.paymentMethod})
             RETURNING payment_id::text AS payment_id`));
           paymentId = inserted.rows[0].payment_id;
         } catch (error) {
           const pg = pgError(error);
           if (pg?.code === '23505' && pg.constraint === 'uq_payment_transaction_reference') throw duplicateReference();
+          if (pg?.code === '23505' && pg.constraint === 'uq_payment_official_receipt_property') throw duplicateReceipt();
           throw error;
         }
         // ADR0021: the trigger stored the part above the remaining due as credit.
@@ -92,6 +110,7 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
             action: 'PAYMENT_CREATE', targetType: 'payment', targetId: body.transactionReference, propertyId: BigInt(bill.property_id),
             before: null,
             after: { billNumber: body.billNumber, transactionReference: body.transactionReference, amountCentavos: body.amountCentavos, currency: body.currency,
+              officialReceiptNumber: receipt, paymentMethod: body.paymentMethod,
               remainingBeforeCentavos: Number(remaining), remainingAfterCentavos: Number(after.rows[0].remaining_centavos), creditCentavos: credit },
           },
         } satisfies MutationOutcome;

@@ -709,7 +709,20 @@ value. Each is a reviewable choice, not a new business rule.
   property and before/after (remaining due before and after, read back from
   v_bill_paid and never negative, and creditCentavos);
   MutationResult resultId is the transactionReference, resource payment, code
-  CREATED (201).
+  CREATED (201). ADR0029 (contract 1.9.0, migration 019): the body also
+  carries a required paymentMethod (cash, gcash, maya, bank_transfer, check,
+  other) and an optional officialReceiptNumber (1 to 20 uppercase letters,
+  digits and hyphens); a missing or unknown method and a malformed number are
+  400 from the body guard. After the transactionReference check, a number
+  already recorded on a payment of the bill's property (through bill, tenancy
+  and space) is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; the
+  migration 019 trigger guard_payment_receipt (23505
+  uq_payment_official_receipt_property, under an advisory lock on property and
+  number) maps a concurrent duplicate to the same 409. The same number at
+  another property is accepted. Both values are stored as sent, returned on
+  GET /v1/payments and GET /v1/history/payments (null for payments recorded
+  without them) and added to the PAYMENT_CREATE after row. No route edits
+  them (payments are immutable).
 
 - Deposit settlement posting (POST /v1/tenancies/{id}/deposit-settlements;
   FR-002, FR-007, BR-TEN-05, wire-rules.md "Deposit kind determines
@@ -819,7 +832,10 @@ value. Each is a reviewable choice, not a new business rule.
   balance. Utility lines carry their allocation with the stored inputs;
   damage lines carry the inspection code and evidence refs of their verified
   charge. Staff see bills through the tenancy's property under current
-  grants; a tenant sees bills of its own tenant record only.
+  grants; a tenant sees bills of its own tenant record only. Every statement
+  carries propertyName (the property of the stay's space) and tenantName (the
+  bill's tenant's full name), read at request time (ADR0029 D13, D14); no
+  contact, address or other tenant's name is returned.
   GET /v1/tenants/{id}/statements first requires the tenant to be visible
   under SR-33, then lists that tenant's bills in scope. StatementQuery
   from/to and the billing history filter on bill.issue_date, both inclusive.
@@ -968,6 +984,19 @@ Upkeep gaps not covered by ADR0020:
   cycles only); the generated code format is a choice no document fixes;
   schedules on retired assets and hand-made tasks on inactive schedules are
   not refused.
+- Payment OR number and method (ADR0029 open items): the OR number is
+  optional, so a property that must issue a receipt for every payment is not
+  enforced; Lintel records the number staff enter and makes no BIR invoice or
+  receipt claim (RR 7-2024 makes the invoice the primary document); the
+  20-character uppercase-letter, digit and hyphen format is a choice;
+  uniqueness is per property, so one receipt series shared by two properties
+  is not protected; the method list is closed and other has no detail; no
+  route corrects a wrong number or method (payments are immutable and there is
+  no reversal); payments recorded before migration 019 and the fixture seed
+  payments read null; tenants read no payment list, so they never see OR
+  numbers; statement names are read at request time, so a reprint shows a
+  changed name; credit refund payouts and deposit applies record no OR number
+  or method.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
