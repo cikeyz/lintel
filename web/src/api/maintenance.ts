@@ -7,10 +7,10 @@
 // BR-AUTH-12 and the token in memory is the old one) re-reads GET /v1/auth/me
 // once and sends the same request again with the same key.
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { ApiProblem, api, request } from './client';
+import { api, request, type ApiProblem } from './client';
+import { withCsrfRetry } from './csrf';
 import { LIMIT, allPages, fetchUnits } from './queries';
 import type { Asset, CreateMaintenanceSchedule, MaintenanceSchedule, MaintenanceTask, MutationResult, PatchMaintenanceSchedule } from './types';
-import { useSession } from '../session/session';
 
 const enc = encodeURIComponent;
 
@@ -58,17 +58,8 @@ export function usePropertyAssets(propertyCode: string | undefined) {
   });
 }
 
-/** Send a write; on a 403 CSRF_TOKEN re-read the session's CSRF token once and send it again (same Idempotency-Key). */
-export async function withCsrfRetry<T>(send: () => Promise<T>): Promise<T> {
-  try {
-    return await send();
-  } catch (error) {
-    if (!(error instanceof ApiProblem) || error.code !== 'CSRF_TOKEN') throw error;
-    const me = await api.get('/v1/auth/me', 'Me');
-    useSession.getState().signedIn(me);
-    return send();
-  }
-}
+/** The CSRF re-read moved to api/csrf.ts so the payment dialog shares it; re-exported for existing callers. */
+export { withCsrfRetry };
 
 /** After any maintenance write: the task lists (the dashboard's too), the schedules and the dashboard counts. */
 export function refreshMaintenance(queryClient: QueryClient) {

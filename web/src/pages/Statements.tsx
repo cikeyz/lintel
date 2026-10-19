@@ -18,6 +18,8 @@ export function StatementsPage() {
   // Contract 1.5.0: credit refunds of the tenant's stays that have a final statement or a refund owed, owed and paid.
   const stays = [...new Set(list.filter(s => s.kind === 'final' || s.creditRefundOwedCentavos > 0).map(s => s.tenancyCode))].sort();
   const refunds = useStaysCreditRefunds(stays);
+  // Contract 1.9.0 (ADR0029 D13): name the property under each statement only when the tenant's stays span more than one.
+  const manyProperties = new Set(list.map(s => s.propertyName)).size > 1;
   const summary = q.data
     ? list.length === 0
       ? undefined
@@ -52,6 +54,7 @@ export function StatementsPage() {
                       <Link to={`/statements/${encodeURIComponent(s.billNumber)}`} className="lt-link break-all">
                         {s.billNumber}
                       </Link>
+                      {manyProperties ? <span className="mt-2 block text-sm text-ink-2">{s.propertyName}</span> : null}
                       <span className="mt-2 block md:hidden">
                         <BillStatus value={s.status} plain />
                       </span>

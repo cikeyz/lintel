@@ -19,19 +19,24 @@ interface SelectProps {
   disabled?: boolean;
   /** Visually hide the label when a page heading already names the choice. */
   hideLabel?: boolean;
+  /** Stretch the trigger to the width of its column (form fields in a dialog). */
+  fullWidth?: boolean;
 }
 
-export function Select({ label, value, options, onChange, placeholder = 'Choose one', hint, error, disabled, hideLabel }: SelectProps) {
+export function Select({ label, value, options, onChange, placeholder = 'Choose one', hint, error, disabled, hideLabel, fullWidth }: SelectProps) {
   const id = useId();
+  const describedBy = hideLabel ? undefined : error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   const trigger = (
     <RS.Root value={value} onValueChange={onChange} disabled={disabled}>
       <RS.Trigger
         id={id}
         aria-label={hideLabel ? label : undefined}
         aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
         className={cx(
+          fullWidth && 'w-full',
           'inline-flex h-36 min-w-160 items-center justify-between gap-12 rounded-control border border-line-strong bg-surface px-12 text-md text-ink',
-          'hover:border-ink data-[disabled]:cursor-not-allowed data-[disabled]:bg-plaster data-[disabled]:text-ink-2',
+          'hover:border-ink data-[placeholder]:text-ink-2 data-[disabled]:cursor-not-allowed data-[disabled]:bg-plaster data-[disabled]:text-ink-2',
           'aria-[invalid=true]:border-danger',
         )}
       >
