@@ -1,0 +1,8 @@
+FAIL: test_FR_003_PG16_06_payment_or_number_and_method_are_nullable_checked_columns (test_database.DatabaseBehaviorTests.test_FR_003_PG16_06_payment_or_number_and_method_are_nullable_checked_columns)
+AssertionError: '' != 'official_receipt_number:text:YES,payment_method:text:YES'
+FAIL: test_FR_003_PG16_07_or_number_is_unique_per_property_not_globally (test_database.DatabaseBehaviorTests.test_FR_003_PG16_07_or_number_is_unique_per_property_not_globally)
+AssertionError: 3 != 0
+FAIL: test_FR_003_PG16_08_two_concurrent_payments_with_one_or_number_commit_once (test_database.DatabaseBehaviorTests.test_FR_003_PG16_08_two_concurrent_payments_with_one_or_number_commit_once)
+AssertionError: False is not true : the second writer must wait on the advisory lock
+Ran 3 tests in 9.029s
+FAILED (failures=3)
