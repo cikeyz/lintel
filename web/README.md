@@ -82,7 +82,7 @@ Docker image builds it in its web stage.
 | /units/:unitCode | admin, landlord | GET /v1/units/{unitCode}, GET /v1/occupancy |
 | /occupancy | admin, landlord | GET /v1/properties/{id}/units, GET /v1/occupancy per unit |
 | /bills | admin, landlord | GET /v1/bills (status filter) |
-| /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments, POST /v1/payments, POST /v1/bills/{id}/adjustments |
+| /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments (method and OR number per payment), POST /v1/payments (paymentMethod, optional officialReceiptNumber), POST /v1/bills/{id}/adjustments |
 | /bills/:billNumber/print | admin, landlord (no shell) | GET /v1/bills/{id} |
 | /bills/:billNumber/receipts/:reference | admin, landlord (no shell; ?paper=a4, 80 mm roll by default) | GET /v1/bills/{id}, GET /v1/payments?billId |
 | /stays/:tenancyCode/deposit | admin, landlord | GET /v1/tenancies/{id}, GET /v1/tenancies/{id}/deposit-settlements, GET /v1/bills?tenancyId (final bill for an apply), POST /v1/tenancies/{id}/deposit-settlements |
@@ -162,16 +162,18 @@ Docker image builds it in its web stage.
     ledger cannot name who posted an entry or link to one.
   - The adjustment write returns resultId `<billNumber>/adj:<n>` but no read
     exposes who posted a line or why beyond its description.
-  - Statement carries no property name or address and no tenant name, so the
-    printed statement and receipt show the stay, cycle and bill codes only.
+  - Since contract 1.9.0 the printed statement and the receipt carry the
+    property name and the tenant's name (ADR0029); Statement still carries no
+    property address and no unit, room or bed name, so those are not printed.
     The brand area is the plain "lintel" wordmark in text until a logo is
     chosen (another branch adds a BrandMark component).
   - A tenant cannot read payments (GET /v1/payments is staff only), so a
     tenant has no printable receipt; the tenant prints the statement, which
     carries the paid total.
-  - Payment has no receipt or OR number, cashier or payment method on the
-    wire, so the receipt is keyed by the transaction reference and is not an
-    official receipt.
+  - The receipt prints the OR number staff entered (ADR0029) but is still
+    keyed by the transaction reference (the receipt link and resultId) and is
+    not a BIR invoice or official receipt: Lintel holds no ATP or serial
+    range and no cashier is on the wire.
   - CSS cannot size a page to its content: the 80 mm roll prints on an
     80 x 200 mm page (one receipt fits). The receipt's "Balance of this bill
     when printed" is the bill read at print time, not a balance stored with
@@ -230,3 +232,22 @@ Docker image builds it in its web stage.
   has no accessibility requirement (the planning snapshot's NFR-A11Y-002 was
   not carried over), so the checks trace to NFR-USE-001 and the
   design-language.md quality floor.
+- Payment OR number, method and statement names (ADR0029, contract 1.9.0; no
+  contract change; evidence in docs/07-testing/evidence/2026-10-19-ui-payments-or):
+  - No route edits a payment (ADR0029 D9), so a wrong OR number or method
+    cannot be fixed from the screens; the dialog sends what was entered and
+    the list shows it as recorded.
+  - The OR check in the page mirrors the contract pattern for the copy only;
+    the server checks again and its answer wins. The page cannot know the
+    numbers already used at the property (no read lists them by number), so
+    a taken number is learned from the 409.
+  - Payments recorded before migration 019 read null and show "Not recorded";
+    nothing is inferred from the transaction reference (ADR0029 D10).
+  - A tenant reads no payment, so the tenant sees no OR number or method and
+    still has no printable receipt (ADR0029 D11, open items).
+  - The tenant's own name is shown on its printed statement, not on its
+    statement screens, where it would repeat what the tenant already knows;
+    the statement list names the property only when the stays span more than
+    one property.
+  - The payment dialog now has four fields. It fits a 375 x 812 screen; on a
+    shorter screen its body scrolls inside the dialog's 84vh frame.

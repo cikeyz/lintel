@@ -197,18 +197,19 @@ function PaymentList({ billNumber, payments }: { billNumber: string; payments: P
         label={`Payments on ${billNumber}`}
         items={payments.map(p => ({
           key: p.transactionReference,
-          title: <span className="break-all">{p.transactionReference}</span>,
+          title: (
+            <span className="flex items-baseline justify-between gap-12">
+              <span className="break-all">{p.transactionReference}</span>
+              <Link to={receiptLink(billNumber, p.transactionReference)} className="lt-link shrink-0 text-sm font-regular" aria-label={`Receipt for ${p.transactionReference}`}>
+                Receipt
+              </Link>
+            </span>
+          ),
           facts: [
             ['Method', recordedFact(p.paymentMethod !== null, methodText(p.paymentMethod))],
             ['OR number', recordedFact(p.officialReceiptNumber !== null, officialReceiptText(p.officialReceiptNumber))],
             ['Recorded', <span className="tabular-nums">{formatDateTime(p.paidAt)}</span>],
             ['Amount', <PaymentAmount p={p} />],
-            [
-              'Receipt',
-              <Link to={receiptLink(billNumber, p.transactionReference)} className="lt-link" aria-label={`Receipt for ${p.transactionReference}`}>
-                Receipt
-              </Link>,
-            ],
           ],
         }))}
       />

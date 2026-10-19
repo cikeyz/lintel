@@ -485,6 +485,25 @@ PostgreSQL 16 in the critique loop. Observed output is in the
 | TC-FR-014-WEB-07 | FR-014 | a tenant opening /maintenance or /maintenance/schedules sees "not available", no Maintenance link and no control, and nothing is read from the maintenance routes | Executed in web/ (Vitest); passes |
 | TC-FR-014-WEB-08 | FR-014 | each pending task on the dashboard links to the task list for its asset, the dashboard has no Complete control and keeps at most one filled action | Executed in web/ (Vitest); passes |
 
+## Web payment OR number, method and statement name cases
+
+The cases below run in web/ with Vitest and jsdom against stubbed contract
+1.9.0 responses (web/tests/payment-or.test.tsx; TC-FR-003-WEB-01 and -02 in
+web/tests/payment.test.tsx now choose a method). The screens use ADR0029 as
+built in contract 1.9.0, migration 019 and the app rules; no contract change.
+Screens were also checked against the real API on PostgreSQL 16 in the
+critique loop. Observed output is in the
+[payment OR evidence](evidence/2026-10-19-ui-payments-or/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-003-WEB-04 | FR-003 | the page checks the OR number with the contract pattern (empty allowed; 21 characters, a leading hyphen, a space, a slash or an underscore refused with plain copy), sends it trimmed in capitals with leading zeros kept, labels the six methods Cash, GCash, Maya, Bank transfer, Check, Other in contract order, reads null as Not recorded, and maps 409 DUPLICATE_RESOURCE on officialReceiptNumber to "That OR number is already used for this property.", 409 on transactionReference to the reference copy and 400 INVALID_INPUT paths to plain field copy | Executed in web/ (Vitest); passes |
+| TC-FR-003-WEB-05 | FR-003 | Record payment turns the OR number to capitals as typed, refuses a malformed OR number or a missing method before sending, posts paymentMethod and the trimmed officialReceiptNumber with CSRF and an Idempotency-Key and leaves the number out when the field is empty; a 409 on the OR number lands on that field with the server reason, keeps every value, clears when the field is edited, and the corrected retry reuses the key | Executed in web/ (Vitest); passes |
+| TC-FR-003-WEB-06 | FR-003 | a 400 on officialReceiptNumber or paymentMethod shows plain copy on the field, never the raw validation message; a refusal naming no payment field keeps the general notice; a 403 CSRF_TOKEN re-reads GET /v1/auth/me once and sends again with the new token and the same key | Executed in web/ (Vitest); passes |
+| TC-FR-003-WEB-07 | FR-003 | the bill's payment list shows each payment's method and OR number and Not recorded for a payment recorded without them; the receipt prints the OR number with its title, the issuing property under the wordmark, the method and the tenant's name, and Not recorded for an older payment | Executed in web/ (Vitest); passes |
+| TC-FR-005-WEB-04 | FR-005 | staff see the tenant's name and the property on the bill; a tenant sees the property of its own statement (GET /v1/statements/{id}) and not its own name repeated on screen; the printed statement shows Billed to and Property for the tenant and for staff | Executed in web/ (Vitest); passes |
+| TC-FR-005-WEB-05 | FR-005 | the tenant's statement list names no property when every statement is at one property and names it under each statement when the stays span two | Executed in web/ (Vitest); passes |
+
 ## Web accessibility cases
 
 The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).

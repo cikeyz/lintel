@@ -15,10 +15,13 @@ Hiding an action is not authorization. Server SQL scopes every request/secondary
 | Post adjustment (dialog on `/bills/:billNumber`) | yes | granted properties | not shown |
 | Printable statement | `/bills/:billNumber/print` | `/bills/:billNumber/print` | own statements at `/statements/:billNumber/print` |
 | Payment receipt (`/bills/:billNumber/receipts/:reference`) | yes | granted properties | not shown (GET /v1/payments is staff only) |
+| Payment method and OR number (Record payment dialog and the payment list on `/bills/:billNumber`, the receipt; ADR0029) | yes | granted properties | not shown (the payment reads are staff only; a statement carries totals, not payments) |
+| Property name on a statement (`/bills/:billNumber`, `/statements/:billNumber`, both print views; ADR0029 D13) | any bill | bills of granted properties | own statements only; on `/statements` only when the tenant's stays span more than one property |
+| Tenant name on a statement (ADR0029 D13, D14) | on `/bills/:billNumber` and its print view | the same, granted properties | own name on the printed statement only (`/statements/:billNumber/print`); not repeated on the tenant's own screens |
 | Change password (on `/account`) | own account | own account | own account |
 | Maintenance tasks (`/maintenance`, Complete) | any property | granted properties | not shown; the route answers "Not available" |
 | Maintenance schedules (`/maintenance/schedules`, New schedule, Edit, Generate task) | any property | granted properties | not shown; the route answers "Not available" |
 
-The dashboard figures, deposit entries and receipts come from the scoped reads; an ungranted code is the server's 404 and the page says nothing is in the caller's properties. The print views render outside the app shell but behind the same session and role guard.
+The dashboard figures, deposit entries, receipts and the statement names come from the scoped reads (a tenant's GET /v1/statements returns only its own bills, so it never reads another tenant's name); an ungranted code is the server's 404 and the page says nothing is in the caller's properties. The print views render outside the app shell but behind the same session and role guard.
 
 Sources: [security matrix](../03-architecture/security-privacy.md); [PRD](../01-requirements/prd.md); [page map](page-map.md).

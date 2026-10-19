@@ -1,0 +1,358 @@
+[
+ {
+  "name": "or-bill-payments",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-bill-payments",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-bill-payments",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-dialog",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-typed",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-typed",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-missing",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-missing",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-bad",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-bad",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-dup",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-dup",
+  "role": "landlord",
+  "width": 375,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-payment-submit",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-bill-after",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-bill-after",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-bill-after",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-80",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-80",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-80",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-80-paper",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-a4",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-a4",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-a4",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-legacy",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-legacy",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-legacy",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-tenant",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-tenant",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-receipt-tenant",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statements",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statements",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statements",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statement-detail",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statement-detail",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-statement-detail",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-tenant",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-tenant",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-tenant",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-paper",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-staff",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-staff",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "or-print-statement-staff",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ }
+]
