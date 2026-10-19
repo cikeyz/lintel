@@ -162,7 +162,7 @@ Dashboard billing. GET /v1/dashboard/summary returns the required object billing
 
 A property with no bill returns zeros and latestCycle null. No figure is stored and the read writes nothing.
 
-Bill list filters. GET /v1/bills (BillQuery) gains two optional parameters, combined with tenancyId, billingCycleId and status by AND. pastDue accepts only true and keeps the past-due bills under the rule above (balance above zero and due date before the Asia/Manila date of the read); any other value is 400 INVALID_INPUT. propertyCode keeps the bills of that property and narrows after scope, as on HistoryQuery and CycleQuery: an ungranted or unknown code returns an empty page, never another property's bill, and a tenant still reads only bills of its own tenant record. status=overdue keeps its meaning, the derived status of the statement (nothing settled and the database current_date after the due date).
+Bill list filters. GET /v1/bills (BillQuery) gains two optional parameters, combined with tenancyId, billingCycleId and status by AND. pastDue accepts only true and keeps the past-due bills under the rule above (balance above zero and due date before the Asia/Manila date of the read); any other value is 400 INVALID_INPUT. propertyCode keeps the bills of that property and narrows after scope, as on HistoryQuery and CycleQuery: an ungranted or unknown code returns an empty page, never another property's bill. The list stays staff only (admin and landlord; a tenant is 403). status=overdue keeps its meaning, the derived status of the statement (nothing settled and the database current_date after the due date).
 
 ## Deliberate deferrals and review
 
