@@ -5,6 +5,9 @@
 // (docs/06-brand/identity/README.md), so no mark is drawn. Money is PHP with
 // tabular figures; dates are on the Asia/Manila clock. Every figure is the
 // server's (GET /v1/bills/{id} or GET /v1/statements/{id}, GET /v1/payments).
+// Contract 1.9.0 (ADR0029): the statement prints the tenant's name and the
+// property for staff and tenant alike; the staff receipt adds both names, the
+// OR number and the payment method, "Not recorded" when the payment has none.
 import '../styles/print.css';
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -15,6 +18,7 @@ import { BillStatus } from '../components/BillStatus';
 import { Button, Loading, Money, ProblemNotice, Select } from '../components/ui';
 import { cx } from '../components/ui/cx';
 import { formatCentavos, formatDate, formatDateTime } from '../lib/format';
+import { methodText, officialReceiptText } from '../lib/payment';
 import { allocationTrace } from '../lib/trace';
 
 const KIND = { regular: 'Regular', final: 'Final' } as const;
@@ -32,7 +36,8 @@ function printedAt(): string {
 function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; label: string }; children: ReactNode; canPrint: boolean; paper?: ReactNode }) {
   return (
     <div className="lt-print-root min-h-screen px-16 py-16 lg:px-24">
-      <div className="lt-no-print mb-16 flex max-w-[210mm] flex-wrap items-center justify-between gap-12">
+      {/* A landmark of its own, so the way back and the paper choice are not loose content outside main (axe region). */}
+      <header className="lt-no-print mb-16 flex max-w-[210mm] flex-wrap items-center justify-between gap-12">
         <Link to={back.to} className="lt-link">
           {back.label}
         </Link>
@@ -44,7 +49,7 @@ function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; l
             </Button>
           ) : null}
         </div>
-      </div>
+      </header>
       <main id="main">{children}</main>
     </div>
   );
@@ -92,6 +97,10 @@ function PrintedStatement({ s, showCodes, mismatch, lineSum }: { s: Statement; s
         </div>
       </header>
       <dl className="mt-16 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-4 text-md md:grid-cols-[max-content_1fr_max-content_1fr]">
+        <dt className="text-ink-2">Billed to</dt>
+        <dd className="break-words font-strong">{s.tenantName}</dd>
+        <dt className="text-ink-2">Property</dt>
+        <dd className="break-words">{s.propertyName}</dd>
         <dt className="text-ink-2">Stay</dt>
         <dd>{s.tenancyCode}</dd>
         <dt className="text-ink-2">Issued</dt>
@@ -247,6 +256,8 @@ export function ReceiptPrintPage() {
 function PrintedReceipt({ payment, bill, paper }: { payment: Payment; bill: Statement; paper: Paper }) {
   const roll = paper === '80mm';
   const rows: [string, ReactNode][] = [
+    ['Received from', <span className="break-words">{bill.tenantName}</span>],
+    ['Method', <span className={payment.paymentMethod ? undefined : 'text-ink-2'}>{methodText(payment.paymentMethod)}</span>],
     ['Reference', <span className="break-all">{payment.transactionReference}</span>],
     ['Received', <span className="tabular-nums">{formatDateTime(payment.paidAt)}</span>],
     ['Bill', <span className="break-all">{bill.billNumber}</span>],
@@ -255,9 +266,19 @@ function PrintedReceipt({ payment, bill, paper }: { payment: Payment; bill: Stat
   ];
   return (
     <>
+      {/* The issuing property sits under the wordmark and the OR number with the title (ADR0029 D11, D14). */}
       <header className={cx('border-b-2 border-ink', roll ? 'pb-6 text-center' : 'flex items-start justify-between gap-16 pb-12')}>
-        <PrintWordmark small={roll} />
-        <h1 className={cx('text-ink', roll ? 'mt-6 text-md' : 'text-xl')}>Payment receipt</h1>
+        <div>
+          <PrintWordmark small={roll} />
+          <p className={cx('break-words', roll ? 'mt-2 text-sm' : 'mt-4 text-md')}>{bill.propertyName}</p>
+        </div>
+        <div className={roll ? 'mt-6' : 'text-right'}>
+          <h1 className={cx('text-ink', roll ? 'text-md' : 'text-xl')}>Payment receipt</h1>
+          <p className={cx('mt-2', roll ? 'text-sm' : 'text-md')}>
+            <span className="text-ink-2">OR number </span>
+            <span className={payment.officialReceiptNumber ? 'font-label tabular-nums text-ink' : 'text-ink-2'}>{officialReceiptText(payment.officialReceiptNumber)}</span>
+          </p>
+        </div>
       </header>
       <dl className={cx('grid grid-cols-[max-content_1fr] gap-y-2', roll ? 'mt-8 gap-x-8' : 'mt-16 max-w-[120mm] gap-x-24 text-md')}>
         {rows.map(([k, v]) => (

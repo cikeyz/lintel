@@ -161,6 +161,28 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['maint-complete-stale', 'landlord', '/maintenance#mt-stale-TASK-UI-ADHOC-01', [1280], 'This task is already done'],
   ['maint-schedules-after', 'landlord', '/maintenance/schedules', [1280, 1024, 375], 'SCHED-UI-NEW'],
   ['maint-tasks-after', 'landlord', '/maintenance?show=all', [1280, 1024, 375], 'TASK-SCHED-EXTRA-01-2026-10-29'],
+  // Payment OR number, method and statement names (ADR0029, contract 1.9.0), on its own fresh database
+  // after web/e2e/seed-payment.ts (OR-UI-0001, cash, OR 0001234) and web/e2e/seed-payment-or.ts (OR-UI-0002,
+  // GCash, no OR; OR-UI-LEGACY, inserted in SQL with neither, as before migration 019). LINTEL_ONLY='^or-'
+  // selects the run. The read-only states come first; or-payment-submit writes one payment (OR-000125).
+  ['or-bill-payments', 'landlord', '/bills/BILL-TEN-1205-04', ALL, 'Not recorded'],
+  ['or-payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04#pay-open', ALL, 'Choose how the tenant paid'],
+  ['or-payment-typed', 'landlord', '/bills/BILL-TEN-1205-04#payor-typed', [1280, 375], 'Up to 20 letters'],
+  ['or-payment-missing', 'landlord', '/bills/BILL-TEN-1205-04#payor-missing', [1280, 375], 'Choose how the tenant paid.'],
+  ['or-payment-bad', 'landlord', '/bills/BILL-TEN-1205-04#payor-bad', [1280, 375], 'Use only letters, digits and hyphens'],
+  ['or-payment-dup', 'landlord', '/bills/BILL-TEN-1205-04#payor-dup', [1280, 375], 'That OR number is already used for this property.'],
+  ['or-payment-submit', 'landlord', '/bills/BILL-TEN-1205-04#payor-submit', [1280], 'Payment recorded'],
+  ['or-bill-after', 'landlord', '/bills/BILL-TEN-1205-04', ALL, 'OR-000125'],
+  ['or-receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', ALL, 'Payment receipt'],
+  ['or-receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Payment receipt'],
+  ['or-receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', ALL, 'Payment receipt'],
+  ['or-receipt-legacy', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-LEGACY', ALL, 'Not recorded'],
+  ['or-receipt-tenant', 'tenant', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', TENANT, 'Not available'],
+  ['or-statements', 'tenant', '/statements', TENANT, 'BILL-TEN-1205-03'],
+  ['or-statement-detail', 'tenant', '/statements/BILL-TEN-1205-03', TENANT, 'Synthetic Lintel Property'],
+  ['or-print-statement-tenant', 'tenant', '/statements/BILL-TEN-1205-03/print', TENANT, 'Billed to'],
+  ['or-print-statement-paper', 'tenant', '/statements/BILL-TEN-1205-03/print#print-media', [1280], 'Billed to'],
+  ['or-print-statement-staff', 'landlord', '/bills/BILL-TEN-1205-04/print', ALL, 'Billed to'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
@@ -196,17 +218,39 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     const [clean, hash] = path.split('#');
     await page.goto(`${base}${clean}`);
-    if (hash?.startsWith('pay')) {
+    if (hash?.startsWith('pay-')) {
       // Payment dialog states on a disposable database: pay-open, pay-hint-<amount>
       // (typed, not sent) and pay-submit-<amount> (writes one synthetic payment).
       const [, mode, pesos] = hash.split(/-(open|hint|submit)-?/);
       await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: WAIT });
       await page.getByRole('button', { name: 'Record payment' }).first().click();
       if (mode !== 'open') {
+        // Contract 1.9.0 (ADR0029 D7): the method is required; these states pay in cash with no OR number.
+        await page.getByRole('dialog').getByRole('combobox', { name: 'Payment method' }).click();
+        await page.getByRole('option', { name: 'Cash', exact: true }).click();
         await page.getByLabel('Transaction reference').fill(`UI-${mode.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`);
         await page.getByLabel('Amount in pesos').fill(pesos);
         if (mode === 'submit') await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
       }
+    }
+    if (hash?.startsWith('payor')) {
+      // ADR0029 payment dialog states on BILL-TEN-1205-04 (web/e2e/seed-payment.ts recorded OR 0001234 there):
+      // payor-typed (OR typed in small letters, shown in capitals, not sent), payor-missing (sent empty,
+      // refused in the page), payor-bad (a spaced OR number, refused in the page), payor-dup (OR 0001234
+      // again: 409 on officialReceiptNumber) and payor-submit (Bank transfer with OR-000125, written).
+      const mode = hash.slice('payor-'.length);
+      const dialog = page.getByRole('dialog');
+      await page.getByRole('button', { name: 'Record payment' }).first().waitFor({ timeout: WAIT });
+      await page.getByRole('button', { name: 'Record payment' }).first().click();
+      if (mode !== 'missing') {
+        await dialog.getByRole('combobox', { name: 'Payment method' }).click();
+        await page.getByRole('option', { name: mode === 'submit' ? 'Bank transfer' : 'GCash', exact: true }).click();
+        await dialog.getByLabel('Transaction reference').fill(`UI-OR-${Date.now().toString(36).toUpperCase()}`);
+        await dialog.getByLabel('OR number').pressSequentially({ typed: 'or-000125', bad: 'OR 0001/25', dup: '0001234', submit: 'or-000125' }[mode]);
+        await dialog.getByLabel('Amount in pesos').fill('500.00');
+      }
+      if (mode !== 'typed') await dialog.getByRole('button', { name: 'Record payment' }).click();
+      if (mode === 'submit') await dialog.waitFor({ state: 'detached', timeout: WAIT });
     }
     if (hash?.startsWith('refund')) {
       // Refund payout dialog states: refund-open, refund-empty (sent without a
@@ -415,7 +459,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       path: file,
       fullPage:
         !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj') || /^(mt|ms)-/.test(hash ?? '')) ||
-        hash.startsWith('pay-submit') || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit' ||
+        hash.startsWith('pay-submit') || hash === 'payor-submit' || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit' ||
         (hash.startsWith('dep-submit') && !hash.includes('deposit_apply')) || hash === 'adj-submit' ||
         (/^(mt|ms)-/.test(hash) ? /^(mt-submit|ms-new-submit)/.test(hash) || /Task generated/.test(ready) : false),
     });

@@ -1,0 +1,283 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "rounds": {
+  "round1": "first run on PR #87 app code (before/); the 409 state was first shot in round 2 on the merged PR #88 app",
+  "round2": "after the payment list, select and receipt fixes, on the merged PR #88 app",
+  "final": "round 3 on a fresh database (after/)"
+ },
+ "screens": [
+  {
+   "screen": "Bill payments list (landlord, BILL-TEN-1205-04)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 84.0,
+    "findings": [
+     {
+      "severity": "Critical",
+      "issue": "At 1024 the Receipt link is cut off at the panel edge (7 columns in the two-thirds panel)"
+     },
+     {
+      "severity": "High",
+      "issue": "At 1280 transaction references and OR codes break at their hyphens and the recorded time wraps to three lines"
+     },
+     {
+      "severity": "High",
+      "issue": "At 375 the payment table makes the whole page scroll sideways"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Bill after a payment (OR-000125 listed)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 84.0,
+    "findings": [
+     {
+      "severity": "Critical",
+      "issue": "Same clipped Receipt link at 1024 (round 1)"
+     },
+     {
+      "severity": "High",
+      "issue": "Same broken codes at 1280"
+     },
+     {
+      "severity": "High",
+      "issue": "Same sideways scroll at 375"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Record payment dialog",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The method placeholder 'Choose how the tenant paid' is drawn in the same ink as a chosen value"
+     },
+     {
+      "severity": "Medium",
+      "issue": "The OR hint runs to three lines at 375"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Record payment, OR typed in small letters (shown in capitals, not sent)",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The OR hint runs to three lines at 375"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Record payment sent empty (refused in the page)",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Placeholder ink"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Long OR hint"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The method select marks its error with a red border only, while text fields also take a red tint (accepted: the border, the error line and aria-invalid carry it; a Select restyle is outside this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Record payment, malformed OR number (refused in the page)",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Record payment, taken OR number (409 on officialReceiptNumber, PR #88 app)",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Record payment submitted, toast",
+   "widths": "1280",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt, 80 mm roll (OR 0001234, cash)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The OR number, the receipt's own number, is the third of nine rows instead of sitting with the title"
+     },
+     {
+      "severity": "Medium",
+      "issue": "The issuing property is a row instead of standing with the wordmark"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt, A4",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same OR number placement"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Same property placement"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Receipt of a payment recorded before migration 019 (Not recorded)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 97.0,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same OR number placement"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Same property placement"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant opening a receipt (not available)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant statement list",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant statement detail (property shown)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Printed statement, tenant (Billed to, Property)",
+   "widths": "1280, 1024, 375, print media",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Printed statement, staff",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  }
+ ]
+}

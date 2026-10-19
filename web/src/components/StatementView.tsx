@@ -40,6 +40,9 @@ function wholeCodes(text: string): ReactNode {
  * of presenting a total (NFR-USE-003 mismatch rule).
  * Staff see the charge and rule codes behind each utility share; tenants see
  * the share in words.
+ * Contract 1.9.0 (ADR0029 D13, D14): staff see the tenant's name and the
+ * property; a tenant sees the property of its own stay. The tenant's own name
+ * is not repeated on its own screen (the printed statement carries both).
  */
 export function StatementView({ s, showCodes = false, viewer = 'tenant', action, refunds }: { s: Statement; showCodes?: boolean; viewer?: 'tenant' | 'staff'; action?: ReactNode; refunds?: CreditRefund[] }) {
   const lineSum = s.items.reduce((n, i) => n + i.amountCentavos, 0);
@@ -60,6 +63,14 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
         </div>
         {action ? <div className="mt-16">{action}</div> : null}
         <dl className="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md">
+          {viewer === 'staff' ? (
+            <>
+              <dt className="text-ink-2">Tenant</dt>
+              <dd className="break-words">{s.tenantName}</dd>
+            </>
+          ) : null}
+          <dt className="text-ink-2">Property</dt>
+          <dd className="break-words">{s.propertyName}</dd>
           <dt className="text-ink-2">Due</dt>
           <dd>
             <DateText date={s.dueDate} />

@@ -6,10 +6,12 @@
 // above the remaining due is 201 with the excess carried forward as credit.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastHost } from '../src/components/ui';
 import { BillDetailPage } from '../src/pages/BillDetail';
+import { polyfillRadix } from './helpers-ui';
 
 const bill = {
   billNumber: 'BILL-TEN-1205-04', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-04', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
@@ -18,7 +20,15 @@ const bill = {
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+beforeEach(() => polyfillRadix());
 afterEach(() => vi.unstubAllGlobals());
+
+/** Contract 1.9.0 (ADR0029 D7): the method is required, so every send picks one first. */
+async function chooseMethod(label: string) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('combobox', { name: 'Payment method' }));
+  await user.click(await screen.findByRole('option', { name: label }));
+}
 
 function renderBill() {
   const router = createMemoryRouter([{ path: '/bills/:billNumber', element: <BillDetailPage /> }], { initialEntries: ['/bills/BILL-TEN-1205-04'] });
@@ -48,11 +58,12 @@ describe('TC-FR-003-WEB-01 record payment', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Record payment' }));
     fireEvent.change(screen.getByLabelText('Transaction reference'), { target: { value: 'OR-1' } });
     fireEvent.change(screen.getByLabelText('Amount in pesos'), { target: { value: '5,550.00' } });
+    await chooseMethod('Cash');
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
     expect(await screen.findByText(/already recorded on a bill/)).toBeTruthy();
     expect(screen.getByText('Server reason: transactionReference already recorded.')).toBeTruthy();
     expect((screen.getByLabelText('Amount in pesos') as HTMLInputElement).value).toBe('5,550.00');
-    expect(posts[0].body).toEqual({ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-1', amountCentavos: 555000, currency: 'PHP' });
+    expect(posts[0].body).toEqual({ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-1', amountCentavos: 555000, currency: 'PHP', paymentMethod: 'cash' });
 
     fireEvent.change(screen.getByLabelText('Transaction reference'), { target: { value: 'OR-2' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
@@ -83,9 +94,10 @@ describe('TC-FR-003-WEB-01 record payment', () => {
     fireEvent.change(screen.getByLabelText('Transaction reference'), { target: { value: 'OR-9' } });
     fireEvent.change(screen.getByLabelText('Amount in pesos'), { target: { value: '6,000' } });
     expect(screen.getByText('₱450.00 above the ₱5,550.00 still due. It will be carried forward as credit to the next bill of this stay.')).toBeTruthy();
+    await chooseMethod('GCash');
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
     await waitFor(() => expect(screen.getByText('Payment recorded')).toBeTruthy());
-    expect(posts[0]).toEqual({ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-9', amountCentavos: 600000, currency: 'PHP' });
+    expect(posts[0]).toEqual({ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-9', amountCentavos: 600000, currency: 'PHP', paymentMethod: 'gcash' });
     expect(screen.getByText(/₱450.00 carried forward as credit to the next bill\./)).toBeTruthy();
     expect(screen.queryByText(/Lower the amount/)).toBeNull();
   });
@@ -103,6 +115,7 @@ describe('TC-FR-003-WEB-01 record payment', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
     expect(screen.getByText('Enter the reference printed on the receipt or transfer.')).toBeTruthy();
     expect(screen.getByText('Enter an amount in pesos, for example 2,550.00.')).toBeTruthy();
+    expect(screen.getByText('Choose how the tenant paid.')).toBeTruthy();
     expect((fetchMock.mock.calls as unknown as [string, RequestInit | undefined][]).some(c => c[1]?.method === "POST")).toBe(false);
   });
 });

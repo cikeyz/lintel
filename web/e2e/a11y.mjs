@@ -6,8 +6,10 @@
 // seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only.
 // The run writes through the UI on that database (one condition record and
 // one inspection perform on INSP-OUT-TEN-1205-02) so the performed view and
-// the damage charge dialog are scanned too, and completes TASK-EXTRA-01 so the
-// Generate task dialog is scanned; never point it at a shared DB.
+// the damage charge dialog are scanned too, completes TASK-EXTRA-01 so the
+// Generate task dialog is scanned, and records one payment (A11Y-PAY-0001, GCash,
+// OR A11Y-OR-0001) on BILL-TEN-1205-04 so the payment list and the receipt are
+// scanned with an OR number and a method; never point it at a shared DB.
 // Usage: LINTEL_UI_PASSWORD=... node e2e/a11y.mjs [out-dir] [base-url]
 // CHROMIUM_PATH overrides the browser binary (default /usr/bin/chromium).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -53,6 +55,23 @@ const completeTask = async page => {
   await page.getByRole('dialog').getByRole('button', { name: 'Complete task' }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
 };
+// ADR0029 (contract 1.9.0): the payment dialog's method and OR number. fillPayment chooses GCash and types the
+// OR number in small letters (the field shows capitals); recordPayment writes A11Y-PAY-0001 with OR A11Y-OR-0001.
+const fillPayment = async (page, reference, receipt) => {
+  await openDialog('Record payment')(page);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Payment method' }).click();
+  await page.getByRole('option', { name: 'GCash', exact: true }).click();
+  await dialog.getByLabel('Transaction reference').fill(reference);
+  await dialog.getByLabel('OR number').pressSequentially(receipt);
+  await dialog.getByLabel('Amount in pesos').fill('500.00');
+  await dialog.getByRole('button', { name: 'Record payment' }).click();
+};
+const badOrNumber = page => fillPayment(page, 'A11Y-PAY-BAD', 'or 0001/25');
+const recordPayment = async page => {
+  await fillPayment(page, 'A11Y-PAY-0001', 'a11y-or-0001');
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
 const openAccountMenu = async page => {
   await page.locator('header button[aria-haspopup="menu"]').click();
   await page.getByRole('menu').waitFor({ timeout: 15000 });
@@ -76,6 +95,12 @@ const SCANS = [
   ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Payments on this bill'],
   ['payment-dialog', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Still due on this bill', openDialog('Record payment')],
   ['payment-missing', 'landlord', '/bills/BILL-TEN-1205-04', STAFF, 'Enter', submitEmpty(openDialog('Record payment'), 'Record payment')],
+  ['payment-or-refused', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Use only letters, digits and hyphens', badOrNumber],
+  ['payment-recorded', 'landlord', '/bills/BILL-TEN-1205-04', STAFF, 'Payment recorded', recordPayment],
+  ['bill-payments', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'A11Y-OR-0001'],
+  ['receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/A11Y-PAY-0001', NARROW, 'A11Y-OR-0001'],
+  ['receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/A11Y-PAY-0001?paper=a4', STAFF, 'A11Y-OR-0001'],
+  ['print-statement-staff', 'landlord', '/bills/BILL-TEN-1205-04/print', STAFF, 'Billed to'],
   ['bill-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01', STAFF, 'No credit refund'],
   ['inspections', 'landlord', '/inspections', NARROW, 'INSP-OUT-TEN-1205-02'],
   ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', STAFF, 'match these filters'],
@@ -113,6 +138,7 @@ const SCANS = [
   ['statements', 'tenant', '/statements', NARROW, 'BILL-TEN-1205-03'],
   ['statement-detail', 'tenant', '/statements/BILL-TEN-1205-03', NARROW, 'Lines and totals'],
   ['statement-not-found', 'tenant', '/statements/BILL-TEN-1205-04', [375], 'Statement not found'],
+  ['print-statement-tenant', 'tenant', '/statements/BILL-TEN-1205-03/print', NARROW, 'Billed to'],
   ['account-tenant', 'tenant', '/account', NARROW, 'T-0003'],
   ['account-menu-tenant', 'tenant', '/statements', [375], 'BILL-TEN-1205-03', openAccountMenu],
   ['not-allowed-tenant', 'tenant', '/properties', NARROW, 'Not available'],
@@ -149,7 +175,7 @@ for (const [name, role, path, widths, ready, action] of SCANS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     await page.goto(`${base}${path}`);
     // A write runs once; the other widths scan the state it left behind.
-    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed'].includes(name))) await action(page);
+    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed', 'payment-recorded'].includes(name))) await action(page);
     await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
     await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
@@ -248,6 +274,26 @@ await check('dialog-traps-and-restores-focus', async () => {
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
   a = await active(page);
   assert(a.text === 'Record payment' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+await check('payment-method-select-by-keyboard', async () => {
+  const page = await staffPage('/bills/BILL-TEN-1205-04');
+  await page.getByRole('button', { name: 'Record payment' }).first().click();
+  const dialog = page.getByRole('dialog');
+  const select = dialog.getByRole('combobox', { name: 'Payment method' });
+  await select.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('listbox').waitFor({ timeout: 15000 });
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.getByRole('listbox').waitFor({ state: 'detached', timeout: 15000 });
+  const chosen = (await select.textContent())?.trim();
+  assert(chosen && chosen !== 'Choose how the tenant paid', `the method select did not take a keyboard choice: ${chosen}`);
+  const a = await active(page);
+  assert(a.inDialog && a.shadow !== 'none', `focus after choosing is ${JSON.stringify(a)}`);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached', timeout: 15000 });
   await page.close();
 });
 
