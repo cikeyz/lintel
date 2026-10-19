@@ -1,0 +1,128 @@
+[
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 1280,
+    "file": "demo-dash-owed-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 1024,
+    "file": "demo-dash-owed-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-owed",
+    "role": "landlord",
+    "width": 375,
+    "file": "demo-dash-owed-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 1280,
+    "file": "demo-dash-settled-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 1024,
+    "file": "demo-dash-settled-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-settled",
+    "role": "landlord",
+    "width": 375,
+    "file": "demo-dash-settled-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-admin",
+    "role": "admin",
+    "width": 1280,
+    "file": "demo-dash-admin-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "demo-dash-admin",
+    "role": "admin",
+    "width": 1024,
+    "file": "demo-dash-admin-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing",
+    "role": "landlord",
+    "width": 1280,
+    "file": "dash-billing-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing",
+    "role": "landlord",
+    "width": 1024,
+    "file": "dash-billing-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing",
+    "role": "landlord",
+    "width": 375,
+    "file": "dash-billing-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing-admin",
+    "role": "admin",
+    "width": 1280,
+    "file": "dash-billing-admin-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing-admin",
+    "role": "admin",
+    "width": 1024,
+    "file": "dash-billing-admin-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "dash-billing-tenant",
+    "role": "tenant",
+    "width": 375,
+    "file": "dash-billing-tenant-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]

@@ -1,8 +1,11 @@
 // Staff property dashboard (FR-016 basic dashboards; page-map.md "Reports").
-// One sentence about the property, then the two figures that decide the next
-// action (inspections to perform, maintenance tasks pending), then tables.
-// Every figure is the server's: GET /v1/dashboard/summary for the counts and
-// per-unit occupancy, GET /v1/inspections and GET /v1/maintenance-tasks
+// One sentence about the property (places free, money still owed), then the
+// three figures that decide the next action (overdue bills, inspections to
+// perform, maintenance tasks pending), then tables (the latest billing run,
+// inspections, maintenance tasks, occupancy).
+// Every figure is the server's: GET /v1/dashboard/summary for the counts,
+// per-unit occupancy and the ADR0030 billing figures (contract 1.10.0),
+// GET /v1/inspections and GET /v1/maintenance-tasks
 // (propertyCode) for the rows behind the counts. No stat banner
 // (design-language.md, Plan review 3). The pending maintenance tasks link to
 // the maintenance task list, where Complete lives: the dashboard keeps one
@@ -13,9 +16,9 @@ import type { ApiProblem } from '../api/client';
 import { useDashboard, useInspections, useMaintenanceTasks, useProperties } from '../api/queries';
 import type { Dashboard, Inspection, MaintenanceTask } from '../api/types';
 import { CapacityMeter } from '../components/CapacityMeter';
-import { DateText, EmptyState, Loading, Panel, ProblemNotice, RowList, Select, Table, Td, Th, Tr, buttonClass } from '../components/ui';
+import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Select, Table, Td, Th, Tr, buttonClass } from '../components/ui';
 import { INSPECTION_KIND } from '../lib/care';
-import { formatDayOf, plural } from '../lib/format';
+import { formatCentavos, formatDate, formatDayOf, plural } from '../lib/format';
 import { useNarrow } from '../lib/media';
 import { PageHeader } from '../shell/PageHeader';
 
@@ -35,6 +38,18 @@ export function dashboardSentence(d: Dashboard): string {
         : `${free} of ${plural(capacity, 'place')} ${free === 1 ? 'is' : 'are'} free across ${units}.`;
   const restricted = d.restrictedSpaces ? ` ${plural(d.restrictedSpaces, 'room or bed is', 'rooms or beds are')} restricted.` : '';
   return places + restricted;
+}
+
+/** ADR0030 D4: the money still owed on the property's bills, in words; the amount and count are the server's. */
+export function billingSentence(b: Dashboard['billing']): string {
+  if (b.outstandingBills === 0) return 'Nothing is owed on this property\'s bills.';
+  return `${formatCentavos(b.outstandingCentavos)} is still owed on ${plural(b.outstandingBills, 'bill')}.`;
+}
+
+/** The day before an exclusive period end (BR-BILL-08: period_end is exclusive), for the period label only. */
+export function lastDayOf(periodEnd: string): string {
+  const [y, m, d] = periodEnd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
 export function DashboardPage() {
@@ -89,12 +104,33 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={property.propertyName} summary={dashboardSentence(d)} actions={picker} />
+      <PageHeader title={property.propertyName} summary={`${dashboardSentence(d)} ${billingSentence(d.billing)}`} actions={picker} />
       <div className="grid grid-cols-1 gap-24 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Panel title="Waiting on you">
             <ul className="flex flex-col gap-16">
               <li className="flex items-start gap-16">
+                <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.billing.overdueBills}</p>
+                <div className="min-w-0 pt-4 text-md text-ink">
+                  {d.billing.overdueBills === 1 ? 'overdue bill' : 'overdue bills'}
+                  {d.billing.overdueBills > 0 ? (
+                    <>
+                      <span className="mt-2 block text-sm font-label text-amber-ink">
+                        <Money centavos={d.billing.overdueCentavos} /> unpaid
+                      </span>
+                      <div className="mt-8">
+                        {/* Payments are recorded on each bill; the list opens on the overdue ones. */}
+                        <Link to="/bills?status=overdue" className={buttonClass('secondary', 'sm')}>
+                          Go to overdue bills
+                        </Link>
+                      </div>
+                    </>
+                  ) : (
+                    <span className="mt-2 block text-sm text-ink-2">A bill appears here when its due date passes with nothing paid.</span>
+                  )}
+                </div>
+              </li>
+              <li className="flex items-start gap-16 border-t border-concrete pt-16">
                 <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.pendingInspections}</p>
                 <div className="min-w-0 pt-4 text-md text-ink">
                   {d.pendingInspections === 1 ? 'inspection to perform' : 'inspections to perform'}
@@ -130,7 +166,14 @@ export function DashboardPage() {
             </ul>
           </Panel>
         </div>
-        <div className="lg:col-span-8">
+        <div className="flex flex-col gap-24 lg:col-span-8">
+          <Panel title="Latest billing run" flush aside={<Link to="/bills" className="lt-link text-sm">All bills</Link>}>
+            {d.billing.latestCycle ? (
+              <LatestRun cycle={d.billing.latestCycle} narrow={narrow} />
+            ) : (
+              <EmptyState title="No billing cycle is posted yet" body="The billed and collected amounts appear here once a billing run posts a cycle for this property." />
+            )}
+          </Panel>
           <Panel title="Inspections to perform" flush aside={<Link to={inspectionsLink} className="lt-link text-sm">All inspections</Link>}>
             {inspections.isPending ? <Loading label="Loading inspections" /> : null}
             {inspections.error ? (
@@ -220,6 +263,64 @@ export function DashboardPage() {
         </Panel>
       </div>
     </>
+  );
+}
+
+type Cycle = NonNullable<Dashboard['billing']['latestCycle']>;
+
+/** ADR0030 D6: the latest posted cycle as one row; billed and collected are the server's sums. */
+function LatestRun({ cycle, narrow }: { cycle: Cycle; narrow: boolean }) {
+  const period = `${formatDate(cycle.periodStart)} to ${formatDate(lastDayOf(cycle.periodEnd))}`;
+  if (narrow) {
+    return (
+      <RowList
+        label="Latest billing run"
+        items={[
+          {
+            key: cycle.cycleCode,
+            title: <span className="break-all">{cycle.cycleCode}</span>,
+            facts: [
+              ['Period', period],
+              ['Due', <DateText date={cycle.dueDate} />],
+              ['Bills', String(cycle.bills)],
+              ['Billed', <Money centavos={cycle.billedCentavos} />],
+              ['Collected', <Money centavos={cycle.collectedCentavos} />],
+            ],
+          },
+        ]}
+      />
+    );
+  }
+  return (
+    <Table caption="Latest billing run">
+      <thead>
+        <tr>
+          <Th>Cycle</Th>
+          <Th className="w-[128px]">Due</Th>
+          <Th numeric className="w-[72px]">Bills</Th>
+          <Th numeric className="w-[136px]">Billed</Th>
+          <Th numeric className="w-[136px]">Collected</Th>
+        </tr>
+      </thead>
+      <tbody>
+        <Tr>
+          <Td>
+            <span className="block whitespace-nowrap">{cycle.cycleCode}</span>
+            <span className="block whitespace-nowrap text-xs text-ink-2">{period}</span>
+          </Td>
+          <Td>
+            <DateText date={cycle.dueDate} />
+          </Td>
+          <Td numeric>{cycle.bills}</Td>
+          <Td numeric>
+            <Money centavos={cycle.billedCentavos} />
+          </Td>
+          <Td numeric>
+            <Money centavos={cycle.collectedCentavos} />
+          </Td>
+        </Tr>
+      </tbody>
+    </Table>
   );
 }
 

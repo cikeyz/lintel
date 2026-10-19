@@ -90,6 +90,9 @@ const SCANS = [
   ['property-detail', 'landlord', '/properties/PROP-001', STAFF, 'U-1205'],
   ['unit-detail', 'landlord', '/units/U-1205', STAFF, 'Rooms and bed spaces'],
   ['occupancy', 'landlord', '/occupancy', STAFF, 'U-2104'],
+  // ADR0030 (contract 1.10.0): the dashboard with its billing figures (overdue bills, the latest billing run).
+  ['dashboard-billing', 'landlord', '/dashboard', [1280, 1024, 375], 'Latest billing run'],
+  ['dashboard-billing-admin', 'admin', '/dashboard', STAFF, 'Latest billing run'],
   ['bills', 'landlord', '/bills', NARROW, 'BILL-TEN-1205-01'],
   ['bills-overdue', 'landlord', '/bills?status=overdue', STAFF, 'BILL-TEN-1205-01'],
   ['bill-detail', 'landlord', '/bills/BILL-TEN-1205-04', NARROW, 'Payments on this bill'],
@@ -314,6 +317,23 @@ await check('maintenance-dialog-traps-and-restores-focus', async () => {
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
   a = await active(page);
   assert(a.text === 'Edit' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
+  await page.close();
+});
+
+// ADR0030: the overdue bills link on the dashboard is reachable by Tab with a visible ring and opens the overdue list.
+await check('dashboard-overdue-link-by-keyboard', async () => {
+  const page = await staffPage('/dashboard');
+  const link = page.getByRole('link', { name: 'Go to overdue bills' });
+  await link.waitFor({ timeout: 15000 });
+  let a;
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    a = await active(page);
+    if (a.text === 'Go to overdue bills') break;
+  }
+  assert(a.text === 'Go to overdue bills' && a.tag === 'A' && a.shadow !== 'none' && a.visible, `Tab never reached the overdue link with a ring: ${JSON.stringify(a)}`);
+  await page.keyboard.press('Enter');
+  await page.waitForURL(url => url.pathname === '/bills' && url.searchParams.get('status') === 'overdue', { timeout: 15000 });
   await page.close();
 });
 
