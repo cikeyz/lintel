@@ -167,11 +167,14 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['dash-billing', 'landlord', '/dashboard', ALL, 'Waiting on you'],
   ['dash-billing-admin', 'admin', '/dashboard', DESKTOP, 'Waiting on you'],
   ['dash-billing-tenant', 'tenant', '/dashboard', [375], 'Not available'],
+  // ADR0030 D12: the list the dashboard's overdue link opens (past due, one property).
+  ['dash-bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-001', ALL, 'Show every property'],
   // The same screen on the demo seed (app/demo/seed-demo.ts), LINTEL_ONLY='^demo-' with LINTEL_ACCOUNTS naming
   // demo.admin, demo.landlord and demo.tenant01 and LINTEL_UI_PASSWORD the documented demo-only password.
   ['demo-dash-owed', 'landlord', '/dashboard?property=PROP-DEMO-SMP', ALL, 'Waiting on you'],
   ['demo-dash-settled', 'landlord', '/dashboard?property=PROP-DEMO-KTP', ALL, 'Waiting on you'],
   ['demo-dash-admin', 'admin', '/dashboard', DESKTOP, 'Waiting on you'],
+  ['demo-bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-DEMO-SMP', ALL, 'BILL-2026-09-TEN-DEMO-02'],
   // Payment OR number, method and statement names (ADR0029, contract 1.9.0), on its own fresh database
   // after web/e2e/seed-payment.ts (OR-UI-0001, cash, OR 0001234) and web/e2e/seed-payment-or.ts (OR-UI-0002,
   // GCash, no OR; OR-UI-LEGACY, inserted in SQL with neither, as before migration 019). LINTEL_ONLY='^or-'
