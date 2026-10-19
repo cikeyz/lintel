@@ -4,6 +4,12 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Record v0.14.0 in CHANGELOG.md and docs/releases.md.
+
+## [0.14.0] - 2026-10-19
+
+Source: `a1ad8ab`. Changes: #65 to #78.
+
 - Cut CI's GitHub Actions minutes (workflow only; no check removed): CI runs once per change on its pull request (GitHub tests the PR merged onto main) instead of on both the push and the pull request, and no longer on the push to main; a newer push cancels the older run; a new `changes` job lists the changed paths so each job runs only when its files change (contracts for contracts/, database jobs for db/, app for app/, db/ or contracts/, web for web/ or contracts/, web-a11y for web/, app/ or db/, docker for the Dockerfile, compose, docker/ or the app and web package files; docs-baseline always). Editing the workflow, or a manual Run workflow, runs every job.
 - Add `POST /v1/tenancies/{id}/transfer` (ADR0025, contract 1.8.0): staff move a tenant from an active stay to another space of the same property in one transaction; the old stay is end-dated at transferDate (move-out inspection and final bill header as on close), the new stay opens from transferDate (move-in inspection), and history records paired transfer_out/transfer_in (migration 018); deposit and credit stay with the old stay (201 `CREATED`, resultId the new tenancyCode, audit `TENANCY_TRANSFER`); 404 scope; 400 on billingCycleCode, space (another property or the same space), rateCode and transferDate; 409 `ALREADY_ENDED`, `DUPLICATE_RESOURCE` and the booking guard codes with the old stay left open; a last-slot race commits once. TC-FR-002-APP-23..27 added; app/README records the route and the ADR0025 open items.
 - API contract 1.8.0 (ADR0025): wire-rules.md publishes the tenancy transfer answers on the existing `POST /v1/tenancies/{id}/transfer` (staff only; one transaction closes the old stay and opens the new one in another space of the same property; paired transfer_out/transfer_in history; move-out inspection and final bill header on the old stay, move-in inspection on the new; deposit and credit stay with the old stay; 404 scope; 400 on billingCycleCode, space (another property or the same space), rateCode and transferDate; 409 `ALREADY_ENDED`, `DUPLICATE_RESOURCE` naming tenancyCode and the booking guard codes; refusals write nothing; 201 `CREATED` with resultId the new tenancyCode). No path, field, schema or Problem code added or removed. TC-NFR-API-001-CONTRACT-11 and TC-FR-002-CONTRACT-02 added.

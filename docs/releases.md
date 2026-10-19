@@ -4,6 +4,7 @@ The catalog assigns semantic versions to real development milestones on `main`. 
 
 | Version | Development date | Milestone | Source | Changes |
 |---|---|---|---|---|
+| [v0.14.0](https://github.com/cikeyz/lintel/releases/tag/v0.14.0) | 2026-10-19 | Tenancy transfer and deployable demo | [`a1ad8ab`](https://github.com/cikeyz/lintel/commit/a1ad8abeb85bc5fd79adb4a7fc89270f03dba8f8) | #65 to #78 |
 | [v0.13.0](https://github.com/cikeyz/lintel/releases/tag/v0.13.0) | 2026-10-17 | Inspections and damage charges | [`2d329a5`](https://github.com/cikeyz/lintel/commit/2d329a51811e79f02f55291a723a15ada4bb44f7) | #55 to #64 |
 | [v0.12.0](https://github.com/cikeyz/lintel/releases/tag/v0.12.0) | 2026-10-17 | Frontend and credit | [`c0c7a6b`](https://github.com/cikeyz/lintel/commit/c0c7a6b66d620888ad8a9f2ffedad01ce62edba0) | #40 to #54 |
 | [v0.11.0](https://github.com/cikeyz/lintel/releases/tag/v0.11.0) | 2026-10-17 | ADR0020 rulings, contract 1.2.0, Ledger and Upkeep workflows | [`3c7cf38`](https://github.com/cikeyz/lintel/commit/3c7cf385e721865deb2227a489e4f78dd95d4a1f) | #23 to #38 |
