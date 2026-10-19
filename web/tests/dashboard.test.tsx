@@ -102,7 +102,7 @@ describe('TC-FR-016-WEB-03 dashboard billing figures', () => {
     expect(lastDayOf('2028-03-01')).toBe('2028-02-29');
   });
 
-  it('shows the overdue bills with their amount still owed and a way to this property\'s past-due bills, the latest billing run as a table, and keeps one filled action', async () => {
+  it('shows the past-due bills with their amount still owed and a way to this property\'s past-due bills, the latest billing run as a table, and keeps one filled action', async () => {
     stubFetch(({ url }) => {
       if (url.startsWith('/v1/properties')) return json(200, PROPS);
       if (url.startsWith('/v1/dashboard/summary')) return json(200, { ...SUMMARY, billing: OWED });
@@ -112,10 +112,10 @@ describe('TC-FR-016-WEB-03 dashboard billing figures', () => {
     renderRoute('/dashboard', '/dashboard', <DashboardPage />);
     expect(await screen.findByText('1 of 20 places is free across 5 units. ₱10,698.09 is still owed on 2 bills.')).toBeTruthy();
     const waiting = screen.getByRole('region', { name: 'Waiting on you' });
-    expect(within(waiting).getByText('overdue bills')).toBeTruthy();
+    expect(within(waiting).getByText('past-due bills')).toBeTruthy();
     expect(within(waiting).getByText('₱10,698.09')).toBeTruthy();
     expect(within(waiting).getByText(/still owed/)).toBeTruthy();
-    const go = within(waiting).getByRole('link', { name: 'Go to overdue bills' });
+    const go = within(waiting).getByRole('link', { name: 'Go to past-due bills' });
     // ADR0030 D12: the same bills as the figure, one property's past-due list.
     expect(go.getAttribute('href')).toBe('/bills?pastDue=true&propertyCode=PROP-001');
     expect(go.className.split(' ')).not.toContain('bg-beam');
@@ -135,9 +135,9 @@ describe('TC-FR-016-WEB-03 dashboard billing figures', () => {
     });
     renderRoute('/dashboard', '/dashboard', <DashboardPage />);
     const waiting = await screen.findByRole('region', { name: 'Waiting on you' });
-    expect(within(waiting).getByText('overdue bills')).toBeTruthy();
+    expect(within(waiting).getByText('past-due bills')).toBeTruthy();
     expect(within(waiting).getByText('A bill appears here when its due date passes with money still owed on it.')).toBeTruthy();
-    expect(within(waiting).queryByRole('link', { name: 'Go to overdue bills' })).toBeNull();
+    expect(within(waiting).queryByRole('link', { name: 'Go to past-due bills' })).toBeNull();
     expect(screen.getByText('No billing cycle is posted yet')).toBeTruthy();
     expect(screen.queryByRole('table', { name: 'Latest billing run' })).toBeNull();
   });

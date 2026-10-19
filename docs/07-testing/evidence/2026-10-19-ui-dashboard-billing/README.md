@@ -87,3 +87,71 @@ string, no new monospace label, no motion added, no sm: class.
 
 The scores are Hark's own critique against docs/04-ui/design-language.md. No
 review, approval or sign-off is recorded by this evidence.
+
+## Amendment: past-due bills
+
+ADR0030's amendment (past-due bills) changes what the dashboard counts: every
+bill with a balance above zero and a due date before today's Asia/Manila
+date, partly paid bills included, and the dashboard link opens
+/bills?pastDue=true&propertyCode=... on a new "Past due" tab. The critique
+loop ran again on both set-ups above, with the two Past due list shots added
+(`dash-bills-past-due` on PROP-001 and `demo-bills-past-due` on
+PROP-DEMO-SMP), at 1280, 1024 and 375.
+
+The first screenshot run of the amendment exited 1: PostgreSQL 16 was not
+running on 127.0.0.1:5432 (ECONNREFUSED from seed-accounts.ts, then a 500 on
+sign-in and a waitForURL timeout in screens.mjs). Started again, both runs
+exit 0.
+
+- amendment/before/: the first build of the amendment (web at edee04f), 20
+  shots.
+- amendment/after/: after the fixes below, 20 shots, no horizontal overflow,
+  no clipped control and no browser console error in
+  [amendment/screens-probe-demo.json](amendment/screens-probe-demo.json) and
+  [amendment/screens-probe-ui.json](amendment/screens-probe-ui.json).
+
+Demo seed PROP-DEMO-SMP now reads 2 past-due bills, PHP 10,698.09 still owed
+(BILL-2026-09-TEN-DEMO-02, partly paid, still "Partly paid" on the list, and
+BILL-2026-09-TEN-DEMO-07, overdue); the latest run is unchanged.
+
+| Screen | Widths | Amendment before | Amendment after |
+|---|---|---|---|
+| Bills, Past due, demo seed PROP-DEMO-SMP, landlord | 1280, 1024 | 94.5 | 100 |
+| Bills, Past due, demo seed PROP-DEMO-SMP, landlord | 375 | 86.5 | 98.5 |
+| Bills, Past due, four seeds PROP-001, landlord | 1280, 1024 | 94.5 | 100 |
+| Bills, Past due, four seeds PROP-001, landlord | 375 | 86.5 | 98.5 |
+| Dashboard, demo seed PROP-DEMO-SMP (2 past-due bills), landlord | 1280, 1024 | 96 | 100 |
+| Dashboard, demo seed PROP-DEMO-SMP (2 past-due bills), landlord | 375 | 94.5 | 98.5 |
+| Dashboard, demo seed PROP-DEMO-KTP (nothing owed), landlord | 1280, 1024, 375 | 100 | 100 |
+| Dashboard, demo seed, admin | 1280, 1024 | 96 | 100 |
+| Dashboard, four seeds PROP-001, landlord | 1280, 1024, 375 | 96 | 100 |
+| Dashboard, four seeds, admin | 1280, 1024 | 96 | 100 |
+| Dashboard, tenant (not available) | 375 | 100 | 100 |
+
+### Amendment findings
+
+| Screen | Round | Severity | Finding |
+|---|---|---|---|
+| Bills, Past due, 375 | before | Critical | The six tabs did not fit: "Past due" and "Partly paid" wrapped to two lines, the active underline struck through "due", and "Paid" ran off the right edge of the page |
+| Staff dashboards and the Past due list | before | High | The dashboard said "overdue bills" and "Go to overdue bills" but opened the "Past due" tab, next to an "Overdue" tab that holds fewer bills (1 of 2 on PROP-DEMO-SMP): the same word named two different sets |
+| Bills, Past due | before | Medium | The summary named the property by its code ("at PROP-DEMO-SMP") where the dashboard names it ("Halimbawa Residences Sampaloc (demo)") |
+| Bills, Past due, 375 | after | Medium | The tab row scrolls sideways; "Paid" starts past the right edge with no other cue (accepted: it is reachable by arrow keys and by swipe, and no label wraps or clips) |
+| Dashboard, demo seed PROP-DEMO-SMP, 375 | before, after | Medium | The property picker wraps the long demo name to two lines (the shared Select, unchanged; accepted as before) |
+
+Fixes:
+
+- Tabs (web/src/components/ui/Tabs.tsx): tab labels never wrap
+  (`whitespace-nowrap`, `shrink-0`), the row scrolls sideways when it is
+  wider than the page (`overflow-x-auto`), and the gap is 16 below lg and 24
+  from lg. This changes the shared tab list, so every tab row gains the same
+  behaviour; the wider rows looked the same at 1280 and 1024.
+- Dashboard copy: "past-due bill(s)" and "Go to past-due bills", the same
+  words as the Past due tab and the list summary ("bills past their due
+  date"); the API field stays overdueBills. web/tests/dashboard.test.tsx and
+  web/e2e/a11y.mjs follow the new link name.
+- Bills summary names the property (GET /v1/properties/{code}), with the
+  code shown until it loads.
+
+Checked again against the banned list: no new color, badge, icon or motion,
+one filled primary per screen, money in PHP with tabular figures, no sm:
+class. The scores are Hark's own critique; no review or sign-off is recorded.

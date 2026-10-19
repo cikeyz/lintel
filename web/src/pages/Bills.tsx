@@ -6,7 +6,7 @@
 // the tabs until the reader shows every property again.
 import { Link, useSearchParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
-import { useBills, type BillFilter as Status } from '../api/queries';
+import { useBills, useProperty, type BillFilter as Status } from '../api/queries';
 import { BillStatus } from '../components/BillStatus';
 import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, TabBody, Table, TabList, Tabs, Td, Th, Tr } from '../components/ui';
 import { useNarrow } from '../lib/media';
@@ -27,11 +27,14 @@ export function BillsPage() {
   const propertyCode = params.get('propertyCode') ?? undefined;
   const status: Status = params.get('pastDue') === 'true' ? 'pastDue' : (FILTERS.find(f => f.value !== 'pastDue' && f.value === params.get('status'))?.value ?? 'all');
   const q = useBills(status, propertyCode);
+  // The summary names the property the way the dashboard does; the code stands in until it loads.
+  const property = useProperty(propertyCode ?? '');
+  const where = property.data?.propertyName ?? propertyCode;
   const narrow = useNarrow();
   const list = q.data ?? [];
   const balance = list.reduce((n, b) => n + b.balanceCentavos, 0);
   const which = status === 'all' ? '' : status === 'pastDue' ? ' past their due date' : ` ${FILTERS.find(f => f.value === status)?.label.toLowerCase()}`;
-  const summary = q.data ? `${plural(list.length, 'bill')}${which}${propertyCode ? ` at ${propertyCode}` : ''}, ${formatCentavos(balance)} still owed on them.` : undefined;
+  const summary = q.data ? `${plural(list.length, 'bill')}${which}${where ? ` at ${where}` : ''}, ${formatCentavos(balance)} still owed on them.` : undefined;
   /** Tab change: keep the property; Past due is its own parameter, the rest are statuses. */
   const choose = (v: string) => {
     const next: Record<string, string> = {};

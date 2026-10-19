@@ -254,17 +254,22 @@ Docker image builds it in its web stage.
   docs/07-testing/evidence/2026-10-19-ui-dashboard-billing):
   - The header sentence adds the money still owed on the property's bills
     (outstandingCentavos on outstandingBills), "Waiting on you" leads with
-    the overdue bills (overdueBills, with overdueCentavos unpaid) and a link
-    to the overdue bill list, and the "Latest billing run" table shows the
+    the past-due bills (overdueBills, with overdueCentavos still owed) and
+    "Go to past-due bills", and the "Latest billing run" table shows the
     latest posted cycle with its due date, bills, billed and collected. Every
     amount is the server's; the page adds and subtracts nothing (the period
     label shows the day before the exclusive periodEnd, BR-BILL-08).
-  - GET /v1/bills still has no propertyCode filter (BillQuery: tenancyId,
-    billingCycleId, status), so "Go to overdue bills" opens the caller's
-    whole overdue list (every granted property), not the one property, and
-    "All bills" the whole bill list (ADR0030 open items).
-  - A partly paid bill past its due date reads partial, so it is in the money
-    still owed and not in the overdue count, matching the bill list's status
-    (ADR0030 open items).
-  - The inspection keeps the one filled action; the overdue bills link is a
+  - Past due (ADR0030 amendment): the figure counts every bill with a
+    balance above zero and a due date before today's Asia/Manila date,
+    partly paid bills included. Bill statuses are unchanged, so a partly paid
+    bill past its due date still reads "Partly paid" on its row.
+  - "Go to past-due bills" opens /bills?pastDue=true&propertyCode=..., the
+    Bills page's "Past due" tab for that one property (GET /v1/bills
+    pastDue=true and propertyCode), so the list holds the same bills as the
+    figure. The summary names the property; "Show every property" drops the
+    property and keeps the tab. Changing tabs keeps the property.
+  - The Bills tab row never wraps a label; on a narrow screen it scrolls
+    sideways (shared TabList).
+  - "All bills" opens the whole bill list.
+  - The inspection keeps the one filled action; the past-due bills link is a
     secondary button, because the payment write lives on each bill.

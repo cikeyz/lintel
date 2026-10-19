@@ -322,18 +322,18 @@ await check('maintenance-dialog-traps-and-restores-focus', async () => {
   await page.close();
 });
 
-// ADR0030: the overdue bills link on the dashboard is reachable by Tab with a visible ring and opens the property's past-due list (D12).
+// ADR0030: the past-due bills link on the dashboard is reachable by Tab with a visible ring and opens the property's past-due list (D12).
 await check('dashboard-overdue-link-by-keyboard', async () => {
   const page = await staffPage('/dashboard');
-  const link = page.getByRole('link', { name: 'Go to overdue bills' });
+  const link = page.getByRole('link', { name: 'Go to past-due bills' });
   await link.waitFor({ timeout: 15000 });
   let a;
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
     a = await active(page);
-    if (a.text === 'Go to overdue bills') break;
+    if (a.text === 'Go to past-due bills') break;
   }
-  assert(a.text === 'Go to overdue bills' && a.tag === 'A' && a.shadow !== 'none' && a.visible, `Tab never reached the overdue link with a ring: ${JSON.stringify(a)}`);
+  assert(a.text === 'Go to past-due bills' && a.tag === 'A' && a.shadow !== 'none' && a.visible, `Tab never reached the overdue link with a ring: ${JSON.stringify(a)}`);
   await page.keyboard.press('Enter');
   await page.waitForURL(url => url.pathname === '/bills' && url.searchParams.get('pastDue') === 'true' && url.searchParams.get('propertyCode') === 'PROP-001', { timeout: 15000 });
   await page.close();

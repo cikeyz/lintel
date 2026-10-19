@@ -114,7 +114,7 @@ export function DashboardPage() {
               <li className="flex items-start gap-16">
                 <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.billing.overdueBills}</p>
                 <div className="min-w-0 pt-4 text-md text-ink">
-                  {d.billing.overdueBills === 1 ? 'overdue bill' : 'overdue bills'}
+                  {d.billing.overdueBills === 1 ? 'past-due bill' : 'past-due bills'}
                   {d.billing.overdueBills > 0 ? (
                     <>
                       <span className="mt-2 block text-sm font-label text-amber-ink">
@@ -123,7 +123,7 @@ export function DashboardPage() {
                       <div className="mt-8">
                         {/* Payments are recorded on each bill; the list opens on this property's past-due bills (ADR0030 D12), the same bills as the figure. */}
                         <Link to={overdueLink} className={buttonClass('secondary', 'sm')}>
-                          Go to overdue bills
+                          Go to past-due bills
                         </Link>
                       </div>
                     </>

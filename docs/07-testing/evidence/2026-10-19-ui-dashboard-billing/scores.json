@@ -131,5 +131,142 @@
     }
   ],
   "fix_between_round1_and_final": "The overdue line reads 'PHP X unpaid' (the label above it already says overdue), so it stays on one line at 1024 and 1280.",
-  "checked_against_banned_list": "No stat banner row (one sentence, three counts with actions, then tables), no icon cards, no gradient or new color (amber ink is the palette's overdue word color), one filled primary (the inspection), money in PHP with tabular figures, no em dash or middle-dot meta string, no new monospace label, no motion added, no sm: class."
+  "checked_against_banned_list": "No stat banner row (one sentence, three counts with actions, then tables), no icon cards, no gradient or new color (amber ink is the palette's overdue word color), one filled primary (the inspection), money in PHP with tabular figures, no em dash or middle-dot meta string, no new monospace label, no motion added, no sm: class.",
+  "amendment": {
+    "rounds": {
+      "before": "first build of the ADR0030 amendment (web edee04f), amendment/before/",
+      "after": "amendment/after/"
+    },
+    "screens": [
+      {
+        "screen": "Bills, Past due, demo seed PROP-DEMO-SMP, landlord",
+        "widths": [
+          1280,
+          1024
+        ],
+        "before": 94.5,
+        "after": 100
+      },
+      {
+        "screen": "Bills, Past due, demo seed PROP-DEMO-SMP, landlord",
+        "widths": [
+          375
+        ],
+        "before": 86.5,
+        "after": 98.5
+      },
+      {
+        "screen": "Bills, Past due, four seeds PROP-001, landlord",
+        "widths": [
+          1280,
+          1024
+        ],
+        "before": 94.5,
+        "after": 100
+      },
+      {
+        "screen": "Bills, Past due, four seeds PROP-001, landlord",
+        "widths": [
+          375
+        ],
+        "before": 86.5,
+        "after": 98.5
+      },
+      {
+        "screen": "Dashboard, demo seed PROP-DEMO-SMP, landlord",
+        "widths": [
+          1280,
+          1024
+        ],
+        "before": 96,
+        "after": 100
+      },
+      {
+        "screen": "Dashboard, demo seed PROP-DEMO-SMP, landlord",
+        "widths": [
+          375
+        ],
+        "before": 94.5,
+        "after": 98.5
+      },
+      {
+        "screen": "Dashboard, demo seed PROP-DEMO-KTP, landlord",
+        "widths": [
+          1280,
+          1024,
+          375
+        ],
+        "before": 100,
+        "after": 100
+      },
+      {
+        "screen": "Dashboard, demo seed, admin",
+        "widths": [
+          1280,
+          1024
+        ],
+        "before": 96,
+        "after": 100
+      },
+      {
+        "screen": "Dashboard, four seeds PROP-001, landlord",
+        "widths": [
+          1280,
+          1024,
+          375
+        ],
+        "before": 96,
+        "after": 100
+      },
+      {
+        "screen": "Dashboard, four seeds, admin",
+        "widths": [
+          1280,
+          1024
+        ],
+        "before": 96,
+        "after": 100
+      },
+      {
+        "screen": "Dashboard, tenant (not available)",
+        "widths": [
+          375
+        ],
+        "before": 100,
+        "after": 100
+      }
+    ],
+    "findings": [
+      {
+        "round": "before",
+        "severity": "Critical",
+        "screens": "Bills Past due 375",
+        "finding": "tabs wrap, underline strikes through 'due', 'Paid' runs off the page"
+      },
+      {
+        "round": "before",
+        "severity": "High",
+        "screens": "staff dashboards, Bills Past due",
+        "finding": "dashboard says 'overdue bills' but opens 'Past due', beside an 'Overdue' tab holding fewer bills"
+      },
+      {
+        "round": "before",
+        "severity": "Medium",
+        "screens": "Bills Past due",
+        "finding": "summary names the property by code, not by name"
+      },
+      {
+        "round": "after",
+        "severity": "Medium",
+        "screens": "Bills Past due 375",
+        "finding": "tab row scrolls sideways; 'Paid' starts past the edge (accepted)"
+      },
+      {
+        "round": "before, after",
+        "severity": "Medium",
+        "screens": "Dashboard PROP-DEMO-SMP 375",
+        "finding": "property picker wraps the long demo name (shared Select; accepted)"
+      }
+    ]
+  }
 }
