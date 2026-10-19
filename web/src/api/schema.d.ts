@@ -2335,6 +2335,8 @@ export interface components {
             currency: "PHP";
             /** @enum {string} */
             status: "paid" | "partial" | "unpaid" | "overdue";
+            propertyName: string;
+            tenantName: string;
         };
         AllocationRule: {
             ruleCode: string;
@@ -2402,6 +2404,8 @@ export interface components {
             currency: "PHP";
             paidAt: string;
             createdAt: string;
+            officialReceiptNumber: string | null;
+            paymentMethod: ("cash" | "gcash" | "maya" | "bank_transfer" | "check" | "other") | null;
         };
         CreatePayment: {
             billNumber: string;
@@ -2409,6 +2413,9 @@ export interface components {
             amountCentavos: number;
             /** @constant */
             currency: "PHP";
+            /** @enum {string} */
+            paymentMethod: "cash" | "gcash" | "maya" | "bank_transfer" | "check" | "other";
+            officialReceiptNumber?: string | null;
         };
         DepositSettlement: {
             tenancyCode: string;
@@ -3265,6 +3272,8 @@ export interface components {
                 currency: "PHP";
                 /** @enum {string} */
                 status: "paid" | "partial" | "unpaid" | "overdue";
+                propertyName: string;
+                tenantName: string;
             }[];
             page: number;
             limit: number;
@@ -3280,6 +3289,8 @@ export interface components {
                 currency: "PHP";
                 paidAt: string;
                 createdAt: string;
+                officialReceiptNumber: string | null;
+                paymentMethod: ("cash" | "gcash" | "maya" | "bank_transfer" | "check" | "other") | null;
             }[];
             page: number;
             limit: number;
@@ -3718,6 +3729,8 @@ export interface components {
                 currency: "PHP";
                 /** @enum {string} */
                 status: "paid" | "partial" | "unpaid" | "overdue";
+                propertyName: string;
+                tenantName: string;
             };
             moveOut: {
                 tenancyCode: string;

@@ -278,7 +278,7 @@ Relationships: charge_id -> utility_charge.charge_id; tenancy_id -> tenancy.tena
 
 ## T14 payment - Payment
 
-Purpose: money in against one bill. Multiple payments per bill; concurrency serializes on SELECT bill FOR UPDATE then INSERT.
+Purpose: money in against one bill. Multiple payments per bill; concurrency serializes on SELECT bill FOR UPDATE then INSERT. Since migration 019 a payment can carry the OR number and the payment method (ADR0029); neither can change after the insert (payments are append-only).
 
 Granularity: one row per payment event.
 
@@ -290,6 +290,8 @@ Granularity: one row per payment event.
 | transaction_reference | text | NO | - | UNIQUE | External reference; replay dedup key. |
 | paid_at | timestamptz | NO | now() | - | Payment time. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
+| official_receipt_number | text | YES | - | CHECK pattern; unique per property (trigger) | The official receipt (OR) number the landlord issued for this payment, as entered: 1 to 20 uppercase letters, digits and hyphens, starting with a letter or digit; NULL when none was recorded and for every payment recorded before migration 019 (ADR0029 D3 to D5, D8). Index (official_receipt_number). |
+| payment_method | text | YES | - | CHECK IN list | How the payment was made: cash, gcash, maya, bank_transfer, check or other. The payment route always writes it; NULL only for payments recorded before migration 019 or inserted by the fixture seeds (ADR0029 D7, D8). |
 
 Relationships: bill_id -> bill.bill_id
 

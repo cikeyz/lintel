@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.8.0
+  version: 1.9.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -12915,6 +12915,12 @@ components:
             - partial
             - unpaid
             - overdue
+        propertyName:
+          type: string
+          minLength: 1
+        tenantName:
+          type: string
+          minLength: 1
       required:
         - billNumber
         - cycleCode
@@ -12934,6 +12940,8 @@ components:
         - totalDueCentavos
         - currency
         - status
+        - propertyName
+        - tenantName
       additionalProperties: false
     AllocationRule:
       type: object
@@ -13212,6 +13220,22 @@ components:
               pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
             - type: string
               pattern: T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+        officialReceiptNumber:
+          anyOf:
+            - type: string
+              pattern: ^[0-9A-Z][0-9A-Z-]{0,19}$
+            - type: "null"
+        paymentMethod:
+          anyOf:
+            - type: string
+              enum:
+                - cash
+                - gcash
+                - maya
+                - bank_transfer
+                - check
+                - other
+            - type: "null"
       required:
         - billNumber
         - transactionReference
@@ -13220,6 +13244,8 @@ components:
         - currency
         - paidAt
         - createdAt
+        - officialReceiptNumber
+        - paymentMethod
       additionalProperties: false
     CreatePayment:
       type: object
@@ -13238,11 +13264,26 @@ components:
         currency:
           type: string
           const: PHP
+        paymentMethod:
+          type: string
+          enum:
+            - cash
+            - gcash
+            - maya
+            - bank_transfer
+            - check
+            - other
+        officialReceiptNumber:
+          anyOf:
+            - type: string
+              pattern: ^[0-9A-Z][0-9A-Z-]{0,19}$
+            - type: "null"
       required:
         - billNumber
         - transactionReference
         - amountCentavos
         - currency
+        - paymentMethod
       additionalProperties: false
     DepositSettlement:
       type: object
@@ -16592,6 +16633,12 @@ components:
                   - partial
                   - unpaid
                   - overdue
+              propertyName:
+                type: string
+                minLength: 1
+              tenantName:
+                type: string
+                minLength: 1
             required:
               - billNumber
               - cycleCode
@@ -16611,6 +16658,8 @@ components:
               - totalDueCentavos
               - currency
               - status
+              - propertyName
+              - tenantName
             additionalProperties: false
         page:
           type: integer
@@ -16670,6 +16719,22 @@ components:
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                   - type: string
                     pattern: T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+              officialReceiptNumber:
+                anyOf:
+                  - type: string
+                    pattern: ^[0-9A-Z][0-9A-Z-]{0,19}$
+                  - type: "null"
+              paymentMethod:
+                anyOf:
+                  - type: string
+                    enum:
+                      - cash
+                      - gcash
+                      - maya
+                      - bank_transfer
+                      - check
+                      - other
+                  - type: "null"
             required:
               - billNumber
               - transactionReference
@@ -16678,6 +16743,8 @@ components:
               - currency
               - paidAt
               - createdAt
+              - officialReceiptNumber
+              - paymentMethod
             additionalProperties: false
         page:
           type: integer
@@ -18628,6 +18695,12 @@ components:
                 - partial
                 - unpaid
                 - overdue
+            propertyName:
+              type: string
+              minLength: 1
+            tenantName:
+              type: string
+              minLength: 1
           required:
             - billNumber
             - cycleCode
@@ -18647,6 +18720,8 @@ components:
             - totalDueCentavos
             - currency
             - status
+            - propertyName
+            - tenantName
           additionalProperties: false
         moveOut:
           type: object

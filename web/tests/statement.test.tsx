@@ -16,7 +16,7 @@ const water = {
 const statement: Statement = {
   billNumber: 'BILL-TEN-1205-03', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-03', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Pinned September rent', amountCentavos: 400000, currency: 'PHP' }, water],
-  billedCentavos: 420000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 420000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 420000, currency: 'PHP', status: 'overdue',
+  billedCentavos: 420000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 420000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 420000, currency: 'PHP', status: 'overdue', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
 };
 
 describe('TC-FR-005-WEB-01 statement view', () => {

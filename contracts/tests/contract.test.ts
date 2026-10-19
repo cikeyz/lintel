@@ -157,7 +157,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(rules).not.toContain('is not offered by this version');
   });
   it('TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers', () => {
-    const payment = { billNumber: 'BILL-1205-01', transactionReference: 'REF-1', amountCentavos: 600000, creditForwardedCentavos: 45000, currency: 'PHP', paidAt: '2026-10-01T08:00:00+08:00', createdAt: '2026-10-01T08:00:00+08:00' };
+    const payment = { billNumber: 'BILL-1205-01', transactionReference: 'REF-1', amountCentavos: 600000, creditForwardedCentavos: 45000, currency: 'PHP', paidAt: '2026-10-01T08:00:00+08:00', createdAt: '2026-10-01T08:00:00+08:00', officialReceiptNumber: null, paymentMethod: null };
     expect(schemas.Payment.safeParse(payment).success).toBe(true);
     const { creditForwardedCentavos, ...noCredit } = payment;
     expect(creditForwardedCentavos).toBe(45000);
@@ -165,7 +165,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse({ ...payment, creditForwardedCentavos: -1 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05', items: [],
       billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0,
-      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid' };
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Sampaloc Residences', tenantName: 'Juan Dela Cruz' };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['creditAppliedCentavos', 'creditForwardedCentavos'] as const) {
       const { [field]: _, ...missing } = statement;
@@ -201,7 +201,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.CreditRefundPayout.safeParse({ transactionReference: 'RF-1', amountCentavos: 35000 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
       billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 35000,
-      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid' };
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1' };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     const { creditRefundOwedCentavos: _, ...missing } = statement;
     expect(schemas.Statement.safeParse(missing).success).toBe(false);
@@ -283,9 +283,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.MutationResult.safeParse({ resultId: 'INSP-OUT-TEN-1205-01', resource: 'inspection', code: 'UPDATED' }).success).toBe(true);
     expect(document.paths['/v1/condition-records'].post.responses['409'].$ref).toBe('#/components/responses/Problem409');
   });
-  it('TC-NFR-API-001-CONTRACT-11 publishes version 1.8.0 with the ADR0025 tenancy transfer rulings', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.8.0');
+  it('TC-NFR-API-001-CONTRACT-11 keeps the ADR0025 tenancy transfer rulings published in 1.8.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.8.0', 'ADR0025', 'POST /v1/tenancies/{id}/transfer moves a tenant',
       'one transfer_out on the old stay', 'one transfer_in on the new stay', 'FINAL-<billingCycleCode>-<old code>', 'INSP-IN-<new code>',
@@ -313,5 +311,53 @@ describe('requirement-backed contract regression checks', () => {
     }
     for (const status of ['400', '404', '409']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
     expect(schemas.MutationResult.safeParse({ resultId: 'TEN-XFER-01', resource: 'tenancy', code: 'CREATED' }).success).toBe(true);
+  });
+  it('TC-NFR-API-001-CONTRACT-12 publishes version 1.9.0 with the ADR0029 payment OR number, method and statement name rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.9.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.9.0', 'ADR0029', 'CreatePayment.paymentMethod is required, one of cash, gcash, maya, bank_transfer, check, other',
+      'CreatePayment.officialReceiptNumber is optional', '^[0-9A-Z][0-9A-Z-]{0,19}$', '400 INVALID_INPUT on officialReceiptNumber',
+      '409 DUPLICATE_RESOURCE naming officialReceiptNumber', 'the same number at another property is accepted', 'a payment recorded before 1.9.0 reads null',
+      'then a taken transactionReference 409, then a taken OR number at the bill\'s property 409', '422 KEY_REUSE', 'no route edits a payment',
+      'carries propertyName', 'tenantName', 'it sees its own name and never another tenant\'s']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent', () => {
+    const body = { billNumber: 'BILL-1205-01', transactionReference: 'GCASH-REF-1', amountCentavos: 255000, currency: 'PHP', paymentMethod: 'gcash', officialReceiptNumber: '0001234' };
+    expect(schemas.CreatePayment.safeParse(body).success).toBe(true);
+    const { officialReceiptNumber: _or, ...noReceipt } = body;
+    expect(schemas.CreatePayment.safeParse(noReceipt).success).toBe(true);
+    expect(schemas.CreatePayment.safeParse({ ...body, officialReceiptNumber: null }).success).toBe(true);
+    const { paymentMethod: _m, ...noMethod } = body;
+    expect(schemas.CreatePayment.safeParse(noMethod).success).toBe(false);
+    for (const method of ['cash', 'gcash', 'maya', 'bank_transfer', 'check', 'other']) expect(schemas.CreatePayment.safeParse({ ...body, paymentMethod: method }).success).toBe(true);
+    for (const method of ['card', 'GCash', 'Bank transfer', '', null]) expect(schemas.CreatePayment.safeParse({ ...body, paymentMethod: method }).success).toBe(false);
+    for (const number of ['1', 'OR-2026-0001', 'A'.repeat(20), '0000001']) expect(schemas.CreatePayment.safeParse({ ...body, officialReceiptNumber: number }).success).toBe(true);
+    for (const number of ['', ' 123', 'or-1', '-123', 'OR 1', 'OR/1', 'A'.repeat(21)]) expect(schemas.CreatePayment.safeParse({ ...body, officialReceiptNumber: number }).success).toBe(false);
+    const yaml = loadContract().components.schemas;
+    expect(yaml.CreatePayment.required).toContain('paymentMethod');
+    expect(yaml.CreatePayment.required).not.toContain('officialReceiptNumber');
+    expect(yaml.CreatePayment.properties.paymentMethod.enum).toEqual(['cash', 'gcash', 'maya', 'bank_transfer', 'check', 'other']);
+    expect(yaml.Payment.required).toEqual(expect.arrayContaining(['officialReceiptNumber', 'paymentMethod']));
+    const write = loadContract().paths['/v1/payments'].post;
+    expect(write.responses['409'].$ref).toBe('#/components/responses/Problem409');
+    expect(write.responses['400'].$ref).toBe('#/components/responses/Problem400');
+  });
+  it('TC-FR-005-CONTRACT-01 every Statement carries a nonempty propertyName and tenantName', () => {
+    const yaml = loadContract().components.schemas;
+    expect(yaml.Statement.required).toEqual(expect.arrayContaining(['propertyName', 'tenantName']));
+    for (const field of ['propertyName', 'tenantName']) expect(yaml.Statement.properties[field].minLength).toBe(1);
+    expect(yaml.StatementPage.properties.items.items.required).toEqual(expect.arrayContaining(['propertyName', 'tenantName']));
+    const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1' };
+    expect(schemas.Statement.safeParse(statement).success).toBe(true);
+    for (const field of ['propertyName', 'tenantName'] as const) {
+      const { [field]: _, ...missing } = statement;
+      expect(schemas.Statement.safeParse(missing).success).toBe(false);
+      expect(schemas.Statement.safeParse({ ...statement, [field]: '' }).success).toBe(false);
+    }
   });
 });

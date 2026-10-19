@@ -57,7 +57,7 @@ function pay(s: Session, body: Record<string, unknown>, k: string | null = key()
     body: JSON.stringify(body),
   }));
 }
-const body = (billNumber: string, transactionReference: string, amountCentavos: number) => ({ billNumber, transactionReference, amountCentavos, currency: 'PHP' });
+const body = (billNumber: string, transactionReference: string, amountCentavos: number) => ({ billNumber, transactionReference, amountCentavos, currency: 'PHP', paymentMethod: 'cash' });
 const paid = async (billNumber: string) => Number((await rows(h.fixtures,
   `SELECT coalesce(sum(p.amount),0)::text AS s FROM payment p JOIN bill b USING(bill_id) WHERE b.bill_number=$1`, [billNumber]))[0].s);
 const paymentRows = () => count(h.fixtures, 'SELECT count(*) AS n FROM payment');

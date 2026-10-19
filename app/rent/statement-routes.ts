@@ -34,6 +34,7 @@ type BillQuery = PageQuery & { tenancyId?: string; billingCycleId?: string; stat
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
   billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; refund_owed: string; status: string;
+  property_name: string; tenant_name: string;
 };
 type ItemRow = {
   bill_id: string; item_key: string; kind: 'rent' | 'utility' | 'damage' | 'adjustment'; description: string; amount: string;
@@ -44,7 +45,7 @@ type ItemRow = {
 
 /** Bills joined to their tenancy ancestry (t, b, r, u, p), cycle (bc) and derived money (v). */
 const FROM = sql`FROM bill bl JOIN v_bill_paid v ON v.bill_id = bl.bill_id JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id
-  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
+  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE} JOIN tenant tn ON tn.tenant_id = t.tenant_id`;
 
 const SELECT = sql`
   SELECT bl.bill_id::text AS bill_id, bl.bill_number, bc.cycle_code, t.tenancy_code, bl.kind, bl.issue_date::text AS issue_date, bl.due_date::text AS due_date,
@@ -53,7 +54,7 @@ const SELECT = sql`
          ${centavos(sql`coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id
            AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)`)} AS previous,
          ${centavos(sql`coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)`)} AS refund_owed,
-         v.status
+         v.status, p.property_name, tn.full_name AS tenant_name
   ${FROM}`;
 
 /** Bill visibility: staff through the tenancy's property under current grants; a tenant through its own tenant record. */
@@ -103,6 +104,7 @@ async function statements(deps: Deps, headers: HeaderRow[]) {
       creditAppliedCentavos: Number(h.credit_applied), creditForwardedCentavos: Number(h.credit_forwarded),
       creditRefundOwedCentavos: Number(h.refund_owed),
       previousBalanceCentavos: previous, totalDueCentavos: balance + previous, currency: 'PHP', status: h.status,
+      propertyName: h.property_name, tenantName: h.tenant_name,
     };
   });
 }

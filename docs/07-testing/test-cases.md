@@ -87,6 +87,9 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-003-PG16-03 | FR-003 | app role can lock and pay but never change bill | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-04 | FR-003 | overpayment becomes credit on the next bill (ADR0021): full payment kept, excess stored, consumed by later lines up to their due, open when no later bill | Executed on isolated PG16; passes |
 | TC-FR-003-PG16-05 | FR-003 | oldest credit first; deposit apply reads the credit-aware remaining due | Executed on isolated PG16; passes |
+| TC-FR-003-PG16-06 | FR-003 | payment.official_receipt_number and payment.payment_method are nullable text (a payment inserted without them reads NULL); the route's values are stored as given (leading zeros kept); ck_payment_method refuses a value outside cash, gcash, maya, bank_transfer, check, other and ck_payment_official_receipt_number refuses an empty, lowercase, hyphen-first, spaced or 21-character number with 23514 and nothing is written (migration 019, ADR0029 D4, D7, D8) | Executed on native PG16; passes |
+| TC-FR-003-PG16-07 | FR-003 | an OR number already on a payment of the same property is refused with 23505 named uq_payment_official_receipt_property, also for the owner role; the same number on a payment of another property commits; payments without a number never clash (migration 019, ADR0029 D5) | Executed on native PG16; passes |
+| TC-FR-003-PG16-08 | FR-003 | two concurrent payments with one OR number on two bills of one property: the second waits on the advisory lock, then fails 23505, and exactly one row is stored (migration 019, ADR0029 D5) | Executed on native PG16; passes |
 | TC-FR-004-PG16-01 | FR-004 | golden allocation and statement | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-02 | FR-004 | transaction failure leaves no partial money | Executed on isolated PG16; passes |
 | TC-FR-004-PG16-03 | FR-004 | nan is not money | Executed on isolated PG16; passes |

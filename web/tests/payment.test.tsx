@@ -14,7 +14,7 @@ import { BillDetailPage } from '../src/pages/BillDetail';
 const bill = {
   billNumber: 'BILL-TEN-1205-04', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-04', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 555000, currency: 'PHP' }],
-  billedCentavos: 555000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 555000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 555000, currency: 'PHP', status: 'overdue',
+  billedCentavos: 555000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 555000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 555000, currency: 'PHP', status: 'overdue', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -72,7 +72,7 @@ describe('TC-FR-003-WEB-01 record payment', () => {
       }
       if (url.startsWith('/v1/payments')) {
         const items = posted
-          ? [{ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-9', amountCentavos: 600000, creditForwardedCentavos: 45000, currency: 'PHP', paidAt: '2026-10-17T03:00:00Z', createdAt: '2026-10-17T03:00:00Z' }]
+          ? [{ billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-9', amountCentavos: 600000, creditForwardedCentavos: 45000, currency: 'PHP', paidAt: '2026-10-17T03:00:00Z', createdAt: '2026-10-17T03:00:00Z', officialReceiptNumber: null, paymentMethod: null }]
           : [];
         return json(200, { items, page: 1, limit: 100, total: items.length });
       }

@@ -12,6 +12,7 @@ const res = await staff.post('/v1/payments', {
   transactionReference: 'OR-UI-0001',
   amountCentavos: 300000,
   currency: 'PHP',
+  paymentMethod: 'cash',
 });
 if (res.status !== 201 && !(res.status === 409 && (res.body as { code?: string })?.code === 'DUPLICATE_RESOURCE')) {
   throw new Error(`POST /v1/payments answered ${res.status} ${JSON.stringify(res.body)}`);

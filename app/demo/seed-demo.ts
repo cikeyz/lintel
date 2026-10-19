@@ -343,7 +343,9 @@ async function main(): Promise<void> {
         if (m.key === '2026-09' && t.n === 10) plan = [owed + c(1000)]; // overpaid before moving out
         for (const amount of plan) {
           if (amount <= 0) continue;
-          await who.post('/v1/payments', { billNumber: bill, transactionReference: nextRef(t.n % 2 ? 'GCASH' : 'BANK'), amountCentavos: amount, currency: PHP });
+          const gcash = t.n % 2 === 1;
+          // Contract 1.9.0 requires a method; the reference prefix already names the channel.
+          await who.post('/v1/payments', { billNumber: bill, transactionReference: nextRef(gcash ? 'GCASH' : 'BANK'), amountCentavos: amount, currency: PHP, paymentMethod: gcash ? 'gcash' : 'bank_transfer' });
         }
       }
     }

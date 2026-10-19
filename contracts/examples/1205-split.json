@@ -524,7 +524,9 @@
     "previousBalanceCentavos": 0,
     "totalDueCentavos": 555000,
     "currency": "PHP",
-    "status": "unpaid"
+    "status": "unpaid",
+    "propertyName": "Synthetic Lintel Property",
+    "tenantName": "Synthetic Tenant 1"
   },
   "moveOut": {
     "tenancyCode": "TEN-1205-01",

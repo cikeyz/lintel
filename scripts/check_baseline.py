@@ -104,7 +104,7 @@ def validate_model(dbml: str, dictionary: str, catalog: str) -> list[str]:
             column = column.strip()
             if re.fullmatch(r'\w+', column) and column not in tables[table]:
                 errors.append(f'unknown catalog column {table}.{column}')
-        if not re.fullmatch(r'00[1-9]|01[0-8]', migration):
+        if not re.fullmatch(r'00[1-9]|01[0-9]', migration):
             errors.append(f'invalid migration placement {name}: {migration}')
         if kind == 'FK':
             catalog_fks.add((table, columns, target))
