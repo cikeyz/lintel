@@ -2802,6 +2802,26 @@ export interface components {
             pendingInspections: number;
             pendingMaintenanceTasks: number;
             restrictedSpaces: number;
+            billing: {
+                /** @constant */
+                currency: "PHP";
+                outstandingBills: number;
+                outstandingCentavos: number;
+                overdueBills: number;
+                overdueCentavos: number;
+                latestCycle: {
+                    cycleCode: string;
+                    /** Format: date */
+                    periodStart: string;
+                    /** Format: date */
+                    periodEnd: string;
+                    /** Format: date */
+                    dueDate: string;
+                    bills: number;
+                    billedCentavos: number;
+                    collectedCentavos: number;
+                } | null;
+            };
         };
         DashboardQuery: {
             propertyCode: string;

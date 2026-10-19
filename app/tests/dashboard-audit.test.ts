@@ -68,7 +68,9 @@ beforeAll(async () => {
 afterAll(async () => { await h.close(); });
 beforeEach(() => { h.ip = nextIp(); });
 
-type Dashboard = { propertyCode: string; occupancy: { unitCode: string; capacity: number; occupants: number }[]; pendingInspections: number; pendingMaintenanceTasks: number; restrictedSpaces: number };
+type Dashboard = { propertyCode: string; occupancy: { unitCode: string; capacity: number; occupants: number }[]; pendingInspections: number; pendingMaintenanceTasks: number; restrictedSpaces: number; billing: unknown };
+/** Contract 1.10.0 (ADR0030 D7): a property with no bill reads zeros and no latest cycle. */
+const NO_BILLS = { currency: 'PHP', outstandingBills: 0, outstandingCentavos: 0, overdueBills: 0, overdueCentavos: 0, latestCycle: null };
 type AuditPage = { items: Record<string, unknown>[]; page: number; limit: number; total: number };
 
 describe('FR-016 property dashboard (GET /v1/dashboard/summary)', () => {
@@ -82,6 +84,7 @@ describe('FR-016 property dashboard (GET /v1/dashboard/summary)', () => {
       pendingInspections: 2, // move-in of TEN-DB-NOW and TEN-DB-LATER; the past stay's is performed; PROP-DB-B excluded
       pendingMaintenanceTasks: 2, // overdue and future pending; done and PROP-DB-B excluded
       restrictedSpaces: 2, // room U-DB-A2-RX and bed U-DB-A2-RY-B1; the clear beds under RX are not counted again
+      billing: NO_BILLS,
     });
   });
 
@@ -93,7 +96,7 @@ describe('FR-016 property dashboard (GET /v1/dashboard/summary)', () => {
     await expectProblem(await get(h, '/v1/dashboard/summary?propertyCode=PROP-DB-A', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
     await expectProblem(await get(h, '/v1/dashboard/summary?propertyCode=PROP-DB-A'), 401, 'SESSION_INVALID');
     const b = (await (await get(h, '/v1/dashboard/summary?propertyCode=PROP-DB-B', { Cookie: admin.cookie })).json()) as Dashboard;
-    expect(b).toEqual({ propertyCode: 'PROP-DB-B', occupancy: [{ unitCode: 'U-DB-B1', capacity: 4, occupants: 1 }], pendingInspections: 1, pendingMaintenanceTasks: 1, restrictedSpaces: 0 });
+    expect(b).toEqual({ propertyCode: 'PROP-DB-B', occupancy: [{ unitCode: 'U-DB-B1', capacity: 4, occupants: 1 }], pendingInspections: 1, pendingMaintenanceTasks: 1, restrictedSpaces: 0, billing: NO_BILLS });
   });
 });
 

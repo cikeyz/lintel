@@ -13,12 +13,23 @@
 // property's assets, overdue or not. restrictedSpaces counts rooms and bed
 // spaces whose own restriction_state is restricted; a bed under a restricted
 // room is not counted again (reviewable choice, app/README.md).
+//
+// billing (ADR0030, contract 1.10.0): every figure is read from v_bill_paid
+// (migration 015, ADR0021 D4), the derivation the statement reads use, over
+// every bill of the property, regular and final, through the bill's tenancy
+// and space leg; there is no second money formula. outstanding sums balance
+// over bills whose balance is above zero (D4); overdue sums balance over
+// bills whose derived status is overdue (D5, the BR-PAY-05/07 status on
+// read, so it matches GET /v1/bills?status=overdue); latestCycle is the
+// posted cycle with the greatest period_start, with its bill count, billed
+// and collected = billed - balance (D6). Credit refunds owed and deposits
+// held are not bill money and are not read.
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
-import { TENANCY_SPACE } from '../rent/tenancy-routes.ts';
+import { centavos, TENANCY_SPACE } from '../rent/tenancy-routes.ts';
 
 type DashboardQuery = { propertyCode: string };
 
@@ -55,10 +66,36 @@ export function mountDashboardRoutes(app: Hono<Env>, deps: Deps): void {
         + (SELECT count(*)::int FROM bed_space b JOIN room r ON r.room_id = b.room_id JOIN rental_unit u ON u.unit_id = r.unit_id
           WHERE u.property_id = ${pid} AND b.restriction_state = 'restricted') AS restricted`);
     const n = counts.rows[0];
+    const money = await db.execute<{ outstanding_bills: number; outstanding: string; overdue_bills: number; overdue: string }>(sql`
+      SELECT count(*) FILTER (WHERE v.balance > 0)::int AS outstanding_bills,
+             ${centavos(sql`coalesce(sum(v.balance) FILTER (WHERE v.balance > 0), 0)`)} AS outstanding,
+             count(*) FILTER (WHERE v.status = 'overdue')::int AS overdue_bills,
+             ${centavos(sql`coalesce(sum(v.balance) FILTER (WHERE v.status = 'overdue'), 0)`)} AS overdue
+      FROM v_bill_paid v JOIN tenancy t ON t.tenancy_id = v.tenancy_id ${TENANCY_SPACE}
+      WHERE p.property_id = ${pid}`);
+    const cycle = await db.execute<{ cycle_code: string; period_start: string; period_end: string; due_date: string; bills: number; billed: string; collected: string }>(sql`
+      SELECT bc.cycle_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end, bc.due_date::text AS due_date,
+             (SELECT count(*)::int FROM bill bl WHERE bl.cycle_id = bc.cycle_id) AS bills,
+             ${centavos(sql`coalesce((SELECT sum(v.billed) FROM v_bill_paid v WHERE v.cycle_id = bc.cycle_id), 0)`)} AS billed,
+             ${centavos(sql`coalesce((SELECT sum(v.billed - v.balance) FROM v_bill_paid v WHERE v.cycle_id = bc.cycle_id), 0)`)} AS collected
+      FROM billing_cycle bc
+      WHERE bc.property_id = ${pid} AND bc.status = 'posted'
+      ORDER BY bc.period_start DESC LIMIT 1`);
+    const m = money.rows[0];
+    const latest = cycle.rows[0];
     return respond(c, {
       propertyCode: property.property_code,
       occupancy: units.rows.map(u => ({ unitCode: u.unit_code, capacity: u.capacity, occupants: u.occupants })),
       pendingInspections: n.inspections, pendingMaintenanceTasks: n.tasks, restrictedSpaces: n.restricted,
+      billing: {
+        currency: 'PHP',
+        outstandingBills: m.outstanding_bills, outstandingCentavos: Number(m.outstanding),
+        overdueBills: m.overdue_bills, overdueCentavos: Number(m.overdue),
+        latestCycle: latest ? {
+          cycleCode: latest.cycle_code, periodStart: latest.period_start, periodEnd: latest.period_end, dueDate: latest.due_date,
+          bills: latest.bills, billedCentavos: Number(latest.billed), collectedCentavos: Number(latest.collected),
+        } : null,
+      },
     }, 200);
   });
 }

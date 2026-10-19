@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.9.0
+  version: 1.10.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -14915,12 +14915,85 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
+        billing:
+          type: object
+          properties:
+            currency:
+              type: string
+              const: PHP
+            outstandingBills:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            outstandingCentavos:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            overdueBills:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            overdueCentavos:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            latestCycle:
+              anyOf:
+                - type: object
+                  properties:
+                    cycleCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    periodStart:
+                      type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    periodEnd:
+                      type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    dueDate:
+                      type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    bills:
+                      type: integer
+                      minimum: 0
+                      maximum: 9007199254740991
+                    billedCentavos:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    collectedCentavos:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                  required:
+                    - cycleCode
+                    - periodStart
+                    - periodEnd
+                    - dueDate
+                    - bills
+                    - billedCentavos
+                    - collectedCentavos
+                  additionalProperties: false
+                - type: "null"
+          required:
+            - currency
+            - outstandingBills
+            - outstandingCentavos
+            - overdueBills
+            - overdueCentavos
+            - latestCycle
+          additionalProperties: false
       required:
         - propertyCode
         - occupancy
         - pendingInspections
         - pendingMaintenanceTasks
         - restrictedSpaces
+        - billing
       additionalProperties: false
     DashboardQuery:
       type: object

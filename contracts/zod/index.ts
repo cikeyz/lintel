@@ -60,6 +60,9 @@ const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
   creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']),
   propertyName: T, tenantName: T });
+/** ADR0030 D4 to D7: the property's billing figures, all read from v_bill_paid (bill money is never stored). */
+const dashboardBilling = O({ currency, outstandingBills: z.int().nonnegative(), outstandingCentavos: z.int().nonnegative(), overdueBills: z.int().nonnegative(), overdueCentavos: z.int().nonnegative(),
+  latestCycle: O({ cycleCode: C, periodStart: D, periodEnd: D, dueDate: D, bills: z.int().nonnegative(), billedCentavos: aggregate, collectedCentavos: aggregate }).nullable() });
 const publicSnapshot = O({ propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), restrictionState: z.enum(['clear', 'restricted']), restrictedAt: DT.nullable(), restrictionReason: T.nullable() });
 const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128) };
 
@@ -133,7 +136,8 @@ export const schemas: Record<string, z.ZodType> = {
   EvidenceUpload: O({ propertyCode: C, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T.regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/) }),
   EvidenceObject: O({ evidenceRef: evidence, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T }),
   Health: O({ status: z.literal('ok'), database: z.literal('ready') }),
-  Dashboard: O({ propertyCode: C, occupancy: z.array(O({ unitCode: C, capacity: z.int().nonnegative(), occupants: z.int().nonnegative() })), pendingInspections: z.int().nonnegative(), pendingMaintenanceTasks: z.int().nonnegative(), restrictedSpaces: z.int().nonnegative() }),
+  Dashboard: O({ propertyCode: C, occupancy: z.array(O({ unitCode: C, capacity: z.int().nonnegative(), occupants: z.int().nonnegative() })), pendingInspections: z.int().nonnegative(), pendingMaintenanceTasks: z.int().nonnegative(), restrictedSpaces: z.int().nonnegative(),
+    billing: dashboardBilling }),
   DashboardQuery: O({ propertyCode: C }),
 };
 

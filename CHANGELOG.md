@@ -1,10 +1,11 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.9.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.10.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
 - Record v0.15.0 in CHANGELOG.md and docs/releases.md.
+- API contract 1.10.0 (ADR0030): `Dashboard` gains the required `billing` object (`currency` PHP, `outstandingBills`, `outstandingCentavos`, `overdueBills`, `overdueCentavos`, and `latestCycle`, null or {`cycleCode`, `periodStart`, `periodEnd`, `dueDate`, `bills`, `billedCentavos`, `collectedCentavos`}); wire-rules.md publishes the rules (every figure from the derived bill money over the property's regular and final bills; still owed sums balances above zero; overdue uses the derived bill status so it matches `GET /v1/bills?status=overdue`; the latest posted cycle by period start; credit refunds owed and deposits held not counted; staff only under the existing scope). No path, query parameter, role or Problem code changes and no migration. The dashboard read already fills the object from v_bill_paid so every response matches 1.10.0; the web contract types are regenerated and the existing app tests and web stubs carry the object. TC-FR-016-CONTRACT-02 and TC-NFR-API-001-CONTRACT-13 added.
 - Add ADR0030 (decided by Hark under delegation from CK 2026-10-19): the staff property dashboard (`GET /v1/dashboard/summary`) gains three billing figures for the one property, read from the existing v_bill_paid derivation with no second formula: the money still owed (sum and count of bills with a balance above zero, regular and final, open and posted cycles), the overdue bills (derived status overdue, so the dashboard and `GET /v1/bills?status=overdue` agree) and the latest posted billing run (cycle, bills, billed and collected, where collected is billed minus balance); credit refunds owed and deposits held are not counted; integer centavos, currency PHP; staff only under the existing property scope, never a tenant; no migration; needs contract 1.10.0; open items listed.
 
 ## [0.15.0] - 2026-10-19
