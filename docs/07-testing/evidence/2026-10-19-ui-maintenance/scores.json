@@ -1,0 +1,313 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "rounds": {
+  "round1": "first run (before/, read-only states; the write states were first shot in round 2)",
+  "final": "third run on a fresh database, every state (after/)"
+ },
+ "screens": [
+  {
+   "screen": "Maintenance tasks, pending (landlord)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 95.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Ad-hoc task showed Schedule 'None', which reads as missing data"
+     },
+     {
+      "severity": "Medium",
+      "issue": "At 375 a 24px gap sat above Apply filters (the desktop label offset applied to the wrapped row)"
+     },
+     {
+      "severity": "Medium",
+      "issue": "No filled primary on the screen; the row actions are secondary"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "No filled primary on the screen (accepted: Complete is a per-row action, so each stays secondary; the overdue word is the focal point)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Maintenance tasks, admin and all statuses",
+   "widths": "1280",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same 'None' schedule wording"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, filtered empty",
+   "widths": "1280",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, done view",
+   "widths": "1280, 1024, 375",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance schedules (landlord)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 93.0,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "Generate task offered on SCHED-EXTRA-01 whose next due date already has TASK-EXTRA-01: a certain 409 (fake affordance)"
+     },
+     {
+      "severity": "Medium",
+      "issue": "At 375 the row actions were right-aligned while the task list's are left-aligned"
+     },
+     {
+      "severity": "Medium",
+      "issue": "At 375 the same gap above Apply filters"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance schedules after the writes (an inactive row)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Round 2: Edit moved left or right with the row's other action, so the Edit column was ragged on the inactive row"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Dashboard (changed: task links)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Every task code linked to the same unfiltered list"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Complete task dialog",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 96,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "The schedule effect was a conditional sentence ('If this is the task due on or after ...') instead of the dates that will change"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Complete submitted, toast",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Complete refused, already done (422, second page completed first)",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "New schedule dialog",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The date input shows the browser's mm/dd/yyyy with no echo in the app's date format"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input still shows its locale format before a date is chosen (accepted: the chosen day is repeated under the field as 1 Dec 2026)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "New schedule refused in the page (empty)",
+   "widths": "1280, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "New schedule, taken code (409 on scheduleCode)",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "New schedule created, toast",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Edit schedule dialog (save off until a change)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same date input format with no echo"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Same browser date input format before a change (accepted, echo under the field)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Edit schedule with a change",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate task dialog",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate refused, a task for the date exists (409, second page generated first)",
+   "widths": "1280",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Round 2: the 'Adds one pending task' explanation stayed under the refusal and contradicted it"
+     }
+    ]
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate refused, schedule inactive (422, second page deactivated it)",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate task done, toast",
+   "widths": "1280",
+   "round1": null,
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant on /maintenance and /maintenance/schedules (not available)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100,
+    "findings": []
+   },
+   "final": {
+    "score": 100,
+    "findings": []
+   }
+  }
+ ]
+}

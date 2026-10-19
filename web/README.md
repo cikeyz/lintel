@@ -21,7 +21,7 @@ in [src/styles/themes/](src/styles/themes/) (not active). Components:
 | scripts/ | Contract type check, the theme reader (theme.ts) and the brand icon writer (brand-icons.ts) |
 | src/pages/ | One file per screen |
 | tests/ | Vitest: formatting, navigation, components, client, source guards, WCAG contrast of every theme (contrast.test.ts), brand slot and assets (brand.test.tsx) |
-| e2e/ | Accessibility scan (a11y.mjs: axe-core through @axe-core/playwright plus keyboard and focus checks), the critique-loop screenshot runner and their fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API) and the receipt payment OR-UI-0001 (POST /v1/payments) |
+| e2e/ | Accessibility scan (a11y.mjs: axe-core through @axe-core/playwright plus keyboard and focus checks), the critique-loop screenshot runner and their fixtures: accounts (SQL), a pending move-in (POST /v1/tenancies), the TEN-1205-02 inspection (reports in SQL, condition and perform through the API), the receipt payment OR-UI-0001 (POST /v1/payments) and a maintenance schedule and hand-made task (seed-maintenance.ts, POST /v1/maintenance-schedules and POST /v1/maintenance-tasks; screenshots only) |
 
 ## Commands
 
@@ -50,10 +50,13 @@ screen and role, the dialogs and the account menu open, at 1280 and at 375 for
 tenant and phone-sized staff screens, then six keyboard checks: the skip link is
 the first stop and moves focus to the content, focus rings on links and dialog
 controls, dialog focus trap and return, the account menu by keyboard, the bill
-filter tabs by arrow keys, and no dialog animation under
-prefers-reduced-motion. It exits 1 on any serious or critical violation or
+filter tabs by arrow keys, no dialog animation under
+prefers-reduced-motion, and focus trap and return on the maintenance Edit
+schedule dialog. It exits 1 on any serious or critical violation or
 failed check and writes a11y.json. The run writes one condition record and one
-inspection perform on INSP-OUT-TEN-1205-02, so use a fresh copy each time.
+inspection perform on INSP-OUT-TEN-1205-02 and completes TASK-EXTRA-01 (so the
+Generate task dialog of SCHED-EXTRA-01 can be scanned), so use a fresh copy
+each time.
 
 Against a running API (app/README.md), set APP_ORIGIN for the API to the SPA
 origin (http://127.0.0.1:5173 for dev, http://127.0.0.1:4173 for preview) and
@@ -85,6 +88,8 @@ Docker image builds it in its web stage.
 | /stays/:tenancyCode/deposit | admin, landlord | GET /v1/tenancies/{id}, GET /v1/tenancies/{id}/deposit-settlements, GET /v1/bills?tenancyId (final bill for an apply), POST /v1/tenancies/{id}/deposit-settlements |
 | /inspections | admin, landlord | GET /v1/inspections (CareQuery propertyCode, tenancyCode, assetCode) |
 | /inspections/:inspectionCode | admin, landlord | GET /v1/inspections/{inspectionCode}, GET /v1/condition-records and GET /v1/damage-reports by tenancyCode, GET /v1/inspections?tenancyCode (move-in baseline), GET and POST /v1/inspections/{inspectionCode}/verified-charge (move-out only) |
+| /maintenance | admin, landlord | GET /v1/maintenance-tasks (MaintenanceQuery propertyCode, assetCode; Show pending, done or all narrows the page's list), GET /v1/maintenance-schedules (for the date a completion moves to), POST /v1/maintenance-tasks/{taskCode}/complete |
+| /maintenance/schedules | admin, landlord | GET /v1/maintenance-schedules (propertyCode, assetCode), GET /v1/maintenance-tasks (the task already on a next due date), GET /v1/properties/{id}/units and GET /v1/assets?unitCode (the new-schedule asset choice), POST /v1/maintenance-schedules, PATCH /v1/maintenance-schedules/{scheduleCode}, POST /v1/maintenance-schedules/{scheduleCode}/generate |
 | /statements | tenant | GET /v1/statements (own bills only) |
 | /statements/:billNumber | tenant | GET /v1/statements/{id} |
 | /statements/:billNumber/print | tenant (no shell) | GET /v1/statements/{id} |
@@ -141,9 +146,9 @@ Docker image builds it in its web stage.
     It shows the summary's counts and per-unit occupancy, and the pending
     inspections and maintenance tasks behind the counts.
   - MaintenanceQuery has no status filter; the dashboard reads the property's
-    tasks and keeps the pending ones. There is no maintenance screen to link
-    to, and POST /v1/maintenance-tasks/{taskCode}/complete is not implemented
-    in app/ yet, so a task cannot be completed from the web.
+    tasks and keeps the pending ones. Each pending task links to the
+    maintenance task list for its asset, where Complete is (see the
+    maintenance screens below).
   - restrictedSpaces is a count only; with no clearance screen the dashboard
     names it in the sentence and links nowhere.
   - No tenancy list or stay screen exists in web/, so the deposit page is
@@ -174,6 +179,42 @@ Docker image builds it in its web stage.
   - The password form checks length, the email and the repeat in the page;
     the SecLists common-password check is the server's (400 INVALID_INPUT on
     newPassword), and the page does not bundle the list.
+- Maintenance screens (ADR0028 routes as built, no contract change; evidence
+  in docs/07-testing/evidence/2026-10-19-ui-maintenance):
+  - Complete is on the task list only. The dashboard links each pending task
+    to the list for its asset instead of carrying a second Complete: it keeps
+    one filled action (the inspection), and the write, its confirmation and
+    its refusals stay on one screen.
+  - MaintenanceQuery has no status filter, so Show (pending, done, all)
+    narrows the page's own list after every page is read.
+  - No read returns one task (there is no GET /v1/maintenance-tasks/{taskCode}),
+    so after a write the page reads the task lists, the schedules and the
+    dashboard summary again.
+  - The complete dialog states the date the schedule moves to from the
+    ADR0028 D8 rule and the schedule list; the schedule list shows "Task made
+    for this date" in place of Generate task when a listed task already sits
+    on the schedule's next due date (the D6 409). Both are for wording only;
+    the server applies the rules and its answer wins (a stale page still gets
+    the 409 or 422 in plain copy).
+  - Completion takes no body (ADR0028 D8): no note, cost or completion time
+    can be entered and the completion is recorded at the server's now(). No
+    route edits, cancels or reopens a task, so the dialog says a completed
+    task cannot be reopened. Hand-made tasks (POST /v1/maintenance-tasks) have
+    no screen; they are listed as "Ad hoc".
+  - The new-schedule asset choice reads the property's units and then each
+    unit's assets (AssetQuery filters by unit only); a retired asset is
+    listed with "(retired)" because the server accepts it (ADR0028 D4).
+  - The date fields are the browser's date input, which shows the browser's
+    locale format; the chosen day is repeated under the field in the app's
+    format (for example 5 Nov 2026).
+  - The maintenance hooks re-read GET /v1/auth/me once on a 403 CSRF_TOKEN
+    (the session rotated, BR-AUTH-12) and send the same request again with
+    the same Idempotency-Key. The older dialogs (payment, deposit, adjustment,
+    inspection) do not; they show the reload copy.
+  - Generation is one task per call at the current next due date (ADR0028
+    D6); there is no look-ahead or batch, and no scheduler runs it.
+  - The seed has no schedule at its retirement or far-future limits, so the
+    "past the year 9999" refusal is covered by unit tests only.
 - Staff screens were built for 1024 and above. At 375 the bills and
   properties tables become lists (as the inspection screens do) and the
   property, unit and occupancy tables keep every code whole and scroll inside

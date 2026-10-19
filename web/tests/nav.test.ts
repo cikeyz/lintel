@@ -7,9 +7,9 @@ describe('TC-FR-008-WEB-01 navigation by role', () => {
     expect(navFor('tenant').map(i => i.to)).toEqual(['/statements']);
     expect(homeFor('tenant')).toBe('/statements');
   });
-  it('gives landlords and admins the dashboard, Ledger space, bill and inspection sections', () => {
+  it('gives landlords and admins the dashboard, Ledger space, bill, inspection and maintenance sections', () => {
     for (const role of ['admin', 'landlord'] as const) {
-      expect(navFor(role).map(i => i.to)).toEqual(['/dashboard', '/properties', '/occupancy', '/bills', '/inspections']);
+      expect(navFor(role).map(i => i.to)).toEqual(['/dashboard', '/properties', '/occupancy', '/bills', '/inspections', '/maintenance']);
       expect(homeFor(role)).toBe('/dashboard');
     }
   });
@@ -27,5 +27,10 @@ describe('TC-FR-008-WEB-01 navigation by role', () => {
   it('TC-FR-018-WEB-04 keeps Inspections out of the tenant navigation and marks it active on an inspection page', () => {
     expect(navFor('tenant').some(i => i.to === '/inspections')).toBe(false);
     expect(sectionOf(navFor('admin'), '/inspections/INSP-OUT-TEN-1205-01')?.label).toBe('Inspections');
+  });
+  it('TC-FR-014-WEB-06 keeps Maintenance out of the tenant navigation and marks it active on the schedules page', () => {
+    expect(navFor('tenant').some(i => i.to === '/maintenance')).toBe(false);
+    expect(sectionOf(navFor('landlord'), '/maintenance/schedules')?.label).toBe('Maintenance');
+    expect(sectionOf(navFor('admin'), '/maintenance')?.label).toBe('Maintenance');
   });
 });

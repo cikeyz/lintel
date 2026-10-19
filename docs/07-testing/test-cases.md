@@ -456,6 +456,26 @@ PostgreSQL 16 in the critique loop. Observed output is in the
 | TC-FR-005-WEB-03 | FR-005 | the printable statement shows the server figures on the A4 sheet under a text wordmark with no drawn mark, Asia/Manila dates and tabular PHP; a statement whose lines do not add up offers no Print | Executed in web/ (Vitest); passes |
 | TC-FR-003-WEB-03 | FR-003 | the payment receipt prints one payment on the 80 mm roll by default and A4 on request, with the paid time on the Asia/Manila clock; an unknown reference says so | Executed in web/ (Vitest); passes |
 
+## Web maintenance cases
+
+The cases below run in web/ with Vitest and jsdom against stubbed contract
+responses (web/tests/maintenance.test.tsx, web/tests/maintenance-guard.test.tsx
+and web/tests/nav.test.ts). The screens use the ADR0028 routes as built; no
+contract change. Screens were also checked against the real API on
+PostgreSQL 16 in the critique loop. Observed output is in the
+[maintenance screens evidence](evidence/2026-10-19-ui-maintenance/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-014-WEB-01 | FR-014 | the route refusals read as plain copy: complete 422 rule FR-014 already done and advance past 9999-12-31, 404; generate 409 DUPLICATE_RESOURCE (a task for the date exists, the generated code is taken), 422 inactive, 404; schedule 409 on scheduleCode, 404, 400 "The patch changes nothing" | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-02 | FR-014 | the schedule patch carries only the changed fields and nothing when no value differs; interval and date checks follow the contract bounds; the complete dialog states the ADR0028 D8 effect (advance by the interval from the task's due date, unchanged for an earlier task, refused past 9999-12-31, none for an ad-hoc task); a task already on a schedule's next due date is found | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-03 | FR-014 | the complete hook posts no body with the CSRF token and the dialog's Idempotency-Key, then reads the task lists, the schedules and the dashboard again; a 403 CSRF_TOKEN re-reads GET /v1/auth/me once and sends again with the new token and the same key; no other refusal is retried | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-04 | FR-014 | the task list reads GET /v1/maintenance-tasks with the address filters, shows pending tasks by default with Overdue as text, completes one through the dialog and confirms it; a 422 already done shows the copy and offers Close only; a done task shows its completion day and no control | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-05 | FR-014 | Save changes stays off until a schedule field differs and the PATCH carries only that field with a key; generate 409 and 422 inactive read as copy; Generate task is replaced by a link to the task already on the next due date and hidden on an inactive schedule; New schedule sends the contract body, a taken code lands on the code field and the corrected retry reuses the dialog's key | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-06 | FR-014 | Maintenance is in the staff navigation only and is the active section on the schedules page | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-07 | FR-014 | a tenant opening /maintenance or /maintenance/schedules sees "not available", no Maintenance link and no control, and nothing is read from the maintenance routes | Executed in web/ (Vitest); passes |
+| TC-FR-014-WEB-08 | FR-014 | each pending task on the dashboard links to the task list for its asset, the dashboard has no Complete control and keeps at most one filled action | Executed in web/ (Vitest); passes |
+
 ## Web accessibility cases
 
 The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).

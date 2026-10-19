@@ -1,0 +1,53 @@
+> lintel-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /workspace/projects/212e0bd7-9cc0-4bd5-8d93-a568afed9b07/work/lintel-wm/web
+
+ ✓ tests/maintenance.test.tsx (19 tests) 1495ms
+   ✓ TC-FR-014-WEB-04 task list and Complete (3)
+     ✓ lists pending tasks by default with the overdue word, completes one and confirms it 359ms
+   ✓ TC-FR-014-WEB-05 schedules: edit, generate and create (5)
+     ✓ creates a schedule with the contract body and lands a taken code on the code field 307ms
+ ✓ tests/inspection-perform.test.tsx (14 tests) 1229ms
+   ✓ TC-FR-012-WEB-03 checklist of a pending inspection (2)
+     ✓ lists the applicable assets with their state, keeps Mark inspection performed off until each is recorded, and records one through POST /v1/condition-records 367ms
+ ✓ tests/inspections.test.tsx (18 tests) 1525ms
+ ✓ tests/deposit-adjustment.test.tsx (8 tests) 1577ms
+   ✓ TC-FR-007-WEB-05 deposit entry (4)
+     ✓ posts a refund with the kind, centavos and PHP, and refuses an outflow above the held deposit before sending 468ms
+ ✓ tests/statement.test.tsx (10 tests) 284ms
+ ✓ tests/payment.test.tsx (3 tests) 515ms
+   ✓ TC-FR-003-WEB-01 record payment (3)
+     ✓ maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key 352ms
+ ✓ tests/a11y.test.tsx (6 tests) 438ms
+ ✓ tests/refund.test.tsx (2 tests) 502ms
+   ✓ TC-FR-007-WEB-02 record a credit refund payout (2)
+     ✓ lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout 408ms
+ ✓ tests/password-change.test.tsx (4 tests) 367ms
+ ✓ tests/contrast.test.ts (8 tests) 10ms
+ ✓ tests/print.test.tsx (5 tests) 333ms
+ ✓ tests/brand.test.tsx (10 tests) 179ms
+ ✓ tests/dashboard.test.tsx (3 tests) 444ms
+   ✓ TC-FR-016-WEB-01 property dashboard (3)
+     ✓ reads the summary for the property, leads to the one pending inspection and lists overdue tasks as text 412ms
+ ✓ tests/tenant-refund.test.tsx (4 tests) 273ms
+ ✓ tests/components.test.tsx (8 tests) 156ms
+ ✓ tests/client.test.ts (4 tests) 31ms
+ ✓ tests/slop-lint.test.ts (6 tests) 9ms
+ ✓ tests/nav.test.ts (7 tests) 5ms
+ ✓ tests/maintenance-guard.test.tsx (2 tests) 1029ms
+   ✓ TC-FR-014-WEB-07 tenant route guard on maintenance (2)
+     ✓ shows a tenant "not available" on /maintenance and reads nothing from the maintenance routes 972ms
+ ✓ tests/inspection-guard.test.tsx (1 test) 697ms
+   ✓ TC-FR-018-WEB-05 tenant route guard (1)
+     ✓ shows a tenant "not available" on an inspection page and reads nothing from the inspection routes 695ms
+ ✓ tests/format.test.ts (6 tests) 6ms
+
+ Test Files  21 passed (21)
+      Tests  148 passed (148)
+   Start at  04:16:07
+   Duration  65.73s (environment 55%, import 24%, tests 18%, transform 3%)
+
+    Isolate  21 workers spawned · ~1.78s startup each (spawn + environment, per file)
+             at least ~35.63s faster with isolate: false — reuses workers across files instead of one per file

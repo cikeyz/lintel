@@ -11,6 +11,7 @@ import { DashboardPage } from './pages/Dashboard';
 import { DepositPage } from './pages/Deposit';
 import { InspectionDetailPage } from './pages/InspectionDetail';
 import { InspectionsPage } from './pages/Inspections';
+import { MaintenanceSchedulesPage, MaintenanceTasksPage } from './pages/Maintenance';
 import { NotAllowedPage, NotFoundPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
 import { PropertiesPage } from './pages/Properties';
@@ -109,6 +110,8 @@ const router = createBrowserRouter([
           { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
           { path: 'inspections', element: <InspectionsPage /> },
           { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
+          { path: 'maintenance', element: <MaintenanceTasksPage /> },
+          { path: 'maintenance/schedules', element: <MaintenanceSchedulesPage /> },
         ],
       },
       {

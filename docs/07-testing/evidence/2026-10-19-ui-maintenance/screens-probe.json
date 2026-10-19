@@ -1,0 +1,424 @@
+[
+ {
+  "name": "maint-tasks",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-tasks-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-tasks-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-tasks-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-admin",
+  "role": "admin",
+  "width": 1280,
+  "file": "maint-tasks-admin-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-filtered-empty",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-tasks-filtered-empty-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-schedules-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-schedules-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-schedules-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-dashboard",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-dashboard-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-dashboard",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-dashboard-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-dashboard",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-dashboard-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tenant",
+  "role": "tenant",
+  "width": 1280,
+  "file": "maint-tenant-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tenant",
+  "role": "tenant",
+  "width": 1024,
+  "file": "maint-tenant-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tenant",
+  "role": "tenant",
+  "width": 375,
+  "file": "maint-tenant-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tenant-schedules",
+  "role": "tenant",
+  "width": 375,
+  "file": "maint-tenant-schedules-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-complete-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-complete-dialog-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-complete-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-complete-dialog-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-complete-dialog",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-complete-dialog-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-new-dialog-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-new-dialog-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-dialog",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-new-dialog-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-missing",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-new-missing-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-missing",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-new-missing-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-edit-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-edit-dialog-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-edit-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-edit-dialog-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-edit-dialog",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-edit-dialog-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-edit-changed",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-edit-changed-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-dialog",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-generate-dialog-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-dialog",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-generate-dialog-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-dialog",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-generate-dialog-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-complete-submit",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-complete-submit-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-done",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-tasks-done-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-done",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-tasks-done-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-done",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-tasks-done-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-duplicate",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-generate-duplicate-1280.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-submit",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-generate-submit-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-duplicate",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-new-duplicate-1280.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-new-submit",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-new-submit-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-generate-inactive",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-generate-inactive-1280.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-complete-stale",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-complete-stale-1280.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules-after",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-schedules-after-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules-after",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-schedules-after-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-schedules-after",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-schedules-after-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-after",
+  "role": "landlord",
+  "width": 1280,
+  "file": "maint-tasks-after-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-after",
+  "role": "landlord",
+  "width": 1024,
+  "file": "maint-tasks-after-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "maint-tasks-after",
+  "role": "landlord",
+  "width": 375,
+  "file": "maint-tasks-after-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ }
+]
