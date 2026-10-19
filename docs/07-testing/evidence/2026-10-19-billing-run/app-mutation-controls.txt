@@ -1,0 +1,7 @@
+# Mutations of app/rent/billing-run-routes.ts against tests/billing-run.test.ts (2026-10-19); each applied alone, then reverted
+M1 no posted-cycle existing result (D3):  ; killed by: 
+M2 restricted stays kept in shared denominators (D6):  ; killed by: 
+M3 Largest Remainder tie-break reversed (BR-UTIL-05):  ; killed by: 
+M4 no scope re-check before replay (D2):  ; killed by: 
+M5 cancelled stays billed (D4):  ; killed by: 
+M6 fixed-share sum not checked (D9, BR-BILL-17):  ; killed by: 

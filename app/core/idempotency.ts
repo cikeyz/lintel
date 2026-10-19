@@ -25,6 +25,16 @@ export interface MutationOutcome {
   audit: Omit<AuditEntry, 'actorType' | 'actorId' | 'actorRole' | 'sessionId' | 'idempotency'>;
 }
 
+/**
+ * A zero-write answer from inside the transaction (ADR0027 D3: a run on an
+ * already-posted billing cycle). It returns 200 with the given result and
+ * writes neither an audit row nor a replay fact, so the same key answers the
+ * same way again.
+ */
+export interface ExistingOutcome {
+  existing: MinimalResult;
+}
+
 export type IdempotentResponse =
   | { status: 200 | 201; body: MinimalResult }
   | { status: 200; body: { resultId: string; resource: string; code: 'DUPLICATE_IGNORED' } };
@@ -61,7 +71,7 @@ function isDomainKeyConflict(error: unknown): boolean {
 }
 
 export async function runIdempotent(database: Database, input: {
-  actor: Actor; method: string; path: string; key: string; body: unknown; execute: (tx: Tx) => Promise<MutationOutcome>;
+  actor: Actor; method: string; path: string; key: string; body: unknown; execute: (tx: Tx) => Promise<MutationOutcome | ExistingOutcome>;
 }): Promise<IdempotentResponse> {
   const route = canonicalRoute(input.method, input.path);
   const keyHash = sha256Hex(input.key);
@@ -77,6 +87,7 @@ export async function runIdempotent(database: Database, input: {
       const raced = await lookup(tx, input.actor.userId, route, keyHash);
       if (raced) return replay(raced, digest);
       const outcome = await input.execute(tx);
+      if ('existing' in outcome) return { status: 200, body: outcome.existing };
       await writeAudit(tx, {
         ...outcome.audit,
         actorType: 'user', actorId: input.actor.userId, actorRole: input.actor.role, sessionId: input.actor.sessionId,

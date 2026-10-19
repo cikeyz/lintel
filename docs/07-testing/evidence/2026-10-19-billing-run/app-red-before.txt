@@ -1,0 +1,24 @@
+# tests/billing-run.test.ts with POST /v1/billing/runs not mounted (feat/ck-billing-run, 2026-10-19)
+# Node 22, vitest 3.2.4; template lintel_br_template on local PostgreSQL 16.15 (migrations 001 to 018, seed 001_core1205)
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-27 a landlord runs an open cycle: 201 POSTED; one regular bill per billed stay with the pinned rent and one line per positive allocation; Largest Remainder shares; the cycle is posted with a hashed run key; audit BILLING_RUN; the statement reads the bill 13ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-003 billing run (ADR0027) > TC-FR-025-APP-01 the run queues one pending reminder row per regular bill, keyed REMINDER:<cycle>:<tenancy>:<first overdue day> 7ms
+     → expected [] to deeply equal [ { aggregate: 'bill', …(4) }, …(3) ]
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-28 a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE; scope is re-checked before a replay; another key on the posted cycle is the 200 POSTED existing result with replay false; nothing is written, including for a seed-posted cycle 139ms
+     → expected 404 to be 201 // Object.is equality
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-29 an unknown or out-of-scope cycle is the same 404; a tenant is 403; a bad body, content type, Origin, CSRF token or a missing key is rejected; nothing is written 10ms
+     → expected 403 FORBIDDEN_ROLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/billing/runs","code":"NOT_FOUND","retryable":false}
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-30 two concurrent runs of one cycle post it once: one 201 POSTED and one 200 POSTED existing result; one set of bills and one audit row 2ms
+     → expected [ 404, 404 ] to deeply equal [ 200, 201 ]
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-31 a failure after partial writes rolls back every row (500 INTERNAL, cycle still open, no audit or replay fact); once the cause is gone the same cycle posts 7ms
+     → expected 500 INTERNAL, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/billing/runs","code":"NOT_FOUND","retryable":false}
+   × FR-003 billing run (ADR0027) > TC-FR-003-APP-32 a bill number already taken by a cycle that starts in the same month is 409 DUPLICATE_RESOURCE naming cycleCode; the allocations already written roll back 2ms
+     → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/billing/runs","code":"NOT_FOUND","retryable":false}
+   × FR-003 billing run (ADR0027) > TC-NFR-SEC-005-APP-13 POST /v1/billing/runs allows 5 per minute per user, then 429 with Retry-After and no write; another user is unaffected 140ms
+     → expected 429 RATE_LIMITED, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/billing/runs","code":"NOT_FOUND","retryable":false}
+   × FR-004 billing run allocation (ADR0027) > TC-FR-004-APP-24 a charge with no matching rule, two matching rules, an included rule, invalid fixed shares or no eligible recipient is 422 UNPROCESSABLE rule FR-004 naming the charge; nothing is written and the cycle stays open 4ms
+     → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/billing/runs","code":"NOT_FOUND","retryable":false}
+   × FR-004 billing run allocation (ADR0027) > TC-FR-004-APP-25 occupancy_day, fixed amount and fixed percentage shares by Largest Remainder with their input snapshots; a restricted bed is outside the shared denominators but keeps its rent; open credit is consumed by the new bill (ADR0021) 1ms
+     → expected 404 to be 201 // Object.is equality
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  10 failed (10)
