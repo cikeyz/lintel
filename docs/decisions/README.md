@@ -33,3 +33,4 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0027 | The billing run | Accepted 2026-10-19 (decided by Hark under delegation from CK); supersedes 0026 in part (demo billing run) | [0027-billing-run.md](0027-billing-run.md) |
 | 0028 | The maintenance schedule and task writes | Accepted 2026-10-19 (decided by Hark under delegation from CK); supersedes 0026 D5 in part (demo maintenance SQL) | [0028-maintenance-writes.md](0028-maintenance-writes.md) |
 | 0029 | Payment receipt number, payment method and statement names | Accepted 2026-10-19 (decided by Hark under delegation from CK) | [0029-payment-receipt-and-statement-names.md](0029-payment-receipt-and-statement-names.md) |
+| 0030 | Billing figures on the staff property dashboard | Accepted 2026-10-19 (decided by Hark under delegation from CK) | [0030-dashboard-billing-figures.md](0030-dashboard-billing-figures.md) |
