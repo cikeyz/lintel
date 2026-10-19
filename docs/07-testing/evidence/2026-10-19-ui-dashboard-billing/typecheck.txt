@@ -1,0 +1,5 @@
+Local CI web job on head bffa31b (code identical to the PR head; the head adds only these evidence files), PostgreSQL 16.15, Node 22.
+
+> lintel-web@0.1.0 typecheck
+> tsc --noEmit
+exit 0 (no output from tsc --noEmit)
