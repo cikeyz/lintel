@@ -1,0 +1,42 @@
+# Full app suite, feat/ck-maintenance-tasks, 2026-10-19
+# Node 22, vitest 3.2.4; template lintel_mw_template on a local PostgreSQL 16.15 cluster
+# (migrations 001 to 018, seed 001_core1205), the same build as the CI app job.
+
+ ✓ tests/billing-run.test.ts (10 tests) 2064ms
+ ✓ tests/care-report-writes.test.ts (8 tests) 2128ms
+ ✓ tests/care-asset-writes.test.ts (7 tests) 1828ms
+ ✓ tests/maintenance-task-writes.test.ts (7 tests) 2749ms
+ ✓ tests/tenancy-reads.test.ts (8 tests) 3086ms
+ ✓ tests/inspection-perform.test.ts (8 tests) 1973ms
+ ✓ tests/verified-charge-write.test.ts (8 tests) 2439ms
+ ✓ tests/tenancy-transfer.test.ts (5 tests) 2244ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 1747ms
+ ✓ tests/tenancy-writes.test.ts (6 tests) 2034ms
+ ✓ tests/user-admin.test.ts (8 tests) 5492ms
+ ✓ tests/rate-rule-writes.test.ts (6 tests) 1459ms
+ ✓ tests/billing-reads.test.ts (7 tests) 1721ms
+ ✓ tests/care-reads.test.ts (7 tests) 2501ms
+ ✓ tests/credit-refund.test.ts (5 tests) 2947ms
+ ✓ tests/create-routes.test.ts (6 tests) 4399ms
+ ✓ tests/space-availability.test.ts (5 tests) 1633ms
+ ✓ tests/space-writes.test.ts (5 tests) 1487ms
+ ✓ tests/deposit-adjustment-writes.test.ts (4 tests) 1429ms
+ ✓ tests/auth-d10.test.ts (5 tests) 12319ms
+ ✓ tests/tenant-charge-writes.test.ts (5 tests) 1037ms
+ ✓ tests/auth-session.test.ts (12 tests) 7850ms
+ ✓ tests/http-core.test.ts (13 tests) 971ms
+ ✓ tests/dashboard-audit.test.ts (5 tests) 1310ms
+ ✓ tests/statement-reads.test.ts (5 tests) 3704ms
+ ✓ tests/space-reads.test.ts (5 tests) 2067ms
+ ✓ tests/payment-writes.test.ts (4 tests) 2853ms
+ ✓ tests/history-run-reads.test.ts (4 tests) 1362ms
+ ✓ tests/payment-credit.test.ts (3 tests) 1363ms
+ ✓ tests/idempotency.test.ts (10 tests) 1414ms
+ ✓ tests/password-routes.test.ts (4 tests) 4731ms
+ ✓ tests/ledger-create.test.ts (6 tests) 1480ms
+ ✓ tests/session-rotation.test.ts (3 tests) 2554ms
+ ✓ tests/session-cleanup.test.ts (3 tests) 9117ms
+ ✓ tests/web-static.test.ts (7 tests) 148ms
+ ✓ tests/property-reads.test.ts (4 tests) 1113ms
+ Test Files  36 passed (36)
+      Tests  225 passed (225)

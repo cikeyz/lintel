@@ -102,7 +102,9 @@ care/inspection-maintenance-routes.ts (ADR0020 D7/D8): `GET /v1/inspections`,
 care/verified-charge-routes.ts (ADR0023, the B3 seam):
 `POST /v1/inspections/{inspectionCode}/verified-charge`, and the inspection
 perform write in care/inspection-perform-routes.ts (ADR0024):
-`POST /v1/inspections/{inspectionCode}/complete`. Every other contract pair
+`POST /v1/inspections/{inspectionCode}/complete`, and the maintenance task
+writes in care/maintenance-write-routes.ts (ADR0028): `POST /v1/maintenance-tasks`
+and `POST /v1/maintenance-tasks/{taskCode}/complete`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -581,6 +583,31 @@ value. Each is a reviewable choice, not a new business rule.
   inspection without a charge, a move-in inspection and an out-of-scope
   inspection are the same 404.
 
+- Maintenance task writes (FR-014/FR-024, ADR0028, no contract change) are
+  staff only (admin any property, landlord on a current grant of the asset's
+  property) with Origin, CSRF and the Idempotency-Key replay store; the asset
+  or task is resolved under scope before a replay as well (404). Task create
+  (D7): the asset under scope (404), then the schedule when scheduleCode is
+  sent (404), a schedule of another asset 400 on scheduleCode; the task starts
+  pending with the sent dueDate (any date) and does not change the schedule;
+  a taken taskCode is 409 DUPLICATE_RESOURCE naming taskCode, then a schedule
+  that already has a task due that day 409 naming dueDate; 201 CREATED,
+  resource maintenance_task, audit TASK_CREATE. Complete (D8) takes no body:
+  the task under scope (404), locked FOR UPDATE; a done task 422 rule FR-014
+  "The task is already done."; the task becomes done with completed_at the
+  database now() (no note, cost, completion time or completer column; the
+  completer is the audit actor). For a scheduled task the schedule is then
+  locked FOR NO KEY UPDATE and, when the task's due date is on or after the
+  schedule's next due date, next_due_date becomes due date + interval_days
+  and updated_at now(); an earlier task leaves it unchanged; is_active does
+  not matter; an advance past 9999-12-31 (the contract's four-digit year) is
+  422 rule FR-014. Completing never creates the next task. 200 UPDATED with
+  resultId the taskCode; audit TASK_COMPLETE with before {status pending,
+  scheduleCode, nextDueDate} and after {status done, completedAt,
+  scheduleCode, nextDueDate} (no nextDueDate for an ad-hoc task). Two
+  concurrent completes complete once (one 200, one 422). A guard_task refusal
+  the service did not catch first is 422 with rule FR-014.
+
 - Verified-charge write (POST /v1/inspections/{inspectionCode}/verified-charge,
   FR-018/FR-021/FR-024, ADR0023, contract 1.6.0) is staff only with Origin,
   CSRF and the Idempotency-Key replay store. Order of answers: core guards
@@ -904,6 +931,14 @@ Upkeep gaps not covered by ADR0020:
   inspection's applicable asset list (the web derives it and the server
   rechecks); the NFR-SEC-005 30/min bucket is not applied (no document names a
   bucket for care writes); performedBy has no readable name on the wire.
+- Maintenance task writes (ADR0028 open items): completion records no note,
+  cost or completion time (the complete takes no body and migration 010 has
+  no column), so a late entry cannot be back-dated; the next due date runs
+  from the completed task's due date, not the completion date, and only a
+  task due on or after the next due date moves it (no document decides
+  either); no route edits, cancels or reopens a task (append-only, a done task
+  never changes); no NFR-SEC-005 bucket for care writes; the web dashboard
+  lists pending tasks but has no complete action.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
@@ -918,5 +953,5 @@ Upkeep gaps not covered by ADR0020:
 
 ## Not built here
 
-Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, the billing run, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write and the inspection perform write, the remaining rate buckets, evidence storage, UI and
+Ledger routes other than the property routes, the room, occupancy, tenancy, tenant and billing reads, unit and cycle create, the rate and rule writes, the billing run, tenancy assign, close and transfer, payment create, deposit settlement posting and bill adjustments, tenant registration and utility charge create, Upkeep routes other than the asset, category, condition record, damage report, repair, inspection, verified-charge, maintenance schedule, maintenance task and recurring flag reads, the asset, category and condition record writes, the damage workflow writes, the verified-charge write, the inspection perform write and the maintenance task create and complete, the remaining rate buckets, evidence storage, UI and
 UAT. See the [evidence record](../docs/07-testing/evidence/2026-10-17-app-foundation/README.md).

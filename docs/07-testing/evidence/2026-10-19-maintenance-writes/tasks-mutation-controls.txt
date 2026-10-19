@@ -1,0 +1,9 @@
+# Mutation controls: each line applies one edit to app/care/maintenance-write-routes.ts, runs tests/maintenance-task-writes.test.ts, then restores the file.
+
+M1 no row lock on the task before the state check:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-28 
+M2 advance from the schedule next due date instead of the task due date:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-26 
+M3 advance on every scheduled completion (no on-or-after check):  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-26 
+M4 no scope re-check before a replay:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-25 
+M5 no 9999-12-31 bound on the advance:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-26 
+M6 schedule of another asset not checked (left to the trigger):  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-24 
+M7 a taken schedule due date reported as a taken taskCode:  Tests 1 failed | 6 passed (7) ; killed by: TC-FR-014-APP-24 

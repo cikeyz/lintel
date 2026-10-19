@@ -1,0 +1,20 @@
+# tests/maintenance-task-writes.test.ts with the routes not mounted (feat/ck-maintenance-tasks, 2026-10-19)
+# template lintel_mw_template: local PostgreSQL 16.15, migrations 001 to 018, seed 001_core1205
+
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task create (ADR0028 D7) > TC-FR-014-APP-23 staff create a schedule-linked and an ad-hoc task: 201 CREATED, pending, the read, the audit row; a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE 13ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task create (ADR0028 D7) > TC-FR-014-APP-24 task create refusals: unknown or out-of-scope asset or schedule 404; a schedule of another asset 400 on scheduleCode; a taken taskCode 409 naming taskCode; a taken schedule due date 409 naming dueDate; tenant 403; wire 400 and 403; nothing is written 2ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-25 completing the task due on the schedule's next due date: 200 UPDATED, done with completed_at, the schedule advances by its interval, the audit row; a same-key replay is 200 DUPLICATE_IGNORED; scope is re-checked before a replay 3ms
+   → expected 404 to be 200 // Object.is equality
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-26 the advance rule: an earlier task leaves the schedule, an ad-hoc task has no schedule, an inactive schedule still advances, and an advance past 9999-12-31 is 422 rule FR-014 with nothing written 2ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-27 complete refusals: a done task is 422 rule FR-014; unknown and out-of-scope tasks are the same 404; tenant 403; a malformed path code, a missing key and a missing CSRF token are rejected; nothing is written 15ms
+   → expected 422 UNPROCESSABLE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MWT-1-JUL/complete","code":"NOT_FOUND","retryable":false}
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-28 two concurrent completes of one task complete it once: one 200 and one 422 already done; one update, one audit row and one advance 410ms
+   → expected [ 404, 404 ] to deeply equal [ 200, 422 ]
+ × tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-29 a failure after the task update rolls back every row (500, task pending, schedule unmoved, no audit or replay fact); once the cause is gone the same key completes 1ms
+   → expected 404 to be 201 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
