@@ -1,6 +1,7 @@
 // Staff property dashboard (FR-016 basic dashboards; page-map.md "Reports").
 // One sentence about the property (places free, money still owed), then the
-// three figures that decide the next action (overdue bills, inspections to
+// three figures that decide the next action (overdue bills: every bill past
+// its due date with money still owed, partly paid or not, ADR0030 D5; inspections to
 // perform, maintenance tasks pending), then tables (the latest billing run,
 // inspections, maintenance tasks, occupancy).
 // Every figure is the server's: GET /v1/dashboard/summary for the counts,
@@ -100,6 +101,7 @@ export function DashboardPage() {
   const overdue = openTasks.filter(t => t.overdue).length;
   const inspectionsLink = `/inspections?propertyCode=${enc(d.propertyCode)}`;
   const tasksLink = `/maintenance?propertyCode=${enc(d.propertyCode)}`;
+  const overdueLink = `/bills?pastDue=true&propertyCode=${enc(d.propertyCode)}`;
   const next = d.pendingInspections === 1 && pending.length === 1 ? pending[0] : undefined;
 
   return (
@@ -116,17 +118,17 @@ export function DashboardPage() {
                   {d.billing.overdueBills > 0 ? (
                     <>
                       <span className="mt-2 block text-sm font-label text-amber-ink">
-                        <Money centavos={d.billing.overdueCentavos} /> unpaid
+                        <Money centavos={d.billing.overdueCentavos} /> still owed
                       </span>
                       <div className="mt-8">
-                        {/* Payments are recorded on each bill; the list opens on the overdue ones. */}
-                        <Link to="/bills?status=overdue" className={buttonClass('secondary', 'sm')}>
+                        {/* Payments are recorded on each bill; the list opens on this property's past-due bills (ADR0030 D12), the same bills as the figure. */}
+                        <Link to={overdueLink} className={buttonClass('secondary', 'sm')}>
                           Go to overdue bills
                         </Link>
                       </div>
                     </>
                   ) : (
-                    <span className="mt-2 block text-sm text-ink-2">A bill appears here when its due date passes with nothing paid.</span>
+                    <span className="mt-2 block text-sm text-ink-2">A bill appears here when its due date passes with money still owed on it.</span>
                   )}
                 </div>
               </li>

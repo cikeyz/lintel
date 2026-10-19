@@ -1,14 +1,21 @@
+// Staff bill list (GET /v1/bills). The tabs filter by derived status, plus
+// Past due (ADR0030 D12, contract 1.10.0): every bill past its due date with
+// money still owed, partly paid or not, on the Asia/Manila date; the staff
+// dashboard's overdue figure is this list for one property, so its link opens
+// /bills?pastDue=true&propertyCode=... and the list keeps the property across
+// the tabs until the reader shows every property again.
 import { Link, useSearchParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
-import { useBills, type BillStatus as Status } from '../api/queries';
+import { useBills, type BillFilter as Status } from '../api/queries';
 import { BillStatus } from '../components/BillStatus';
 import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, TabBody, Table, TabList, Tabs, Td, Th, Tr } from '../components/ui';
 import { useNarrow } from '../lib/media';
 import { formatCentavos, plural } from '../lib/format';
 import { PageHeader } from '../shell/PageHeader';
 
-const FILTERS: { value: Status | 'all'; label: string }[] = [
+const FILTERS: { value: Status; label: string }[] = [
   { value: 'all', label: 'All' },
+  { value: 'pastDue', label: 'Past due' },
   { value: 'overdue', label: 'Overdue' },
   { value: 'unpaid', label: 'Unpaid' },
   { value: 'partial', label: 'Partly paid' },
@@ -17,18 +24,30 @@ const FILTERS: { value: Status | 'all'; label: string }[] = [
 
 export function BillsPage() {
   const [params, setParams] = useSearchParams();
-  const status = (FILTERS.find(f => f.value === params.get('status'))?.value ?? 'all') as Status | 'all';
-  const q = useBills(status);
+  const propertyCode = params.get('propertyCode') ?? undefined;
+  const status: Status = params.get('pastDue') === 'true' ? 'pastDue' : (FILTERS.find(f => f.value !== 'pastDue' && f.value === params.get('status'))?.value ?? 'all');
+  const q = useBills(status, propertyCode);
   const narrow = useNarrow();
   const list = q.data ?? [];
   const balance = list.reduce((n, b) => n + b.balanceCentavos, 0);
-  const summary = q.data
-    ? `${plural(list.length, 'bill')}${status === 'all' ? '' : ` ${FILTERS.find(f => f.value === status)?.label.toLowerCase()}`}, ${formatCentavos(balance)} still owed on them.`
-    : undefined;
+  const which = status === 'all' ? '' : status === 'pastDue' ? ' past their due date' : ` ${FILTERS.find(f => f.value === status)?.label.toLowerCase()}`;
+  const summary = q.data ? `${plural(list.length, 'bill')}${which}${propertyCode ? ` at ${propertyCode}` : ''}, ${formatCentavos(balance)} still owed on them.` : undefined;
+  /** Tab change: keep the property; Past due is its own parameter, the rest are statuses. */
+  const choose = (v: string) => {
+    const next: Record<string, string> = {};
+    if (propertyCode) next.propertyCode = propertyCode;
+    if (v === 'pastDue') next.pastDue = 'true';
+    else if (v !== 'all') next.status = v;
+    setParams(next);
+  };
   return (
     <>
-      <PageHeader title="Bills" summary={summary} />
-      <Tabs value={status} onValueChange={v => setParams(v === 'all' ? {} : { status: v })} activationMode="manual">
+      <PageHeader
+        title="Bills"
+        summary={summary}
+        actions={propertyCode ? <Link to={status === 'all' ? '/bills' : status === 'pastDue' ? '/bills?pastDue=true' : `/bills?status=${status}`} className="lt-link">Show every property</Link> : null}
+      />
+      <Tabs value={status} onValueChange={choose} activationMode="manual">
         <TabList label="Filter bills by status" tabs={FILTERS} />
         {/* One panel for the active filter, so each tab controls a real element. */}
         <TabBody value={status}>
@@ -37,7 +56,10 @@ export function BillsPage() {
         {q.data ? (
           <Panel flush>
             {list.length === 0 ? (
-              <EmptyState title="No bills match" body={status === 'all' ? 'Bills appear here after a billing cycle is posted.' : 'Choose another status to see other bills.'} />
+              <EmptyState
+                title="No bills match"
+                body={status === 'all' ? 'Bills appear here after a billing cycle is posted.' : status === 'pastDue' ? 'No bill is past its due date with money still owed.' : 'Choose another status to see other bills.'}
+              />
             ) : narrow ? (
               <RowList
                 label="Bills"
