@@ -60,3 +60,23 @@ next PR.
 | [app-suite.txt](app-suite.txt) | App typecheck and the whole suite on a 001 to 019 template: 37 files, 232 tests pass. |
 | [web-tests.txt](web-tests.txt) | Web contract types in sync, typecheck, 21 files and 148 tests pass, production build. |
 | [a11y.txt](a11y.txt) | The axe scan over the seeded app: 71 scans and 7 keyboard checks, 0 failing. |
+
+## Route rules (app/)
+
+ADR0029 D5, D6 and D12 on `POST /v1/payments` in app/rent/payment-write-routes.ts:
+after the taken-transactionReference check, an OR number already recorded on a
+payment of the bill's property (through bill, tenancy and space) is 409
+`DUPLICATE_RESOURCE` naming officialReceiptNumber; the migration 019 trigger's
+23505 `uq_payment_official_receipt_property` maps to the same 409; the
+PAYMENT_CREATE after row records officialReceiptNumber and paymentMethod. The
+demo seed records an OR number per property series and a method matching each
+reference channel. Tests in app/tests/payment-receipt.test.ts
+(TC-FR-003-APP-33..37, TC-FR-005-APP-05, unique fixture prefix OR).
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The six cases against the contract PR's route (fields stored, no OR rules yet): 3 of 6 fail (TC-FR-003-APP-33 no audit fields, APP-35 and APP-37 an unmapped 23505 answered 500). APP-34, APP-36 and FR-005-APP-05 already hold on the contract PR (body guard, replay digest, statement names). This run predates the held-transaction part of APP-37. |
+| [app-green.txt](app-green.txt) | 6 of 6 pass with the route rules. |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Eight source mutations, each applied alone: 7 killed, 1 survives (M2, dropping the OR pre-check, an equivalent mutant: the trigger and its mapping give the same 409 and write nothing). |
+| [app-routes-suite.txt](app-routes-suite.txt) | App typecheck and the whole suite on a 001 to 019 template: 38 files, 238 tests pass. |
+| [demo-seed.txt](demo-seed.txt) | `npm run seed:demo` on a fresh 001 to 019 database: 35 payments, each with an OR number (000101 upward per property) and a method. |

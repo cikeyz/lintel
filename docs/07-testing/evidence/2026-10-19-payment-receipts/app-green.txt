@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /workspace/work/lintel-or3/app
+
+ ✓ tests/payment-receipt.test.ts (6 tests) 2278ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  05:05:41
+   Duration  6.72s (transform 1.01s, setup 0ms, collect 2.26s, tests 2.28s, environment 0ms, prepare 223ms)
+
+EXIT 0

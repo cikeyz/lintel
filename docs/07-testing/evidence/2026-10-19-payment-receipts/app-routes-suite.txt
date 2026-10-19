@@ -1,0 +1,112 @@
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-app@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /workspace/work/lintel-or3/app
+
+stderr | tests/billing-run.test.ts > FR-003 billing run (ADR0027) > TC-FR-003-APP-31 a failure after partial writes rolls back every row (500 INTERNAL, cycle still open, no audit or replay fact); once the cause is gone the same cycle posts
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/billing/runs
+
+ ✓ tests/billing-run.test.ts (10 tests) 1729ms
+ ✓ tests/care-report-writes.test.ts (8 tests) 1783ms
+   ✓ FR-010 transitions and FR-015 repairs > TC-FR-010-APP-09 a VERIFIED report closes without repair only with an authorized resolution note; the note is CLOSED-only and not blank; concurrent transitions apply once  334ms
+stderr | tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-36 a generate that fails after its task insert rolls back (500, no task, no audit or replay fact); scope is re-checked before a replay on the schedule routes
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/maintenance-schedules/:scheduleCode/generate
+
+ ✓ tests/maintenance-schedule-writes.test.ts (7 tests) 1839ms
+   ✓ FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-35 two concurrent generates of one schedule (the first held after its insert) create one task: one 200 and one 409; one TASK_GENERATE audit row; a generate that meets an uncommitted deactivation waits and answers 422  828ms
+ ✓ tests/care-asset-writes.test.ts (7 tests) 1385ms
+stderr | tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-29 a failure after the task update rolls back every row (500, task pending, schedule unmoved, no audit or replay fact); once the cause is gone the same key completes
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/maintenance-tasks/:taskCode/complete
+
+ ✓ tests/maintenance-task-writes.test.ts (7 tests) 1448ms
+   ✓ FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-28 two concurrent completes of one task complete it once: one 200 and one 422 already done; one update, one audit row and one advance  519ms
+ ✓ tests/tenancy-reads.test.ts (8 tests) 1512ms
+   ✓ FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-09 tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404  370ms
+ ✓ tests/inspection-perform.test.ts (8 tests) 1392ms
+ ✓ tests/verified-charge-write.test.ts (8 tests) 1504ms
+ ✓ tests/tenancy-transfer.test.ts (5 tests) 1252ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 1234ms
+ ✓ tests/tenancy-writes.test.ts (6 tests) 1237ms
+ ✓ tests/user-admin.test.ts (8 tests) 3297ms
+   ✓ FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count  470ms
+   ✓ FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once  407ms
+   ✓ FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing  386ms
+   ✓ FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403  409ms
+   ✓ FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct  417ms
+   ✓ NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write  372ms
+   ✓ BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing  342ms
+   ✓ BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin  458ms
+ ✓ tests/rate-rule-writes.test.ts (6 tests) 2037ms
+ ✓ tests/billing-reads.test.ts (7 tests) 1430ms
+ ✓ tests/care-reads.test.ts (7 tests) 1605ms
+ ✓ tests/credit-refund.test.ts (5 tests) 1678ms
+ ✓ tests/payment-receipt.test.ts (6 tests) 1802ms
+ ✓ tests/create-routes.test.ts (6 tests) 3285ms
+   ✓ FR-008 user creation > TC-FR-008-APP-25 an admin creates landlord and tenant users who can sign in; the audit row carries no credential  1047ms
+   ✓ FR-008 user creation > TC-FR-008-APP-26 a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409  670ms
+   ✓ FR-008 property grant creation > TC-FR-008-APP-28 a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409  448ms
+   ✓ FR-001 property create and patch > TC-FR-001-APP-08 patch: admin any and landlord on a grant change name/address/city; ungranted equals unknown 404; no-change 400; the code cannot change  323ms
+ ✓ tests/space-availability.test.ts (5 tests) 1375ms
+ ✓ tests/space-writes.test.ts (5 tests) 1007ms
+ ✓ tests/deposit-adjustment-writes.test.ts (4 tests) 1185ms
+ ✓ tests/auth-d10.test.ts (5 tests) 8288ms
+   ✓ FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-36 the common-password comparison folds letter case on user create, password change and token reset  985ms
+   ✓ FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-37 a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions  638ms
+   ✓ FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token  2048ms
+   ✓ FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-39 a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login  1076ms
+   ✓ NFR-SEC-005 ADR0020 D10 buckets > TC-NFR-SEC-005-APP-11 token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets  3527ms
+ ✓ tests/tenant-charge-writes.test.ts (5 tests) 1683ms
+ ✓ tests/auth-session.test.ts (12 tests) 7822ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-01 login issues a hashed-only session, contract body and strict dev cookie  513ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-02 wrong password, unknown email and disabled account give one uniform 401  635ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-03 five failures in 15 minutes lock the account with Retry-After; success resets  726ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-04 every invalid session state is the same 401 SESSION_INVALID  769ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-07 a sixth live session evicts the oldest and audits the eviction  1049ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-09 login is rate limited per IP at 20 per 15 minutes with no writes on 429  2563ms
+   ✓ FR-008 password hashing parameters > TC-FR-008-APP-10 hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight  454ms
+stderr | tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text
+[lintel] unhandled Error on GET /v1/__test/explode
+
+ ✓ tests/http-core.test.ts (13 tests) 657ms
+   ✓ FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant  512ms
+ ✓ tests/dashboard-audit.test.ts (5 tests) 790ms
+ ✓ tests/statement-reads.test.ts (5 tests) 3222ms
+   ✓ FR-005 statements > TC-FR-005-APP-03 statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden  440ms
+   ✓ FR-005 statements > TC-NFR-SEC-005-APP-02 statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After  1401ms
+ ✓ tests/space-reads.test.ts (5 tests) 1755ms
+   ✓ FR-001/FR-002 occupancy reads > TC-FR-002-APP-03 out-of-scope refs are 404 before the agreement check, and scope follows current grants  340ms
+ ✓ tests/payment-writes.test.ts (4 tests) 4132ms
+   ✓ FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 both commit with one 450.00 credit (ADR0021); a concurrent duplicate reference on two bills commits one  338ms
+   ✓ NFR-SEC-005 payments bucket > TC-NFR-SEC-005-APP-12 POST /v1/payments allows 30 per minute per user, then 429 with Retry-After and no write; another user is unaffected; the window resets  1412ms
+ ✓ tests/history-run-reads.test.ts (4 tests) 2026ms
+ ✓ tests/payment-credit.test.ts (3 tests) 922ms
+stderr | tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/properties
+
+ ✓ tests/idempotency.test.ts (10 tests) 1257ms
+   ✓ FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact  321ms
+ ✓ tests/password-routes.test.ts (4 tests) 3494ms
+   ✓ FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-29 a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session  1436ms
+   ✓ FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-30 an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400  1001ms
+   ✓ FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-31 issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time  592ms
+   ✓ FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-32 the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401  450ms
+ ✓ tests/ledger-create.test.ts (6 tests) 701ms
+ ✓ tests/session-rotation.test.ts (3 tests) 1821ms
+   ✓ FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-34 an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not  486ms
+   ✓ FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie  1004ms
+ ✓ tests/session-cleanup.test.ts (3 tests) 5255ms
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count  305ms
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL  4710ms
+ ✓ tests/web-static.test.ts (7 tests) 57ms
+ ✓ tests/property-reads.test.ts (4 tests) 763ms
+
+ Test Files  38 passed (38)
+      Tests  238 passed (238)
+   Start at  05:17:42
+   Duration  137.89s (transform 1.65s, setup 0ms, collect 37.91s, tests 79.66s, environment 8ms, prepare 7.92s)
+
