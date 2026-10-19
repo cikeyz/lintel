@@ -1,0 +1,20 @@
+# tests/maintenance-schedule-writes.test.ts with the schedule routes not built (feat/ck-maintenance-schedules, 2026-10-19)
+# template lintel_mw_template: local PostgreSQL 16.15, migrations 001 to 018, seed 001_core1205
+
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance schedule create (ADR0028 D4) > TC-FR-014-APP-30 staff create a schedule: 201 CREATED, active, readable, no task generated, the audit row; a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE; a second schedule on the asset, a past date and a retired asset are accepted 24ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance schedule create (ADR0028 D4) > TC-FR-014-APP-31 schedule create refusals: unknown and out-of-scope assets are the same 404; a taken scheduleCode is 409 naming scheduleCode; tenant 403; a zero interval, a bad date, an extra field and a missing key are 400; CSRF and Origin 403; nothing is written 26ms
+   → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-schedules","code":"NOT_FOUND","retryable":false}
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance schedule patch (ADR0028 D5) > TC-FR-014-APP-32 staff patch interval, next due date and active flag: 200 UPDATED, updated_at moves, the audit row has before and after; existing tasks are not re-dated; a no-change or empty patch is 400; 404 scope; tenant 403; a replay is 200 DUPLICATE_IGNORED 35ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-33 generate makes one pending task at the next due date coded TASK-<scheduleCode>-<date> and leaves the schedule; the audit row; a replay is 200 DUPLICATE_IGNORED; generate, complete, generate walks the cadence 6ms
+   → expected 404 to be 200 // Object.is equality
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-34 generate refusals: a second generate on the same next due date and a date that already has a hand-made task are 409 naming scheduleCode; a taken generated code is 409; an inactive schedule is 422 rule FR-014; 404 scope; tenant 403; path, key and CSRF answers; nothing is written 4ms
+   → expected 409 DUPLICATE_RESOURCE, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-schedules/SCHED-MWS-1/generate","code":"NOT_FOUND","retryable":false}
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-35 two concurrent generates of one schedule (the first held after its insert) create one task: one 200 and one 409; one TASK_GENERATE audit row 1ms
+   → expected 404 to be 201 // Object.is equality
+ × tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-36 a generate that fails after its task insert rolls back (500, no task, no audit or replay fact); scope is re-checked before a replay on the schedule routes 1ms
+   → expected 404 to be 201 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
