@@ -1,0 +1,256 @@
+contracts/tests/contract.test.ts on feat/ck-dashboard-billing-contract (e3cfb24) against the YAML, Zod and wire-rules.md before the ADR0030 amendment (4931638), Node 22:
+
+ RUN  v3.2.4 /workspace/work/lintel-dash/contracts
+
+ ❯ tests/contract.test.ts (40 tests | 2 failed) 7671ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-01 encodes exactly one requested space grain 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-01 cannot store overdue as a task status 0ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-01 accepts opaque evidence refs and rejects URLs/paths 1ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-002-CONTRACT-01 requires the violated rule on a 422 problem 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-02 preserves individual-scope recipient shape 0ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  890ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  601ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  928ms
+   ✓ requirement-backed contract regression checks > TC-FR-019-CONTRACT-01 restricts and clears only persisted room or bed targets 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-02 allows the empty checklist when no registered assets apply 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard 220ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  542ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  431ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  420ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field 202ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  438ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-01 allows a ready verified charge without a bill number and keeps reportCodes an array 2ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode 210ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-05 keeps the ADR0020 wire rulings published in 1.2.0 2ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-06 keeps the ADR0021 overpayment credit rulings published in 1.3.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers 252ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0 207ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund 201ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-08 keeps the tenant credit refund read published in 1.5.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only 203ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-09 keeps the ADR0023 verified-charge write rulings published in 1.6.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin 205ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-10 keeps the ADR0024 inspection perform write rulings published in 1.7.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409 203ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-11 keeps the ADR0025 tenancy transfer rulings published in 1.8.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-02 the tenancy transfer keeps its shape: TransferTenancy fields, 200 replay and 201 MutationResult, staff only with replay, CSRF and Origin 232ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-12 keeps the ADR0029 payment OR number, method and statement name rulings published in 1.9.0 1ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  405ms
+   ✓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-01 every Statement carries a nonempty propertyName and tenantName 200ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings 216ms
+     → expected '# Lintel HTTP Wire Rules\n\nVersion: …' to contain 'past due when its balance is above ze…'
+   × requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status 206ms
+     → Cannot read properties of undefined (reading 'required')
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null 230ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings
+AssertionError: expected '# Lintel HTTP Wire Rules\n\nVersion: …' to contain 'past due when its balance is above ze…'
+
+- Expected
++ Received
+
+- past due when its balance is above zero and its due date is before the Asia/Manila calendar date of the read, partly paid or not
++ # Lintel HTTP Wire Rules
++
++ Version: 1.2.0. Date: 2026-10-17 (1.1.0: 2026-10-17; 1.0.0: 2026-10-13). Status: authored contract for independent review, not frozen; app/README.md lists the implemented routes. Sources: PRD/use cases, live schema rulings/ADRs and C03 surviving interface rules.
++
++ ## Authority, identifiers and money
++
++ openapi.yaml is the reviewed wire authority; zod/index.ts is its runtime shape mirror. routes.json is an authored inventory, not existing Hono code. The checker compares schema/method/path/header/role/requirement sets without modifying YAML. generate-contract.ts is an intentional initial-authoring tool; after freeze, regeneration is part of a dedicated versioned contract PR, never an automatic feature-side rewrite.
++
++ Retain the 50 source method/path pairs. Numeric domain PKs stay private; public codes resolve to real FKs through scoped SQL. Legacy parameter names such as id, tenantId, billId and billingCycleId carry the public code of the identified resource, not its BIGINT row key. Identity-user IDs are public UUIDs. New rate/rule/condition/schedule/task labels follow SR-31. Labels, including opaque evidence refs, never grant permission.
++
++ Money is integer centavos, currency PHP only. Single stored amounts fit NUMERIC(12,2), maximum 999999999999 centavos. Read-only SUM aggregates are safe signed integers and are not clamped to hide credits/reversals. Monthly rent/deposit/cost may be zero; utility/charge/payment amounts are positive, adjustment amounts are signed nonzero. Shape checks do not replace exact allocation math, deposit conservation or real PG constraints.
++
++ ## Request and response behavior
++
++ Unsafe requests require exact Origin. Authenticated unsafe requests require X-CSRF-Token; login/token reset requires Origin without an existing CSRF session. Production uses __Host-rt_session; local development uses rt_session_dev. Cookie/CSRF/session hashes and credentials never enter the public user DTO or audit body.
++
++ Successful domain mutations require Idempotency-Key scoped by authenticated actor and canonical method/path. Same key/body returns original minimal result as HTTP200 with no new domain writes; different body is422 KEY_REUSE with rule. Auth/session/password payloads use their source auth lifecycle and are excluded from the domain-key store. Persist hashes and minimal non-PII result in audit transaction, with a partial unique index for races. Authenticate and re-check current scope before replay. An already-posted billing cycle is a zero-write existing-result path, not a second audit or bill run.
++
++ List endpoints use offset page default1 and limit default20, maximum100, stable creation/key ordering, Link and X-Total-Count after SQL scope/filter. Occupancy requires unitCode or roomCode; supplied refs must agree. Patch bodies with no meaningful change fail validation in the service; they do not create an empty audited mutation.
++
++ GET /v1/dashboard/summary requires propertyCode because the returned dashboard represents one property. The server applies the caller's current grant scope to that code; it never silently chooses a property for a multi-property account. OpenAPI query requiredness mirrors the Zod query schema.
++
++ Every failure is RFC9457 application/problem+json with type/title/status/detail/instance/code/retryable, details for field errors and a required rule on422. Wrong capability is403; out-of-scope existing object is404 with no fields before any restriction/capacity response. Invalid session is uniformly401 SESSION_INVALID; login credential failure is401 INVALID_CREDENTIALS.409 uses the current domain guard,429 includes Retry-After,500/503 reveal no SQL. Replay success never returns201.
++
++ Every /v1 response is no-store with browser-hardening headers. HSTS is production TLS only. All JSON request bodies, including optional photo base64, are capped at262144 bytes before parse; no arbitrary URL/path is an evidence input. The upload contract accepts JPEG/PNG/WebP and the future implementation must validate decoded media and scope before retaining it. Reads return a scoped evidence object, not a public file URL. Staging/cleanup of private blobs is separate from atomic SQL-domain effects; no upload is claimed executed here.
++
++ ## Authorization and domain bindings
++
++ Admin alone creates the property registry and manages users/grants/audit; landlord works on granted property records. Tenant may read own statements/person context and file/read own reports. Report context supplies only permitted asset/category codes needed for that form. Lookup category names are not private care history. Tenant cannot send verification, classification, actor identity, repair costs, restriction or clearance fields.
++
++ Tenant registration is scoped by registrationPropertyCode before its first tenancy. Later linked stays may supply scope; self identity remains app_user.tenant_id. Space/rate/charge/report/baseline/evidence IDs must share the actual permitted ancestry. Unit capacity/availability, bill balance/status, task overdue and baseline_pending are derived.
++
++ Assignment creates pending move-in inspection. Transfer's old-close and new-open use the same transaction and the appropriate inspection/final-header effects; a failed target leaves the old stay open. Close creates the unique move-out inspection and final header without editing the regular bill. Financial damage requires a performed move-out inspection, authorized tenant-caused report/baseline/evidence, one charge and one damage line. Individual utility target is persisted via tenancy FK; damage is not a utility type. A share is billed once and final bills never copy regular money.
++
++ CompleteInspection accepts an empty conditionCodes array when zero registered assets apply at the request time. The scoped service still checks exact checklist completeness, unique condition codes and matching asset/tenancy/inspection provenance before recording performance; an empty body does not bypass that guard. Photos remain optional.
++
++ RestrictionTarget accepts room or bed only, matching their persisted restriction triples. Unit-wide blocks use the applicable room/bed operations; the unit has no independent restriction field. Clearance applies to the named target with its own repair/resolution guard and does not implicitly clear other targets.
++
++ Deposit kind determines direction; apply credits its linked final bill once, refund leaves the held pool, settlement is zero. Validate conservation and remaining due under tenancy/bill locks. Add corrections as audited nonzero adjustments, not edits to posted history. After report repair or authorized recorded resolution, canonical explicit clearance lifts restriction; no generic PATCH or special admin bypass exists.
++
++ ## Rulings applied in 1.1.0 (CK, 2026-10-17)
++
++ Duplicate conflicts. A create or edit that would collide with an existing unique business key returns 409 DUPLICATE_RESOURCE. The problem names the clashing field in detail and in details[].path (for example email, propertyCode), with no other field values of the existing row. It applies to user create (duplicate email), property grant create (the user already holds that property grant), property create and property edit (duplicate property code), and the other create routes whose source rules already reject duplicates: unit create (duplicate unitCode), billing cycle create (duplicate cycle per property and period start, BR-BILL-08) and payment create (duplicate transactionReference, BR-PAY-02). A same-key replay of a committed domain mutation is still the 200 DUPLICATE_IGNORED result, not a 409. Out-of-scope 404 and role 403 still come before any duplicate answer.
++
++ Password policy. A password that breaks the BR-AUTH-07 policy (12 to 128 characters, not equal to the account email, not in the bundled top-10,000 common password list) is rejected with 400 INVALID_INPUT. details[].path names the password field (password or newPassword) and details[].message gives the policy reason. The list is the SecLists 10k common credentials file, bundled offline with its MIT license attribution. No password value is echoed or logged.
++
++ Admin password reset. POST /v1/auth/users/{id}/password-reset revokes every live session of the target user in the same transaction that issues the one-time reset token, not when the token is consumed (BR-AUTH-10).
++
++ Session renewal rotation. When a live session is 60 minutes old or older, the first authenticated response after that point carries Set-Cookie with a fresh session token (BR-AUTH-12). Authenticated means the session, CSRF and role guards passed; a 401 never rotates. The previous token remains accepted for the 60-second grace without extension. The CSRF token is derived from the session token, so after a rotated cookie the client re-reads csrfToken from GET /v1/auth/me; a rotated GET /v1/auth/me response already returns the token for the new session. Rotation does not extend the 8-hour absolute lifetime. Every authenticated success response and the 400/403/404/409/422/429/500 problem responses may carry this Set-Cookie.
++
++ ## Rulings applied in 1.2.0 (ADR0020, 2026-10-17)
++
++ Decided by Hark under delegation from CK; ADR0020 gives the grounding for each item.
++
++ Space availability. Unit and BedSpace availability is derived on read from current stays (status active, stay containing the database current date). A bed space is restricted when the bed or its room is restricted, otherwise occupied when a current stay sits on the bed, its room or its unit, otherwise vacant. A unit is restricted when any of its rooms or bed spaces is restricted, otherwise occupied when it has any current stay at any grain, otherwise vacant; a partly filled unit reads occupied and reports its partial state through occupants and capacity. Unit capacity is the sum of room capacities and unit occupants count current stays at every grain.
++
++ History dates. HistoryQuery from and to are inclusive calendar dates in Asia/Manila. Occupancy history filters on the Asia/Manila date of recorded_at, billing history on the bill issue date, payment history on the Asia/Manila date of paid_at. from later than to is 400 INVALID_INPUT. tenancyId resolves under scope first (404 when unknown or out of scope).
++
++ Billing runs. A run is the single posting of a billing cycle. GET /v1/billing/runs lists posted cycles (CycleQuery applies; status=open yields an empty page) and GET /v1/billing/runs/{id} names the cycle code of a posted cycle; an open, unknown or out-of-scope cycle is 404.
++
++ Statements. The previous balance (previousBalanceCentavos) is the summed balance of the same tenancy's bills issued earlier than the statement's bill (issue date, then creation order); totalDueCentavos is balanceCentavos plus previousBalanceCentavos. It is display-only and is never stored.
++
++ Payments. As published in 1.2.0, a payment amount larger than the bill's remaining due was 409 ALREADY_PAID; 1.3.0 replaces that answer (see Rulings applied in 1.3.0). A duplicate transactionReference is 409 DUPLICATE_RESOURCE and is answered before any amount handling.
++
++ Duplicate conflicts on space writes. 409 DUPLICATE_RESOURCE also answers room create (roomCode, or roomLabel within the unit), bed-space create (spaceCode, or spaceLabel within the room), unit edit (unitCode), room edit (roomLabel) and bed-space edit (spaceLabel). A room capacity edit below the current stays is 409 CAPACITY_EXCEEDED. The property code is immutable after create, so a property edit never produces DUPLICATE_RESOURCE; this corrects the property edit wording of the 1.1.0 rulings.
++
++ Care filters. Inspections, condition records and damage reports keep CareQuery; the inspection assetCode filter matches inspections with a condition record on that asset. Maintenance schedules, maintenance tasks and recurring flags take MaintenanceQuery (propertyCode, assetCode); they have no tenancy, so tenancyCode is not accepted there.
++
++ Verified charge. reportCodes holds the code of the stored damage report (empty when none is stored). billNumber is null while the charge is ready and names the final bill once its damage line exists. 1.6.0 widens reportCodes to every report linked to the charge (see Rulings applied in 1.6.0).
++
++ ## Rulings applied in 1.3.0 (ADR0021, 2026-10-17)
++
++ Decided by CK 2026-10-17 (an overpayment becomes credit on the next bill); ADR0021 gives the design and its open items.
++
++ Overpayment credit. POST /v1/payments accepts an amount larger than the bill's remaining due (billed minus payments minus deposit_apply minus consumed credit), including a payment on a fully paid bill: the answer is 201 CREATED with the usual MutationResult, the payment keeps its full amount, and the part above the remaining due becomes credit of the bill's tenancy. A duplicate transactionReference stays 409 DUPLICATE_RESOURCE, answered first with no write. ALREADY_PAID is no longer returned by POST /v1/payments; it stays in the catalog for a deposit apply above the final bill's remaining due.
++
++ Credit consumption. The tenancy's later bills (issue date, then creation order) consume the credit, oldest credit first, each up to its remaining due, when the credit arises and whenever such a bill gains a positive line. A credit with no later bill that has a due stays open; no route pays it out in this version.
++
++ Credit on the wire. Payment.creditForwardedCentavos is the part of that payment carried forward as credit (0 when none). Statement.creditForwardedCentavos is the credit carried forward from the bill's payments and Statement.creditAppliedCentavos the credit the bill consumed; both are already inside balanceCentavos (billed minus paid plus credit forwarded minus deposit applied minus credit applied), so an overpaid bill reads 0 and paid, never negative. previousBalanceCentavos keeps its 1.2.0 meaning and counts a credit once.
++
++ ## Rulings applied in 1.4.0 (ADR0022, 2026-10-17)
++
++ Decided by CK 2026-10-17 (leftover credit at move-out is refunded to the tenant, never forfeited), legal basis researched by Hark; ADR0022 gives the design, the cited legal texts and the open items. Not legal advice; for the course project.
++
++ Credit at close. When a tenancy is closed, its open credit is first applied to that tenancy's bills that still have a remaining due, oldest first (issue date, then creation order); from then on new lines and new credit on the ended tenancy are applied the same way. On the final bill credit therefore comes before the deposit: a deposit apply keeps reading the credit-aware remaining due. Credit and deposit are separate: a deposit refund never includes credit.
++
++ Credit refunds. When the ended tenancy's deposit pool carries its settlement marker, the open credit left becomes a refund owed to the tenant with refundCode REFUND-<tenancyCode>-<n>; a credit that arises later on that tenancy becomes a further refund. GET /v1/tenancies/{id}/credit-refunds pages the tenancy's refunds in creation order (staff, property scope). CreditRefund.status is owed until a payout is recorded, then paid; transactionReference and paidAt are null while owed.
++
++ Refund payout. POST /v1/credit-refunds/{id}/payout records the payout of the whole refund named by its refundCode with a transactionReference (staff, property scope, Idempotency-Key, CSRF and Origin like other domain writes): the answer is 201 with MutationResult code POSTED (a payout is appended, as for deposit settlements), resultId the refundCode and resource credit_refund_payout. A transactionReference already used by a refund payout is 409 DUPLICATE_RESOURCE naming transactionReference, answered first with no write; a refund that is already paid is 409 ALREADY_PAID. An unknown or out-of-scope refundCode is 404.
++
++ Refund on the statement. Statement.creditRefundOwedCentavos is the total of the bill's tenancy refunds still owed (0 when none). It is not part of balanceCentavos or totalDueCentavos: it is money the lessor owes the tenant.
++
++ ## Rulings applied in 1.5.0 (tenant credit refund read, 2026-10-17)
++
++ Requested by CK 2026-10-17: once a refund is paid it leaves Statement.creditRefundOwedCentavos, so a tenant had no way to see a refund owed and paid. The security matrix already gives a tenant its own statements and balance (own tenancy only); this version applies that row to the credit refunds of the tenant's own stays. No new path, field, schema or Problem code.
++
++ Tenant refund read. GET /v1/tenancies/{id}/credit-refunds is admin, landlord and tenant with scope property_or_self, as the statement reads are. Staff resolve the tenancy through its property under current grants (unchanged). A tenant-role account resolves it only among the tenancies of its own tenant record, in the same SQL as the read; another tenant's tenancy, an unknown code and a tenancy the caller cannot see are the same 404 with no fields. The answer is the same CreditRefundPage in creation order, owed and paid alike: public refund and tenancy codes, amount, status, and for a paid refund the payout transactionReference and paidAt (the tenant is the payee, so the reference is the tenant's own receipt of the transfer). The recorder, private keys and other tenants' rows are never on the wire. The payout stays staff only: POST /v1/credit-refunds/{id}/payout keeps roles admin and landlord, so a tenant there is 403.
++
++ ## Rulings applied in 1.6.0 (ADR0023 verified-charge write, 2026-10-17)
++
++ Decided by Hark under delegation from CK 2026-10-17 (ADR0023). POST /v1/inspections/{inspectionCode}/verified-charge records the verified tenant-caused damage charge of a performed move-out inspection; staff only (admin on any property, a landlord on a current grant), with Origin, CSRF and the Idempotency-Key replay store as on POST /v1/payments. No path, field, schema or Problem code is added or removed.
++
++ Amount. PostVerifiedCharge.amountCentavos is 1 to 10,000,000 (PHP 100,000.00); outside that range is 400 INVALID_INPUT. No bound against recorded repair cost.
++
++ One charge, several reports. One verified charge per inspection, linked to every code sent in reportCodes in the sent order. Every code must name a verified, tenant-caused damage report of that inspection and its tenancy; otherwise 422 UNPROCESSABLE (rule FR-018) naming the offending code in detail and details[].path (reportCodes.<index>). An unknown code is the same 422, not 404, because the inspection already resolved; a code of a report outside the inspection gets the same detail as an unknown code. A code sent twice is 400 INVALID_INPUT on reportCodes.
++
++ Order of answers. Role, Origin, CSRF, body and Idempotency-Key guards first; then the inspection under staff scope (an unknown or out-of-scope inspection is the same 404); then a body tenancyCode that differs from the inspection's tenancy, 400 INVALID_INPUT on tenancyCode; then a second charge on the inspection, 409 DUPLICATE_RESOURCE naming inspectionCode; then the guard refusals, each 422 UNPROCESSABLE (rule FR-018) with its reason in detail, in this order: move-out inspection not performed (a move-in inspection is refused the same way), tenancy not ended, no performed move-in baseline, no verified tenant-caused damage report; then the report codes in sent order; then a missing final bill header, 422 UNPROCESSABLE (rule FR-021) with detail "final bill not issued". A refusal writes nothing: no charge, link, bill line, audit row or replay record.
++
++ Result. 201 MutationResult with resultId the inspectionCode, resource verified-charge, code CREATED. The charge, its report links and the final bill damage line (item key damage:<inspectionId>) are written in one transaction with the audit row; a concurrent second post on the same inspection answers 409 DUPLICATE_RESOURCE.
++
++ Evidence references. evidenceRefs are stored as given (pattern EV-<uuid>). Evidence storage (SR-29) is not built, so a reference is neither resolved nor scope-checked yet.
++
++ Verified charge read. GET /v1/inspections/{inspectionCode}/verified-charge returns in reportCodes every report linked to the charge, in the sent order (the first is the charge's stored report); a charge with no linked report reads an empty array. This supersedes the reportCodes half of the ADR0020 D8 reading in 1.2.0; billNumber is unchanged.
++
++ ## Rulings applied in 1.7.0 (ADR0024 inspection perform write, 2026-10-17)
++
++ Decided by Hark under delegation from CK 2026-10-17 (ADR0024). POST /v1/inspections/{inspectionCode}/complete performs a pending inspection; staff only (admin on any property, a landlord on a current grant), with Origin, CSRF and the Idempotency-Key replay store as on POST /v1/payments. performed_by is the caller and performed_at the database time; neither is sent. No path, field, schema or Problem code is added or removed.
++
++ Checklist. The perform does not create condition records; they are entered first through POST /v1/condition-records with inspectionCode. conditionCodes must equal the inspection's condition records exactly: every sent code is a record of this inspection and its tenancy, every record of the inspection is sent, no asset has two records, and every asset that applies at the inspection's request time (in the stay's space, registered by then and not retired by then) has one. An empty array is accepted only when no asset applies and the inspection has no records.
++
++ Order of answers. Role, Origin, CSRF, body and Idempotency-Key guards first; a code sent twice in conditionCodes is 400 INVALID_INPUT on conditionCodes; then the inspection under staff scope (an unknown or out-of-scope inspection is the same 404); then an inspection that is already performed, 422 UNPROCESSABLE (rule FR-012) "The inspection is already performed."; then a move-out inspection whose tenancy has not ended, 422 UNPROCESSABLE (rule FR-020); then each sent code in sent order, 422 UNPROCESSABLE (rule FR-012) "<code> is not a condition record of this inspection." with details[].path conditionCodes.<index> (an unknown code is the same 422, not 404, because the inspection already resolved); then a record of the inspection that was not sent; then an asset with more than one record; then the applicable assets without a record, one details entry per asset (path conditionCodes, message the assetCode). Every checklist refusal is 422 UNPROCESSABLE with rule FR-012. A refusal writes nothing: no update, audit row or replay record.
++
++ Timing. A move-in inspection may be performed whenever it is pending. A move-out inspection is written by the tenancy close, so it is performed at or after the close; performing it does not require a performed move-in baseline (the baseline is required where a report is classified chargeable and where a verified charge is recorded).
++
++ Result. 200 MutationResult with resultId the inspectionCode, resource inspection, code UPDATED; a same-key replay is 200 DUPLICATE_IGNORED. The update and its audit row commit together; a concurrent second perform waits for the first and then answers the already-performed 422.
++
++ One condition record per asset per inspection. POST /v1/condition-records refuses a second record of the same asset on the same inspection with 409 DUPLICATE_RESOURCE naming assetCode, because the perform refuses a checklist with two records of one asset and condition records are append-only. A record with no inspection is unaffected. Out-of-scope 404 and the other 400 answers still come first; an existing conditionCode stays 409 DUPLICATE_RESOURCE naming conditionCode.
++
++ ## Rulings applied in 1.8.0 (ADR0025 tenancy transfer, 2026-10-19)
++
++ Decided by Hark under delegation from CK 2026-10-19 (ADR0025). POST /v1/tenancies/{id}/transfer moves a tenant from the active stay {id} to a new stay in another space of the same property; staff only (admin on any property, a landlord on a current grant), with Origin, CSRF and the Idempotency-Key replay store as on POST /v1/payments. No path, field, schema or Problem code is added or removed.
++
++ What a transfer writes. One transaction closes the old stay exactly as a close does (status ended, stay upper bound transferDate, closed_at; no other column of the old row changes) and inserts the new stay (tenancyCode, the tenant of the old stay, rateCode, space, stay starting at transferDate, expectedMoveOut, depositAmountCentavos). History records one transfer_out on the old stay with the old space snapshot and one transfer_in on the new stay with the new space snapshot, instead of move_out and assign. The old stay gets the pending move-out inspection INSP-OUT-<old code> and the final bill header FINAL-<billingCycleCode>-<old code>; the new stay gets the pending move-in inspection INSP-IN-<new code>. The deposit pool and any credit stay with the old tenancy and are settled there (deposit settlement route, ADR0022 refund); nothing is carried to the new stay, and no deposit_hold row is written.
++
++ Order of answers. Role, Origin, CSRF, body and Idempotency-Key guards first; then the old tenancy, the billing cycle, the rate and the target space, each under staff scope (an unknown or out-of-scope code is the same 404 before any other answer); then 400 INVALID_INPUT on billingCycleCode for a cycle of another property, on space for a target space in another property, on space for a target equal to the old stay's space ("A transfer moves the tenant to another space."), and on rateCode for a rate that is inactive or not pinned to the target space; then an old stay that is not active, 409 ALREADY_ENDED; then a transferDate on or before the old stay's move-in day, 400 INVALID_INPUT on transferDate; then a taken tenancyCode, 409 DUPLICATE_RESOURCE naming tenancyCode; then the booking guards on the new stay, as on assign: 409 OVERLAP_REJECTED, 409 CAPACITY_EXCEEDED or 409 SPACE_RESTRICTED. A refusal writes nothing: the old stay stays active and open, and no history row, inspection, bill header, audit row or replay record is written.
++
++ Result. 201 MutationResult with resultId the new tenancyCode, resource tenancy, code CREATED; a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true. Both units are locked in key order before the close and the insert, so a concurrent assign or transfer into the last slot commits once and the other gets 409 CAPACITY_EXCEEDED.
++
++ ## Rulings applied in 1.9.0 (ADR0029 payment OR number, method and statement names, 2026-10-19)
++
++ Decided by Hark under delegation from CK 2026-10-19 (ADR0029). No path or Problem code is added or removed.
++
++ Payment method. CreatePayment.paymentMethod is required, one of cash, gcash, maya, bank_transfer, check, other. A missing or unknown value is 400 INVALID_INPUT on paymentMethod. Payment.paymentMethod returns it; a payment recorded before 1.9.0 reads null. A later value is added as an enum value with a fallback.
++
++ Official receipt number. CreatePayment.officialReceiptNumber is optional: absent or null records no number. When sent it matches ^[0-9A-Z][0-9A-Z-]{0,19}$ (1 to 20 uppercase letters, digits and hyphens, starting with a letter or digit) and is kept exactly as sent, so leading zeros are kept; anything else is 400 INVALID_INPUT on officialReceiptNumber. A number already recorded on a payment of the same property (through bill, tenancy and space) is 409 DUPLICATE_RESOURCE naming officialReceiptNumber, "A payment with this OR number is already recorded for this property."; the same number at another property is accepted. Payment.officialReceiptNumber returns it, or null when none was recorded (every payment recorded before 1.9.0 reads null). transactionReference keeps its 1.1.0 meaning (required, unique across all payments, resultId).
++
++ Order of answers on POST /v1/payments. Body 400 (now including paymentMethod and officialReceiptNumber), then the bill under scope (404), then a taken transactionReference 409, then a taken OR number at the bill's property 409; a refusal writes nothing. The replay digest covers the whole body, so the same Idempotency-Key with another number or method is 422 KEY_REUSE. Neither field can be changed after the payment is recorded: no route edits a payment.
++
++ Payment reads. GET /v1/payments and GET /v1/history/payments return both fields and stay staff only.
++
++ Statement names. Every Statement (GET /v1/statements, /v1/statements/{id}, /v1/tenants/{id}/statements, /v1/bills, /v1/bills/{id}, /v1/history/billing) carries propertyName, the name of the property of the bill's stay, and tenantName, the full name of the bill's tenant, both read at request time. The statement scope is unchanged (BR-STMT-04): a tenant reads only bills of its own tenant record, so it sees its own name and never another tenant's; a landlord reads granted properties; an admin reads any. No contact, address or other tenant's name is added.
++
++ ## Rulings applied in 1.10.0 (ADR0030 dashboard billing figures, 2026-10-19)
++
++ Decided by Hark under delegation from CK 2026-10-19 (ADR0030). No path, query parameter, role or Problem code is added or removed.
++
++ Dashboard billing. GET /v1/dashboard/summary returns the required object billing for the one property named by propertyCode, after the same grant check as before (admin any property, landlord on a current grant, an ungranted or unknown code the same 404 with no figure, a tenant 403). Every figure is read from the derived bill money of the statement reads (v_bill_paid: billed is every line, rent, utility, damage and adjustment; balance subtracts payments, deposit applied and credit applied and adds back the part of a payment carried forward as credit; status is derived on read) over every bill of the property, regular and final, through the bill's tenancy and space. A credit refund owed to a tenant and a deposit held are not counted. Amounts are integer centavos with currency PHP.
++
++ - outstandingCentavos and outstandingBills: the sum of balance over the property's bills whose balance is above zero, and how many there are; a bill below zero is not netted against other bills.
++ - overdueCentavos and overdueBills: the sum of balance over the property's bills whose derived status is overdue, and how many there are; the overdue rule is the statement status (nothing settled and the database current_date after the due date), so the figure matches GET /v1/bills?status=overdue bill for bill. A partly paid bill past its due date reads partial and is counted in outstanding only.
++ - latestCycle: the property's posted billing cycle with the greatest periodStart, or null when none is posted; periodEnd is exclusive. bills counts the cycle's bills of either kind, billedCentavos sums their billed, and collectedCentavos sums billed minus balance (what payments, credit applied and deposit applied have settled; the part of a payment carried forward as credit is not counted).
++
++ A property with no bill returns zeros and latestCycle null. No figure is stored and the read writes nothing.
++
++ ## Deliberate deferrals and review
++
++ CSV/audit export, public marketplace, external payment gateway, service/webhook/stub/reconcile endpoints and a fourth role are outside this contract. Print is a scoped frontend statement view, not an unauthenticated export. No live notification to a real recipient occurs in contract/tool tests.
++
++ Initial version1.0.0 follows C03; 1.1.0 adds the 2026-10-17 rulings above (one new Problem code and the rotation Set-Cookie) without removing a path, field or code. 1.2.0 adds the ADR0020 rulings: one query schema (MaintenanceQuery) replacing CareQuery on three maintenance reads, a nullable VerifiedCharge billNumber and the semantics above; no path or Problem code is removed. 1.3.0 applies ADR0021: overpayment is 201 with credit instead of 409 ALREADY_PAID, and Payment and Statement gain required credit fields; no path or Problem code is removed. 1.4.0 applies ADR0022: two paths (the tenancy's credit refunds and the refund payout), the CreditRefund, CreditRefundPage and CreditRefundPayout schemas and the required Statement.creditRefundOwedCentavos; no path, field or Problem code is removed. 1.5.0 lets a tenant read the credit refunds of its own stays on the existing GET /v1/tenancies/{id}/credit-refunds (roles admin, landlord and tenant; scope property_or_self); no path, field, schema or Problem code is added or removed. 1.6.0 applies ADR0023 to the existing verified-charge write and read: PostVerifiedCharge.amountCentavos is bounded to 10,000,000 and the refusal, duplicate, result and reportCodes semantics above are published; no path, field, schema or Problem code is added or removed. 1.7.0 applies ADR0024 to the existing inspection perform write (POST /v1/inspections/{inspectionCode}/complete) and adds the one-record-per-asset answer on POST /v1/condition-records; no path, field, schema or Problem code is added or removed. 1.8.0 applies ADR0025 to the existing tenancy transfer (POST /v1/tenancies/{id}/transfer); no path, field, schema or Problem code is added or removed. 1.9.0 applies ADR0029: CreatePayment gains the required paymentMethod and the optional officialReceiptNumber, Payment gains both as nullable fields, and Statement gains the required propertyName and tenantName; no path, field, schema or Problem code is removed. 1.10.0 applies ADR0030: Dashboard gains the required billing object; no path, field, schema or Problem code is removed. Dedicated contract review needs the path owner plus the second/module reviewers before G2 freeze. No instructor answer, approval, deployed endpoint, PostgreSQL run or role/concurrency behavior is proved by shape/drift tests.
++
+
+ ❯ tests/contract.test.ts:373:21
+    371|       'posted billing cycle with the greatest periodStart', 'periodEnd…
+    372|       'A property with no bill returns zeros and latestCycle null', 'a…
+    373|       expect(rules).toContain(phrase);
+       |                     ^
+    374|     }
+    375|     const read = document.paths['/v1/dashboard/summary'].get;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status
+TypeError: Cannot read properties of undefined (reading 'required')
+ ❯ tests/contract.test.ts:383:27
+    381|     const params = document.paths['/v1/bills'].get.parameters as { nam…
+    382|     const byName = Object.fromEntries(params.map(p => [p.name, p]));
+    383|     expect(byName.pastDue.required).toBe(false);
+       |                           ^
+    384|     expect(byName.pastDue.schema.enum).toEqual(['true']);
+    385|     expect(byName.propertyCode.required).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 38 passed (40)
+   Start at  09:17:43
+   Duration  21.56s (transform 839ms, setup 0ms, collect 11.60s, tests 7.67s, environment 0ms, prepare 1.70s)
+

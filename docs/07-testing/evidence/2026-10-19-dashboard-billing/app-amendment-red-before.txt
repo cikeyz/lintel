@@ -1,0 +1,152 @@
+app/tests/dashboard-billing.test.ts from 674f848 (the amended cases) against the dashboard read and GET /v1/bills before the amendment (app/care/dashboard-routes.ts and app/rent/statement-routes.ts from c7034cf), on a 001_core1205 template, PostgreSQL 16.15:
+
+ RUN  v3.2.4 /workspace/work/lintel-dash/app
+
+(node:5242) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/dashboard-billing.test.ts (10 tests | 5 failed) 2089ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-03 the fixture bills read as the statement reads derive them (payments, credit forward and apply, adjustments, damage, deposit apply) 5ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts every past-due bill with a balance, partly paid or not; the latest posted cycle carries its bills, billed and collected 80ms
+     → expected { currency: 'PHP', …(5) } to deeply equal { currency: 'PHP', …(5) }
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill 129ms
+     → expected 6 to be 10 // Object.is equality
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-06 each property reads only its own bills: an admin reads PROP-DBB-B; a property with no posted cycle reads latestCycle null but still owes its open-cycle bill 87ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-07 property-wide money stays staff only: an ungranted property is the same 404 with no figure; a tenant is 403; signed out is 401 31ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-08 the read writes nothing, and posting a later cycle makes it the latest run result (its bills, billed and collected) 29ms
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-09 a partly paid bill past its due date counts in overdue while its statement still reads partial; a partly paid bill not yet due does not count 22ms
+     → expected [ 'B-DBB-08-1', 'B-DBB-08-2', …(3) ] to deeply equal [ 'B-DBB-08-1', 'B-DBB-08-2', …(1) ]
+   × ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-10 overdue turns over on the Asia/Manila date, not the database session date: due yesterday counts, due today does not, and the bill list agrees 56ms
+     → expected { bills: 1, centavos: 100000 } to deeply equal { bills: 2, centavos: 170000 }
+   × ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-06 pastDue=true keeps the past-due bills in scope, propertyCode narrows after scope (ungranted or unknown is an empty page), both combine with status, and the Link header carries them 37ms
+     → expected [ 'B-DBB-07-1', 'B-DBB-07-2', …(11) ] to deeply equal [ 'B-DBB-07-2', 'B-DBB-08-1', …(5) ]
+   ✓ ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-07 pastDue accepts only true, propertyCode keeps the code pattern, and the bill list stays staff only (a tenant is 403 with the new filters) 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts every past-due bill with a balance, partly paid or not; the latest posted cycle carries its bills, billed and collected
+AssertionError: expected { currency: 'PHP', …(5) } to deeply equal { currency: 'PHP', …(5) }
+
+- Expected
++ Received
+
+@@ -9,8 +9,8 @@
+      "periodEnd": "2026-09-01",
+      "periodStart": "2026-08-01",
+    },
+    "outstandingBills": 6,
+    "outstandingCentavos": 420000,
+-   "overdueBills": 5,
+-   "overdueCentavos": 320000,
++   "overdueBills": 2,
++   "overdueCentavos": 200000,
+  }
+
+ ❯ tests/dashboard-billing.test.ts:180:51
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill
+AssertionError: expected 6 to be 10 // Object.is equality
+
+- Expected
++ Received
+
+- 10
++ 6
+
+ ❯ tests/dashboard-billing.test.ts:199:32
+    197|     const b = await billing(landlord, 'PROP-DBB-A');
+    198|     expect(all.total).toBe(all.items.length);
+    199|     expect(b.outstandingBills).toBe(owed.length);
+       |                                ^
+    200|     expect(b.outstandingCentavos).toBe(owed.reduce((n, s) => n + s.bal…
+    201|     expect(b.overdueBills).toBe(overdue.total);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-09 a partly paid bill past its due date counts in overdue while its statement still reads partial; a partly paid bill not yet due does not count
+AssertionError: expected [ 'B-DBB-08-1', 'B-DBB-08-2', …(3) ] to deeply equal [ 'B-DBB-08-1', 'B-DBB-08-2', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "B-DBB-08-1",
+    "B-DBB-08-2",
++   "B-DBB-D-3",
++   "B-DBB-D-5",
+    "FINAL-CYC-DBB-08-TEN-DBB-3",
+  ]
+
+ ❯ tests/dashboard-billing.test.ts:238:21
+    236|     const partial = pastDue.items.filter(s => s.status === 'partial').…
+    237|     // The derived status is unchanged (ADR0030 amendment, design b): …
+    238|     expect(partial).toEqual(['B-DBB-08-1', 'B-DBB-08-2', 'FINAL-CYC-DB…
+       |                     ^
+    239|     expect((await bills(landlord, '&status=overdue&propertyCode=PROP-D…
+    240|     const b = await billing(landlord, 'PROP-DBB-A');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-10 overdue turns over on the Asia/Manila date, not the database session date: due yesterday counts, due today does not, and the bill list agrees
+AssertionError: expected { bills: 1, centavos: 100000 } to deeply equal { bills: 2, centavos: 170000 }
+
+- Expected
++ Received
+
+  {
+-   "bills": 2,
+-   "centavos": 170000,
++   "bills": 1,
++   "centavos": 100000,
+  }
+
+ ❯ tests/dashboard-billing.test.ts:264:72
+    262|         const b = ((await res.json()) as { billing: Billing }).billing;
+    263|         // D-1 (1,000.00 unpaid) and D-3 (700.00 left after 300.00 pai…
+    264|         expect({ bills: b.overdueBills, centavos: b.overdueCentavos })…
+       |                                                                        ^
+    265|         const list = await bills(landlord, '&pastDue=true&propertyCode…
+    266|         expect(list.items.map(s => s.billNumber).sort()).toEqual(['B-D…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-06 pastDue=true keeps the past-due bills in scope, propertyCode narrows after scope (ungranted or unknown is an empty page), both combine with status, and the Link header carries them
+AssertionError: expected [ 'B-DBB-07-1', 'B-DBB-07-2', …(11) ] to deeply equal [ 'B-DBB-07-2', 'B-DBB-08-1', …(5) ]
+
+- Expected
++ Received
+
+  [
++   "B-DBB-07-1",
+    "B-DBB-07-2",
+    "B-DBB-08-1",
+    "B-DBB-08-2",
++   "B-DBB-09-1",
+    "B-DBB-09-2",
++   "B-DBB-09-4",
+    "B-DBB-D-1",
++   "B-DBB-D-2",
+    "B-DBB-D-3",
++   "B-DBB-D-4",
++   "B-DBB-D-5",
+    "FINAL-CYC-DBB-08-TEN-DBB-3",
+  ]
+
+ ❯ tests/dashboard-billing.test.ts:277:54
+    275|     // Without propertyCode the landlord's past-due bills span both gr…
+    276|     const mine = await bills(landlord, '&pastDue=true');
+    277|     expect(mine.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-0…
+       |                                                      ^
+    278|     expect(mine.total).toBe(7);
+    279|     expect((await bills(landlord, '&propertyCode=PROP-DBB-B')).total).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+   Start at  09:16:18
+   Duration  36.34s (transform 2.05s, setup 0ms, collect 4.89s, tests 2.09s, environment 0ms, prepare 2.01s)
+

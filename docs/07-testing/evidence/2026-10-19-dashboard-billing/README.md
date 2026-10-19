@@ -69,9 +69,42 @@ landlord, admin, tenant and signed-out callers.
 |---|---|
 | [app-red-before.txt](app-red-before.txt) | The six cases against main's dashboard read (no billing object): 4 of 6 fail (TC-FR-016-APP-04, -05, -06 and -08). APP-03 (the fixture reads as the statement reads derive it) and APP-07 (staff only: an ungranted property is the same 404, a tenant 403, signed out 401) pass by design, since neither reads a figure. |
 | [app-mutation-controls.txt](app-mutation-controls.txt) | Twelve source mutations, each applied alone: 11 killed, 1 survives (M12, summing billed instead of balance for overdue, an equivalent mutant: an overdue bill has nothing settled, so its balance equals its billed). |
-| [demo-seed.txt](demo-seed.txt) | The demo seed on a fresh 001 to 019 database, read through the API as the demo landlord: PROP-DEMO-SMP owes PHP 10,698.09 on 2 bills, PHP 7,469.00 overdue on 1; its latest posted cycle CYC-SMP-2026-09 has 9 bills, PHP 58,085.05 billed and PHP 47,386.96 collected, matching a SQL cross-check over v_bill_paid. PROP-DEMO-KTP owes nothing. |
+| [demo-seed-before-amendment.txt](demo-seed-before-amendment.txt) | Before the amendment: the demo seed on a fresh 001 to 019 database, read through the API as the demo landlord: PROP-DEMO-SMP owes PHP 10,698.09 on 2 bills, PHP 7,469.00 overdue on 1; its latest posted cycle CYC-SMP-2026-09 has 9 bills, PHP 58,085.05 billed and PHP 47,386.96 collected, matching a SQL cross-check over v_bill_paid. PROP-DEMO-KTP owes nothing. |
 
 The whole app suite with these tests runs in the local CI job app on this
 PR's head; the results are posted on the PR.
 
 No review, approval or sign-off is recorded by this evidence.
+
+## Amendment: past-due bills
+
+ADR0030 was amended the same day (section "Amendment: past-due bills"): the
+dashboard's overdue figure counts every bill with a balance above zero and a
+due date before today's Asia/Manila date, partly paid bills included, and
+GET /v1/bills gains pastDue=true and propertyCode so the dashboard link
+(/bills?pastDue=true&propertyCode=...) lists the same bills. Bill statuses
+are unchanged. Contract 1.10.0 is still unreleased, so its version stays
+1.10.0.
+
+### Contract
+
+| File | What it shows |
+|---|---|
+| [contract-amendment-red-before.txt](contract-amendment-red-before.txt) | The amended contract tests against the YAML, Zod and wire-rules.md before the amendment (4931638): 2 failed, 38 passed of 40 (TC-NFR-API-001-CONTRACT-13, the amended rulings, and TC-FR-005-CONTRACT-02, the pastDue and propertyCode filters). |
+| [contract-amendment-green.txt](contract-amendment-green.txt) | 40 of 40 contract regressions pass on the amended 1.10.0 (e3cfb24). |
+
+The earlier contract-red-before.txt, contract-green.txt (39 tests) and
+contract-check.txt record 1.10.0 before the amendment.
+
+### App
+
+| File | What it shows |
+|---|---|
+| [app-amendment-red-before.txt](app-amendment-red-before.txt) | The amended tests/dashboard-billing.test.ts (674f848) against the dashboard read and GET /v1/bills before the amendment (c7034cf): 5 failed, 5 passed of 10 (TC-FR-016-APP-04, -05, -09, -10 and TC-FR-005-APP-06). |
+| [app-amendment-green.txt](app-amendment-green.txt) | The same file on the amended app: 10 of 10 pass. |
+| [app-mutation-controls-amendment.txt](app-mutation-controls-amendment.txt) | Both mutation tables on the amended app: the new mutants N1 to N11 (past-due rule, Asia/Manila date, the pastDue and propertyCode filters and their Link header) 11 of 11 killed; the earlier M1, M2 and M6 to M11 re-run, 8 of 8 killed. The earlier equivalent mutant M12 (overdue sums billed instead of balance) is killable once partly paid bills count, and is N7. |
+| [demo-seed.txt](demo-seed.txt) | The demo seed read through the amended API as the demo landlord: PROP-DEMO-SMP overdue 2 bills, PHP 10,698.09 (was 1 bill, PHP 7,469.00), equal to still owed; BILL-2026-09-TEN-DEMO-02 is partly paid, due 2026-10-05 and still reads partial; GET /v1/bills?pastDue=true&propertyCode=PROP-DEMO-SMP lists the same 2 bills; the latest run CYC-SMP-2026-09 is unchanged (9 bills, PHP 58,085.05 billed, PHP 47,386.96 collected); PROP-DEMO-KTP reads all zeros. |
+| [demo-seed-before-amendment.txt](demo-seed-before-amendment.txt) | The same read before the amendment, kept for comparison. |
+
+The earlier app-red-before.txt and app-mutation-controls.txt (M12 equivalent)
+record the figures before the amendment.
