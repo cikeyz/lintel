@@ -165,7 +165,8 @@ TC-FR-012-APP-21..22, TC-FR-013-APP-21, TC-FR-014-APP-21..22 and TC-FR-018-APP-2
 TC-FR-014-APP-23..29 cover the maintenance task create and complete and TC-FR-014-APP-30..36 the schedule create, patch and task generation ([maintenance write evidence](evidence/2026-10-19-maintenance-writes/README.md));
 TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting and bill adjustments ([deposit and adjustment evidence](evidence/2026-10-17-ledger-deposit-adjustment/README.md));
 TC-FR-002-APP-21..22 and TC-FR-004-APP-21..23 cover tenant registration and utility charge create ([tenant and charge evidence](evidence/2026-10-17-ledger-tenant-charge-create/README.md));
-TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md)).
+TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md));
+TC-FR-016-APP-03..08 cover the ADR0030 dashboard billing figures ([dashboard billing evidence](evidence/2026-10-19-dashboard-billing/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -403,6 +404,12 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-006-APP-10 | FR-006 | audit-log returns trigger-written rows as stored: system actor, property, the stored numeric target id (recorded gap) | Executed on local PG16; passes |
 | TC-FR-016-APP-01 | FR-016 | dashboard of a granted property: units in creation order with room capacity and current occupants (ended and future stays excluded), pending inspections and maintenance tasks, restricted rooms and beds counted by their own state | Executed on local PG16; passes |
 | TC-FR-016-APP-02 | FR-016 | dashboard: ungranted or unknown propertyCode the same 404; missing propertyCode 400; tenant 403; signed out 401; admin reads any property | Executed on local PG16; passes |
+| TC-FR-016-APP-03 | FR-016 | dashboard billing fixture: the bills read through v_bill_paid as the statement reads derive them (a payment with the overpaid part carried forward as credit and applied to the next bill, a negative adjustment, a verified damage charge on a final bill, a deposit apply, a bill below zero, due yesterday overdue and due today unpaid) (ADR0030 D3) | Executed on local PG16; passes |
+| TC-FR-016-APP-04 | FR-016 | a landlord's dashboard billing: still owed sums and counts balances above zero over regular and final bills of open and posted cycles (a bill below zero is not netted); overdue counts the derived status overdue only (partly paid past-due bills are partial); latestCycle is the latest posted cycle (a later open cycle is skipped) with its bills, billed and collected = billed - balance (ADR0030 D4 to D7) | Executed on local PG16; passes |
+| TC-FR-016-APP-05 | FR-016 | the dashboard figures agree with the statement reads: still owed with the positive balances on GET /v1/bills and overdue with GET /v1/bills?status=overdue, bill for bill (ADR0030 D5) | Executed on local PG16; passes |
+| TC-FR-016-APP-06 | FR-016 | each property reads only its own bills: an admin reads another property's figures; a property with no posted cycle reads latestCycle null and still owes its open-cycle bill (ADR0030 D2, D6) | Executed on local PG16; passes |
+| TC-FR-016-APP-07 | FR-016 | property-wide money stays staff only: an ungranted property is the same 404 with no figure; a tenant 403; signed out 401 (ADR0030 D8) | Executed on local PG16; passes |
+| TC-FR-016-APP-08 | FR-016 | the dashboard read writes nothing (audit, bill and payment counts unchanged); posting a later cycle makes it the latest run result (ADR0030 D6, D10) | Executed on local PG16; passes |
 
 ## Web inspection and damage charge cases
 

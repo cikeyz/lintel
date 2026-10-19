@@ -546,7 +546,23 @@ value. Each is a reviewable choice, not a new business rule.
   overdue or not. restrictedSpaces counts rooms and bed spaces whose own
   restriction_state is restricted; a clear bed under a restricted room is not
   counted again. No document defines these counts beyond the field names, so
-  each is a reviewable choice.
+  each is a reviewable choice. billing (ADR0030, contract 1.10.0) reads the
+  property's bills, regular and final, of open and posted cycles, through the
+  bill's tenancy and space leg, and takes every amount from v_bill_paid (the
+  statement derivation; no second money formula): outstandingCentavos and
+  outstandingBills sum and count the bills whose balance is above zero (a
+  bill below zero after a negative adjustment is not netted);
+  overdueCentavos and overdueBills sum and count the bills whose derived
+  status is overdue, so they match GET /v1/bills?status=overdue (a partly
+  paid bill past its due date reads partial and is in outstanding only);
+  latestCycle is the posted cycle with the greatest period_start, or null,
+  with its bill count, billedCentavos (sum of billed) and collectedCentavos
+  (sum of billed minus balance: payments net of the part carried forward,
+  credit applied and deposit applied). Credit refunds owed (ADR0022) and
+  deposits held are not read. The ADR0030 open items (the partial-past-due
+  precedence, the database current_date for overdue, the bill list without a
+  propertyCode filter, collected versus cash received by date, the latest
+  cycle by period, a bill below zero) are recorded there.
 
 - Audit-log read (GET /v1/audit-log, FR-006/FR-008, admin only): offset pages
   in creation order (created_at, id) with Link and X-Total-Count. AuditQuery
