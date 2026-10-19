@@ -144,7 +144,8 @@ export const schemas: Record<string, z.ZodType> = {
 const filters: Record<string, Record<string, z.ZodType>> = {
   ScopedQuery: { propertyCode: C.optional() }, TenancyQuery: { propertyCode: C.optional(), status: z.enum(['active', 'ended', 'cancelled']).optional(), unitCode: C.optional(), tenantId: C.optional() },
   CycleQuery: { propertyCode: C.optional(), status: z.enum(['open', 'posted']).optional() }, ChargeQuery: { billingCycleId: C.optional() }, StatementQuery: { tenancyId: C.optional(), from: D.optional(), to: D.optional() },
-  PaymentQuery: { billId: C.optional(), tenancyId: C.optional() }, BillQuery: { tenancyId: C.optional(), billingCycleId: C.optional(), status: z.enum(['paid', 'partial', 'unpaid', 'overdue']).optional() },
+  PaymentQuery: { billId: C.optional(), tenancyId: C.optional() }, BillQuery: { tenancyId: C.optional(), billingCycleId: C.optional(), status: z.enum(['paid', 'partial', 'unpaid', 'overdue']).optional(),
+    propertyCode: C.optional(), pastDue: z.enum(['true']).optional() },
   AuditQuery: { from: DT.optional(), to: DT.optional(), actorId: U.optional() }, AssetQuery: { unitCode: C.optional(), roomCode: C.optional() },
   CareQuery: { propertyCode: C.optional(), tenancyCode: C.optional(), assetCode: C.optional() }, MaintenanceQuery: { propertyCode: C.optional(), assetCode: C.optional() }, HistoryQuery: { propertyCode: C.optional(), tenancyId: C.optional(), from: D.optional(), to: D.optional() },
 };
