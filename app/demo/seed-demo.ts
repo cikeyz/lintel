@@ -6,13 +6,16 @@
 // Every write goes through the real application routes (createApp in this
 // process, the same guards, Zod bodies, scope, audit, idempotency and database
 // triggers as a browser request), signed in as the demo staff accounts. Direct
-// SQL is used only where no route exists yet, and it runs as the same
-// lintel_app role the application uses, so every trigger and privilege holds:
-//   1. the first admin account (no route can create the first user);
-//   2. maintenance schedules and tasks (their write routes are not built).
+// SQL is used only for the first admin account (no route can create the first
+// user), and it runs as the same lintel_app role the application uses, so every
+// trigger and privilege holds.
 // Each cycle is posted by POST /v1/billing/runs (ADR0027 D15): equal and
 // room-based shares by Largest Remainder, one regular bill per stay with its
 // pinned rent and utility lines, a reminder row per bill, then the posting.
+// Maintenance schedules and tasks go through the maintenance routes (ADR0028
+// D13): a 90-day schedule per aircon, a July task created and completed (which
+// advances its schedule to 2026-10-28), the October task generated from that
+// schedule, and an overdue task created by hand.
 // The rate limiter of this offline loader runs on a clock that advances one
 // minute per request, so the per-minute write buckets (NFR-SEC-005), which
 // protect the serving process, never pace the load. Nothing else is bypassed.
@@ -410,21 +413,21 @@ async function main(): Promise<void> {
     if (!owed) throw new SeedError('expected a credit refund owed to TEN-DEMO-10');
     await landlord.post(`/v1/credit-refunds/${owed.refundCode}/payout`, { transactionReference: 'DEMO-BANK-REFUND-0001' });
 
-    // 8. Maintenance (SQL as lintel_app; the schedule and task writes are not built).
-    await sql.query(
-      `INSERT INTO maintenance_schedule(schedule_code,asset_id,interval_days,next_due_date)
-       SELECT 'SCHED-'||a.asset_code,a.asset_id,90,CASE WHEN a.asset_code LIKE 'ASSET-U-SMP-%' THEN DATE '2026-10-28' ELSE DATE '2026-11-05' END
-         FROM property_asset a WHERE a.asset_type='aircon' ORDER BY a.asset_code`,
-    );
-    await sql.query(
-      `INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status,completed_at)
-       SELECT x.task,s.schedule_id,s.asset_id,x.due::date,x.status,x.completed::timestamptz
-         FROM (VALUES
-           ('TASK-DEMO-AC-SMP-BR1-JUL','SCHED-ASSET-U-SMP-0801-BR1-AC','2026-07-30','done','2026-07-30 15:00:00+08'),
-           ('TASK-DEMO-AC-SMP-BR1-OCT','SCHED-ASSET-U-SMP-0801-BR1-AC','2026-10-28','pending',NULL),
-           ('TASK-DEMO-AC-KTP-BR2-OCT','SCHED-ASSET-U-KTP-1503-BR2-AC','2026-10-12','pending',NULL)) x(task,schedule,due,status,completed)
-         JOIN maintenance_schedule s ON s.schedule_code=x.schedule`,
-    );
+    // 8. Maintenance (ADR0028): one 90-day schedule per aircon. The Sampaloc
+    // Bedroom 1 aircon starts at its July service: that task is created and
+    // completed, which advances the schedule to 2026-10-28 (D8), and the
+    // October task is generated from it (D6). The Katipunan Bedroom 2 aircon
+    // has an overdue task created by hand.
+    const aircons = UNITS.flatMap(u => u.rooms.filter(r => r.ac).map(r => ({ property: u.property, asset: `ASSET-${r.code}-AC` })))
+      .sort((a, b) => a.asset.localeCompare(b.asset));
+    for (const a of aircons) {
+      const first = a.asset === 'ASSET-U-SMP-0801-BR1-AC' ? '2026-07-30' : a.property === 'PROP-DEMO-SMP' ? '2026-10-28' : '2026-11-05';
+      await staffFor(a.property).post('/v1/maintenance-schedules', { scheduleCode: `SCHED-${a.asset}`, assetCode: a.asset, intervalDays: 90, nextDueDate: first });
+    }
+    await staff.post('/v1/maintenance-tasks', { taskCode: 'TASK-DEMO-AC-SMP-BR1-JUL', scheduleCode: 'SCHED-ASSET-U-SMP-0801-BR1-AC', assetCode: 'ASSET-U-SMP-0801-BR1-AC', dueDate: '2026-07-30' });
+    await staff.post('/v1/maintenance-tasks/TASK-DEMO-AC-SMP-BR1-JUL/complete', undefined);
+    await staff.post('/v1/maintenance-schedules/SCHED-ASSET-U-SMP-0801-BR1-AC/generate', undefined);
+    await landlord.post('/v1/maintenance-tasks', { taskCode: 'TASK-DEMO-AC-KTP-BR2-OCT', scheduleCode: 'SCHED-ASSET-U-KTP-1503-BR2-AC', assetCode: 'ASSET-U-KTP-1503-BR2-AC', dueDate: '2026-10-12' });
 
     const summary = (await sql.query(`SELECT
         (SELECT count(*) FROM property)::int AS properties, (SELECT count(*) FROM rental_unit)::int AS units,

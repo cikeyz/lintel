@@ -10,6 +10,20 @@
 // (D3). Database guard refusals the service did not catch first answer 422 with
 // the rule the trigger names (D10).
 //
+// POST /v1/maintenance-schedules (D4): a schedule of a scoped asset with the
+// sent interval and next due date, active; no task is generated on create. A
+// taken scheduleCode is 409 naming scheduleCode.
+//
+// PATCH /v1/maintenance-schedules/{scheduleCode} (D5): intervalDays,
+// nextDueDate and isActive under a FOR NO KEY UPDATE lock; a patch that
+// changes nothing is 400; existing tasks are never re-dated.
+//
+// POST /v1/maintenance-schedules/{scheduleCode}/generate (D6): no body. Under
+// the schedule lock, one pending task at the schedule's next due date coded
+// TASK-<scheduleCode>-<YYYY-MM-DD>; the schedule is not changed. An inactive
+// schedule is 422 rule FR-014; a task already on that date, or the generated
+// code already taken, is 409 naming scheduleCode. 200 CREATED.
+//
 // POST /v1/maintenance-tasks (D7): an ad-hoc task (no scheduleCode) or one
 // linked to a schedule of the same asset; it starts pending with the sent due
 // date and does not change the schedule. A taken taskCode is 409 naming
@@ -28,15 +42,130 @@ import type { Hono } from 'hono';
 import type { Executor } from '../core/db.ts';
 import { mount, readBody, respond, type Deps, type Env } from '../core/http.ts';
 import { runIdempotent, type MutationOutcome } from '../core/idempotency.ts';
-import { problems } from '../core/problem.ts';
-import { staffPropertyPredicate } from '../core/scope.ts';
+import { HttpProblem, problems } from '../core/problem.ts';
+import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pathCode } from '../rent/common.ts';
 import { guarded } from './asset-writes.ts';
 import { disagree, guardProblem, scopedAsset } from './care-common.ts';
 
+interface CreateMaintenanceSchedule { scheduleCode: string; assetCode: string; intervalDays: number; nextDueDate: string }
+interface PatchMaintenanceSchedule { intervalDays?: number; nextDueDate?: string; isActive?: boolean }
 interface CreateMaintenanceTask { taskCode: string; scheduleCode?: string | null; assetCode: string; dueDate: string }
 
+type ScheduleRow = { schedule_id: string; asset_id: string; asset_code: string; property_id: string };
+
+/** A schedule resolved under staff scope through its asset's unit (unknown or out of scope: 404). */
+async function scopedSchedule(executor: Executor, actor: Actor, code: string): Promise<ScheduleRow> {
+  const found = await executor.execute<ScheduleRow>(sql`
+    SELECT s.schedule_id::text AS schedule_id, s.asset_id::text AS asset_id, a.asset_code, u.property_id::text AS property_id
+    FROM maintenance_schedule s JOIN property_asset a ON a.asset_id = s.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
+    WHERE s.schedule_code = ${code} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
+  if (!found.rows[0]) throw problems.notFound();
+  return found.rows[0];
+}
+
 export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
+  mount(app, deps, 'POST', '/v1/maintenance-schedules', async c => {
+    const body = await readBody<CreateMaintenanceSchedule>(c);
+    const actor = c.get('actor');
+    // wire-rules.md: re-check current scope before a replay (D3).
+    await scopedAsset(deps.database.db, actor, body.assetCode);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const asset = await scopedAsset(tx, actor, body.assetCode);
+        const inserted = await tx.execute(sql`
+          INSERT INTO maintenance_schedule (schedule_code, asset_id, interval_days, next_due_date)
+          VALUES (${body.scheduleCode}, ${asset.asset_id}, ${body.intervalDays}, ${body.nextDueDate}::date)
+          ON CONFLICT DO NOTHING RETURNING schedule_id`);
+        if (!inserted.rows[0]) throw problems.duplicate('scheduleCode', 'A maintenance schedule with this code already exists.');
+        return {
+          result: { resultId: body.scheduleCode, resource: 'maintenance_schedule', code: 'CREATED' },
+          status: 201,
+          audit: {
+            action: 'SCHEDULE_CREATE', targetType: 'maintenance_schedule', targetId: body.scheduleCode, propertyId: BigInt(asset.property_id), before: null,
+            after: { scheduleCode: body.scheduleCode, assetCode: body.assetCode, intervalDays: body.intervalDays, nextDueDate: body.nextDueDate, isActive: true },
+          },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'PATCH', '/v1/maintenance-schedules/{scheduleCode}', async c => {
+    const code = pathCode(c, 'scheduleCode');
+    const body = await readBody<PatchMaintenanceSchedule>(c);
+    if (body.intervalDays === undefined && body.nextDueDate === undefined && body.isActive === undefined) throw problems.invalidInput('The patch changes nothing.');
+    const actor = c.get('actor');
+    await scopedSchedule(deps.database.db, actor, code);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const schedule = await scopedSchedule(tx, actor, code);
+        const cur = (await tx.execute<{ interval_days: number; next_due_date: string; is_active: boolean }>(sql`
+          SELECT interval_days, next_due_date::text AS next_due_date, is_active FROM maintenance_schedule
+          WHERE schedule_id = ${schedule.schedule_id} FOR NO KEY UPDATE`)).rows[0];
+        const next = {
+          intervalDays: body.intervalDays ?? cur.interval_days,
+          nextDueDate: body.nextDueDate ?? cur.next_due_date,
+          isActive: body.isActive ?? cur.is_active,
+        };
+        const before = { intervalDays: cur.interval_days, nextDueDate: cur.next_due_date, isActive: cur.is_active };
+        if (next.intervalDays === before.intervalDays && next.nextDueDate === before.nextDueDate && next.isActive === before.isActive) {
+          throw problems.invalidInput('The patch changes nothing.');
+        }
+        await tx.execute(sql`
+          UPDATE maintenance_schedule SET interval_days = ${next.intervalDays}, next_due_date = ${next.nextDueDate}::date, is_active = ${next.isActive}, updated_at = now()
+          WHERE schedule_id = ${schedule.schedule_id}`);
+        return {
+          result: { resultId: code, resource: 'maintenance_schedule', code: 'UPDATED' },
+          status: 200,
+          audit: { action: 'SCHEDULE_UPDATE', targetType: 'maintenance_schedule', targetId: code, propertyId: BigInt(schedule.property_id), before, after: next },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'POST', '/v1/maintenance-schedules/{scheduleCode}/generate', async c => {
+    const code = pathCode(c, 'scheduleCode');
+    const actor = c.get('actor');
+    await scopedSchedule(deps.database.db, actor, code);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body: null,
+      execute: async tx => {
+        const schedule = await scopedSchedule(tx, actor, code);
+        // Serialize generates of this schedule; read the next due date under the lock (ADR0028 D9).
+        const cur = (await tx.execute<{ next_due_date: string; is_active: boolean }>(sql`
+          SELECT next_due_date::text AS next_due_date, is_active FROM maintenance_schedule
+          WHERE schedule_id = ${schedule.schedule_id} FOR NO KEY UPDATE`)).rows[0];
+        if (!cur.is_active) throw guardProblem('FR-014', 'The schedule is inactive.');
+        const existing = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE schedule_id = ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date`);
+        const dueTaken = () => new HttpProblem(409, 'DUPLICATE_RESOURCE', "A task for the schedule's next due date already exists.", { details: [{ path: 'scheduleCode', message: 'Already exists' }] });
+        if (existing.rows.length) throw dueTaken();
+        const taskCode = `TASK-${code}-${cur.next_due_date}`;
+        const inserted = await tx.execute(sql`
+          INSERT INTO maintenance_task (task_code, schedule_id, asset_id, due_date)
+          VALUES (${taskCode}, ${schedule.schedule_id}, ${schedule.asset_id}, ${cur.next_due_date}::date)
+          ON CONFLICT DO NOTHING RETURNING task_id`);
+        if (!inserted.rows[0]) {
+          const codeTaken = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE task_code = ${taskCode} AND NOT (schedule_id IS NOT DISTINCT FROM ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date)`);
+          if (codeTaken.rows.length) throw new HttpProblem(409, 'DUPLICATE_RESOURCE', 'The generated task code is already taken.', { details: [{ path: 'scheduleCode', message: 'Already exists' }] });
+          throw dueTaken();
+        }
+        return {
+          result: { resultId: taskCode, resource: 'maintenance_task', code: 'CREATED' },
+          status: 200,
+          audit: {
+            action: 'TASK_GENERATE', targetType: 'maintenance_task', targetId: taskCode, propertyId: BigInt(schedule.property_id), before: null,
+            after: { taskCode, scheduleCode: code, assetCode: schedule.asset_code, dueDate: cur.next_due_date, status: 'pending' },
+          },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
   mount(app, deps, 'POST', '/v1/maintenance-tasks', async c => {
     const body = await readBody<CreateMaintenanceTask>(c);
     const actor = c.get('actor');
