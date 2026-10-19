@@ -6,6 +6,9 @@ and demo-ready"); the architecture leaves production serving unspecified, so
 this record decides it. Where an existing document already decides a point,
 this ADR follows it and names the source. No independent review is recorded by
 this ADR.
+The consequence on the demo billing run is superseded by
+[ADR0027](0027-billing-run.md) D15 (decided by Hark under delegation from CK
+2026-10-19): the demo seed posts each cycle through POST /v1/billing/runs.
 
 Supersedes: nothing. Extends ADR0006 (local PostgreSQL truth, optional Neon
 demo face), ADR0010 (one application, database and UI) and the deployment

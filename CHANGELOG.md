@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Add ADR0027 (decided by Hark under delegation from CK 2026-10-19): the billing run is the published `POST /v1/billing/runs`; one transaction locks the open cycle, bills every non-cancelled stay of the property overlapping the period (one regular bill `BILL-<YYYY-MM>-<tenancyCode>` with the full pinned rent, no proration), allocates each charge by its single matching active rule (equal, room_based, occupancy_day and fixed by Largest Remainder with tenancy_id ascending; individual charges whole; restricted spaces outside the shared denominators), queues one reminder outbox row per bill, posts the cycle with a hashed run key and writes audit `BILLING_RUN`; 201 `POSTED` with resultId the cycleCode; a posted cycle is a 200 zero-write existing result; 422 rule FR-004 for rule, fixed-share and recipient refusals; 409 `DUPLICATE_RESOURCE` naming cycleCode for a taken bill number; the demo seed moves to the route (supersedes ADR0026 in part); no migration and no contract change; open items listed.
 - Record v0.14.0 in CHANGELOG.md and docs/releases.md.
 
 ## [0.14.0] - 2026-10-19
