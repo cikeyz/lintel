@@ -1,0 +1,8 @@
+ ❯ tests/contract.test.ts (39 tests | 2 failed) 10042ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings 218ms
+   × requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null 211ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null
+ Test Files  1 failed (1)
+      Tests  2 failed | 37 passed (39)

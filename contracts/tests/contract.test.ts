@@ -312,9 +312,7 @@ describe('requirement-backed contract regression checks', () => {
     for (const status of ['400', '404', '409']) expect(write.responses[status].$ref).toBe(`#/components/responses/Problem${status}`);
     expect(schemas.MutationResult.safeParse({ resultId: 'TEN-XFER-01', resource: 'tenancy', code: 'CREATED' }).success).toBe(true);
   });
-  it('TC-NFR-API-001-CONTRACT-12 publishes version 1.9.0 with the ADR0029 payment OR number, method and statement name rulings', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.9.0');
+  it('TC-NFR-API-001-CONTRACT-12 keeps the ADR0029 payment OR number, method and statement name rulings published in 1.9.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.9.0', 'ADR0029', 'CreatePayment.paymentMethod is required, one of cash, gcash, maya, bank_transfer, check, other',
       'CreatePayment.officialReceiptNumber is optional', '^[0-9A-Z][0-9A-Z-]{0,19}$', '400 INVALID_INPUT on officialReceiptNumber',
@@ -359,5 +357,64 @@ describe('requirement-backed contract regression checks', () => {
       expect(schemas.Statement.safeParse(missing).success).toBe(false);
       expect(schemas.Statement.safeParse({ ...statement, [field]: '' }).success).toBe(false);
     }
+  });
+  it('TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.10.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.10.0', 'ADR0030', 'GET /v1/dashboard/summary returns the required object billing',
+      'A credit refund owed to a tenant and a deposit held are not counted', 'whose balance is above zero', 'a bill below zero is not netted',
+      'past due when its balance is above zero and its due date is before the Asia/Manila calendar date of the read, partly paid or not',
+      'a bill due today is not past due', 'not on the database session\'s current_date', 'a partly paid bill past its due date still reads partial on its statement and is counted here',
+      'matches GET /v1/bills?pastDue=true&propertyCode={propertyCode} bill for bill', 'pastDue accepts only true', 'propertyCode keeps the bills of that property and narrows after scope',
+      'status=overdue keeps its meaning',
+      'posted billing cycle with the greatest periodStart', 'periodEnd is exclusive', 'collectedCentavos sums billed minus balance',
+      'A property with no bill returns zeros and latestCycle null', 'a tenant 403']) {
+      expect(rules).toContain(phrase);
+    }
+    const read = document.paths['/v1/dashboard/summary'].get;
+    expect(read['x-roles']).toEqual(['admin', 'landlord']);
+    expect(read['x-property-scope']).toBe('property');
+  });
+  it('TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status', () => {
+    const document = loadContract();
+    const params = document.paths['/v1/bills'].get.parameters as { name: string; required: boolean; schema: { enum?: string[]; pattern?: string } }[];
+    const byName = Object.fromEntries(params.map(p => [p.name, p]));
+    expect(byName.pastDue.required).toBe(false);
+    expect(byName.pastDue.schema.enum).toEqual(['true']);
+    expect(byName.propertyCode.required).toBe(false);
+    expect(byName.propertyCode.schema.pattern).toBe('^[A-Z][A-Z0-9-]*$');
+    expect(byName.status.schema.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
+    const query = schemas.BillQuery;
+    expect(query.safeParse({ pastDue: 'true', propertyCode: 'PROP-001' }).success).toBe(true);
+    expect(query.safeParse({ pastDue: 'true', status: 'partial' }).success).toBe(true);
+    expect(query.safeParse({}).success).toBe(true);
+    for (const pastDue of ['false', '1', 'yes', 'TRUE', true]) expect(query.safeParse({ pastDue }).success).toBe(false);
+    expect(query.safeParse({ propertyCode: 'prop-001' }).success).toBe(false);
+    expect(query.safeParse({ propertyCode: '' }).success).toBe(false);
+  });
+  it('TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null', () => {
+    const yaml = loadContract().components.schemas;
+    expect(yaml.Dashboard.required).toContain('billing');
+    expect(yaml.Dashboard.properties.billing.required).toEqual(['currency', 'outstandingBills', 'outstandingCentavos', 'overdueBills', 'overdueCentavos', 'latestCycle']);
+    const cycle = { cycleCode: 'CYC-2026-09', periodStart: '2026-09-01', periodEnd: '2026-10-01', dueDate: '2026-10-05', bills: 8, billedCentavos: 3450000, collectedCentavos: 150000 };
+    const billing = { currency: 'PHP', outstandingBills: 6, outstandingCentavos: 3300000, overdueBills: 6, overdueCentavos: 3300000, latestCycle: cycle };
+    const dashboard = { propertyCode: 'PROP-001', occupancy: [{ unitCode: 'U-1205', capacity: 5, occupants: 5 }], pendingInspections: 0, pendingMaintenanceTasks: 0, restrictedSpaces: 0, billing };
+    expect(schemas.Dashboard.safeParse(dashboard).success).toBe(true);
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: null } }).success).toBe(true);
+    // A cycle's SUM-derived amounts may be negative after a negative adjustment (statement aggregate shape).
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, billedCentavos: -100, collectedCentavos: -100 } } }).success).toBe(true);
+    const { billing: _b, ...older } = dashboard;
+    expect(schemas.Dashboard.safeParse(older).success).toBe(false);
+    for (const field of ['outstandingBills', 'outstandingCentavos', 'overdueBills', 'overdueCentavos'] as const) {
+      expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, [field]: -1 } }).success).toBe(false);
+      expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, [field]: 1.5 } }).success).toBe(false);
+      const { [field]: _, ...missing } = billing;
+      expect(schemas.Dashboard.safeParse({ ...dashboard, billing: missing }).success).toBe(false);
+    }
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, currency: 'USD' } }).success).toBe(false);
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, extra: 1 } }).success).toBe(false);
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, periodEnd: undefined } } }).success).toBe(false);
+    expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, bills: -1 } } }).success).toBe(false);
   });
 });

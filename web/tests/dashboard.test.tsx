@@ -19,6 +19,8 @@ const SUMMARY = {
   pendingInspections: 1,
   pendingMaintenanceTasks: 1,
   restrictedSpaces: 0,
+  // Contract 1.10.0 (ADR0030): every summary carries billing; this property has no bill.
+  billing: { currency: 'PHP' as const, outstandingBills: 0, outstandingCentavos: 0, overdueBills: 0, overdueCentavos: 0, latestCycle: null },
 };
 const page = (items: unknown[]) => ({ items, page: 1, limit: 100, total: items.length });
 const inspection = (code: string, status: string) => ({ inspectionCode: code, tenancyCode: 'TEN-1205-02', kind: 'move_out', status, requestedAt: T, performedAt: null, performedBy: null, createdAt: T });

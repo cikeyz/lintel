@@ -300,7 +300,8 @@ describe('TC-FR-014-WEB-08 dashboard leads to the task list', () => {
     const { DashboardPage } = await import('../src/pages/Dashboard');
     stubFetch(({ url }) => {
       if (url.startsWith('/v1/properties')) return json(200, PROPS);
-      if (url.startsWith('/v1/dashboard/summary')) return json(200, { propertyCode: 'PROP-001', occupancy: [], pendingInspections: 0, pendingMaintenanceTasks: 1, restrictedSpaces: 0 });
+      if (url.startsWith('/v1/dashboard/summary')) return json(200, { propertyCode: 'PROP-001', occupancy: [], pendingInspections: 0, pendingMaintenanceTasks: 1, restrictedSpaces: 0,
+        billing: { currency: 'PHP', outstandingBills: 0, outstandingCentavos: 0, overdueBills: 0, overdueCentavos: 0, latestCycle: null } });
       if (url.startsWith('/v1/inspections')) return json(200, page([]));
       if (url.startsWith('/v1/maintenance-tasks')) return json(200, page([task()]));
       return json(404, {});

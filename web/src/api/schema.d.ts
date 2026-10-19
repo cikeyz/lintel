@@ -2802,6 +2802,26 @@ export interface components {
             pendingInspections: number;
             pendingMaintenanceTasks: number;
             restrictedSpaces: number;
+            billing: {
+                /** @constant */
+                currency: "PHP";
+                outstandingBills: number;
+                outstandingCentavos: number;
+                overdueBills: number;
+                overdueCentavos: number;
+                latestCycle: {
+                    cycleCode: string;
+                    /** Format: date */
+                    periodStart: string;
+                    /** Format: date */
+                    periodEnd: string;
+                    /** Format: date */
+                    dueDate: string;
+                    bills: number;
+                    billedCentavos: number;
+                    collectedCentavos: number;
+                } | null;
+            };
         };
         DashboardQuery: {
             propertyCode: string;
@@ -2868,6 +2888,9 @@ export interface components {
             billingCycleId?: string;
             /** @enum {string} */
             status?: "paid" | "partial" | "unpaid" | "overdue";
+            propertyCode?: string;
+            /** @enum {string} */
+            pastDue?: "true";
         };
         AuditQuery: {
             /** @default 1 */
@@ -6357,6 +6380,10 @@ export interface operations {
                 billingCycleId?: string;
                 /** @description Public code or typed filter; final predicate is scoped. */
                 status?: "paid" | "partial" | "unpaid" | "overdue";
+                /** @description Public code or typed filter; final predicate is scoped. */
+                propertyCode?: string;
+                /** @description Public code or typed filter; final predicate is scoped. */
+                pastDue?: "true";
             };
             header?: never;
             path?: never;

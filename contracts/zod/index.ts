@@ -60,6 +60,9 @@ const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
   creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']),
   propertyName: T, tenantName: T });
+/** ADR0030 D4 to D7: the property's billing figures, all read from v_bill_paid (bill money is never stored). */
+const dashboardBilling = O({ currency, outstandingBills: z.int().nonnegative(), outstandingCentavos: z.int().nonnegative(), overdueBills: z.int().nonnegative(), overdueCentavos: z.int().nonnegative(),
+  latestCycle: O({ cycleCode: C, periodStart: D, periodEnd: D, dueDate: D, bills: z.int().nonnegative(), billedCentavos: aggregate, collectedCentavos: aggregate }).nullable() });
 const publicSnapshot = O({ propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), restrictionState: z.enum(['clear', 'restricted']), restrictedAt: DT.nullable(), restrictionReason: T.nullable() });
 const baseCreateUser = { email: z.email(), password: z.string().min(12).max(128) };
 
@@ -133,14 +136,16 @@ export const schemas: Record<string, z.ZodType> = {
   EvidenceUpload: O({ propertyCode: C, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T.regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/) }),
   EvidenceObject: O({ evidenceRef: evidence, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T }),
   Health: O({ status: z.literal('ok'), database: z.literal('ready') }),
-  Dashboard: O({ propertyCode: C, occupancy: z.array(O({ unitCode: C, capacity: z.int().nonnegative(), occupants: z.int().nonnegative() })), pendingInspections: z.int().nonnegative(), pendingMaintenanceTasks: z.int().nonnegative(), restrictedSpaces: z.int().nonnegative() }),
+  Dashboard: O({ propertyCode: C, occupancy: z.array(O({ unitCode: C, capacity: z.int().nonnegative(), occupants: z.int().nonnegative() })), pendingInspections: z.int().nonnegative(), pendingMaintenanceTasks: z.int().nonnegative(), restrictedSpaces: z.int().nonnegative(),
+    billing: dashboardBilling }),
   DashboardQuery: O({ propertyCode: C }),
 };
 
 const filters: Record<string, Record<string, z.ZodType>> = {
   ScopedQuery: { propertyCode: C.optional() }, TenancyQuery: { propertyCode: C.optional(), status: z.enum(['active', 'ended', 'cancelled']).optional(), unitCode: C.optional(), tenantId: C.optional() },
   CycleQuery: { propertyCode: C.optional(), status: z.enum(['open', 'posted']).optional() }, ChargeQuery: { billingCycleId: C.optional() }, StatementQuery: { tenancyId: C.optional(), from: D.optional(), to: D.optional() },
-  PaymentQuery: { billId: C.optional(), tenancyId: C.optional() }, BillQuery: { tenancyId: C.optional(), billingCycleId: C.optional(), status: z.enum(['paid', 'partial', 'unpaid', 'overdue']).optional() },
+  PaymentQuery: { billId: C.optional(), tenancyId: C.optional() }, BillQuery: { tenancyId: C.optional(), billingCycleId: C.optional(), status: z.enum(['paid', 'partial', 'unpaid', 'overdue']).optional(),
+    propertyCode: C.optional(), pastDue: z.enum(['true']).optional() },
   AuditQuery: { from: DT.optional(), to: DT.optional(), actorId: U.optional() }, AssetQuery: { unitCode: C.optional(), roomCode: C.optional() },
   CareQuery: { propertyCode: C.optional(), tenancyCode: C.optional(), assetCode: C.optional() }, MaintenanceQuery: { propertyCode: C.optional(), assetCode: C.optional() }, HistoryQuery: { propertyCode: C.optional(), tenancyId: C.optional(), from: D.optional(), to: D.optional() },
 };

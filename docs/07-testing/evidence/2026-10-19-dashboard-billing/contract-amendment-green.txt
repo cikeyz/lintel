@@ -1,0 +1,23 @@
+contracts/tests/contract.test.ts on feat/ck-dashboard-billing-contract (e3cfb24), contract 1.10.0 with the ADR0030 amendment, Node 22:
+
+ RUN  v3.2.4 /workspace/work/lintel-dash/contracts
+
+ ✓ tests/contract.test.ts (40 tests) 8776ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  809ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  649ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  932ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  532ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  439ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  424ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  579ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode  343ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin  341ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409  320ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  552ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings  302ms
+
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  09:18:06
+   Duration  9.84s (transform 175ms, setup 0ms, collect 572ms, tests 8.78s, environment 0ms, prepare 196ms)
+
