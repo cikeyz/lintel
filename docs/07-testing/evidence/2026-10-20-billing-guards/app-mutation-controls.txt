@@ -1,0 +1,19 @@
+# Mutations of app/rent/billing-run-routes.ts against tests/billing-run.test.ts (2026-10-20, Node 22, PostgreSQL 16.15 local PGDG build); each applied alone, run, then reverted
+M1 no billing-date guard (ADR0032 D1):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-003-APP-45
+M2 billing date against the session current_date, not the Asia/Manila date (D1, ADR0030 D9):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-003-APP-45
+M3 date guard answered after the FR-004 charge refusals (D1 order):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-003-APP-45
+M4 bill number always BILL-<YYYY-MM> (ADR0032 D2):  Tests 2 failed | 15 passed (17) ; killed by: TC-FR-003-APP-45 TC-FR-003-APP-46
+M5 bill number always BILL-<cycleCode> (D2: first-of-month numbers unchanged):  Tests 7 failed | 10 passed (17) ; killed by: TC-FR-003-APP-27 TC-FR-003-APP-32 TC-FR-003-APP-46 TC-FR-004-APP-25 TC-FR-006-APP-11 TC-FR-006-APP-13 TC-FR-025-APP-01
+M6 no money check on the reversal (D5):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-13
+M7 money check ignores credit applications (D5):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-13
+M8 money check ignores payments (D5):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-13
+M9 reversal read in the locking statement (D9: a concurrent reversal is not seen):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-14
+M10 negates every line, later adjustments included (D6):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-11
+M11 adj:<n> not counted (always adj:1) (D6):  Tests 2 failed | 15 passed (17) ; killed by: TC-FR-006-APP-11 TC-FR-006-APP-12
+M12 final bills treated as run bills (D5):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-11
+M13 open cycle not refused with 422 FR-006 (D4):  Tests 1 failed | 16 passed (17) ; killed by: TC-FR-006-APP-13
+M14 reversal outside the billing runs bucket (NFR-SEC-005):  Tests 1 failed | 16 passed (17) ; killed by: TC-NFR-SEC-005-APP-14
+M15 already-reversed run not answered as the existing result (D4):  Tests 2 failed | 15 passed (17) ; killed by: TC-FR-006-APP-12 TC-FR-006-APP-14
+M16 deposit settlements ignored by the money check (D5):  Tests 17 passed (17) ; killed by: NONE (survived)
+M2 note: TC-FR-003-APP-45 picks the session zone by the Manila hour (UTC-12 before 20:00, UTC+14 from 18:00), so the mutation is killed at any hour; this run used UTC-12.
+M16 survived and is equivalent today: guard_deposit (migration 015) links only a deposit_apply to a final bill, so no deposit_settlement row can name a regular bill; the clause is kept because ADR0032 D5 names it.
