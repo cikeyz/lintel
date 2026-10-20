@@ -8,6 +8,10 @@
 // Contract 1.9.0 (ADR0029): the statement prints the tenant's name and the
 // property for staff and tenant alike; the staff receipt adds both names, the
 // OR number and the payment method, "Not recorded" when the payment has none.
+// Contract 1.14.0 (ADR0034): the receipt is an acknowledgement receipt, not a
+// BIR official receipt or invoice, and says so on the paper (D7, D8). Staff
+// print it from the bill; a tenant prints its own from /payments (D9), read
+// from its own GET /v1/payments?billId and GET /v1/statements/{id}.
 import '../styles/print.css';
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -206,16 +210,29 @@ function PrintTotal({ label, centavos, strong, hint, first }: { label: string; c
 
 export type Paper = '80mm' | 'a4';
 
-/** Staff: /bills/:billNumber/receipts/:reference, 80 mm thermal by default, A4 on request (?paper=a4). */
-export function ReceiptPrintPage() {
+/** ADR0034 D7, D8: the title and the notice printed on every receipt, staff and tenant alike. */
+export const RECEIPT_TITLE = 'Acknowledgement receipt';
+export const NOT_BIR_RECEIPT = 'Acknowledgement of payment received. This is not a BIR official receipt or invoice.';
+
+/**
+ * Staff: /bills/:billNumber/receipts/:reference, 80 mm thermal by default, A4 on request (?paper=a4).
+ * Tenant: /payments/:billNumber/receipts/:reference (own payments only, server scoped), A4 by default,
+ * the 80 mm roll on request (?paper=80mm): a tenant prints on a home or office sheet printer.
+ */
+export function ReceiptPrintPage({ viewer = 'staff' }: { viewer?: 'staff' | 'tenant' }) {
   const { billNumber = '', reference = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const paper: Paper = params.get('paper') === 'a4' ? 'a4' : '80mm';
-  const bill = useBill(billNumber);
+  const tenant = viewer === 'tenant';
+  const defaultPaper: Paper = tenant ? 'a4' : '80mm';
+  const asked = params.get('paper');
+  const paper: Paper = asked === 'a4' || asked === '80mm' ? asked : defaultPaper;
+  const staffBill = useBill(tenant ? '' : billNumber);
+  const ownStatement = useStatement(tenant ? billNumber : '');
+  const bill = tenant ? ownStatement : staffBill;
   const payments = usePayments(billNumber);
-  const back = { to: `/bills/${encodeURIComponent(billNumber)}`, label: 'Back to bill' };
+  const back = tenant ? { to: '/payments', label: 'Back to payments' } : { to: `/bills/${encodeURIComponent(billNumber)}`, label: 'Back to bill' };
   const error = (bill.error ?? payments.error) as ApiProblem | null;
-  if (error) return failure(error, { to: '/bills', label: 'Back to bills' }, 'Receipt');
+  if (error) return failure(error, tenant ? back : { to: '/bills', label: 'Back to bills' }, 'Receipt');
   if (!bill.data || !payments.data) return <Loading label="Loading receipt" />;
   const payment = payments.data.find(p => p.transactionReference === reference);
   if (!payment) {
@@ -238,7 +255,7 @@ export function ReceiptPrintPage() {
           label="Paper"
           hideLabel
           value={paper}
-          onChange={v => setParams(v === 'a4' ? { paper: 'a4' } : {}, { replace: true })}
+          onChange={v => setParams(v === defaultPaper ? {} : { paper: v }, { replace: true })}
           options={[
             { value: '80mm', label: '80 mm receipt roll' },
             { value: 'a4', label: 'A4 sheet' },
@@ -273,13 +290,14 @@ function PrintedReceipt({ payment, bill, paper }: { payment: Payment; bill: Stat
           <p className={cx('break-words', roll ? 'mt-2 text-sm' : 'mt-4 text-md')}>{bill.propertyName}</p>
         </div>
         <div className={roll ? 'mt-6' : 'text-right'}>
-          <h1 className={cx('text-ink', roll ? 'text-md' : 'text-xl')}>Payment receipt</h1>
+          <h1 className={cx('text-ink', roll ? 'text-md' : 'text-xl')}>{RECEIPT_TITLE}</h1>
           <p className={cx('mt-2', roll ? 'text-sm' : 'text-md')}>
-            <span className="text-ink-2">OR number </span>
+            <span className="text-ink-2">OR number on file </span>
             <span className={payment.officialReceiptNumber ? 'font-label tabular-nums text-ink' : 'text-ink-2'}>{officialReceiptText(payment.officialReceiptNumber)}</span>
           </p>
         </div>
       </header>
+      <p className={cx('lt-receipt-notice font-strong text-ink', roll ? 'mt-6 text-center text-xs' : 'mt-12 text-sm')}>{NOT_BIR_RECEIPT}</p>
       <dl className={cx('grid grid-cols-[max-content_1fr] gap-y-2', roll ? 'mt-8 gap-x-8' : 'mt-16 max-w-[120mm] gap-x-24 text-md')}>
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
@@ -305,7 +323,7 @@ function PrintedReceipt({ payment, bill, paper }: { payment: Payment; bill: Stat
         <Money centavos={bill.balanceCentavos} className="font-label" />
       </div>
       <footer className={cx('border-t border-concrete text-ink-2', roll ? 'mt-12 pt-6 text-center text-xs' : 'mt-32 pt-8 text-xs')}>
-        <p>Amounts in Philippine pesos.</p>
+        <p>Amounts in Philippine pesos. The OR number on file is the number staff recorded from a receipt issued outside Lintel.</p>
         <p className="tabular-nums">{printedAt()}</p>
       </footer>
     </>

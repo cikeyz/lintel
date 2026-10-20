@@ -4,6 +4,8 @@
  * the default page; the 80 mm thermal receipt uses the named page receipt80.
  * CSS cannot size a page to its content, so the roll page is 80 x 200 mm
  * (one receipt fits; the printer driver cuts the roll).
+ * The acknowledgement notice (ADR0034 D7, D8) prints in the ink colour and is
+ * never split from the receipt it qualifies.
  */
 @page {
   size: A4;
@@ -66,5 +68,14 @@
   .lt-sheet table,
   .lt-sheet tr {
     break-inside: avoid;
+  }
+  /* A receipt is one unit: header, notice, facts and amount stay on one page. */
+  .lt-sheet-80,
+  .lt-receipt-notice {
+    break-inside: avoid;
+  }
+  .lt-receipt-notice {
+    color: var(--lt-ink);
+    break-after: avoid;
   }
 }

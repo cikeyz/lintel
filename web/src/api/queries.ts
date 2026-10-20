@@ -63,6 +63,7 @@ export const billingKeys = {
   bills: (status: string, propertyCode?: string) => ['bills', status, propertyCode ?? 'all'] as const,
   bill: (billNumber: string) => ['bill', billNumber] as const,
   payments: (billNumber: string) => ['payments', billNumber] as const,
+  myPayments: ['payments', 'mine'] as const,
   creditRefunds: (tenancyCode: string) => ['credit-refunds', tenancyCode] as const,
 };
 
@@ -107,6 +108,14 @@ export function usePayments(billNumber: string) {
   return useQuery({
     queryKey: billingKeys.payments(billNumber),
     queryFn: () => allPages<Payment>(page => api.get('/v1/payments', 'PaymentPage', { billId: billNumber, page, limit: LIMIT })),
+  });
+}
+
+/** A tenant's own payments on every bill of its stays (GET /v1/payments, tenant scope; ADR0034, contract 1.14.0). */
+export function useMyPayments() {
+  return useQuery({
+    queryKey: billingKeys.myPayments,
+    queryFn: () => allPages<Payment>(page => api.get('/v1/payments', 'PaymentPage', { page, limit: LIMIT })),
   });
 }
 
