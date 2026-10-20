@@ -69,3 +69,35 @@ database and behavior jobs ran with db/pg.py's fixed 30 s psql timeout raised th
 PYTHONPATH shim (shared disk contention in the sandbox), with no test change.
 
 No review, approval or sign-off is recorded by this evidence.
+
+## Task edit, cancel and reopen routes (app/)
+
+ADR0031 D4 to D12 in app/care/maintenance-write-routes.ts, on the same
+guards, property scope (re-checked before a replay, 404) and replay store as
+the ADR0028 writes, locking only the task row FOR UPDATE: the edit moves a
+pending task's due date (a done or cancelled task 422 rule FR-014; an
+unchanged date 400; a date the schedule already has a task for 409
+DUPLICATE_RESOURCE naming dueDate, also when a concurrent write takes it
+first, 23505); cancel needs a non-blank reason and a pending task; reopen
+needs a reason and a done or cancelled task and returns it to pending on the
+same date; neither cancel nor reopen changes the schedule; complete refuses a
+cancelled task (D6). Audit TASK_UPDATE, TASK_CANCEL and TASK_REOPEN. Tests in
+app/tests/maintenance-task-edit.test.ts (TC-FR-014-APP-37..44).
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The eight cases against the contract head's app/care/maintenance-write-routes.ts (no task edit, cancel or reopen route): 8 of 8 fail. |
+| [app-green.txt](app-green.txt) | The same file on the ADR0031 routes: 8 of 8 pass. |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Seventeen source mutations, each applied alone, against tests/maintenance-task-edit.test.ts and tests/maintenance-task-writes.test.ts: 16 killed, 1 survives (M3, removing the schedule date check before the update, an equivalent mutant: the unique key (schedule_id, due_date) raises 23505, which maps to the same 409 naming dueDate with nothing written; M4 removes the mapping too and is killed). |
+| [app-suite-routes.txt](app-suite-routes.txt) | Local CI job app on aea4fab: the app typecheck and the whole suite on a 001_core1205 template, 40 files and 256 tests pass. |
+
+The first full run with the new file found one order dependence, not a
+defect of the routes: TC-FR-014-APP-33 (ADR0028) read every TASK_GENERATE
+audit row in the suite's shared database, so a generate in
+tests/maintenance-task-edit.test.ts (APP-39) counted when that file ran
+first. APP-33 now reads its own schedule's rows only (aea4fab); no
+assertion changed otherwise. Two later attempts were stopped by the sandbox
+(PostgreSQL went down with the machine, then the kernel killed the vitest
+worker for memory); the run above is the next one.
+
+No review, approval or sign-off is recorded by this evidence.
