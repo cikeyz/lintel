@@ -1,0 +1,45 @@
+# Mutation controls for the ADR0034 tenant payment predicate (app/rent/billing-routes.ts). Each mutation is applied alone, the three payment read files run, then the file is restored. A killed mutation shows failing tests.
+## M1 tenant predicate widened to every row
+-  if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`t.tenant_id = ${String(actor.tenantId)}`;
++  if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`TRUE`;
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 1176ms
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 750ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-38 a tenant reads every payment of its own stays, ended stays included, with the OR number and method; never another tenant's 131ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the sa
+      Tests  4 failed | 12 passed (16)
+
+## M2 tenant predicate compares the wrong side (another tenant)
+-  if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`t.tenant_id = ${String(actor.tenantId)}`;
++  if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`t.tenant_id <> ${String(actor.tenantId)}`;
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 590ms
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 520ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-38 a tenant reads every payment of its own stays, ended stays included, with the OR number and method; never another tenant's 232ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the sa
+      Tests  4 failed | 12 passed (16)
+
+## M3 billId resolved without the scope predicate
+-        WHERE bl.bill_number = ${q.billId} AND ${visible}`);
++        WHERE bl.bill_number = ${q.billId}`);
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the sa
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-008-APP-40 recording a payment and the payment history stay staff only; the staff read is unchanged by the tenant role 787ms
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 485ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 714ms
+      Tests  4 failed | 12 passed (16)
+
+## M4 tenancyId resolved without the scope predicate
+-        WHERE t.tenancy_code = ${q.tenancyId} AND ${visible}`);
++        WHERE t.tenancy_code = ${q.tenancyId}`);
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the sa
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-008-APP-40 recording a payment and the payment history stay staff only; the staff read is unchanged by the tenant role 809ms
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 567ms
+      Tests  3 failed | 13 passed (16)
+
+## M5 rows filtered by the staff predicate only (tenant reads nothing)
+-    const where = filters(visible, [
++    const where = filters(staffPropertyPredicate(actor, sql`p.property_id`), [
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-38 a tenant reads every payment of its own stays, ended stays included, with the OR number and method; never another tenant's 111ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the sa
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 353ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 678ms
+      Tests  4 failed | 12 passed (16)
+
