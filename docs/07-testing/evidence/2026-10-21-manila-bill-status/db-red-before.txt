@@ -1,0 +1,21 @@
+Tue Oct 20 17:53:00 UTC 2026
+Template: migrations 001-022 + seed 001_core1205, then the migration 022 DOWN header applied (v_bill_paid as of migration 015/021)
+test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date (db.tests.test_database.DatabaseBehaviorTests.test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date) ... FAIL
+
+======================================================================
+FAIL: test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date (db.tests.test_database.DatabaseBehaviorTests.test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/par/manila-status/repo/db/tests/test_database.py", line 492, in test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date
+    self.assertEqual(read, expected, zone)
+AssertionError: 'MANILA-TODAY=unpaid/100.00,MANILA-YESTERDAY=unpaid/100.00' != 'MANILA-TODAY=unpaid/100.00,MANILA-YESTERDAY=overdue/100.00'
+- MANILA-TODAY=unpaid/100.00,MANILA-YESTERDAY=unpaid/100.00
+?                                              ^^^^^
++ MANILA-TODAY=unpaid/100.00,MANILA-YESTERDAY=overdue/100.00
+?                                             +++++ ^
+ : UTC
+
+----------------------------------------------------------------------
+Ran 1 test in 7.578s
+
+FAILED (failures=1)
