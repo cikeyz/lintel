@@ -18,6 +18,7 @@ const STATEMENT: Statement = {
   billedCentavos: 555000, paidCentavos: 400000, depositAppliedCentavos: 0, balanceCentavos: 155000, creditAppliedCentavos: 0, creditForwardedCentavos: 0,
   creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 155000, currency: 'PHP', status: 'partial',
   propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 3',
+  propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B3', spaceLabel: 'B3' },
 };
 // 2026-10-04 02:00 UTC is 4 Oct 2026, 10:00 on the Asia/Manila clock.
 const GCASH: Payment = {
