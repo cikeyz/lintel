@@ -1,0 +1,28 @@
+# Green: npx vitest run (contracts), head of the contract 1.14.0 PR
+ ✓ tests/contract.test.ts (42 tests) 17667ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  2017ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  1561ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  1778ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard  441ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  953ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  866ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  901ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field  332ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  1146ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode  476ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers  374ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0  581ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund  700ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only  406ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin  525ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409  426ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-02 the tenancy transfer keeps its shape: TransferTenancy fields, 200 replay and 201 MutationResult, staff only with replay, CSRF and Origin  319ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  843ms
+   ✓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-01 every Statement carries a nonempty propertyName and tenantName  452ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0  369ms
+   ✓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status  637ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null  416ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read  482ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only  589ms
+ Test Files  1 passed (1)
+      Tests  42 passed (42)

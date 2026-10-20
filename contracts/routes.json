@@ -1,5 +1,5 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "status": "authored-review-pending",
   "baselinePairs": 50,
   "routes": [
@@ -953,14 +953,17 @@
       "operationId": "get_v1_payments",
       "response": "PaymentPage",
       "requirements": [
-        "FR-003"
+        "FR-003",
+        "FR-005",
+        "FR-008"
       ],
       "body": null,
       "roles": [
         "admin",
-        "landlord"
+        "landlord",
+        "tenant"
       ],
-      "scope": "property",
+      "scope": "property_or_self",
       "query": "PaymentQuery",
       "success": 200,
       "idempotent": false,
