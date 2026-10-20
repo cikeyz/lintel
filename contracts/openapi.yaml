@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.12.0
+  version: 1.13.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -13337,6 +13337,80 @@ components:
         tenantName:
           type: string
           minLength: 1
+        propertyAddressLine:
+          type: string
+          minLength: 1
+        propertyCity:
+          type: string
+          minLength: 1
+        stay:
+          anyOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: unit
+                unitCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+              required:
+                - kind
+                - unitCode
+              additionalProperties: false
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: room
+                unitCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+                roomCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+                roomLabel:
+                  type: string
+                  minLength: 1
+              required:
+                - kind
+                - unitCode
+                - roomCode
+                - roomLabel
+              additionalProperties: false
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: bed
+                unitCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+                roomCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+                roomLabel:
+                  type: string
+                  minLength: 1
+                spaceCode:
+                  type: string
+                  minLength: 1
+                  pattern: ^[A-Z][A-Z0-9-]*$
+                spaceLabel:
+                  type: string
+                  minLength: 1
+              required:
+                - kind
+                - unitCode
+                - roomCode
+                - roomLabel
+                - spaceCode
+                - spaceLabel
+              additionalProperties: false
       required:
         - billNumber
         - cycleCode
@@ -13358,6 +13432,9 @@ components:
         - status
         - propertyName
         - tenantName
+        - propertyAddressLine
+        - propertyCity
+        - stay
       additionalProperties: false
     AllocationRule:
       type: object
@@ -17188,6 +17265,80 @@ components:
               tenantName:
                 type: string
                 minLength: 1
+              propertyAddressLine:
+                type: string
+                minLength: 1
+              propertyCity:
+                type: string
+                minLength: 1
+              stay:
+                anyOf:
+                  - type: object
+                    properties:
+                      kind:
+                        type: string
+                        const: unit
+                      unitCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                    required:
+                      - kind
+                      - unitCode
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      kind:
+                        type: string
+                        const: room
+                      unitCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                      roomCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                      roomLabel:
+                        type: string
+                        minLength: 1
+                    required:
+                      - kind
+                      - unitCode
+                      - roomCode
+                      - roomLabel
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      kind:
+                        type: string
+                        const: bed
+                      unitCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                      roomCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                      roomLabel:
+                        type: string
+                        minLength: 1
+                      spaceCode:
+                        type: string
+                        minLength: 1
+                        pattern: ^[A-Z][A-Z0-9-]*$
+                      spaceLabel:
+                        type: string
+                        minLength: 1
+                    required:
+                      - kind
+                      - unitCode
+                      - roomCode
+                      - roomLabel
+                      - spaceCode
+                      - spaceLabel
+                    additionalProperties: false
             required:
               - billNumber
               - cycleCode
@@ -17209,6 +17360,9 @@ components:
               - status
               - propertyName
               - tenantName
+              - propertyAddressLine
+              - propertyCity
+              - stay
             additionalProperties: false
         page:
           type: integer
@@ -19266,6 +19420,80 @@ components:
             tenantName:
               type: string
               minLength: 1
+            propertyAddressLine:
+              type: string
+              minLength: 1
+            propertyCity:
+              type: string
+              minLength: 1
+            stay:
+              anyOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: unit
+                    unitCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                  required:
+                    - kind
+                    - unitCode
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: room
+                    unitCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    roomCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    roomLabel:
+                      type: string
+                      minLength: 1
+                  required:
+                    - kind
+                    - unitCode
+                    - roomCode
+                    - roomLabel
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: bed
+                    unitCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    roomCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    roomLabel:
+                      type: string
+                      minLength: 1
+                    spaceCode:
+                      type: string
+                      minLength: 1
+                      pattern: ^[A-Z][A-Z0-9-]*$
+                    spaceLabel:
+                      type: string
+                      minLength: 1
+                  required:
+                    - kind
+                    - unitCode
+                    - roomCode
+                    - roomLabel
+                    - spaceCode
+                    - spaceLabel
+                  additionalProperties: false
           required:
             - billNumber
             - cycleCode
@@ -19287,6 +19515,9 @@ components:
             - status
             - propertyName
             - tenantName
+            - propertyAddressLine
+            - propertyCity
+            - stay
           additionalProperties: false
         moveOut:
           type: object

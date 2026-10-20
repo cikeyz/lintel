@@ -3,6 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { schemas } from '../zod/index.ts';
 import { loadContract, checkContract } from '../scripts/check-contract.ts';
 
+/** ADR0033: the place fields every Statement fixture now carries (contract 1.13.0); TEN-1205-01's bed in 001_core1205. */
+const place = { propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed', unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B1', spaceLabel: 'B1' } };
+
 describe('requirement-backed contract regression checks', () => {
   it('TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos', () => {
     expect(schemas.MoneyCentavos.safeParse(50000).success).toBe(true);
@@ -165,7 +168,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse({ ...payment, creditForwardedCentavos: -1 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05', items: [],
       billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0,
-      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Sampaloc Residences', tenantName: 'Juan Dela Cruz' };
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Sampaloc Residences', tenantName: 'Juan Dela Cruz', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['creditAppliedCentavos', 'creditForwardedCentavos'] as const) {
       const { [field]: _, ...missing } = statement;
@@ -201,7 +204,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.CreditRefundPayout.safeParse({ transactionReference: 'RF-1', amountCentavos: 35000 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
       billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 35000,
-      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1' };
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     const { creditRefundOwedCentavos: _, ...missing } = statement;
     expect(schemas.Statement.safeParse(missing).success).toBe(false);
@@ -350,7 +353,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(yaml.StatementPage.properties.items.items.required).toEqual(expect.arrayContaining(['propertyName', 'tenantName']));
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
       billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
-      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1' };
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['propertyName', 'tenantName'] as const) {
       const { [field]: _, ...missing } = statement;
@@ -375,9 +378,8 @@ describe('requirement-backed contract regression checks', () => {
     expect(read['x-roles']).toEqual(['admin', 'landlord']);
     expect(read['x-property-scope']).toBe('property');
   });
-  it('TC-NFR-API-001-CONTRACT-15 publishes version 1.12.0 with the ADR0027 billing run answers and the ADR0032 guards and reversal', () => {
+  it('TC-NFR-API-001-CONTRACT-15 keeps the ADR0027 billing run answers and the ADR0032 guards and reversal published in 1.12.0', () => {
     const document = loadContract();
-    expect(document.info.version).toBe('1.12.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.12.0', 'ADR0027', 'ADR0032',
       'then the cycle row lock; then a posted cycle; then the billing date; then the charge refusals in charge order; then a taken bill number',
@@ -512,5 +514,50 @@ describe('requirement-backed contract regression checks', () => {
     const yaml = loadContract().components.schemas;
     expect(yaml.MaintenanceTask.required).toEqual(expect.arrayContaining(['cancelledAt', 'cancelReason']));
     expect(yaml.TaskStatus.enum).toEqual(['pending', 'done', 'cancelled']);
+  });
+  it('TC-NFR-API-001-CONTRACT-16 publishes version 1.13.0 with the ADR0033 statement address and stay space rulings', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.13.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.13.0', 'ADR0033', 'carries propertyAddressLine and propertyCity', 'the space of the bill\'s own tenancy',
+      'kind unit: unitCode.', 'kind room: unitCode, roomCode and roomLabel.', 'kind bed: unitCode, roomCode, roomLabel, spaceCode and spaceLabel.',
+      'never the tenant\'s current one', 'a transferred stay\'s final bill names the old space', 'read at request time and are not stored on the bill',
+      'it sees only the address and space of its own stays', 'no other tenancy\'s space is added', 'no migration is needed']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-005-CONTRACT-03 every Statement carries the property address and the stay space by grain, each field required within its kind', () => {
+    const yaml = loadContract().components.schemas;
+    expect(yaml.Statement.required).toEqual(expect.arrayContaining(['propertyAddressLine', 'propertyCity', 'stay']));
+    for (const field of ['propertyAddressLine', 'propertyCity']) expect(yaml.Statement.properties[field].minLength).toBe(1);
+    expect(yaml.StatementPage.properties.items.items.required).toEqual(expect.arrayContaining(['propertyAddressLine', 'propertyCity', 'stay']));
+    const kinds = (yaml.Statement.properties.stay.anyOf ?? yaml.Statement.properties.stay.oneOf) as { properties: { kind: { const: string } }; required: string[] }[];
+    expect(Object.fromEntries(kinds.map(k => [k.properties.kind.const, [...k.required].sort()]))).toEqual({
+      unit: ['kind', 'unitCode'], room: ['kind', 'roomCode', 'roomLabel', 'unitCode'], bed: ['kind', 'roomCode', 'roomLabel', 'spaceCode', 'spaceLabel', 'unitCode'],
+    });
+    const base = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1',
+      propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city' };
+    const unit = { kind: 'unit', unitCode: 'U-1205' };
+    const room = { kind: 'room', unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1' };
+    const bed = { kind: 'bed', unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B1', spaceLabel: 'B1' };
+    for (const stay of [unit, room, bed]) expect(schemas.Statement.safeParse({ ...base, stay }).success).toBe(true);
+    for (const field of ['propertyAddressLine', 'propertyCity'] as const) {
+      const { [field]: _, ...missing } = base;
+      expect(schemas.Statement.safeParse({ ...missing, stay: bed }).success).toBe(false);
+      expect(schemas.Statement.safeParse({ ...base, [field]: '', stay: bed }).success).toBe(false);
+    }
+    expect(schemas.Statement.safeParse(base).success).toBe(false);
+    for (const field of ['unitCode', 'roomCode', 'roomLabel', 'spaceCode', 'spaceLabel'] as const) {
+      const { [field]: _, ...missing } = bed;
+      expect(schemas.Statement.safeParse({ ...base, stay: missing }).success).toBe(false);
+      expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, [field]: null } }).success).toBe(false);
+    }
+    expect(schemas.Statement.safeParse({ ...base, stay: { ...room, spaceCode: 'U-1205-BR1-B1' } }).success).toBe(false);
+    expect(schemas.Statement.safeParse({ ...base, stay: { ...unit, roomCode: 'U-1205-BR1' } }).success).toBe(false);
+    expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, roomLabel: '' } }).success).toBe(false);
+    expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, unitCode: 'u-1205' } }).success).toBe(false);
+    expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, kind: 'property' } }).success).toBe(false);
   });
 });

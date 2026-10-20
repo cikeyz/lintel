@@ -1,6 +1,6 @@
 # Lintel Endpoint Inventory
 
-Version:1.12.0. Date:2026-10-20. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
+Version:1.13.0. Date:2026-10-20. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
 
 | Method | Path | Request schema | Response schema | Roles | Scope | Requirement |
 |---|---|---|---|---|---|---|
