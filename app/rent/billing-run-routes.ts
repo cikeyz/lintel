@@ -44,6 +44,7 @@ type CycleRow = {
   cycle_id: string; property_id: string; period_start: string; period_end: string; billing_date: string; status: string;
   before_billing_date: boolean; reversed: boolean;
 };
+type LockedRow = Omit<CycleRow, 'reversed'>;
 
 type StayRow = {
   tenancy_id: string; tenancy_code: string; unit_id: string; room_id: string | null;
@@ -161,13 +162,16 @@ function monthLabel(isoDate: string): string {
 async function lockedCycle(tx: Executor, cycleId: string): Promise<CycleRow> {
   // ADR0032 D1 (ADR0030 D9): the billing date is compared with the Asia/Manila
   // calendar date of the request, not the session's current_date.
-  const rows = await tx.execute<CycleRow>(sql`
+  const rows = await tx.execute<LockedRow>(sql`
     SELECT bc.cycle_id::text AS cycle_id, bc.property_id::text AS property_id, bc.period_start::text AS period_start,
            bc.period_end::text AS period_end, bc.billing_date::text AS billing_date, bc.status,
-           bc.billing_date > (now() AT TIME ZONE 'Asia/Manila')::date AS before_billing_date,
-           EXISTS(SELECT 1 FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id) AS reversed
+           bc.billing_date > (now() AT TIME ZONE 'Asia/Manila')::date AS before_billing_date
     FROM billing_cycle bc WHERE bc.cycle_id = ${cycleId} FOR UPDATE`);
-  return rows.rows[0];
+  // Read after the lock, in its own statement: a reversal committed while this
+  // transaction waited is visible only to a statement that starts after it (ADR0032 D9).
+  const reversed = await tx.execute<{ reversed: boolean }>(sql`
+    SELECT EXISTS(SELECT 1 FROM billing_run_reversal WHERE cycle_id = ${cycleId}) AS reversed`);
+  return { ...rows.rows[0], reversed: reversed.rows[0].reversed };
 }
 
 /** ADR0032 D2: BILL-<YYYY-MM>-<tenancyCode> for a first-of-month start, else BILL-<cycleCode>-<tenancyCode>. */

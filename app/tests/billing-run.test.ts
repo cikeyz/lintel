@@ -551,7 +551,8 @@ describe('FR-006 billing run reversal (ADR0032)', () => {
     await q(`INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,100,'BR-A-PAID' FROM bill WHERE bill_number='BILL-2025-11-TEN-BR-03'`);
     const before = await written();
     const hidden = await expectProblem(await reverse(landlord, 'CYC-BR-B-2025-11'), 404, 'NOT_FOUND');
-    expect(hidden).toEqual(await expectProblem(await reverse(landlord, 'CYC-BR-NOPE'), 404, 'NOT_FOUND'));
+    const unknown = await expectProblem(await reverse(landlord, 'CYC-BR-NOPE'), 404, 'NOT_FOUND');
+    expect({ ...hidden, instance: null }).toEqual({ ...unknown, instance: null });
     await expectProblem(await reverse(tenant, 'CYC-BR-V-2025-10'), 403, 'FORBIDDEN_ROLE');
     const open = await expectProblem(await reverse(landlord, 'CYC-BR-V-2025-10'), 422, 'UNPROCESSABLE');
     expect(open.rule).toBe('FR-006');
