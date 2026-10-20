@@ -1,0 +1,13 @@
+# contracts/tests/contract.test.ts at 3fbf7bd run against the contract 1.10.0 artifacts of main cd2867d (openapi.yaml, wire-rules.md, zod/index.ts, routes.json, package.json, scripts/generate-contract.ts); 2026-10-20, Node 22, vitest
+ ❯ tests/contract.test.ts (42 tests | 2 failed) 24608ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-15 publishes version 1.12.0 with the ADR0027 billing run answers and the ADR0032 guards and reversal 545ms
+     → expected '1.10.0' to be '1.12.0' // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-006-CONTRACT-01 POST /v1/billing/runs/{id}/reversal takes a nonempty reason and answers MutationResult; BillingCycle carries a nullable reversedAt 602ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-15 publishes version 1.12.0 with the ADR0027 billing run answers and the ADR0032 guards and reversal
+AssertionError: expected '1.10.0' to be '1.12.0' // Object.is equality
+ ❯ tests/contract.test.ts:380:35
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-006-CONTRACT-01 POST /v1/billing/runs/{id}/reversal takes a nonempty reason and answers MutationResult; BillingCycle carries a nullable reversedAt
+ ❯ tests/contract.test.ts:396:65
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 passed (42)

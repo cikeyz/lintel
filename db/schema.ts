@@ -549,11 +549,14 @@ export const maintenance_task = pgTable('maintenance_task', {
   status: text('status').notNull().default(sql.raw("'pending'")),
   completed_at: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  cancelled_at: timestamp('cancelled_at', { withTimezone: true, mode: 'string' }),
+  cancel_reason: text('cancel_reason'),
 }, t => [
   primaryKey({ name: 'pk_maintenance_task', columns: [t.task_id] }),
   foreignKey({ name: 'fk_maintenance_task_schedule', columns: [t.schedule_id], foreignColumns: [maintenance_schedule.schedule_id] }).onDelete('restrict').onUpdate('cascade'),
   foreignKey({ name: 'fk_maintenance_task_asset', columns: [t.asset_id], foreignColumns: [property_asset.asset_id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_maintenance_task_status', sql.raw("status IN ('pending','done')")),
+  check('ck_maintenance_task_status', sql.raw("status IN ('pending','done','cancelled')")),
+  check('ck_maintenance_task_cancel', sql.raw("(status <> 'cancelled' AND cancelled_at IS NULL AND cancel_reason IS NULL) OR (status = 'cancelled' AND cancelled_at IS NOT NULL AND cancel_reason IS NOT NULL AND length(btrim(cancel_reason)) > 0)")),
   unique('uq_maintenance_task_schedule_due').on(t.schedule_id, t.due_date),
   unique('uq_maintenance_task_code').on(t.task_code),
   index('ix_maintenance_task_due_date').on(t.due_date).where(sql.raw("status = 'pending'")),
@@ -726,6 +729,18 @@ export const credit_refund_payout = pgTable('credit_refund_payout', {
   unique('uq_credit_refund_payout_reference').on(t.transaction_reference),
   foreignKey({ name: 'fk_credit_refund_payout_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
   foreignKey({ name: 'fk_credit_refund_payout_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
+]);
+
+export const billing_run_reversal = pgTable('billing_run_reversal', {
+  cycle_id: bigint('cycle_id', { mode: 'bigint' }).notNull(),
+  reason: text('reason').notNull(),
+  reversed_by: uuid('reversed_by').notNull(),
+  reversed_at: timestamp('reversed_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_billing_run_reversal', columns: [t.cycle_id] }),
+  foreignKey({ name: 'fk_billing_run_reversal_cycle', columns: [t.cycle_id], foreignColumns: [billing_cycle.cycle_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_billing_run_reversal_reversed_by', columns: [t.reversed_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_billing_run_reversal_reason', sql.raw("length(btrim(reason)) > 0")),
 ]);
 
 export const v_bill_paid = pgView('v_bill_paid', {

@@ -49,7 +49,7 @@ describe('TC-FR-016-WEB-01 property dashboard', () => {
       if (url.startsWith('/v1/dashboard/summary')) return json(200, SUMMARY);
       if (url.startsWith('/v1/inspections')) return json(200, page([inspection('INSP-OUT-TEN-1205-02', 'pending'), inspection('INSP-IN-TEN-1205-02', 'performed')]));
       if (url.startsWith('/v1/maintenance-tasks'))
-        return json(200, page([{ taskCode: 'TASK-1', scheduleCode: null, assetCode: 'ASSET-1', dueDate: '2026-09-29', status: 'pending', completedAt: null, overdue: true, createdAt: T }]));
+        return json(200, page([{ taskCode: 'TASK-1', scheduleCode: null, assetCode: 'ASSET-1', dueDate: '2026-09-29', status: 'pending', completedAt: null, cancelledAt: null, cancelReason: null, overdue: true, createdAt: T }]));
       return json(404, {});
     });
     renderRoute('/dashboard', '/dashboard', <DashboardPage />);
@@ -148,7 +148,7 @@ const pastDueBill = (billNumber: string, status: string, balanceCentavos: number
   billNumber, cycleCode: 'CYC-SMP-2026-09', tenancyCode: billNumber.replace('BILL-2026-09-', ''), kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: balanceCentavos, currency: 'PHP' }],
   billedCentavos: balanceCentavos, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
-  previousBalanceCentavos: 0, totalDueCentavos: balanceCentavos, currency: 'PHP', status, propertyName: 'Sampaloc', tenantName: 'Synthetic Tenant',
+  previousBalanceCentavos: 0, totalDueCentavos: balanceCentavos, currency: 'PHP', status, propertyName: 'Sampaloc', tenantName: 'Synthetic Tenant', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
 });
 
 describe('TC-FR-005-WEB-06 past-due bills for one property', () => {

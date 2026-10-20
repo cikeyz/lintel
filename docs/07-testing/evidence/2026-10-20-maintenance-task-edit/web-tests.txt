@@ -1,0 +1,126 @@
+Local CI job web on f6fe4a5, Node 22, with vitest --maxWorkers=1 (local only: on the loaded shared sandbox vitest could not start its fork workers in time; a first run with the default pool timed out two tests waiting for a worker). No test, timeout or command change otherwise.
+
+added 200 packages, and audited 201 packages in 1m
+
+37 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> lintel-web@0.1.0 contract:check
+> node scripts/check-contract-types.mjs
+
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}
+
+> lintel-web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-web@0.1.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v5.0.5 <repo>/web
+
+ ✓ tests/payment-or.test.tsx (18 tests) 3283ms
+   ✓ TC-FR-003-WEB-05 record payment with a method and an OR number (4)
+     ✓ turns the OR number to capitals as typed and refuses a malformed one before sending 810ms
+     ✓ sends the method and the trimmed number, and no number at all when the field is empty 683ms
+     ✓ puts a taken OR number (409) on the field, keeps every value and retries with the same key 384ms
+ ✓ tests/maintenance.test.tsx (19 tests) 3106ms
+   ✓ TC-FR-014-WEB-04 task list and Complete (3)
+     ✓ lists pending tasks by default with the overdue word, completes one and confirms it 768ms
+     ✓ shows 422 already done and 404 as plain copy and offers Close only 339ms
+   ✓ TC-FR-014-WEB-05 schedules: edit, generate and create (5)
+     ✓ keeps Save changes off until a field changes, then patches only that field with a key 416ms
+     ✓ shows generate 409 and 422 inactive as plain copy 366ms
+     ✓ creates a schedule with the contract body and lands a taken code on the code field 519ms
+ ✓ tests/inspection-perform.test.tsx (14 tests) 1932ms
+   ✓ TC-FR-012-WEB-03 checklist of a pending inspection (2)
+     ✓ lists the applicable assets with their state, keeps Mark inspection performed off until each is recorded, and records one through POST /v1/condition-records 618ms
+ ✓ tests/inspections.test.tsx (18 tests) 2700ms
+   ✓ TC-FR-012-WEB-01 staff inspection list (2)
+     ✓ lists the inspections the API returns and sends the CareQuery filters 490ms
+   ✓ TC-FR-018-WEB-02 record damage charge (1)
+     ✓ offers only the verified tenant-caused reports of this inspection, checks the fields first, then posts with CSRF and one key 337ms
+ ✓ tests/deposit-adjustment.test.tsx (8 tests) 3150ms
+   ✓ TC-FR-007-WEB-05 deposit entry (4)
+     ✓ posts a refund with the kind, centavos and PHP, and refuses an outflow above the held deposit before sending 920ms
+     ✓ refuses a settlement while deposit is still held, without sending 319ms
+     ✓ sends a settlement with amount 0 once nothing is still held 433ms
+   ✓ TC-FR-007-WEB-06 deposit refusals from the server (3)
+     ✓ maps ALREADY_PAID on an apply to the amount field and retries with the same key 771ms
+     ✓ shows the conservation refusal (422 rule FR-007) as plain copy with the server reason 302ms
+   ✓ TC-FR-006-WEB-01 bill adjustment entry (1)
+     ✓ sends a signed amount and the reason, keeps the entry on a refusal and retries with the same key 351ms
+ ✓ tests/dashboard.test.tsx (8 tests) 1078ms
+   ✓ TC-FR-016-WEB-01 property dashboard (3)
+     ✓ reads the summary for the property, leads to the one pending inspection and lists overdue tasks as text 584ms
+ ✓ tests/statement.test.tsx (10 tests) 408ms
+ ✓ tests/payment.test.tsx (3 tests) 1486ms
+   ✓ TC-FR-003-WEB-01 record payment (3)
+     ✓ maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key 946ms
+     ✓ TC-FR-003-WEB-02 accepts an overpayment and shows the credit carried forward instead of a refusal 411ms
+ ✓ tests/a11y.test.tsx (6 tests) 841ms
+   ✓ TC-NFR-USE-001-WEB-02 bills at phone width (3)
+     ✓ lists each bill as a block with the code whole on its own line below 768px 446ms
+ ✓ tests/refund.test.tsx (2 tests) 1032ms
+   ✓ TC-FR-007-WEB-02 record a credit refund payout (2)
+     ✓ lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout 838ms
+ ✓ tests/print.test.tsx (5 tests) 500ms
+   ✓ TC-FR-005-WEB-03 printable statement (2)
+     ✓ prints the server figures under a text wordmark, with no drawn mark and Asia/Manila dates 307ms
+ ✓ tests/password-change.test.tsx (4 tests) 503ms
+   ✓ TC-FR-008-WEB-02 password change refusals (3)
+     ✓ refuses a short, email-equal, unchanged or mismatched password in the page without sending 341ms
+ ✓ tests/contrast.test.ts (8 tests) 87ms
+ ✓ tests/brand.test.tsx (10 tests) 563ms
+ ✓ tests/tenant-refund.test.tsx (4 tests) 662ms
+   ✓ TC-FR-007-WEB-04 tenant statements list the stay credit refunds (4)
+     ✓ lists a paid refund with its payout date and reference after nothing is owed 442ms
+ ✓ tests/components.test.tsx (8 tests) 192ms
+ ✓ tests/client.test.ts (4 tests) 54ms
+ ✓ tests/slop-lint.test.ts (6 tests) 17ms
+ ✓ tests/nav.test.ts (7 tests) 8ms
+ ✓ tests/maintenance-guard.test.tsx (2 tests) 2532ms
+   ✓ TC-FR-014-WEB-07 tenant route guard on maintenance (2)
+     ✓ shows a tenant "not available" on /maintenance and reads nothing from the maintenance routes 2408ms
+ ✓ tests/inspection-guard.test.tsx (1 test) 1157ms
+   ✓ TC-FR-018-WEB-05 tenant route guard (1)
+     ✓ shows a tenant "not available" on an inspection page and reads nothing from the inspection routes 1154ms
+ ✓ tests/format.test.ts (6 tests) 10ms
+
+ Test Files  22 passed (22)
+      Tests  171 passed (171)
+   Start at  12:38:14
+   Duration  173.51s (environment 57%, import 25%, tests 15%, transform 2%)
+
+     Import  104 modules were evaluated 192 times · 42.40s total, 25% of tracked time
+             ~19.44s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+> lintel-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 348 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.91 kB │ gzip:   0.46 kB
+dist/assets/work-sans-vietnamese-wght-normal-BKsN3ITN.woff2   11.80 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2     34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/index-BWQw1cWd.css                                32.50 kB │ gzip:   7.34 kB
+dist/assets/index-HlbDMYPH.js                                712.33 kB │ gzip: 209.28 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 700 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.63s

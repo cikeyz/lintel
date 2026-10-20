@@ -20,7 +20,7 @@ import { T, json, polyfillRadix, problem, renderRoute, signInAs, stubFetch, type
 
 const page = (items: unknown[]) => ({ items, page: 1, limit: 100, total: items.length });
 const task = (over: Partial<MaintenanceTask> = {}): MaintenanceTask => ({
-  taskCode: 'TASK-EXTRA-01', scheduleCode: 'SCHED-EXTRA-01', assetCode: 'ASSET-U-2101-BR1-B1', dueDate: '2026-09-29', status: 'pending', completedAt: null, overdue: true, createdAt: T, ...over,
+  taskCode: 'TASK-EXTRA-01', scheduleCode: 'SCHED-EXTRA-01', assetCode: 'ASSET-U-2101-BR1-B1', dueDate: '2026-09-29', status: 'pending', completedAt: null, cancelledAt: null, cancelReason: null, overdue: true, createdAt: T, ...over,
 });
 const schedule = (over: Partial<MaintenanceSchedule> = {}): MaintenanceSchedule => ({
   scheduleCode: 'SCHED-EXTRA-01', assetCode: 'ASSET-U-2101-BR1-B1', intervalDays: 30, nextDueDate: '2026-09-29', isActive: true, createdAt: T, ...over,

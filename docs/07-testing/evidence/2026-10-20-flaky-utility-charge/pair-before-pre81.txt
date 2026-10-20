@@ -1,0 +1,60 @@
+# BEFORE: TC-FR-004-APP-02 with the expected list as it was before #81 (every charge in the clone except CHG-BL-IND), as app/tests/zz-pre81-billing-reads.test.ts
+# Each line is one fresh `vitest run --reporter=verbose --sequence.shuffle.files --sequence.seed=<run>` of the two files
+# below in one process on one fresh clone (tests/global-setup.ts) of a template migrated to 019 with seed 001_core1205.
+# PostgreSQL 16.15 (PGDG 16.15-1.pgdg13+2), Node 22, Hark sandbox, 2026-10-20. The billing-reads variants differ only
+# in the lines named above; the scratch copies were not committed.
+# Run from the working tree of the branch at cd2867d plus the uncommitted scratch file named above.
+# app dir /workspace/work/par/flaky-test/repo/app, repo head cd2867d, template lintel_test_flaky_test_tpl_a, mode shuffle, files: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+# RESULT: 18 of 30 runs failed (60.0%)
+#   18 of 18 runs failed when tenant-charge-writes ran first
+#   0 of 12 runs failed when zz-pre81-billing-reads ran first
+
+run 1 exit 1 197s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 2 exit 1 117s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 3 exit 0 104s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 4 exit 1 83s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 5 exit 1 146s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 6 exit 1 93s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 7 exit 1 139s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 8 exit 1 72s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 9 exit 0 97s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 10 exit 1 83s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 11 exit 0 99s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 12 exit 0 74s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 13 exit 1 69s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 14 exit 0 97s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 15 exit 1 64s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 16 exit 1 72s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 17 exit 0 65s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 18 exit 0 71s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 19 exit 1 85s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 20 exit 0 74s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 21 exit 1 79s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 22 exit 0 64s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 23 exit 1 68s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 24 exit 0 55s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 25 exit 0 78s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 26 exit 1 152s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 27 exit 1 89s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 28 exit 0 52s order: tests/zz-pre81-billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 29 exit 1 60s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+run 30 exit 1 37s order: tests/tenant-charge-writes.test.ts tests/zz-pre81-billing-reads.test.ts
+
+# First failing run (1), failure text:
+FAIL  tests/zz-pre81-billing-reads.test.ts > FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope
+AssertionError: expected [ 'CHG-WA-UNIT', 'CHG-AC-BR1', …(3) ] to deeply equal [ 'CHG-WA-UNIT', 'CHG-AC-BR1', …(7) ]
+
+- Expected
++ Received
+
+@@ -2,10 +2,6 @@
+    "CHG-WA-UNIT",
+    "CHG-AC-BR1",
+    "CHG-NET-UNIT",
+    "CHG-EL-COMMON",
+    "CHG-AC-BR2",
+-   "CHG-TC-UNIT",
+-   "CHG-TC-ROOM",
+-   "CHG-TC-IND",
+-   "CHG-TC-LATE",
+  ]
