@@ -105,7 +105,8 @@ describe('TC-FR-003-WEB-09 tenant acknowledgement receipt', () => {
     expect(within(sheet).getByRole('heading', { level: 1 }).textContent).toBe(RECEIPT_TITLE);
     expect(RECEIPT_TITLE).toBe('Acknowledgement receipt');
     expect(within(sheet).getByText(NOT_BIR_RECEIPT)).toBeTruthy();
-    expect(NOT_BIR_RECEIPT).toBe('This is not a BIR official receipt or invoice.');
+    // The wording is ADR0034 D7's.
+    expect(NOT_BIR_RECEIPT).toBe('Acknowledgement of payment received. This is not a BIR official receipt or invoice.');
     expect(sheet.querySelector('header')?.textContent).toContain('OR number on file OR-000123');
     expect(sheet.querySelector('header')?.textContent).toContain('Synthetic Lintel Property');
     const row = (term: string) => within(sheet).getByText(term).nextElementSibling?.textContent;

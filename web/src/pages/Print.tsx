@@ -213,7 +213,7 @@ export type Paper = '80mm' | 'a4';
 
 /** ADR0034 D7, D8: the title and the notice printed on every receipt, staff and tenant alike. */
 export const RECEIPT_TITLE = 'Acknowledgement receipt';
-export const NOT_BIR_RECEIPT = 'This is not a BIR official receipt or invoice.';
+export const NOT_BIR_RECEIPT = 'Acknowledgement of payment received. This is not a BIR official receipt or invoice.';
 
 /**
  * Staff: /bills/:billNumber/receipts/:reference, 80 mm thermal by default, A4 on request (?paper=a4).
