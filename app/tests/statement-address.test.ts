@@ -32,8 +32,9 @@ const ROOM: Stay = { kind: 'room', unitCode: 'U-SA-A1', roomCode: 'U-SA-A1-R2', 
 const UNIT: Stay = { kind: 'unit', unitCode: 'U-SA-A2' };
 const BED_B: Stay = { kind: 'bed', unitCode: 'U-SA-B1', roomCode: 'U-SA-B1-R1', roomLabel: 'Studio B', spaceCode: 'U-SA-B1-R1-B1', spaceLabel: 'Bed B1' };
 
-/** A tenant and an open stay at one grain, with a rate pinned to the same space (guard_tenancy checks the match). */
-async function stayAt(code: string, tenantCode: string, grain: 'unit' | 'room' | 'bed', spaceCode: string): Promise<void> {
+/** A tenant and an open stay at one grain, with a rate pinned to the same space (guard_tenancy checks the match).
+ * The tenant is registered at the stay's property unless registeredAt names another one. */
+async function stayAt(code: string, tenantCode: string, grain: 'unit' | 'room' | 'bed', spaceCode: string, registeredAt?: string): Promise<void> {
   const col = { unit: 'unit_id', room: 'room_id', bed: 'bed_space_id' }[grain];
   const lookup = {
     unit: `SELECT u.unit_id AS id, u.property_id FROM rental_unit u WHERE u.unit_code=$1`,
@@ -41,7 +42,8 @@ async function stayAt(code: string, tenantCode: string, grain: 'unit' | 'room' |
     bed: `SELECT b.bed_space_id AS id, u.property_id FROM bed_space b JOIN room r USING(room_id) JOIN rental_unit u USING(unit_id) WHERE b.space_code=$1`,
   }[grain];
   const [s] = await q(lookup, [spaceCode]);
-  const [t] = await q(`INSERT INTO tenant(tenant_code,registration_property_id,full_name) VALUES($1,$2,'Synthetic place tenant') RETURNING tenant_id`, [tenantCode, s.property_id]);
+  const registration = registeredAt === undefined ? s.property_id : (await q(`SELECT property_id FROM property WHERE property_code=$1`, [registeredAt]))[0].property_id;
+  const [t] = await q(`INSERT INTO tenant(tenant_code,registration_property_id,full_name) VALUES($1,$2,'Synthetic place tenant') RETURNING tenant_id`, [tenantCode, registration]);
   const [r] = await q(`INSERT INTO rental_rate(rate_code,property_id,${col},monthly_rent) VALUES($1,$2,$3,5000) RETURNING rate_id`, [`RATE-${code}`, s.property_id, s.id]);
   await q(`INSERT INTO tenancy(tenancy_code,tenant_id,rate_id,${col},stay,deposit_amount) VALUES($1,$2,$3,$4,daterange('2026-09-01',NULL,'[)'),0)`, [code, t.tenant_id, r.rate_id, s.id]);
 }
@@ -64,7 +66,8 @@ beforeAll(async () => {
   await stayAt('TEN-SA-1', 'T-SA-1', 'bed', 'U-SA-A1-R1-B1');
   await stayAt('TEN-SA-2', 'T-SA-2', 'room', 'U-SA-A1-R2');
   await stayAt('TEN-SA-3', 'T-SA-3', 'unit', 'U-SA-A2');
-  await stayAt('TEN-SA-4', 'T-SA-4', 'bed', 'U-SA-B1-R1-B1');
+  // T-SA-4 is registered at PROP-SA-A but stays at PROP-SA-B: the address is the stay's property, not the registration's.
+  await stayAt('TEN-SA-4', 'T-SA-4', 'bed', 'U-SA-B1-R1-B1', 'PROP-SA-A');
   // The transfer target bed B2 gets its own rate (ADR0025 D9: an active rate pinned to the target space).
   await q(`INSERT INTO rental_rate(rate_code,property_id,bed_space_id,monthly_rent) SELECT 'RATE-SA-B2',u.property_id,b.bed_space_id,5000
     FROM bed_space b JOIN room r USING(room_id) JOIN rental_unit u USING(unit_id) WHERE b.space_code='U-SA-A1-R1-B2'`);
@@ -104,6 +107,7 @@ describe('FR-005 statement address and stay space (ADR0033)', () => {
       // Exactly the fields of the grain: no null room or bed on a coarser stay.
       expect(Object.keys(one.stay).sort()).toEqual(Object.keys(stay).sort());
     }
+    // T-SA-4 is registered at PROP-SA-A; its bill names the property of the stay (PROP-SA-B).
     expect(place(await read<Stmt>('/v1/statements/BILL-SA-4', admin))).toEqual({ ...B, stay: BED_B });
   });
 
