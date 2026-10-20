@@ -416,7 +416,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, periodEnd: undefined } } }).success).toBe(false);
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, bills: -1 } } }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read', () => {
+  it('TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read', () => {
     const document = loadContract();
     expect(document.info.version).toBe('1.14.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
