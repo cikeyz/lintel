@@ -134,12 +134,13 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
       q.propertyCode === undefined ? null : sql`p.property_code = ${q.propertyCode}`,
       q.status === undefined ? null : sql`bc.status = ${q.status}`,
     ]);
-    const rows = await db.execute<{ cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string }>(sql`
+    const rows = await db.execute<{ cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string; reversed_at: string | null }>(sql`
       SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
-             bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at
+             bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at,
+             ${iso(sql`(SELECT rv.reversed_at FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id)`)} AS reversed_at
       ${from} WHERE ${where} ORDER BY bc.created_at, bc.cycle_id ${pageSql(q)}`);
     const total = await count(deps, from, where);
-    const items = rows.rows.map(r => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at }));
+    const items = rows.rows.map(r => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at, reversedAt: r.reversed_at }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { propertyCode: q.propertyCode, status: q.status }));
   });
 

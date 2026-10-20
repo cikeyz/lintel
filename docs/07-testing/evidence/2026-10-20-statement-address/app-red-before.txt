@@ -1,0 +1,150 @@
+tests/statement-address.test.ts (dc28c5a) against main's app (cd2867d) on a 001_core1205 template, PostgreSQL 16.15:
+
+
+ RUN  v3.2.4 /workspace/work/par/sa-red/app
+
+ ❯ tests/statement-address.test.ts (4 tests | 4 failed) 11229ms
+   × FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-08 a statement carries the property address and the space of its stay at the stay's grain: bed, room or whole unit 1036ms
+     → expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+   × FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-09 all six statement reads carry the place under the unchanged scope; a tenant sees only its own stays and another's statement is the same 404 with nothing leaked 120ms
+     → expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+   × FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-10 after a transfer the old stay's final bill names the old bed and the new stay's bill names the new one; the tenant reads both 772ms
+     → expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+   × FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-11 the place is read at request time and never stored: a new address or label shows on the next read, and the read writes nothing 454ms
+     → expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/statement-address.test.ts > FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-08 a statement carries the property address and the space of its stay at the stay's grain: bed, room or whole unit
+AssertionError: expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "propertyAddressLine": "12 Synthetic Street, Sampaloc",
+-   "propertyCity": "Manila",
+-   "stay": {
+-     "kind": "bed",
+-     "roomCode": "U-SA-A1-R1",
+-     "roomLabel": "Bedroom 1 (2-share)",
+-     "spaceCode": "U-SA-A1-R1-B1",
+-     "spaceLabel": "Bed 1",
+-     "unitCode": "U-SA-A1",
+-   },
++   "propertyAddressLine": undefined,
++   "propertyCity": undefined,
++   "stay": undefined,
+  }
+
+ ❯ tests/statement-address.test.ts:106:26
+    104|       const one = await read<Stmt>(`/v1/bills/${number}`, landlord);
+    105|       expect(schemas.Statement.safeParse(one).success).toBe(true);
+    106|       expect(place(one)).toEqual({ ...A, stay });
+       |                          ^
+    107|       // Exactly the fields of the grain: no null room or bed on a coa…
+    108|       expect(Object.keys(one.stay).sort()).toEqual(Object.keys(stay).s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/statement-address.test.ts > FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-09 all six statement reads carry the place under the unchanged scope; a tenant sees only its own stays and another's statement is the same 404 with nothing leaked
+AssertionError: expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "propertyAddressLine": "12 Synthetic Street, Sampaloc",
+-   "propertyCity": "Manila",
+-   "stay": {
+-     "kind": "bed",
+-     "roomCode": "U-SA-A1-R1",
+-     "roomLabel": "Bedroom 1 (2-share)",
+-     "spaceCode": "U-SA-A1-R1-B1",
+-     "spaceLabel": "Bed 1",
+-     "unitCode": "U-SA-A1",
+-   },
++   "propertyAddressLine": undefined,
++   "propertyCity": undefined,
++   "stay": undefined,
+  }
+
+ ❯ tests/statement-address.test.ts:116:125
+    114|   it('TC-FR-005-APP-09 all six statement reads carry the place under t…
+    115|     const expected = { ...A, stay: BED_ONE };
+    116|     for (const path of ['/v1/statements/BILL-SA-1', '/v1/bills/BILL-SA…
+       |                                                                                                                             ^
+    117|     for (const path of ['/v1/statements?tenancyId=TEN-SA-1', '/v1/tena…
+    118|       const page = await read<Page<Stmt>>(path, landlord);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/statement-address.test.ts > FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-10 after a transfer the old stay's final bill names the old bed and the new stay's bill names the new one; the tenant reads both
+AssertionError: expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "propertyAddressLine": "12 Synthetic Street, Sampaloc",
+-   "propertyCity": "Manila",
+-   "stay": {
+-     "kind": "bed",
+-     "roomCode": "U-SA-A1-R1",
+-     "roomLabel": "Bedroom 1 (2-share)",
+-     "spaceCode": "U-SA-A1-R1-B1",
+-     "spaceLabel": "Bed 1",
+-     "unitCode": "U-SA-A1",
+-   },
++   "propertyAddressLine": undefined,
++   "propertyCity": undefined,
++   "stay": undefined,
+  }
+
+ ❯ tests/statement-address.test.ts:150:26
+    148|     const final = await read<Stmt>('/v1/bills/FINAL-CYC-SA-A2-TEN-SA-1…
+    149|     expect([final.kind, final.tenancyCode]).toEqual(['final', 'TEN-SA-…
+    150|     expect(place(final)).toEqual({ ...A, stay: BED_ONE });
+       |                          ^
+    151|     expect(place(await read<Stmt>('/v1/bills/BILL-SA-1-T', landlord)))…
+    152|     // The earlier regular bill keeps the old bed: the space is the bi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/statement-address.test.ts > FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-11 the place is read at request time and never stored: a new address or label shows on the next read, and the read writes nothing
+AssertionError: expected { Object (propertyAddressLine, propertyCity, ...) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "propertyAddressLine": "9 Moved Street, Sampaloc",
+-   "propertyCity": "Manila",
+-   "stay": {
+-     "kind": "room",
+-     "roomCode": "U-SA-A1-R2",
+-     "roomLabel": "Bedroom 2 (renamed)",
+-     "unitCode": "U-SA-A1",
+-   },
++   "propertyAddressLine": undefined,
++   "propertyCity": undefined,
++   "stay": undefined,
+  }
+
+ ❯ tests/statement-address.test.ts:166:26
+    164|     const before = await writes();
+    165|     const after = await read<Stmt>('/v1/statements/BILL-SA-2', tenantT…
+    166|     expect(place(after)).toEqual({ propertyAddressLine: '9 Moved Stree…
+       |                          ^
+    167|     expect(await writes()).toBe(before);
+    168|     // No address or space column is copied onto bill (D6).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  11:39:17
+   Duration  66.86s (transform 7.43s, setup 0ms, collect 23.55s, tests 11.23s, environment 0ms, prepare 2.42s)
+
+exit 1

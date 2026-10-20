@@ -66,7 +66,8 @@ bill reads in rent/statement-routes.ts (ADR0020 D4): `GET /v1/statements`,
 `GET /v1/statements/{id}`, `GET /v1/tenants/{id}/statements`, `GET /v1/bills`,
 `GET /v1/bills/{id}` and `GET /v1/history/billing`, the Ledger
 writes `POST /v1/properties/{id}/units` and `POST /v1/billing/cycles`, the
-billing run in rent/billing-run-routes.ts (ADR0027): `POST /v1/billing/runs`, the
+billing run in rent/billing-run-routes.ts (ADR0027, ADR0032): `POST /v1/billing/runs`
+and its reversal `POST /v1/billing/runs/{id}/reversal`, the
 Ledger rate and rule writes in rent/rate-rule-routes.ts: `POST /v1/rental-rates`,
 `PATCH /v1/rental-rates/{rateCode}`, `POST /v1/allocation-rules` and
 `PATCH /v1/allocation-rules/{ruleCode}`, the Ledger tenancy writes in
@@ -106,7 +107,10 @@ perform write in care/inspection-perform-routes.ts (ADR0024):
 writes in care/maintenance-write-routes.ts (ADR0028):
 `POST /v1/maintenance-schedules`, `PATCH /v1/maintenance-schedules/{scheduleCode}`,
 `POST /v1/maintenance-schedules/{scheduleCode}/generate`,
-`POST /v1/maintenance-tasks` and `POST /v1/maintenance-tasks/{taskCode}/complete`. Every other contract pair
+`POST /v1/maintenance-tasks` and `POST /v1/maintenance-tasks/{taskCode}/complete`, and the
+ADR0031 task corrections in the same file: `PATCH /v1/maintenance-tasks/{taskCode}`,
+`POST /v1/maintenance-tasks/{taskCode}/cancel` and
+`POST /v1/maintenance-tasks/{taskCode}/reopen`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -633,6 +637,30 @@ value. Each is a reviewable choice, not a new business rule.
   scheduleCode, nextDueDate} (no nextDueDate for an ad-hoc task). Two
   concurrent completes complete once (one 200, one 422). A guard_task refusal
   the service did not catch first is 422 with rule FR-014.
+- Maintenance task edit, cancel and reopen (FR-014/FR-024, ADR0031, contract
+  1.11.0, migration 020) follow the same guards, scope (re-checked before a
+  replay, 404) and replay store, and lock only the task row FOR UPDATE.
+  Edit (PATCH, D4) takes dueDate only and only on a pending task (a done or
+  cancelled task 422 rule FR-014 "Only a pending task can be edited."); a
+  missing or unchanged dueDate is 400 "The patch changes nothing."; on a
+  scheduled task a date that already has a task of the schedule is 409
+  DUPLICATE_RESOURCE naming dueDate (also when a concurrent create or
+  generate takes it first, 23505); the schedule never changes; audit
+  TASK_UPDATE with before and after dueDate. Cancel (D5, D6) needs a reason
+  that is not blank (400 on reason "The reason is blank."); only a pending
+  task (422 "The task is already cancelled." or "A done task cannot be
+  cancelled."); the task becomes cancelled with cancelled_at now() and
+  cancel_reason, keeps its (schedule, due date) key, is never overdue, and the
+  schedule never changes; audit TASK_CANCEL. Reopen (D7, D8) needs a reason
+  with the same rule; a done or cancelled task returns to pending with the
+  same due date (completed_at, cancelled_at and cancel_reason cleared; the
+  reason is kept in the audit row only); a pending task is 422 "The task is
+  already pending."; the schedule never changes, so an advance a completion
+  made stays and completing the reopened task does not advance it twice;
+  audit TASK_REOPEN with the cleared completion or cancellation as before.
+  Complete refuses a cancelled task, 422 "The task is cancelled." (D6). Each
+  answers 200 UPDATED with resultId the taskCode; two concurrent state changes
+  of one task change it once (one 200, one 422).
 - Maintenance schedule writes and generate (FR-014/FR-024, ADR0028 D4..D6)
   follow the same guards; the asset or schedule is resolved under scope before
   a replay as well. Schedule create: the asset under scope (404); several
@@ -822,7 +850,12 @@ value. Each is a reviewable choice, not a new business rule.
   transaction, where it is locked FOR UPDATE first. A posted cycle answers 200
   MutationResult code POSTED with X-Idempotent-Replay false and no write: no
   audit row and no replay fact (core/idempotency.ts ExistingOutcome), so a
-  concurrent second run, a seed-posted cycle and a new key all get it. Billed
+  concurrent second run, a seed-posted cycle and a new key all get it. An open
+  cycle whose billing_date is after (now() AT TIME ZONE 'Asia/Manila')::date
+  is then 422 UNPROCESSABLE rule FR-003 with details path cycleCode
+  ("Billing date <date>"), before any charge refusal and with no write
+  (ADR0032 D1); a run on or after the billing date is accepted however late,
+  and a cycle billed before its period starts runs on its billing date. Billed
   stays: every stay of the property overlapping the period whose status is
   not cancelled, in tenancy_id order. Each charge needs exactly one active
   matching rule; unit-scope recipients are the stays in the unit at any grain,
@@ -835,18 +868,45 @@ value. Each is a reviewable choice, not a new business rule.
   the first write; a refusal is 422 UNPROCESSABLE rule FR-004 naming the
   charge (no rule, two rules, an included rule, invalid fixed shares, no
   eligible recipient). Then the allocations (with occupant_count, days or the
-  fixed amount or percent), one regular bill `BILL-<YYYY-MM>-<tenancyCode>`
-  per stay (issue billing_date, due due_date) with the full pinned rent
+  fixed amount or percent), one regular bill per stay, numbered
+  `BILL-<YYYY-MM>-<tenancyCode>` when the period starts on the first of a
+  month and `BILL-<cycleCode>-<tenancyCode>` for any other start day (ADR0032
+  D2), (issue billing_date, due due_date) with the full pinned rent
   ("Bed space rent, November 2026"; no line for a zero rent) and one
   `util:<charge_id>` line per positive share, a pending reminder outbox row
   per bill (`REMINDER:<cycle_id>:<tenancy_id>:<due_date + 1>`), and the
   posting with run_idempotency_key the SHA-256 of the user, route and key.
-  A taken bill number (a second cycle starting in the same month) is 409
+  A taken bill number (a number already held by a bill the run did not
+  write, or a stay that already has a regular bill in the cycle) is 409
   DUPLICATE_RESOURCE naming cycleCode and rolls everything back. The
   migration 015 credit_item trigger applies open credit to the new bills.
   201 resultId the cycleCode, resource billing_cycle, code POSTED; audit
   BILLING_RUN with before status open and after status posted plus the bill,
   line, allocation and reminder counts and the billed centavos.
+- Billing run reversal (POST /v1/billing/runs/{id}/reversal; FR-006, FR-003,
+  FR-024; ADR0032 D3 to D9). Same bucket as the run (hit before the path
+  code and body are read), then the path cycle code, the body
+  BillingRunReversal {reason} (a reason that is blank after trimming is 400
+  INVALID_INPUT on reason, because ck_billing_run_reversal_reason would
+  refuse it), the cycle under staff scope before any replay (same 404), a
+  same-key replay or KEY_REUSE. In the transaction: the cycle lock first,
+  then, in a separate statement so a reversal committed while waiting is
+  seen, whether the run is already reversed (200 POSTED existing result, no
+  write); an open cycle is 422 UNPROCESSABLE rule FR-006 (details path
+  cycleCode); then the cycle's regular bills are locked in bill_id order (a
+  final bill naming the cycle is not part of the run); a payment, credit
+  application or deposit settlement on any of them is 409 ALREADY_PAID
+  (details path cycleCode). Then the billing_run_reversal row (its
+  guard_billing_run_reversal trigger re-checks the posted cycle, the staff
+  grant and the money) and, per bill whose rent and util:<charge_id> lines sum
+  to a nonzero amount, one adjustment line adj:<n> (n the bill's adjustment
+  count plus one) for the negated sum, described "Billing run reversed:
+  <reason>". Later adjustments are not negated; nothing is updated or
+  deleted; the cycle stays posted. 201 resultId the cycleCode, resource
+  billing_cycle, code POSTED; audit BILLING_RUN_REVERSAL with before
+  {status posted, reversed false} and after {status posted, reversed true,
+  billCount, lineCount (negating lines), reversedCentavos, reason}. The
+  BillingCycle reads carry reversedAt from billing_run_reversal.
 - Billing runs (ADR0020 D3) are posted cycles: the list adds
   status = 'posted' to the CycleQuery filters and the detail takes the cycle
   code of a posted cycle (open, unknown and out-of-scope cycles are the same
@@ -867,7 +927,14 @@ value. Each is a reviewable choice, not a new business rule.
   grants; a tenant sees bills of its own tenant record only. Every statement
   carries propertyName (the property of the stay's space) and tenantName (the
   bill's tenant's full name), read at request time (ADR0029 D13, D14); no
-  contact, address or other tenant's name is returned.
+  contact or other tenant's name is returned. ADR0033 (contract 1.13.0, no
+  migration): every statement also carries propertyAddressLine and
+  propertyCity (property.address_line and city) and stay, the space of the
+  bill's own tenancy by the grain of its one leg (unit {unitCode}; room
+  {unitCode, roomCode, roomLabel}; bed {unitCode, roomCode, roomLabel,
+  spaceCode, spaceLabel}), read at request time from the same tenancy-space
+  join that scopes the read; a transferred stay's final bill names the old
+  space (ADR0025 D2), and no other tenancy's space is returned.
   GET /v1/tenants/{id}/statements first requires the tenant to be visible
   under SR-33, then lists that tenant's bills in scope. StatementQuery
   from/to and the billing history filter on bill.issue_date, both inclusive.
@@ -958,18 +1025,22 @@ Open for the Ledger write routes and not covered by ADR0020:
   30/min payments/tenancy/rules bucket: no document names either route in
   that bucket (see the bucket gap above).
 
-- Billing run (ADR0027 open items): rent is never prorated, so a stay that
-  starts, ends or transfers inside the period is billed the full monthly
-  rent; restriction is read at run time; two cycles of one property that
-  start in the same calendar month cannot both bill a stay (bill number, 409);
-  a run may be posted before the billing date; a reminder row is queued for
-  every regular bill and the reminder worker that would check the derived
-  status and send it is not built; an eligible occupant without a fixed share
-  gets nothing; zero shares are stored as zero allocation rows while
-  restricted stays get none; a posted run is never reversed (corrections are
-  bill adjustments); NFR-PERF-001 is not measured. wire-rules.md does not
-  spell out the run's answer order (ADR0027 D2, D3, D7, D9); no contract
-  change was needed for the route.
+- Billing run (ADR0027 open items, as narrowed by ADR0032): rent is never
+  prorated, so a stay that starts, ends or transfers inside the period is
+  billed the full monthly rent; restriction is read at run time; a reminder
+  row is queued for every regular bill and the reminder worker that would
+  check the derived status and send it is not built (a reversed run's rows
+  stay pending); an eligible occupant without a fixed share gets nothing;
+  zero shares are stored as zero allocation rows while restricted stays get
+  none; NFR-PERF-001 is not measured. ADR0032 open items: a cycle billed in
+  advance runs before its period starts; a late run has no deadline; a
+  reversed period cannot be billed again; a payment on a reversed bill is
+  accepted as overpayment credit; a reversed bill reads billed 0 and status
+  paid; the dashboard's latest cycle can be a reversed run; there is no
+  per-bill reversal (the bill adjustment route covers it). The deposit
+  settlement clause of the reversal's money check cannot fire on a regular
+  bill today (guard_deposit links only a deposit_apply to a final bill); it
+  is kept because ADR0032 D5 names it.
 
 Property code immutability (D9) and the confirmations in D11 match the
 behavior already described above.
@@ -1007,8 +1078,11 @@ Upkeep gaps not covered by ADR0020:
   no column), so a late entry cannot be back-dated; the next due date runs
   from the completed task's due date, not the completion date, and only a
   task due on or after the next due date moves it (no document decides
-  either); no route edits, cancels or reopens a task (append-only, a done task
-  never changes); no NFR-SEC-005 bucket for care writes; the web dashboard
+  either); task edit, cancel and reopen are built under ADR0031, which closes
+  this gap (its own open items: no reason length bound, an earlier completion
+  is kept only in the admin audit log, cancel and reopen never move the
+  schedule, a cancelled scheduled task keeps its date key); no NFR-SEC-005
+  bucket for care writes; the web dashboard
   lists pending tasks but has no complete, generate or schedule screen.
   Generation is one task per call at the current next due date (no horizon,
   batch or scheduler worker); a second generate under a new key is 409, not a
@@ -1030,6 +1104,12 @@ Upkeep gaps not covered by ADR0020:
   not a BIR receipt; statement names are read at request time, so a reprint shows a
   changed name; credit refund payouts and deposit applies record no OR number
   or method.
+- Statement address and stay space (ADR0033 open items): the address and the
+  room and bed labels are read at request time, so a reprint shows a changed
+  address or label; a whole-unit stay is named by its unit code (no unit
+  label column); the address is one line and a city (no barangay, province or
+  postal code column); the payment receipt and the statement lists carry no
+  address or space.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.

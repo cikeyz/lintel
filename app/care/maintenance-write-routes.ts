@@ -36,7 +36,24 @@
 // schedule's next due date, the next due date becomes due date + interval
 // ("record completion and advance next due"); an advance past 9999-12-31 is
 // 422 rule FR-014 (four-digit years in the contract date pattern). Completing
-// never creates the next task.
+// never creates the next task. A cancelled task is 422 rule FR-014 (ADR0031 D6).
+//
+// PATCH /v1/maintenance-tasks/{taskCode} (ADR0031 D4): dueDate only, pending
+// only (422 otherwise); a no-change patch is 400; a schedule date that already
+// has a task is 409 naming dueDate; the schedule never changes.
+//
+// POST /v1/maintenance-tasks/{taskCode}/cancel (ADR0031 D5, D6): pending only,
+// a non-blank reason (400 on reason); status cancelled with cancelled_at now()
+// and cancel_reason; the schedule never changes, and the cancelled task keeps
+// its (schedule, due date) key.
+//
+// POST /v1/maintenance-tasks/{taskCode}/reopen (ADR0031 D7, D8): a done or
+// cancelled task returns to pending (completed_at, cancelled_at and
+// cancel_reason cleared; the reason goes to the audit row); a pending task is
+// 422; the schedule never changes, so an advance already made stays.
+//
+// Every task write locks the task row FOR UPDATE and nothing else, except
+// complete, which then locks the schedule (ADR0028 D9, ADR0031 D11).
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import type { Executor } from '../core/db.ts';
@@ -46,11 +63,14 @@ import { HttpProblem, problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pathCode } from '../rent/common.ts';
 import { guarded } from './asset-writes.ts';
-import { disagree, guardProblem, scopedAsset } from './care-common.ts';
+import { disagree, guardProblem, pgState, scopedAsset } from './care-common.ts';
 
 interface CreateMaintenanceSchedule { scheduleCode: string; assetCode: string; intervalDays: number; nextDueDate: string }
 interface PatchMaintenanceSchedule { intervalDays?: number; nextDueDate?: string; isActive?: boolean }
 interface CreateMaintenanceTask { taskCode: string; scheduleCode?: string | null; assetCode: string; dueDate: string }
+interface PatchMaintenanceTask { dueDate?: string }
+interface TaskReason { reason: string }
+type TaskStatus = 'pending' | 'done' | 'cancelled';
 
 type ScheduleRow = { schedule_id: string; asset_id: string; asset_code: string; property_id: string };
 
@@ -207,28 +227,130 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
     return respond(c, out.body, out.status);
   });
 
+  // ADR0031 D3: the task under staff scope through its asset's unit (unknown or out of scope: 404).
+  const scopedTask = async (executor: Executor, actor: Actor, taskCode: string) => {
+    const found = await executor.execute<{ task_id: string; schedule_id: string | null; property_id: string }>(sql`
+      SELECT x.task_id::text AS task_id, x.schedule_id::text AS schedule_id, u.property_id::text AS property_id
+      FROM maintenance_task x JOIN property_asset a ON a.asset_id = x.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
+      WHERE x.task_code = ${taskCode} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
+    if (!found.rows[0]) throw problems.notFound();
+    return found.rows[0];
+  };
+  type LockedTask = { status: TaskStatus; due_date: string; completed_at: string | null; cancelled_at: string | null; cancel_reason: string | null };
+  /** The task row under FOR UPDATE: every task write serializes on it (ADR0031 D11). */
+  const lockTask = async (tx: Executor, taskId: string): Promise<LockedTask> => (await tx.execute<LockedTask>(sql`
+    SELECT status, due_date::text AS due_date, ${iso(sql`completed_at`)} AS completed_at, ${iso(sql`cancelled_at`)} AS cancelled_at, cancel_reason
+    FROM maintenance_task WHERE task_id = ${taskId} FOR UPDATE`)).rows[0];
+  const blankReason = (reason: string) => {
+    if (reason.trim() === '') throw problems.invalidInput('The reason is blank.', [{ path: 'reason', message: 'Must not be blank' }]);
+  };
+  const dueTaken = () => problems.duplicate('dueDate', 'The schedule already has a task due on this date.');
+
+  mount(app, deps, 'PATCH', '/v1/maintenance-tasks/{taskCode}', async c => {
+    const taskCode = pathCode(c, 'taskCode');
+    const body = await readBody<PatchMaintenanceTask>(c);
+    if (body.dueDate === undefined) throw problems.invalidInput('The patch changes nothing.');
+    const actor = c.get('actor');
+    // wire-rules.md: re-check current scope before a replay (D3).
+    await scopedTask(deps.database.db, actor, taskCode);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const task = await scopedTask(tx, actor, taskCode);
+        const cur = await lockTask(tx, task.task_id);
+        if (cur.status !== 'pending') throw guardProblem('FR-014', 'Only a pending task can be edited.');
+        if (body.dueDate === cur.due_date) throw problems.invalidInput('The patch changes nothing.');
+        if (task.schedule_id !== null) {
+          const clash = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE schedule_id = ${task.schedule_id} AND due_date = ${body.dueDate}::date AND task_id <> ${task.task_id}`);
+          if (clash.rows.length) throw dueTaken();
+        }
+        try {
+          await tx.execute(sql`UPDATE maintenance_task SET due_date = ${body.dueDate}::date WHERE task_id = ${task.task_id}`);
+        } catch (error) {
+          // D12: a concurrent create or generate took the date after the check above.
+          if (pgState(error) === '23505') throw dueTaken();
+          throw error;
+        }
+        return {
+          result: { resultId: taskCode, resource: 'maintenance_task', code: 'UPDATED' },
+          status: 200,
+          audit: { action: 'TASK_UPDATE', targetType: 'maintenance_task', targetId: taskCode, propertyId: BigInt(task.property_id), before: { dueDate: cur.due_date }, after: { dueDate: body.dueDate } },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'POST', '/v1/maintenance-tasks/{taskCode}/cancel', async c => {
+    const taskCode = pathCode(c, 'taskCode');
+    const body = await readBody<TaskReason>(c);
+    blankReason(body.reason);
+    const actor = c.get('actor');
+    await scopedTask(deps.database.db, actor, taskCode);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const task = await scopedTask(tx, actor, taskCode);
+        const cur = await lockTask(tx, task.task_id);
+        if (cur.status === 'cancelled') throw guardProblem('FR-014', 'The task is already cancelled.');
+        if (cur.status === 'done') throw guardProblem('FR-014', 'A done task cannot be cancelled.');
+        const done = await tx.execute<{ cancelled_at: string }>(sql`
+          UPDATE maintenance_task SET status = 'cancelled', cancelled_at = now(), cancel_reason = ${body.reason} WHERE task_id = ${task.task_id}
+          RETURNING ${iso(sql`cancelled_at`)} AS cancelled_at`);
+        return {
+          result: { resultId: taskCode, resource: 'maintenance_task', code: 'UPDATED' },
+          status: 200,
+          audit: {
+            action: 'TASK_CANCEL', targetType: 'maintenance_task', targetId: taskCode, propertyId: BigInt(task.property_id),
+            before: { status: 'pending' }, after: { status: 'cancelled', cancelledAt: done.rows[0].cancelled_at, cancelReason: body.reason },
+          },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
+  mount(app, deps, 'POST', '/v1/maintenance-tasks/{taskCode}/reopen', async c => {
+    const taskCode = pathCode(c, 'taskCode');
+    const body = await readBody<TaskReason>(c);
+    blankReason(body.reason);
+    const actor = c.get('actor');
+    await scopedTask(deps.database.db, actor, taskCode);
+    const out = await guarded('FR-014', () => runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        const task = await scopedTask(tx, actor, taskCode);
+        const cur = await lockTask(tx, task.task_id);
+        if (cur.status === 'pending') throw guardProblem('FR-014', 'The task is already pending.');
+        // D7/D8: the row returns to pending; the schedule is never touched.
+        await tx.execute(sql`UPDATE maintenance_task SET status = 'pending', completed_at = NULL, cancelled_at = NULL, cancel_reason = NULL WHERE task_id = ${task.task_id}`);
+        const before = cur.status === 'done'
+          ? { status: 'done', completedAt: cur.completed_at }
+          : { status: 'cancelled', cancelledAt: cur.cancelled_at, cancelReason: cur.cancel_reason };
+        return {
+          result: { resultId: taskCode, resource: 'maintenance_task', code: 'UPDATED' },
+          status: 200,
+          audit: { action: 'TASK_REOPEN', targetType: 'maintenance_task', targetId: taskCode, propertyId: BigInt(task.property_id), before, after: { status: 'pending', reason: body.reason } },
+        } satisfies MutationOutcome;
+      },
+    }));
+    return respond(c, out.body, out.status);
+  });
+
   mount(app, deps, 'POST', '/v1/maintenance-tasks/{taskCode}/complete', async c => {
     const taskCode = pathCode(c, 'taskCode');
     const actor = c.get('actor');
-    const scopedTask = async (executor: Executor) => {
-      const found = await executor.execute<{ task_id: string; schedule_id: string | null; property_id: string }>(sql`
-        SELECT x.task_id::text AS task_id, x.schedule_id::text AS schedule_id, u.property_id::text AS property_id
-        FROM maintenance_task x JOIN property_asset a ON a.asset_id = x.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
-        WHERE x.task_code = ${taskCode} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
-      if (!found.rows[0]) throw problems.notFound();
-      return found.rows[0];
-    };
     // wire-rules.md: re-check current scope before a replay (D3).
-    await scopedTask(deps.database.db);
+    await scopedTask(deps.database.db, actor, taskCode);
     const out = await guarded('FR-014', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body: null,
       execute: async tx => {
-        const task = await scopedTask(tx);
+        const task = await scopedTask(tx, actor, taskCode);
         // Serialize completes of this task; re-read the state under the lock (ADR0028 D9).
-        const locked = await tx.execute<{ status: 'pending' | 'done'; due_date: string }>(sql`
-          SELECT status, due_date::text AS due_date FROM maintenance_task WHERE task_id = ${task.task_id} FOR UPDATE`);
-        if (locked.rows[0].status === 'done') throw guardProblem('FR-014', 'The task is already done.');
-        const dueDate = locked.rows[0].due_date;
+        const locked = await lockTask(tx, task.task_id);
+        if (locked.status === 'done') throw guardProblem('FR-014', 'The task is already done.');
+        if (locked.status === 'cancelled') throw guardProblem('FR-014', 'The task is cancelled.'); // ADR0031 D6
+        const dueDate = locked.due_date;
 
         const done = await tx.execute<{ completed_at: string }>(sql`
           UPDATE maintenance_task SET status = 'done', completed_at = now() WHERE task_id = ${task.task_id}

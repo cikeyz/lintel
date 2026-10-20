@@ -13,6 +13,7 @@ Date:2026-10-13. Version:1.0.0. Status: authored serializer/lookup contract; no 
 | amountCentavos / currency PHP | NUMERIC(12,2) conversion only at DB boundary; integer arithmetic in billing |
 | Regular/final statement | bill.kind and unique(cycle,tenancy,kind); final contains closing amounts only |
 | DepositAppliedCentavos | Independent SUM deposit_settlement kind deposit_apply; never duplicate payment |
+| Statement propertyAddressLine, propertyCity, stay (contract 1.13.0, ADR0033) | property.address_line and city through the bill's tenancy space leg; stay from the tenancy's one leg (unit_code; room_code and room_label; space_code and space_label), read at request time, never copied onto bill |
 | PreviousBalanceCentavos | Read aggregate of other outstanding bills, no new stored debt row |
 | Inspection/baseline public codes | inspection and condition_record real FK provenance, matching tenancy/asset |
 | conditionCodes on completion | Exact applicable-asset checklist checked in scoped service; empty only if no assets apply |
