@@ -1,0 +1,107 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "seed": "demo seed (app/demo/seed-demo.ts) on PostgreSQL 16.15 migrated to 021, real API, vite preview; branch head merging feat/app-tenant-payments 11a1224 (main fa24763); demo.tenant01 payment DEMO-GCASH-0025 on BILL-2026-09-TEN-DEMO-01",
+ "rounds": {
+  "round1": "2026-10-20, first build of the Payments page and the acknowledgement receipt (before/)",
+  "final": "2026-10-21, re-shot on the branch head after the critique fixes and the merge of the app branch (after/)"
+ },
+ "screens": [
+  {
+   "screen": "Tenant payments (demo.tenant01)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The carried-over part read \"as credit\" in the table and \"carried to the next bill\" in the phone blocks, two wordings for one fact"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant acknowledgement receipt, A4 (and the A4 print media at 1280)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "At 375 the A4 header kept two columns: the property name ran to four lines beside the wordmark and the title broke over two lines"
+     },
+     {
+      "severity": "Medium",
+      "issue": "At 375 the bill code broke inside a segment (BILL-2026-09-TEN-DEM / O-01) instead of at a hyphen"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant acknowledgement receipt, 80 mm roll",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant opening another tenant's receipt (not found)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The not-found copy spoke of \"your properties\", which a tenant does not have"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Staff acknowledgement receipt of the same payment, 80 mm (demo.landlord)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant statement list with the Payments section in the menu",
+   "widths": "375",
+   "round1": {
+    "score": 100.0,
+    "findings": []
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  }
+ ],
+ "out_of_scope": [
+  "Tenant statement list at 375 (unchanged by this PR): bill codes break at their hyphens inside the link (after/tr-statements-375.png)"
+ ],
+ "date": "2026-10-21",
+ "notice": "Acknowledgement of payment received. This is not a BIR official receipt or invoice.",
+ "gate": "every screen >= 90 with zero Critical: met"
+}
