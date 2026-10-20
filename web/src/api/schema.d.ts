@@ -2337,6 +2337,27 @@ export interface components {
             status: "paid" | "partial" | "unpaid" | "overdue";
             propertyName: string;
             tenantName: string;
+            propertyAddressLine: string;
+            propertyCity: string;
+            stay: {
+                /** @constant */
+                kind: "unit";
+                unitCode: string;
+            } | {
+                /** @constant */
+                kind: "room";
+                unitCode: string;
+                roomCode: string;
+                roomLabel: string;
+            } | {
+                /** @constant */
+                kind: "bed";
+                unitCode: string;
+                roomCode: string;
+                roomLabel: string;
+                spaceCode: string;
+                spaceLabel: string;
+            };
         };
         AllocationRule: {
             ruleCode: string;
@@ -3297,6 +3318,27 @@ export interface components {
                 status: "paid" | "partial" | "unpaid" | "overdue";
                 propertyName: string;
                 tenantName: string;
+                propertyAddressLine: string;
+                propertyCity: string;
+                stay: {
+                    /** @constant */
+                    kind: "unit";
+                    unitCode: string;
+                } | {
+                    /** @constant */
+                    kind: "room";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                } | {
+                    /** @constant */
+                    kind: "bed";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                    spaceCode: string;
+                    spaceLabel: string;
+                };
             }[];
             page: number;
             limit: number;
@@ -3754,6 +3796,27 @@ export interface components {
                 status: "paid" | "partial" | "unpaid" | "overdue";
                 propertyName: string;
                 tenantName: string;
+                propertyAddressLine: string;
+                propertyCity: string;
+                stay: {
+                    /** @constant */
+                    kind: "unit";
+                    unitCode: string;
+                } | {
+                    /** @constant */
+                    kind: "room";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                } | {
+                    /** @constant */
+                    kind: "bed";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                    spaceCode: string;
+                    spaceLabel: string;
+                };
             };
             moveOut: {
                 tenancyCode: string;
