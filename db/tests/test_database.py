@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 79)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 81)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -609,6 +609,28 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.assertNotEqual(second.returncode, 0)
         self.assertIn('23505', out[1])
         self.assertEqual(self.sql("SELECT string_agg(transaction_reference,',') FROM payment WHERE official_receipt_number='OR-RACE';"), 'RACE-A')
+
+    def test_FR_006_PG16_04_billing_run_reversal_needs_a_posted_run_with_no_money_moved(self):
+        # ADR0032 D5/D8 (migration 021): guard_billing_run_reversal refuses an open cycle, a caller without a
+        # current staff grant and a run whose regular bills carry a payment, credit application or deposit
+        # settlement; one reversal per cycle; append-only.
+        admin, landlord, tenant = ('00000000-0000-4000-8000-00000000000' + n for n in '123')
+        reverse = lambda code, who: f"""SET ROLE lintel_app; INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by)
+          SELECT cycle_id,'Synthetic wrong charge','{who}' FROM billing_cycle WHERE cycle_code='{code}';"""
+        self.sql("""INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date)
+          SELECT property_id,'CYC-REV-OPEN','2026-10-01','2026-11-01','2026-11-01','2026-11-05' FROM property WHERE property_code='PROP-001';""")
+        self.rejected(reverse('CYC-REV-OPEN', admin), '23514')
+        self.rejected(reverse('CYC-2026-09', tenant), '42501')
+        self.rejected("INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by) SELECT cycle_id,'  ','00000000-0000-4000-8000-000000000001' FROM billing_cycle WHERE cycle_code='CYC-2026-09';", '23514')
+        # One payment on one regular bill of the posted run blocks the reversal.
+        self.rejected("""SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference)
+          SELECT b.bill_id,1,'REV-PAID' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-03' AND b.kind='regular';
+          """ + reverse('CYC-2026-09', admin), '23514')
+        self.sql(reverse('CYC-2026-09', landlord))
+        self.assertEqual(self.sql("SELECT r.reason||'/'||(r.reversed_by='" + landlord + "') FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-2026-09';"), 'Synthetic wrong charge/true')
+        self.rejected(reverse('CYC-2026-09', admin), '23505')
+        self.rejected('UPDATE billing_run_reversal SET reason=reason;', '55000')
+        self.rejected('DELETE FROM billing_run_reversal;', '55000')
 
     def test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement(self):
         # ADR0022 D2/D4: an overpaid later bill leaves credit while the earlier bill is unpaid (ADR0021 D3);

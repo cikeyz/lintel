@@ -1,5 +1,5 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "status": "authored-review-pending",
   "baselinePairs": 50,
   "routes": [
@@ -725,6 +725,29 @@
       "idempotent": false,
       "csrf": false,
       "origin": false,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/billing/runs/{id}/reversal",
+      "operationId": "post_v1_billing_runs_id_reversal",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-006",
+        "FR-003",
+        "FR-024"
+      ],
+      "body": "BillingRunReversal",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
       "credential": false
     },
     {

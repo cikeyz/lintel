@@ -375,6 +375,47 @@ describe('requirement-backed contract regression checks', () => {
     expect(read['x-roles']).toEqual(['admin', 'landlord']);
     expect(read['x-property-scope']).toBe('property');
   });
+  it('TC-NFR-API-001-CONTRACT-15 publishes version 1.12.0 with the ADR0027 billing run answers and the ADR0032 guards and reversal', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.12.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.12.0', 'ADR0027', 'ADR0032',
+      'then the cycle row lock; then a posted cycle; then the billing date; then the charge refusals in charge order; then a taken bill number',
+      'X-Idempotent-Replay false, and writes nothing (no audit row and no replay record)',
+      'after the Asia/Manila calendar date of the request', '422 UNPROCESSABLE with rule FR-003', 'A run on or after the billing date is accepted however late',
+      'There is no separate period-start refusal', '422 UNPROCESSABLE with rule FR-004',
+      'BILL-<YYYY-MM of periodStart>-<tenancyCode> when the cycle\'s periodStart is the first day of a month, and BILL-<cycleCode>-<tenancyCode> for any other start day',
+      '409 DUPLICATE_RESOURCE naming cycleCode', 'POST /v1/billing/runs/{id}/reversal', 'an open cycle is 422 UNPROCESSABLE with rule FR-006',
+      '409 ALREADY_PAID naming cycleCode', 'a final bill naming the cycle is not part of the run', 'adj:<n>', 'nothing is deleted or edited', 'the cycle stays posted',
+      'a run already reversed answers 200 MutationResult', 'BILLING_RUN_REVERSAL', 'carries the required reversedAt', 'rent is not prorated']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-006-CONTRACT-01 POST /v1/billing/runs/{id}/reversal takes a nonempty reason and answers MutationResult; BillingCycle carries a nullable reversedAt', () => {
+    const document = loadContract();
+    const op = document.paths['/v1/billing/runs/{id}/reversal'].post;
+    expect(op.operationId).toBe('post_v1_billing_runs_id_reversal');
+    expect(op['x-roles']).toEqual(['admin', 'landlord']);
+    expect(op['x-property-scope']).toBe('property');
+    expect(op['x-idempotency']).toBe('committed-domain-key');
+    expect(op['x-origin-required']).toBe(true);
+    expect(op['x-requirements']).toEqual(['FR-006', 'FR-003', 'FR-024']);
+    expect(op.requestBody.content['application/json'].schema.$ref).toBe('#/components/schemas/BillingRunReversal');
+    expect(op.responses['201'].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
+    for (const status of ['200', '404', '409', '422', '429']) expect(op.responses[status]).toBeDefined();
+    const params = op.parameters as { name?: string; $ref?: string }[];
+    expect(params.map(p => p.name ?? p.$ref)).toEqual(['id', '#/components/parameters/Origin', '#/components/parameters/CsrfToken', '#/components/parameters/IdempotencyKey']);
+    expect(schemas.BillingRunReversal.safeParse({ reason: 'Wrong water charge' }).success).toBe(true);
+    for (const body of [{}, { reason: '' }, { reason: 'x', cycleCode: 'CYC-2026-09' }, { reason: 1 }]) expect(schemas.BillingRunReversal.safeParse(body).success).toBe(false);
+    const yaml = document.components.schemas;
+    expect(yaml.BillingCycle.required).toContain('reversedAt');
+    const cycle = { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted', createdAt: '2026-10-01T00:00:00Z' };
+    expect(schemas.BillingCycle.safeParse({ ...cycle, reversedAt: null }).success).toBe(true);
+    expect(schemas.BillingCycle.safeParse({ ...cycle, reversedAt: '2026-10-20T08:00:00+08:00' }).success).toBe(true);
+    expect(schemas.BillingCycle.safeParse(cycle).success).toBe(false);
+    expect(schemas.BillingCycle.safeParse({ ...cycle, reversedAt: '2026-10-20' }).success).toBe(false);
+    expect(schemas.BillingCycle.safeParse({ ...cycle, status: 'reversed', reversedAt: null }).success).toBe(false);
+  });
   it('TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status', () => {
     const document = loadContract();
     const params = document.paths['/v1/bills'].get.parameters as { name: string; required: boolean; schema: { enum?: string[]; pattern?: string } }[];
@@ -416,9 +457,8 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, periodEnd: undefined } } }).success).toBe(false);
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, bills: -1 } } }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-14 publishes version 1.11.0 with the ADR0031 task edit, cancel and reopen rulings', () => {
+  it('TC-NFR-API-001-CONTRACT-14 keeps the ADR0031 task edit, cancel and reopen rulings published in 1.11.0', () => {
     const document = loadContract();
-    expect(document.info.version).toBe('1.11.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.11.0', 'ADR0031', 'Only dueDate can be edited, and only on a pending task',
       'The patch changes nothing.', 'Only a pending task can be edited.', 'The schedule already has a task due on this date.',
