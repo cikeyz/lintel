@@ -236,6 +236,53 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.rejected("INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date) SELECT 'COPIED-TASK',schedule_id,asset_id,due_date FROM maintenance_task LIMIT 1;", '23505')
         self.rejected("UPDATE maintenance_task SET status='overdue';", '23514')
 
+    def _task(self, sets, where="task_code='TASK-EXTRA-01'"):
+        return pg.execute(f"BEGIN; SET LOCAL ROLE lintel_app; UPDATE maintenance_task SET {sets} WHERE {where}; COMMIT;", self.database)
+
+    def _state(self):
+        return self.sql("SELECT status||'/'||(completed_at IS NOT NULL)||'/'||(cancelled_at IS NOT NULL)||'/'||coalesce(cancel_reason,'-')||'/'||due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+
+    def test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks(self):
+        # ADR0031 D5/D10 (migration 020): two nullable columns, status cancelled, and a cancelled task records a non-blank reason and time; no other task does.
+        pg.seed('002_extra_demo', self.database)
+        self.assertEqual(self.sql("""SELECT string_agg(column_name||':'||data_type||':'||is_nullable,',' ORDER BY column_name) FROM information_schema.columns
+          WHERE table_name='maintenance_task' AND column_name IN ('cancelled_at','cancel_reason');"""), 'cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES')
+        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        for sets in ("status='cancelled'", "status='cancelled',cancelled_at=now()", "status='cancelled',cancel_reason='Replaced'",
+                     "status='cancelled',cancelled_at=now(),cancel_reason='   '", "cancelled_at=now()", "cancel_reason='Stray'",
+                     "status='done',completed_at=now(),cancelled_at=now(),cancel_reason='Both'", "status='cancelled',cancelled_at=now(),cancel_reason='Done too',completed_at=now()"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '23514')
+        result = self._task("status='cancelled',cancelled_at=now(),cancel_reason='Aircon replaced'")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self._state(), f'cancelled/false/true/Aircon replaced/{due}')
+
+    def test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes(self):
+        # ADR0031 D4/D7/D10: identity never changes; a done or cancelled task only returns to pending with the same due date; only a pending task's date moves; no delete.
+        pg.seed('002_extra_demo', self.database)
+        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        for sets in ("task_code='TASK-RENAMED'", "schedule_id=NULL", "created_at=created_at - interval '1 day'",
+                     "asset_id=(SELECT asset_id FROM property_asset WHERE asset_id<>maintenance_task.asset_id LIMIT 1)"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("due_date=due_date + 3").returncode, 0)
+        self.assertEqual(self._task("due_date=due_date - 3").returncode, 0)
+        self.rejected("UPDATE maintenance_task SET status='done',completed_at=now(),due_date=due_date+1 WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("status='done',completed_at=now()").returncode, 0)
+        for sets in ("due_date=due_date + 1", "completed_at=now() - interval '1 day'", "status='cancelled',completed_at=NULL,cancelled_at=now(),cancel_reason='After done'",
+                     "status='pending',completed_at=NULL,due_date=due_date+1"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.rejected("UPDATE maintenance_task SET status='pending' WHERE task_code='TASK-EXTRA-01';", '23514')
+        reopened = self._task("status='pending',completed_at=NULL")
+        self.assertEqual(reopened.returncode, 0, reopened.stderr)
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        self.assertEqual(self._task("status='cancelled',cancelled_at=now(),cancel_reason='Visit called off'").returncode, 0)
+        for sets in ("due_date=due_date + 1", "cancel_reason='Changed reason'", "status='done',completed_at=now(),cancelled_at=NULL,cancel_reason=NULL",
+                     "status='pending',cancelled_at=NULL,cancel_reason=NULL,due_date=due_date+1"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("status='pending',cancelled_at=NULL,cancel_reason=NULL").returncode, 0)
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        self.rejected("DELETE FROM maintenance_task WHERE task_code='TASK-EXTRA-01';", '55000')
+
     def test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts(self):
         statement = "INSERT INTO audit_log(actor_type,actor_id,action,meta) VALUES('user','00000000-0000-4000-8000-000000000001','TEST','{\"idempotency\":{\"route\":\"POST /v1/payments\",\"key_hash\":\"fixture-key-hash\",\"request_digest\":\"fixture-request-digest\",\"result\":{\"resource\":\"fixture\"}}}');"
         self.sql(statement)

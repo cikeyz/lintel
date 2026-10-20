@@ -457,4 +457,60 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, periodEnd: undefined } } }).success).toBe(false);
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, bills: -1 } } }).success).toBe(false);
   });
+  it('TC-NFR-API-001-CONTRACT-14 keeps the ADR0031 task edit, cancel and reopen rulings published in 1.11.0', () => {
+    const document = loadContract();
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.11.0', 'ADR0031', 'Only dueDate can be edited, and only on a pending task',
+      'The patch changes nothing.', 'Only a pending task can be edited.', 'The schedule already has a task due on this date.',
+      'The reason is blank.', 'The task is already cancelled.', 'A done task cannot be cancelled.', 'The task is cancelled.',
+      'The task is already pending.', 'Neither cancel nor reopen changes the schedule', 'keeps its (scheduleCode, dueDate) pair',
+      'cancelledAt and cancelReason are null unless the task is cancelled', 'a cancelled task is never overdue', 'a tenant 403']) {
+      expect(rules).toContain(phrase);
+    }
+    const ops = [
+      ['/v1/maintenance-tasks/{taskCode}', 'patch', 'PatchMaintenanceTask'],
+      ['/v1/maintenance-tasks/{taskCode}/cancel', 'post', 'CancelMaintenanceTask'],
+      ['/v1/maintenance-tasks/{taskCode}/reopen', 'post', 'ReopenMaintenanceTask'],
+    ] as const;
+    for (const [path, method, body] of ops) {
+      const op = document.paths[path][method];
+      expect(op['x-roles']).toEqual(['admin', 'landlord']);
+      expect(op['x-property-scope']).toBe('property');
+      expect(op['x-requirements']).toEqual(['FR-014']);
+      expect(op['x-idempotency']).toBe('committed-domain-key');
+      expect(op['x-origin-required']).toBe(true);
+      expect(op.requestBody.content['application/json'].schema.$ref).toBe(`#/components/schemas/${body}`);
+      expect(op.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/MutationResult');
+      expect(Object.keys(op.responses).sort()).toEqual(['200', '400', '401', '403', '404', '409', '422', '429', '500']);
+      const names = (op.parameters as { name?: string; $ref?: string }[]).map(p => p.name ?? p.$ref);
+      for (const name of ['taskCode', '#/components/parameters/Origin', '#/components/parameters/CsrfToken', '#/components/parameters/IdempotencyKey']) expect(names).toContain(name);
+    }
+  });
+  it('TC-FR-014-CONTRACT-03 a task edit takes dueDate only; cancel and reopen take a required reason; a task reads status cancelled with cancelledAt and cancelReason', () => {
+    expect(schemas.TaskStatus.safeParse('cancelled').success).toBe(true);
+    expect(schemas.TaskStatus.safeParse('overdue').success).toBe(false);
+    expect(schemas.PatchMaintenanceTask.safeParse({ dueDate: '2026-11-02' }).success).toBe(true);
+    expect(schemas.PatchMaintenanceTask.safeParse({}).success).toBe(true);
+    for (const field of ['taskCode', 'assetCode', 'scheduleCode', 'status']) {
+      expect(schemas.PatchMaintenanceTask.safeParse({ dueDate: '2026-11-02', [field]: 'X-1' }).success).toBe(false);
+    }
+    expect(schemas.PatchMaintenanceTask.safeParse({ dueDate: '2026-13-02' }).success).toBe(false);
+    for (const name of ['CancelMaintenanceTask', 'ReopenMaintenanceTask'] as const) {
+      expect(schemas[name].safeParse({ reason: 'Aircon replaced' }).success).toBe(true);
+      expect(schemas[name].safeParse({}).success).toBe(false);
+      expect(schemas[name].safeParse({ reason: '' }).success).toBe(false);
+      expect(schemas[name].safeParse({ reason: 'x', note: 'y' }).success).toBe(false);
+    }
+    const task = { taskCode: 'TASK-1', scheduleCode: null, assetCode: 'ASSET-1', dueDate: '2026-11-02', status: 'cancelled', completedAt: null,
+      cancelledAt: '2026-10-20T08:00:00+08:00', cancelReason: 'Aircon replaced', overdue: false, createdAt: '2026-10-01T08:00:00+08:00' };
+    expect(schemas.MaintenanceTask.safeParse(task).success).toBe(true);
+    expect(schemas.MaintenanceTask.safeParse({ ...task, status: 'pending', cancelledAt: null, cancelReason: null }).success).toBe(true);
+    for (const field of ['cancelledAt', 'cancelReason'] as const) {
+      const { [field]: _, ...missing } = task;
+      expect(schemas.MaintenanceTask.safeParse(missing).success).toBe(false);
+    }
+    const yaml = loadContract().components.schemas;
+    expect(yaml.MaintenanceTask.required).toEqual(expect.arrayContaining(['cancelledAt', 'cancelReason']));
+    expect(yaml.TaskStatus.enum).toEqual(['pending', 'done', 'cancelled']);
+  });
 });

@@ -14,5 +14,6 @@ remain unconfirmed.
 | [continuation record](minutes/2026-10-13-continuation.md) | Facts and authority from the user instruction | Recorded; not presentation minutes |
 | [current status](status/2026-10-17.md) | Evidence and next actions by gate | Amber; G1/G2 not passed |
 | [prior status](status/2026-10-13.md) | Database foundation status | Historical for its date |
+| [stale branches](stale-branches.md) | Branches left after squash merges, with ahead and behind counts | Listed for CK to decide; nothing deleted |
 | [minutes template](templates/minutes-template.md) | Decisions, actions, risks and next | Present |
 | [status template](templates/status-template.md) | Evidence-based status and gate reporting | Present |
