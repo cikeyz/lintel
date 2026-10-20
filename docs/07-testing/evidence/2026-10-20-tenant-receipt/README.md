@@ -20,7 +20,7 @@ code changes, so the web contract types are unchanged. No migration.
 
 | File | What it shows |
 |---|---|
-| [contract-red-before.txt](contract-red-before.txt) | TC-NFR-API-001-CONTRACT-14 and TC-FR-003-CONTRACT-03 fail against the 1.10.0 YAML and wire rules (version 1.10.0; roles admin, landlord) |
+| [contract-red-before.txt](contract-red-before.txt) | TC-NFR-API-001-CONTRACT-17 and TC-FR-003-CONTRACT-03 fail against the 1.10.0 YAML and wire rules (version 1.10.0; roles admin, landlord) |
 | [contract-green.txt](contract-green.txt) | the whole contract suite on the PR head: 42 of 42 pass |
 | [contract-check.txt](contract-check.txt) | `npm --prefix contracts run check`: no errors, 150 schemas |
 
