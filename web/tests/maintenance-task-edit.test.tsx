@@ -87,6 +87,19 @@ describe('TC-FR-014-WEB-10 row actions by status', () => {
     renderRoute('/maintenance?show=cancelled', '/maintenance', <MaintenanceTasksPage />);
     expect(await screen.findByText('No task is cancelled')).toBeTruthy();
   });
+  it('shows a Done view with no done task its own empty state, not the first-schedule one', async () => {
+    stubTasks([task(), CANCELLED], [], () => json(500, {}));
+    renderRoute('/maintenance?show=done', '/maintenance', <MaintenanceTasksPage />);
+    expect(await screen.findByText('A task is listed here once it is completed from the Pending list.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Go to schedules' })).toBeNull();
+  });
+  it('breaks a long task code only after its hyphens', async () => {
+    stubTasks([task({ taskCode: 'TASK-SCHED-EXTRA-01-2026-10-29' })], [schedule()], () => json(500, {}));
+    renderRoute('/maintenance', '/maintenance', <MaintenanceTasksPage />);
+    const code = await screen.findByText('TASK-SCHED-EXTRA-01-2026-10-29');
+    expect(code.querySelectorAll('wbr').length).toBe(6);
+    expect(code.className).not.toMatch(/break-all/);
+  });
 });
 
 describe('TC-FR-014-WEB-11 edit due date', () => {

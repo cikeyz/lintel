@@ -125,6 +125,12 @@ function statusCell(t: MaintenanceTask): ReactNode {
 }
 
 /** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
+/** A long public code breaks only after its hyphens, never inside a word (a generated task code is the schedule code plus its date). */
+function codeText(code: string): ReactNode {
+  // Text nodes and <wbr> only, so the cell's own text stays the whole code.
+  return code.split('-').flatMap((part, i) => (i === 0 ? [part] : ['-', <wbr key={i} />, part]));
+}
+
 function cancelNote(t: MaintenanceTask): ReactNode {
   return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block max-w-[240px] break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
 }
@@ -198,10 +204,12 @@ export function MaintenanceTasksPage() {
           {rows.length === 0 ? (
             view === 'cancelled' && q.data.length > 0 ? (
               <EmptyState title="No task is cancelled" body="A pending task that will not be done can be cancelled with a reason from the Pending list." />
+            ) : view === 'done' && q.data.length > 0 ? (
+              <EmptyState title="No task is done yet" body="A task is listed here once it is completed from the Pending list." />
             ) : view === 'pending' && q.data.length > 0 ? (
               <EmptyState
                 title="No task is pending"
-                body="Every task here is done. Generate the next task from its schedule when it comes due."
+                body="Every task here is done or cancelled. Generate the next task from its schedule when it comes due."
                 action={
                   <Link to={`/maintenance/schedules${query({ propertyCode: filters.propertyCode })}`} className={buttonClass('secondary')}>
                     Go to schedules
@@ -255,7 +263,7 @@ export function MaintenanceTasksPage() {
                 {rows.map(t => (
                   <Tr key={t.taskCode} interactive>
                     <Td>
-                      <span className="whitespace-nowrap">{t.taskCode}</span>
+                      <span className="block">{codeText(t.taskCode)}</span>
                       {cancelNote(t)}
                     </Td>
                     <Td className="whitespace-nowrap">{t.assetCode}</Td>

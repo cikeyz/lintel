@@ -27,6 +27,8 @@ function Actions({ final, dismiss = 'Cancel', children }: { final: boolean; dism
 }
 
 const nowrap = (text: string) => <span className="whitespace-nowrap">{text}</span>;
+/** A date in a toast stays on one line. */
+const keepTogether = (text: string) => text.replace(/ /g, '\u00a0');
 const day = (date: string) => <span className="whitespace-nowrap font-strong tabular-nums">{formatDate(date)}</span>;
 
 /** What the completion does to the schedule, in the ADR0028 D8 terms (the server applies it). */
@@ -71,7 +73,7 @@ export function CompleteTaskDialog({ task, schedule, onDone }: { task: Maintenan
       title="Complete task"
       description={
         <>
-          Task <span className="whitespace-nowrap">{task.taskCode}</span> on <span className="whitespace-nowrap">{task.assetCode}</span>, due {formatDate(task.dueDate)}.
+          Task <span className="whitespace-nowrap">{task.taskCode}</span> on <span className="whitespace-nowrap">{task.assetCode}</span>, due <span className="whitespace-nowrap">{formatDate(task.dueDate)}</span>.
           {final ? null : ' It is recorded as done now. If that is a mistake, reopen it from the task list.'}
         </>
       }
@@ -411,7 +413,7 @@ export function EditTaskDueDialog({ task, schedule, onDone }: { task: Maintenanc
       { taskCode: task.taskCode, patch: { dueDate: due } },
       {
         onSuccess: () => {
-          push('Due date changed', `${task.taskCode} is now due ${formatDate(due)}.`);
+          push('Due date changed', `${task.taskCode} is now due ${keepTogether(formatDate(due))}.`);
           onDone();
         },
       },
@@ -419,7 +421,7 @@ export function EditTaskDueDialog({ task, schedule, onDone }: { task: Maintenanc
   }
 
   return (
-    <DialogContent title="Edit due date" description={<>{taskLine(task)}, due {formatDate(task.dueDate)}.</>}>
+    <DialogContent title="Edit due date" description={<>{taskLine(task)}, due <span className="whitespace-nowrap">{formatDate(task.dueDate)}</span>.</>}>
       <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {save.error && !taken && !server.dueDate ? <ProblemNotice problem={save.error} copy={refusal?.copy} fix={refusal?.fix} /> : null}
         {final ? null : (
@@ -494,7 +496,7 @@ export function CancelTaskDialog({ task, schedule, onDone }: { task: Maintenance
   }
 
   return (
-    <DialogContent title="Cancel task" description={<>{taskLine(task)}, due {formatDate(task.dueDate)}.</>}>
+    <DialogContent title="Cancel task" description={<>{taskLine(task)}, due <span className="whitespace-nowrap">{formatDate(task.dueDate)}</span>.</>}>
       <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {save.error && !server.reason ? <ProblemNotice problem={save.error} copy={refusal?.copy} fix={refusal?.fix} /> : null}
         {final ? null : (
@@ -545,7 +547,7 @@ export function ReopenTaskDialog({ task, schedule, onDone }: { task: Maintenance
       { taskCode: task.taskCode, reason },
       {
         onSuccess: () => {
-          push('Task reopened', `${task.taskCode} is pending again, due ${formatDate(task.dueDate)}.`);
+          push('Task reopened', `${task.taskCode} is pending again, due ${keepTogether(formatDate(task.dueDate))}.`);
           onDone();
         },
       },
