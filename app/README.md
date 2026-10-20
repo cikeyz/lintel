@@ -566,8 +566,10 @@ value. Each is a reviewable choice, not a new business rule.
   with its bill count, billedCentavos (sum of billed) and collectedCentavos
   (sum of billed minus balance: payments net of the part carried forward,
   credit applied and deposit applied). Credit refunds owed (ADR0022) and
-  deposits held are not read. The ADR0030 open items (the derived status
-  still on the database current_date, collected versus cash received by
+  deposits held are not read. The derived status turns overdue on the
+  Asia/Manila date too since migration 022 (ADR0035, contract 1.15.0), so the
+  statement status, status=overdue, pastDue and this figure agree at every
+  hour; the remaining ADR0030 open items (collected versus cash received by
   date, the latest cycle by period, a bill below zero) are recorded there.
   GET /v1/bills takes the ADR0030 D12 filters: pastDue=true (the past-due
   predicate above) and propertyCode (narrows after scope; an ungranted or
