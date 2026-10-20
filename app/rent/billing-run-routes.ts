@@ -1,5 +1,7 @@
-// Lintel Ledger billing run (POST /v1/billing/runs; ADR0027; ADR0020 D3;
-// FR-003, FR-004, FR-005, FR-024, FR-025; UC-02; BR-BILL-01..05/07/13..17,
+// Lintel Ledger billing run (POST /v1/billing/runs; ADR0027 as amended by
+// ADR0032 D1 and D2; ADR0020 D3) and its reversal (POST
+// /v1/billing/runs/{id}/reversal; ADR0032 D3 to D9; FR-006, BR-BILL-10/11,
+// BR-UTIL-17, SR-07). FR-003, FR-004, FR-005, FR-024, FR-025; UC-02; BR-BILL-01..05/07/13..17,
 // BR-UTIL-01..16, BR-TEN-04, BR-STMT-01, BR-AUTH-16/17; SR-04, SR-10, SR-13;
 // NFR-SEC-005, NFR-TX-001, NFR-CONC-004). A run is the one posting of a
 // billing cycle: admin on any property, a landlord on a current grant.
@@ -8,8 +10,12 @@
 // Idempotency-Key); the billing runs bucket (5 per minute per user); the cycle
 // under staff scope, also before a replay (unknown and out of scope are the
 // same 404); a same-key replay or KEY_REUSE; the cycle row lock; a posted
-// cycle answers 200 POSTED with no write (D3); then the 422 refusals of D9 in
-// charge order; then a taken bill number, 409 DUPLICATE_RESOURCE (D7).
+// cycle answers 200 POSTED with no write (D3); then a billing date after the
+// Asia/Manila date of the request, 422 rule FR-003 (ADR0032 D1); then the 422
+// refusals of D9 in charge order; then a taken bill number, 409
+// DUPLICATE_RESOURCE (D7). A cycle that starts on the first of a month numbers
+// its bills BILL-<YYYY-MM>-<tenancyCode>; any other start day
+// BILL-<cycleCode>-<tenancyCode> (ADR0032 D2).
 //
 // One transaction (D12): the cycle is locked FOR UPDATE first (BR-BILL-03/13),
 // every share is computed and checked before any write, then the allocations,
@@ -28,10 +34,16 @@ import { canonicalRoute, runIdempotent, type ExistingOutcome, type MutationOutco
 import { HttpProblem, problems } from '../core/problem.ts';
 import { RATE_LIMITS } from '../core/rate-limit.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
+import { pathCode } from './common.ts';
 
 interface BillingRun { cycleCode: string }
 
-type CycleRow = { cycle_id: string; property_id: string; period_start: string; period_end: string; status: string };
+interface BillingRunReversal { reason: string }
+
+type CycleRow = {
+  cycle_id: string; property_id: string; period_start: string; period_end: string; billing_date: string; status: string;
+  before_billing_date: boolean; reversed: boolean;
+};
 
 type StayRow = {
   tenancy_id: string; tenancy_code: string; unit_id: string; room_id: string | null;
@@ -147,11 +159,31 @@ function monthLabel(isoDate: string): string {
 }
 
 async function lockedCycle(tx: Executor, cycleId: string): Promise<CycleRow> {
+  // ADR0032 D1 (ADR0030 D9): the billing date is compared with the Asia/Manila
+  // calendar date of the request, not the session's current_date.
   const rows = await tx.execute<CycleRow>(sql`
-    SELECT cycle_id::text AS cycle_id, property_id::text AS property_id, period_start::text AS period_start,
-           period_end::text AS period_end, status
-    FROM billing_cycle WHERE cycle_id = ${cycleId} FOR UPDATE`);
+    SELECT bc.cycle_id::text AS cycle_id, bc.property_id::text AS property_id, bc.period_start::text AS period_start,
+           bc.period_end::text AS period_end, bc.billing_date::text AS billing_date, bc.status,
+           bc.billing_date > (now() AT TIME ZONE 'Asia/Manila')::date AS before_billing_date,
+           EXISTS(SELECT 1 FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id) AS reversed
+    FROM billing_cycle bc WHERE bc.cycle_id = ${cycleId} FOR UPDATE`);
   return rows.rows[0];
+}
+
+/** ADR0032 D2: BILL-<YYYY-MM>-<tenancyCode> for a first-of-month start, else BILL-<cycleCode>-<tenancyCode>. */
+export function regularBillNumber(cycleCode: string, periodStart: string, tenancyCode: string): string {
+  return periodStart.slice(8, 10) === '01' ? `BILL-${periodStart.slice(0, 7)}-${tenancyCode}` : `BILL-${cycleCode}-${tenancyCode}`;
+}
+
+/** The cycle under staff scope (unknown and out of scope are the same 404). */
+function scopedCycle(actor: Parameters<typeof staffPropertyPredicate>[0], cycleCode: string) {
+  return async (executor: Executor): Promise<string> => {
+    const rows = await executor.execute<{ cycle_id: string }>(sql`
+      SELECT bc.cycle_id::text AS cycle_id FROM billing_cycle bc
+      WHERE bc.cycle_code = ${cycleCode} AND ${staffPropertyPredicate(actor, sql`bc.property_id`)}`);
+    if (!rows.rows[0]) throw problems.notFound();
+    return rows.rows[0].cycle_id;
+  };
 }
 
 export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
@@ -160,13 +192,7 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
     const bucket = deps.limiter.hit('billingRuns', actor.userId, RATE_LIMITS.billingRuns);
     if (!bucket.ok) throw problems.rateLimited(bucket.retryAfterSeconds);
     const body = await readBody<BillingRun>(c);
-    const scoped = async (executor: Executor) => {
-      const rows = await executor.execute<{ cycle_id: string }>(sql`
-        SELECT bc.cycle_id::text AS cycle_id FROM billing_cycle bc
-        WHERE bc.cycle_code = ${body.cycleCode} AND ${staffPropertyPredicate(actor, sql`bc.property_id`)}`);
-      if (!rows.rows[0]) throw problems.notFound();
-      return rows.rows[0].cycle_id;
-    };
+    const scoped = scopedCycle(actor, body.cycleCode);
     // wire-rules.md: re-check current scope before a replay.
     await scoped(deps.database.db);
     const key = c.get('idempotencyKey');
@@ -178,6 +204,11 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
         const cycle = await lockedCycle(tx, await scoped(tx));
         // ADR0027 D3 (ADR0020 D3): a posted cycle is the existing result, with zero writes.
         if (cycle.status === 'posted') return { existing: result } satisfies ExistingOutcome;
+        // ADR0032 D1 (BR-BILL-01, FR-003): rent is generated on the configured billing date, not before; a late run is accepted.
+        if (cycle.before_billing_date) {
+          throw new HttpProblem(422, 'UNPROCESSABLE', `Cycle ${body.cycleCode} bills on ${cycle.billing_date}; the run can start on or after that date (Asia/Manila).`,
+            { rule: 'FR-003', details: [{ path: 'cycleCode', message: `Billing date ${cycle.billing_date}` }] });
+        }
 
         const stays = (await tx.execute<StayRow>(sql`
           SELECT t.tenancy_id::text AS tenancy_id, t.tenancy_code, s.unit_id::text AS unit_id, s.room_id::text AS room_id,
@@ -229,13 +260,12 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
         }
 
         // One regular bill per billed stay, its lines, its reminder row (D4, D5, D7, D10).
-        const month = cycle.period_start.slice(0, 7);
         const rentLabel = monthLabel(cycle.period_start);
         let lineCount = 0;
         let reminderCount = 0;
         let billed = 0n;
         for (const stay of stays) {
-          const billNumber = `BILL-${month}-${stay.tenancy_code}`;
+          const billNumber = regularBillNumber(body.cycleCode, cycle.period_start, stay.tenancy_code);
           const bill = await tx.execute<{ bill_id: string }>(sql`
             INSERT INTO bill (bill_number, cycle_id, tenancy_id, kind, issue_date, due_date)
             SELECT ${billNumber}, cycle_id, ${stay.tenancy_id}, 'regular', billing_date, due_date FROM billing_cycle WHERE cycle_id = ${cycle.cycle_id}
@@ -279,6 +309,75 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
             action: 'BILLING_RUN', targetType: 'billing_cycle', targetId: body.cycleCode, propertyId: BigInt(cycle.property_id),
             before: { status: 'open' },
             after: { status: 'posted', billCount: stays.length, lineCount, allocationCount, reminderCount, billedCentavos: Number(billed) },
+          },
+        } satisfies MutationOutcome;
+      },
+    });
+    return respond(c, out.body, out.status);
+  });
+
+  // ADR0032 D3 to D9: reverse a posted run while no money has moved against it.
+  mount(app, deps, 'POST', '/v1/billing/runs/{id}/reversal', async c => {
+    const actor = c.get('actor');
+    const bucket = deps.limiter.hit('billingRuns', actor.userId, RATE_LIMITS.billingRuns);
+    if (!bucket.ok) throw problems.rateLimited(bucket.retryAfterSeconds);
+    const cycleCode = pathCode(c, 'id');
+    const body = await readBody<BillingRunReversal>(c);
+    // ck_billing_run_reversal_reason (migration 021) refuses a blank reason; answer it as input, not as a 500.
+    if (body.reason.trim() === '') throw problems.invalidInput('The reason must not be blank.', [{ path: 'reason', message: 'Must not be blank' }]);
+    const scoped = scopedCycle(actor, cycleCode);
+    // wire-rules.md: re-check current scope before a replay.
+    await scoped(deps.database.db);
+    const result = { resultId: cycleCode, resource: 'billing_cycle', code: 'POSTED' as const };
+    const out = await runIdempotent(deps.database, {
+      actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
+      execute: async tx => {
+        // D9: the cycle lock first.
+        const cycle = await lockedCycle(tx, await scoped(tx));
+        // D4: a run already reversed is the existing result, with zero writes.
+        if (cycle.reversed) return { existing: result } satisfies ExistingOutcome;
+        if (cycle.status !== 'posted') {
+          throw new HttpProblem(422, 'UNPROCESSABLE', `Cycle ${cycleCode} is not posted, so there is no run to reverse.`,
+            { rule: 'FR-006', details: [{ path: 'cycleCode', message: 'Not posted' }] });
+        }
+        // D5 and D9: the run's bills are the cycle's regular bills, locked in bill_id order before money is read.
+        const bills = (await tx.execute<{ bill_id: string }>(sql`
+          SELECT bill_id::text AS bill_id FROM bill WHERE cycle_id = ${cycle.cycle_id} AND kind = 'regular' ORDER BY bill_id FOR UPDATE`)).rows;
+        const moved = await tx.execute<{ moved: boolean }>(sql`
+          SELECT EXISTS(SELECT 1 FROM bill b WHERE b.cycle_id = ${cycle.cycle_id} AND b.kind = 'regular' AND (
+                   EXISTS(SELECT 1 FROM payment p WHERE p.bill_id = b.bill_id)
+                OR EXISTS(SELECT 1 FROM credit_application a WHERE a.bill_id = b.bill_id)
+                OR EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.bill_id = b.bill_id))) AS moved`);
+        if (moved.rows[0].moved) {
+          throw new HttpProblem(409, 'ALREADY_PAID', `Money has moved against a bill of cycle ${cycleCode}, so the run cannot be reversed.`,
+            { details: [{ path: 'cycleCode', message: 'Money has moved against the run' }] });
+        }
+        // D8: the reversal row; guard_billing_run_reversal re-checks the posted cycle, the staff grant and the money.
+        await tx.execute(sql`
+          INSERT INTO billing_run_reversal (cycle_id, reason, reversed_by) VALUES (${cycle.cycle_id}, ${body.reason}, ${actor.userId})`);
+        // D6: one negating adj:<n> line per bill over the run's own lines (rent and util:<chargeId>).
+        let billCount = 0;
+        let reversed = 0n;
+        for (const b of bills) {
+          const [sums] = (await tx.execute<{ run_centavos: string; n: number }>(sql`
+            SELECT coalesce(sum(amount * 100) FILTER (WHERE item_key = 'rent' OR item_key LIKE 'util:%'), 0)::bigint::text AS run_centavos,
+                   (count(*) FILTER (WHERE kind = 'adjustment'))::int + 1 AS n
+            FROM bill_item WHERE bill_id = ${b.bill_id}`)).rows;
+          const runCentavos = BigInt(sums.run_centavos);
+          if (runCentavos === 0n) continue;
+          await tx.execute(sql`
+            INSERT INTO bill_item (bill_id, item_key, kind, description, amount)
+            VALUES (${b.bill_id}, ${`adj:${sums.n}`}, 'adjustment', ${`Billing run reversed: ${body.reason}`}, ${money(-runCentavos)})`);
+          billCount += 1;
+          reversed += runCentavos;
+        }
+        return {
+          result,
+          status: 201,
+          audit: {
+            action: 'BILLING_RUN_REVERSAL', targetType: 'billing_cycle', targetId: cycleCode, propertyId: BigInt(cycle.property_id),
+            before: { status: 'posted', reversed: false },
+            after: { status: 'posted', reversed: true, billCount: bills.length, lineCount: billCount, reversedCentavos: Number(reversed), reason: body.reason },
           },
         } satisfies MutationOutcome;
       },
