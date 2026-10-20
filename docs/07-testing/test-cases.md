@@ -178,6 +178,7 @@ TC-FR-007-APP-03..04 and TC-FR-006-APP-06..07 cover deposit settlement posting a
 TC-FR-002-APP-21..22 and TC-FR-004-APP-21..23 cover tenant registration and utility charge create ([tenant and charge evidence](evidence/2026-10-17-ledger-tenant-charge-create/README.md));
 TC-FR-016-APP-01..02 and TC-FR-006-APP-08..10 cover the property dashboard and the admin audit-log read ([dashboard and audit-log evidence](evidence/2026-10-17-dashboard-audit-log/README.md));
 TC-FR-016-APP-03..10 and TC-FR-005-APP-06..07 cover the ADR0030 dashboard billing figures and the GET /v1/bills pastDue and propertyCode filters ([dashboard billing evidence](evidence/2026-10-19-dashboard-billing/README.md)).
+TC-FR-005-APP-08..11 cover the ADR0033 statement property address and stay space ([statement address evidence](evidence/2026-10-20-statement-address/README.md)).
 API-AUTH-3, the full four-case role matrix, every Ledger and Upkeep route and
 UAT remain unexecuted. Observed output is in the
 [app foundation evidence](evidence/2026-10-17-app-foundation/README.md).
@@ -419,6 +420,10 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-005-APP-05 | FR-005 | every statement read (statement and bill detail and lists, tenant statements, billing history) carries propertyName and tenantName read at request time; a tenant reads only its own, another tenant's statement is the same 404 and leaks no name (ADR0029 D13, D14) | Executed on local PG16; passes |
 | TC-FR-005-APP-06 | FR-005 | bill list ADR0030 D12 filters: pastDue=true keeps the past-due bills in scope (balance above zero, due before the Asia/Manila date, partly paid or not), propertyCode narrows after scope (an ungranted or unknown code is an empty page), both combine with status, and the Link header carries them | Executed on local PG16; passes |
 | TC-FR-005-APP-07 | FR-005 | bill list ADR0030 D12 refusals: pastDue other than true and a malformed propertyCode are 400 INVALID_INPUT; the list stays staff only with the new filters (tenant 403, signed out 401) | Executed on local PG16; passes |
+| TC-FR-005-APP-08 | FR-005 | a statement carries the property address and the space of its own stay at the stay's grain (bed with room and bed labels, room with its label, whole unit by code), no null fields of a finer grain (ADR0033 D3 to D5) | Executed on local PG16; passes |
+| TC-FR-005-APP-09 | FR-005 | all six statement reads carry the place under the unchanged scope; a tenant sees only its own stays' address and space, another tenant's or property's statement is the same 404 with nothing leaked; each bill shows its own stay only (ADR0033 D7, D8) | Executed on local PG16; passes |
+| TC-FR-005-APP-10 | FR-005 | after a transfer (POST /v1/tenancies/{id}/transfer) the old stay's final bill and earlier bill name the old bed and the new stay's bill names the new bed; the tenant reads both (ADR0033 D4, ADR0025 D2) | Executed on local PG16; passes |
+| TC-FR-005-APP-11 | FR-005 | the address and labels are read at request time (a changed address and room label show on the next read), the read writes nothing and bill has no copied place column (ADR0033 D6) | Executed on local PG16; passes |
 | TC-NFR-SEC-005-APP-02 | NFR-SEC-005 | statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After | Executed on local PG16; passes |
 | TC-FR-006-APP-05 | FR-006 | billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope | Executed on local PG16; passes |
 | TC-FR-006-APP-06 | FR-006 | adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line | Executed on local PG16; passes |

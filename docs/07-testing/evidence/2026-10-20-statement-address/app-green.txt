@@ -1,0 +1,17 @@
+tests/statement-address.test.ts on feat/app-statement-address (dc28c5a) on a 001_core1205 template, PostgreSQL 16.15:
+
+
+ RUN  v3.2.4 /workspace/work/par/statement-address-app/app
+
+ ✓ tests/statement-address.test.ts (4 tests) 14220ms
+   ✓ FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-08 a statement carries the property address and the space of its stay at the stay's grain: bed, room or whole unit  1263ms
+   ✓ FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-09 all six statement reads carry the place under the unchanged scope; a tenant sees only its own stays and another's statement is the same 404 with nothing leaked  1683ms
+   ✓ FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-10 after a transfer the old stay's final bill names the old bed and the new stay's bill names the new one; the tenant reads both  1064ms
+   ✓ FR-005 statement address and stay space (ADR0033) > TC-FR-005-APP-11 the place is read at request time and never stored: a new address or label shows on the next read, and the read writes nothing  689ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  11:28:42
+   Duration  124.05s (transform 7.72s, setup 0ms, collect 31.08s, tests 14.22s, environment 0ms, prepare 6.93s)
+
+exit 0
