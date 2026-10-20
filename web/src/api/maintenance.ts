@@ -1,6 +1,6 @@
 // Maintenance reads and writes for the staff maintenance screens (FR-014,
-// ADR0028; app/README.md "Maintenance task writes" and "Maintenance schedule
-// writes and generate"). Every write sends the CSRF token and the
+// ADR0028, ADR0031; app/README.md "Maintenance task writes", "Maintenance
+// task edit, cancel and reopen" and "Maintenance schedule writes and generate"). Every write sends the CSRF token and the
 // Idempotency-Key its dialog holds (one key per dialog, so a retry of the same
 // attempt replays instead of writing twice; a refusal writes nothing, so the
 // corrected retry may reuse it). A 403 CSRF_TOKEN (the session rotated under
@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { api, request, type ApiProblem } from './client';
 import { withCsrfRetry } from './csrf';
 import { LIMIT, allPages, fetchUnits } from './queries';
-import type { Asset, CreateMaintenanceSchedule, MaintenanceSchedule, MaintenanceTask, MutationResult, PatchMaintenanceSchedule } from './types';
+import type { Asset, CreateMaintenanceSchedule, MaintenanceSchedule, MaintenanceTask, MutationResult, PatchMaintenanceSchedule, PatchMaintenanceTask } from './types';
 
 const enc = encodeURIComponent;
 
@@ -101,6 +101,30 @@ export function useCreateSchedule(idempotencyKey: string) {
 export function usePatchSchedule(idempotencyKey: string) {
   return useMaintenanceWrite<{ scheduleCode: string; patch: PatchMaintenanceSchedule }>(
     ({ scheduleCode, patch }) => request('PATCH', `/v1/maintenance-schedules/${enc(scheduleCode)}`, 'MutationResult', { body: patch, idempotencyKey }),
+    true,
+  );
+}
+
+/** PATCH /v1/maintenance-tasks/{taskCode} with the new dueDate (ADR0031 D4). */
+export function useEditTask(idempotencyKey: string) {
+  return useMaintenanceWrite<{ taskCode: string; patch: PatchMaintenanceTask }>(
+    ({ taskCode, patch }) => request('PATCH', `/v1/maintenance-tasks/${enc(taskCode)}`, 'MutationResult', { body: patch, idempotencyKey }),
+    true,
+  );
+}
+
+/** POST /v1/maintenance-tasks/{taskCode}/cancel with the reason (ADR0031 D5). */
+export function useCancelTask(idempotencyKey: string) {
+  return useMaintenanceWrite<{ taskCode: string; reason: string }>(
+    ({ taskCode, reason }) => api.post(`/v1/maintenance-tasks/${enc(taskCode)}/cancel`, 'MutationResult', { reason }, idempotencyKey),
+    true,
+  );
+}
+
+/** POST /v1/maintenance-tasks/{taskCode}/reopen with the reason (ADR0031 D7). */
+export function useReopenTask(idempotencyKey: string) {
+  return useMaintenanceWrite<{ taskCode: string; reason: string }>(
+    ({ taskCode, reason }) => api.post(`/v1/maintenance-tasks/${enc(taskCode)}/reopen`, 'MutationResult', { reason }, idempotencyKey),
     true,
   );
 }
