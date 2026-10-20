@@ -89,8 +89,11 @@ describe('FR-003 payment OR number and method (ADR0029)', () => {
     expect(audit.after_row).toMatchObject({ officialReceiptNumber: '0001234', paymentMethod: 'gcash' });
     const [none] = await rows(h.fixtures, `SELECT after_row FROM audit_log WHERE action='PAYMENT_CREATE' AND target_id='CASH-NO-OR'`);
     expect(none.after_row).toMatchObject({ officialReceiptNumber: null, paymentMethod: 'cash' });
-    // Contract 1.14.0 admits the tenant role; until app/rent resolves the tenant's own bill (ADR0034 D3) a named bill answers 404.
-    await expectProblem(await get(h, '/v1/payments?billId=BILL-OR-A1-1', { Cookie: tenantOne.cookie }), 404, 'NOT_FOUND');
+    // Contract 1.14.0 (ADR0034 D3): the tenant of the bill reads the same OR numbers and methods.
+    const own = await read<Page<Pay>>('/v1/payments?billId=BILL-OR-A1-1', tenantOne);
+    expect(own.items.map(p => [p.transactionReference, p.officialReceiptNumber, p.paymentMethod])).toEqual([
+      ['GCASH-OR-1', '0001234', 'gcash'], ['CASH-NO-OR', null, 'cash'], ['CASH-NULL-OR', null, 'cash']]);
+    await expectProblem(await get(h, '/v1/payments?billId=BILL-OR-A2', { Cookie: tenantOne.cookie }), 404, 'NOT_FOUND');
   });
 
   it('TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing', async () => {

@@ -180,8 +180,11 @@ describe('FR-003 payment reads', () => {
     const unknown = await expectProblem(await get(h, '/v1/payments?billId=BILL-ZZZ', { Cookie: landlord.cookie }), 404, 'NOT_FOUND');
     expect({ ...hidden, instance: '' }).toEqual({ ...unknown, instance: '' });
     await expectProblem(await get(h, '/v1/payments?tenancyId=TEN-1205-01', { Cookie: landlord.cookie }), 404, 'NOT_FOUND');
-    // Contract 1.14.0 admits the tenant role on the list; until app/rent adds the tenant predicate (ADR0034 D3) the read answers an empty page.
-    expect((await (await get(h, '/v1/payments', { Cookie: tenant.cookie })).json() as Page<Row>).total).toBe(0);
+    // Contract 1.14.0 (ADR0034 D3): a tenant reads only payments of its own bills. The session's tenant is the
+    // golden tenant of TEN-1205-01, so it reads exactly that stay's payments.
+    const own = await (await get(h, '/v1/payments', { Cookie: tenant.cookie })).json() as Page<Row>;
+    expect(own).toEqual(byTenancy);
+    await expectProblem(await get(h, '/v1/payments?billId=BILL-TEN-1205-02', { Cookie: tenant.cookie }), 404, 'NOT_FOUND');
     await expectProblem(await get(h, '/v1/payments'), 401, 'SESSION_INVALID');
   });
 
