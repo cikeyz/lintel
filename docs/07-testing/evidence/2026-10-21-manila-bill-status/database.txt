@@ -1,0 +1,530 @@
+NOTICE:  database "lintel_test_manila_ci" does not exist, skipping
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql", "015_credit_forward.sql", "016_credit_refund.sql", "017_verified_charge_report.sql", "018_transfer_history.sql", "019_payment_receipt.sql", "020_task_cancel_reopen.sql", "021_billing_run_reversal.sql", "022_bill_status_manila_date.sql"]}
+{"seed": "001_core1205", "transaction": "committed"}
+{"seed": "002_extra_demo", "transaction": "committed"}
+{
+  "stage": "core",
+  "checks": [
+    {
+      "probe": "A1: core electricity and AC total",
+      "observed": 6300.0,
+      "ok": true
+    },
+    {
+      "probe": "A1: master/BR2/BR3 core shares",
+      "observed": {
+        "TEN-1205-01": 1100.0,
+        "TEN-1205-05": 1400.0,
+        "TEN-1205-06": 500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A2: original regular statement and stored lines",
+      "observed": {
+        "lines": 5,
+        "billed": 5550.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A6: all five charges total",
+      "observed": 9000.0,
+      "ok": true
+    },
+    {
+      "probe": "ADR0022: refunds equal their parts, belong to ended settled tenancies and leave no credit unoffset or unrefunded",
+      "observed": {
+        "partMismatches": 0,
+        "partsAcrossTenancies": 0,
+        "refundsBeforeSettlement": 0,
+        "openCreditOnSettledPools": 0,
+        "openCreditBesideUnpaidBills": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "BR-PAY-06: credit consumption within each credit and each bill due (ADR0021, ADR0022 D2)",
+      "observed": {
+        "negativeBalances": 0,
+        "overConsumedCredits": 0,
+        "creditsOnEarlierBills": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+      "observed": {
+        "tasks": 1,
+        "overdue": 1
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q10: same asset/category recurring at 2026-09-30",
+      "observed": [
+        {
+          "reports": 3,
+          "asset_code": "ASSET-U-2101-BR1-B1",
+          "category_code": "CAT-PLUMBING"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1a: U-1205 room occupancy at 2026-09-15",
+      "observed": [
+        {
+          "capacity": 4,
+          "occupants": 4,
+          "room_code": "U-1205-BR1"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR2"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR3"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1b: no over-capacity room at the fixed instant",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q2: charge-level allocation mismatches including unallocated charges",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q3: duplicate bill/item/share/reminder groups",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q4b: same-tenant noncancelled stay overlaps",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "broader demo counts: units/rooms/beds/tenants",
+      "observed": [
+        5,
+        9,
+        20,
+        20
+      ],
+      "ok": true
+    }
+  ],
+  "mismatches": []
+}
+{
+  "allocation_rule": {
+    "rows": 3,
+    "fingerprint": "c386162e9ccd4c0d4f9b6221ea1308ee"
+  },
+  "app_user": {
+    "rows": 3,
+    "fingerprint": "7a59b868402ef7c264d0c9001ce3ee67"
+  },
+  "audit_log": {
+    "rows": 20,
+    "fingerprint": "65ed58306e8328cb3564780b648bbf1a"
+  },
+  "bed_space": {
+    "rows": 20,
+    "fingerprint": "01d251b1761c70776d812578970aef77"
+  },
+  "bill": {
+    "rows": 6,
+    "fingerprint": "a8e4bd17b39694e9ca9c7bc8b46fe885"
+  },
+  "bill_item": {
+    "rows": 29,
+    "fingerprint": "0c391fa7c7a4b280ba6e4a9828d5e0a2"
+  },
+  "billing_cycle": {
+    "rows": 1,
+    "fingerprint": "0c203142289c6e677417b91309f4e3e0"
+  },
+  "billing_run_reversal": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "condition_record": {
+    "rows": 20,
+    "fingerprint": "c49d6084e8c4da5a5b7e955d86974cf6"
+  },
+  "credit_application": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "credit_refund": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "credit_refund_part": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "credit_refund_payout": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "damage_report": {
+    "rows": 3,
+    "fingerprint": "917dfd9f762560ae2379b827e7063162"
+  },
+  "deposit_settlement": {
+    "rows": 20,
+    "fingerprint": "cc7afdffd4e89a6d3c6b9141ebf4a161"
+  },
+  "inspection": {
+    "rows": 20,
+    "fingerprint": "25b406fe1442cf60060288087a947ea3"
+  },
+  "issue_category": {
+    "rows": 7,
+    "fingerprint": "bbe693882d2dffd57172ef7102312cf5"
+  },
+  "maintenance_schedule": {
+    "rows": 1,
+    "fingerprint": "96e83f94462c1230a87b75ac97bdd8f8"
+  },
+  "maintenance_task": {
+    "rows": 1,
+    "fingerprint": "ecd81eff130fcbf90396792dffbbb1ba"
+  },
+  "occupancy_history": {
+    "rows": 20,
+    "fingerprint": "09cb6a9bf41471f6bd6e2e395ba9bc54"
+  },
+  "outbox": {
+    "rows": 6,
+    "fingerprint": "d99238e144a95698a71269ddae09e731"
+  },
+  "payment": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "payment_credit": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "property": {
+    "rows": 1,
+    "fingerprint": "1cf38861fcbb353b1faa0df5831c5fd4"
+  },
+  "property_asset": {
+    "rows": 20,
+    "fingerprint": "d029ea97912b2e21877483cc9daa46e0"
+  },
+  "rental_rate": {
+    "rows": 20,
+    "fingerprint": "2699cdbb315b2f6b64c6684bfdcbc8a7"
+  },
+  "rental_unit": {
+    "rows": 5,
+    "fingerprint": "0d35982c476392340d5ebe8f3c89b5f5"
+  },
+  "repair": {
+    "rows": 1,
+    "fingerprint": "b11eb419b50ef51de897c0c3f468095f"
+  },
+  "room": {
+    "rows": 9,
+    "fingerprint": "296ad34c1c374d8ad1a7a402be96550c"
+  },
+  "sessions": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "tenancy": {
+    "rows": 20,
+    "fingerprint": "2102a432051b21fbcd8337fa5203dc10"
+  },
+  "tenant": {
+    "rows": 20,
+    "fingerprint": "0ca924052c6f94bea5a66b321797b181"
+  },
+  "user_property_access": {
+    "rows": 1,
+    "fingerprint": "1954db2fb5defcb20245a31f41e4c11a"
+  },
+  "utility_allocation": {
+    "rows": 23,
+    "fingerprint": "b74f4e0f89bc929e180fa69280dd6e64"
+  },
+  "utility_charge": {
+    "rows": 5,
+    "fingerprint": "03fdf0dc9a5c7cbfe278e7f07818e01d"
+  },
+  "verified_charge": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "verified_charge_report": {
+    "rows": 0,
+    "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+  }
+}
+{"seed": "003_move_out", "transaction": "committed"}
+{"seed": "004_transfer", "transaction": "committed"}
+{
+  "stage": "care",
+  "checks": [
+    {
+      "probe": "A1: core electricity and AC total",
+      "observed": 6300.0,
+      "ok": true
+    },
+    {
+      "probe": "A1: master/BR2/BR3 core shares",
+      "observed": {
+        "TEN-1205-01": 1100.0,
+        "TEN-1205-05": 1400.0,
+        "TEN-1205-06": 500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A2: original regular statement and stored lines",
+      "observed": {
+        "lines": 5,
+        "billed": 5550.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A6: all five charges total",
+      "observed": 9000.0,
+      "ok": true
+    },
+    {
+      "probe": "ADR0022: refunds equal their parts, belong to ended settled tenancies and leave no credit unoffset or unrefunded",
+      "observed": {
+        "partMismatches": 0,
+        "partsAcrossTenancies": 0,
+        "refundsBeforeSettlement": 0,
+        "openCreditOnSettledPools": 0,
+        "openCreditBesideUnpaidBills": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "BR-PAY-06: credit consumption within each credit and each bill due (ADR0021, ADR0022 D2)",
+      "observed": {
+        "negativeBalances": 0,
+        "overConsumedCredits": 0,
+        "creditsOnEarlierBills": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+      "observed": {
+        "tasks": 1,
+        "overdue": 1
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q10: same asset/category recurring at 2026-09-30",
+      "observed": [
+        {
+          "reports": 3,
+          "asset_code": "ASSET-U-2101-BR1-B1",
+          "category_code": "CAT-PLUMBING"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1a: U-1205 room occupancy at 2026-09-15",
+      "observed": [
+        {
+          "capacity": 4,
+          "occupants": 4,
+          "room_code": "U-1205-BR1"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR2"
+        },
+        {
+          "capacity": 1,
+          "occupants": 1,
+          "room_code": "U-1205-BR3"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "probe": "Q1b: no over-capacity room at the fixed instant",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q2: charge-level allocation mismatches including unallocated charges",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q3: duplicate bill/item/share/reminder groups",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q4b: same-tenant noncancelled stay overlaps",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "broader demo counts: units/rooms/beds/tenants",
+      "observed": [
+        5,
+        9,
+        20,
+        20
+      ],
+      "ok": true
+    },
+    {
+      "probe": "A5: deposit conservation",
+      "observed": {
+        "held": 4000.0,
+        "applied": 1500.0,
+        "refunded": 2500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "A5: final balance uses credit once, zero duplicate payments",
+      "observed": {
+        "paid": 0,
+        "billed": 1500.0,
+        "balance": 0.0,
+        "deposit_applied": 1500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "ADR0023: charged reports are linked from position 1, contiguous, verified tenant-caused reports of the inspection",
+      "observed": {
+        "links": 1,
+        "foreignLinks": 0,
+        "gappedPositions": 0,
+        "unlinkedReports": 0
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q11: care FK orphans",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q4a: transferred T-0002 retains two stays, one open",
+      "observed": {
+        "open": 1,
+        "stays": 2
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q6: one final damage item",
+      "observed": {
+        "items": 1,
+        "amount": 1500.0
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q6: restriction audit order",
+      "observed": "RESTRICT,CLEAR",
+      "ok": true
+    },
+    {
+      "probe": "Q7: verified care integrity mismatches",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q8: duplicate inspection charges or charge items",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "Q9: cleared room with retained restrict/clear history",
+      "observed": {
+        "state": "clear",
+        "history": "restrict,clear"
+      },
+      "ok": true
+    },
+    {
+      "probe": "Q9: restricted spaces without an open audited restriction",
+      "observed": 0,
+      "ok": true
+    },
+    {
+      "probe": "run 2: current U-1205 occupants at 2026-10-01",
+      "observed": 5,
+      "ok": true
+    }
+  ],
+  "mismatches": []
+}
+test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user (test_pg_adapter.LiveUrlTargetTests.test_NFR_MAIN_005_PG_06_psql_connects_to_the_url_database_as_the_url_user) ... ok
+test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_01_url_maps_to_libpq_environment_not_pgdatabase) ... ok
+test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_02_inherited_targets_cannot_redirect_the_url) ... ok
+test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_03_multi_host_and_ipv6_lists_keep_their_order) ... ok
+test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_04_bad_urls_fail_without_echoing_the_secret) ... ok
+test_NFR_MAIN_005_PG_05_no_target_is_still_refused (test_pg_adapter.UrlTargetTests.test_NFR_MAIN_005_PG_05_no_target_is_still_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.152s
+
+OK
+test_FR_001_PG16_01_declared_tables_columns_and_fks_exist (test_database.DatabaseContractTests.test_FR_001_PG16_01_declared_tables_columns_and_fks_exist) ... ok
+test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match (test_database.DatabaseContractTests.test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.581s
+
+OK
+
+added 9 packages, and audited 10 packages in 20s
+
+2 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> lintel-database@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-database@0.1.0 check
+> tsx scripts/check-schema.ts
+
+{
+  "tables": 37,
+  "tableColumns": 326,
+  "views": 4,
+  "foreignKeys": 81,
+  "checks": 67,
+  "sqlOwnedExclusions": 3,
+  "sqlOwnedConstraintTriggers": 1,
+  "explicitIndexes": 38,
+  "mismatches": [],
+  "limits": "Compares types, nullability, default presence, identities, key columns/actions, and check/index inventory. Native PG16 tests exercise selected behavior; SQL expression equivalence and exhaustive trigger/index semantics are not checked."
+}
