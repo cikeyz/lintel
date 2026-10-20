@@ -301,7 +301,7 @@ UAT remain unexecuted. Observed output is in the
 | TC-FR-003-APP-02 | FR-003 | payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope | Executed on local PG16; passes |
 | TC-FR-003-APP-03 | FR-003 | a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session | Executed on local PG16; passes |
 | TC-FR-004-APP-01 | FR-004 | rules list by property scope with scope, method, utility type, stored params and active flag | Executed on local PG16; passes |
-| TC-FR-004-APP-02 | FR-004 | charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope | Executed on local PG16; passes |
+| TC-FR-004-APP-02 | FR-004 | charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope and keeps only that cycle's charges on an all-property read | Executed on local PG16; passes |
 | TC-FR-005-APP-01 | FR-005 | allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs | Executed on local PG16; passes |
 | TC-FR-009-APP-01 | FR-009 | assets list by property scope with their unit, room and bed legs, filtered by unitCode and roomCode | Executed on local PG16; passes |
 | TC-FR-009-APP-02 | FR-009 | asset detail and repair history: in scope 200, ungranted and unknown the same 404; repair cost in centavos | Executed on local PG16; passes |
