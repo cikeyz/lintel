@@ -124,13 +124,13 @@ function statusCell(t: MaintenanceTask): ReactNode {
   return t.status === 'pending' && t.overdue ? <span className="font-label text-amber-ink">{text}</span> : <span className="whitespace-nowrap tabular-nums">{text}</span>;
 }
 
-/** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
 /** A long public code breaks only after its hyphens, never inside a word (a generated task code is the schedule code plus its date). */
 function codeText(code: string): ReactNode {
   // Text nodes and <wbr> only, so the cell's own text stays the whole code.
   return code.split('-').flatMap((part, i) => (i === 0 ? [part] : ['-', <wbr key={i} />, part]));
 }
 
+/** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
 function cancelNote(t: MaintenanceTask): ReactNode {
   return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block max-w-[240px] break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
 }
@@ -264,8 +264,8 @@ export function MaintenanceTasksPage() {
                   <Tr key={t.taskCode} interactive>
                     <Td>
                       <span className="block">{codeText(t.taskCode)}</span>
-                      {/* Below 1280 the schedule rides under the task code, so the row keeps its three actions on one line. */}
-                      <span className="block text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
+                      {/* Below 1280 the schedule rides under the task code, on one line, so the row keeps its three actions on one line. */}
+                      <span className="block whitespace-nowrap text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
                       {cancelNote(t)}
                     </Td>
                     <Td className="whitespace-nowrap">{t.assetCode}</Td>
