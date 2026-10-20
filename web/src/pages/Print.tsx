@@ -59,11 +59,12 @@ function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; l
   );
 }
 
-function failure(problem: ApiProblem, back: { to: string; label: string }, what: string) {
+function failure(problem: ApiProblem, back: { to: string; label: string }, what: string, notFoundCopy?: string) {
+  const copy = problem.code === 'NOT_FOUND' ? notFoundCopy : undefined;
   return (
     <div className="px-16 py-24 lg:px-24">
       <h1 className="mb-16 text-ink">{problem.code === 'NOT_FOUND' ? `${what} not found` : what}</h1>
-      <ProblemNotice problem={problem} action={<Link to={back.to} className="lt-link">{back.label}</Link>} />
+      <ProblemNotice problem={problem} copy={copy} action={<Link to={back.to} className="lt-link">{back.label}</Link>} />
     </div>
   );
 }
@@ -212,7 +213,7 @@ export type Paper = '80mm' | 'a4';
 
 /** ADR0034 D7, D8: the title and the notice printed on every receipt, staff and tenant alike. */
 export const RECEIPT_TITLE = 'Acknowledgement receipt';
-export const NOT_BIR_RECEIPT = 'Acknowledgement of payment received. This is not a BIR official receipt or invoice.';
+export const NOT_BIR_RECEIPT = 'This is not a BIR official receipt or invoice.';
 
 /**
  * Staff: /bills/:billNumber/receipts/:reference, 80 mm thermal by default, A4 on request (?paper=a4).
@@ -232,7 +233,8 @@ export function ReceiptPrintPage({ viewer = 'staff' }: { viewer?: 'staff' | 'ten
   const payments = usePayments(billNumber);
   const back = tenant ? { to: '/payments', label: 'Back to payments' } : { to: `/bills/${encodeURIComponent(billNumber)}`, label: 'Back to bill' };
   const error = (bill.error ?? payments.error) as ApiProblem | null;
-  if (error) return failure(error, tenant ? back : { to: '/bills', label: 'Back to bills' }, 'Receipt');
+  // A tenant has no properties: its 404 is a bill or payment that is not one of its own (ADR0034 D3).
+  if (error) return failure(error, tenant ? back : { to: '/bills', label: 'Back to bills' }, 'Receipt', tenant ? 'This receipt is not one of your payments. Open it from your payments list.' : undefined);
   if (!bill.data || !payments.data) return <Loading label="Loading receipt" />;
   const payment = payments.data.find(p => p.transactionReference === reference);
   if (!payment) {
@@ -275,21 +277,22 @@ function PrintedReceipt({ payment, bill, paper }: { payment: Payment; bill: Stat
   const rows: [string, ReactNode][] = [
     ['Received from', <span className="break-words">{bill.tenantName}</span>],
     ['Method', <span className={payment.paymentMethod ? undefined : 'text-ink-2'}>{methodText(payment.paymentMethod)}</span>],
-    ['Reference', <span className="break-all">{payment.transactionReference}</span>],
+    ['Reference', <span className="break-words">{payment.transactionReference}</span>],
     ['Received', <span className="tabular-nums">{formatDateTime(payment.paidAt)}</span>],
-    ['Bill', <span className="break-all">{bill.billNumber}</span>],
+    ['Bill', <span className="break-words">{bill.billNumber}</span>],
     ['Stay', bill.tenancyCode],
     ['Billing cycle', bill.cycleCode],
   ];
   return (
     <>
       {/* The issuing property sits under the wordmark and the OR number with the title (ADR0029 D11, D14). */}
-      <header className={cx('border-b-2 border-ink', roll ? 'pb-6 text-center' : 'flex items-start justify-between gap-16 pb-12')}>
+      {/* A4 on a phone screen stacks the title under the wordmark; on paper and from md up they sit side by side. */}
+      <header className={cx('border-b-2 border-ink', roll ? 'pb-6 text-center' : 'flex flex-col gap-12 pb-12 md:flex-row md:items-start md:justify-between md:gap-16 print:flex-row print:items-start print:justify-between print:gap-16')}>
         <div>
           <PrintWordmark small={roll} />
           <p className={cx('break-words', roll ? 'mt-2 text-sm' : 'mt-4 text-md')}>{bill.propertyName}</p>
         </div>
-        <div className={roll ? 'mt-6' : 'text-right'}>
+        <div className={roll ? 'mt-6' : 'md:text-right print:text-right'}>
           <h1 className={cx('text-ink', roll ? 'text-md' : 'text-xl')}>{RECEIPT_TITLE}</h1>
           <p className={cx('mt-2', roll ? 'text-sm' : 'text-md')}>
             <span className="text-ink-2">OR number on file </span>

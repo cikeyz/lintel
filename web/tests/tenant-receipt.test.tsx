@@ -105,7 +105,7 @@ describe('TC-FR-003-WEB-09 tenant acknowledgement receipt', () => {
     expect(within(sheet).getByRole('heading', { level: 1 }).textContent).toBe(RECEIPT_TITLE);
     expect(RECEIPT_TITLE).toBe('Acknowledgement receipt');
     expect(within(sheet).getByText(NOT_BIR_RECEIPT)).toBeTruthy();
-    expect(NOT_BIR_RECEIPT).toBe('Acknowledgement of payment received. This is not a BIR official receipt or invoice.');
+    expect(NOT_BIR_RECEIPT).toBe('This is not a BIR official receipt or invoice.');
     expect(sheet.querySelector('header')?.textContent).toContain('OR number on file OR-000123');
     expect(sheet.querySelector('header')?.textContent).toContain('Synthetic Lintel Property');
     const row = (term: string) => within(sheet).getByText(term).nextElementSibling?.textContent;
@@ -135,6 +135,9 @@ describe('TC-FR-003-WEB-09 tenant acknowledgement receipt', () => {
     stubFetch(() => problem(404, 'NOT_FOUND', 'Not found.'));
     const view = renderRoute('/payments/BILL-TEN-1205-01/receipts/X-1', '/payments/:billNumber/receipts/:reference', <ReceiptPrintPage viewer="tenant" />);
     expect(await screen.findByRole('heading', { name: 'Receipt not found' })).toBeTruthy();
+    // A tenant has no properties, so its 404 says the receipt is not one of its payments.
+    expect(screen.getByText('This receipt is not one of your payments. Open it from your payments list.')).toBeTruthy();
+    expect(screen.queryByText(/in your properties/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Back to payments' }).getAttribute('href')).toBe('/payments');
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull();
     view.unmount();

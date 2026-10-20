@@ -115,7 +115,7 @@ function PaymentRows({ payments }: { payments: Payment[] }) {
               <Money centavos={p.amountCentavos} />
               {p.creditForwardedCentavos > 0 ? (
                 <span className="mt-2 block text-sm text-ink-2">
-                  <Money centavos={p.creditForwardedCentavos} /> as credit
+                  <Money centavos={p.creditForwardedCentavos} /> carried to the next bill
                 </span>
               ) : null}
             </Td>

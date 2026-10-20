@@ -1,0 +1,164 @@
+[
+  {
+    "name": "tr-payments",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-payments-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-payments",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-payments-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-payments",
+    "role": "tenant",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-payments-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-a4",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-a4-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-a4",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-a4-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-a4",
+    "role": "tenant",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-a4-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-a4-paper",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-a4-paper-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-80",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-80-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-80",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-80-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-80",
+    "role": "tenant",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-80-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-other",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-other-1280.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-other",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-other-1024.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-other",
+    "role": "tenant",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-other-375.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-staff",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-staff-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-staff",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-staff-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-receipt-staff",
+    "role": "landlord",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-receipt-staff-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "tr-statements",
+    "role": "tenant",
+    "width": 375,
+    "file": "/workspace/work/par/tenant-receipt/lintel-web/docs/07-testing/evidence/2026-10-20-tenant-receipt/before/tr-statements-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]

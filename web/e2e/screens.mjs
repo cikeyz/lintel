@@ -23,8 +23,8 @@ const ALL = [1280, 1024, 375];
 
 // ADR0034 tenant receipt shots (tr-): one payment of the signed-in demo tenant and a bill of another tenant.
 const TR_BILL = process.env.LINTEL_TR_BILL ?? 'BILL-2026-09-TEN-DEMO-01';
-const TR_REF = process.env.LINTEL_TR_REF ?? 'GCASH-0001';
-const TR_OTHER_BILL = process.env.LINTEL_TR_OTHER_BILL ?? 'BILL-2026-09-TEN-DEMO-02';
+const TR_REF = process.env.LINTEL_TR_REF ?? 'DEMO-GCASH-0025';
+const TR_OTHER_BILL = process.env.LINTEL_TR_OTHER_BILL ?? 'BILL-2026-09-TEN-DEMO-05';
 
 // name, role (null = signed out), path, widths, ready text
 const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
