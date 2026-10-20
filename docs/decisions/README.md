@@ -34,3 +34,4 @@ Date: 2026-10-13. Inherited decisions are recorded from the frozen C06 pack; int
 | 0028 | The maintenance schedule and task writes | Accepted 2026-10-19 (decided by Hark under delegation from CK); supersedes 0026 D5 in part (demo maintenance SQL) | [0028-maintenance-writes.md](0028-maintenance-writes.md) |
 | 0029 | Payment receipt number, payment method and statement names | Accepted 2026-10-19 (decided by Hark under delegation from CK) | [0029-payment-receipt-and-statement-names.md](0029-payment-receipt-and-statement-names.md) |
 | 0030 | Billing figures on the staff property dashboard | Accepted 2026-10-19 (decided by Hark under delegation from CK) | [0030-dashboard-billing-figures.md](0030-dashboard-billing-figures.md) |
+| 0033 | Property address and stay space on a statement | Accepted 2026-10-20 (decided by Hark under delegation from CK); closes an ADR0029 open item | [0033-statement-address-and-space.md](0033-statement-address-and-space.md) |
