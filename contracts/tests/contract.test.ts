@@ -358,9 +358,8 @@ describe('requirement-backed contract regression checks', () => {
       expect(schemas.Statement.safeParse({ ...statement, [field]: '' }).success).toBe(false);
     }
   });
-  it('TC-NFR-API-001-CONTRACT-13 publishes version 1.10.0 with the ADR0030 dashboard billing rulings', () => {
+  it('TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0', () => {
     const document = loadContract();
-    expect(document.info.version).toBe('1.10.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.10.0', 'ADR0030', 'GET /v1/dashboard/summary returns the required object billing',
       'A credit refund owed to a tenant and a deposit held are not counted', 'whose balance is above zero', 'a bill below zero is not netted',
@@ -416,5 +415,37 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, extra: 1 } }).success).toBe(false);
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, periodEnd: undefined } } }).success).toBe(false);
     expect(schemas.Dashboard.safeParse({ ...dashboard, billing: { ...billing, latestCycle: { ...cycle, bills: -1 } } }).success).toBe(false);
+  });
+  it('TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.14.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.14.0', 'ADR0034', 'property_or_self', 'its own tenant record', 'same 404', 'ended stays included',
+      'POST /v1/payments and GET /v1/history/payments keep roles admin and landlord', 'acknowledgement receipt', 'not a BIR official receipt or invoice',
+      '1.14.0 lets a tenant read the payments of its own bills']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only', () => {
+    const document = loadContract();
+    const read = document.paths['/v1/payments'].get;
+    expect(read['x-roles']).toEqual(['admin', 'landlord', 'tenant']);
+    expect(read['x-property-scope']).toBe('property_or_self');
+    expect(read['x-requirements']).toEqual(['FR-003', 'FR-005', 'FR-008']);
+    expect(read.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/PaymentPage');
+    expect(read.responses['404'].$ref).toBe('#/components/responses/Problem404');
+    expect((read.parameters as { name: string }[]).map(p => p.name)).toEqual(['page', 'limit', 'billId', 'tenancyId']);
+    const write = document.paths['/v1/payments'].post;
+    expect(write['x-roles']).toEqual(['admin', 'landlord']);
+    expect(write['x-property-scope']).toBe('property');
+    const history = document.paths['/v1/history/payments'].get;
+    expect(history['x-roles']).toEqual(['admin', 'landlord']);
+    expect(history['x-property-scope']).toBe('property');
+    // The tenant reads the same Payment staff read: no new field, no recorder or private key.
+    expect(Object.keys(document.components.schemas.Payment.properties).sort()).toEqual(['amountCentavos', 'billNumber', 'createdAt', 'creditForwardedCentavos', 'currency', 'officialReceiptNumber', 'paidAt', 'paymentMethod', 'transactionReference']);
+    const payment = { billNumber: 'BILL-1205-01', transactionReference: 'GCASH-REF-1', amountCentavos: 255000, creditForwardedCentavos: 0, currency: 'PHP', paidAt: '2026-10-05T10:00:00+08:00', createdAt: '2026-10-05T10:00:00+08:00', officialReceiptNumber: null, paymentMethod: null };
+    expect(schemas.Payment.safeParse(payment).success).toBe(true);
+    expect(schemas.Payment.safeParse({ ...payment, recordedBy: 'staff' }).success).toBe(false);
+    expect(schemas.Payment.safeParse({ ...payment, paymentId: 7 }).success).toBe(false);
   });
 });

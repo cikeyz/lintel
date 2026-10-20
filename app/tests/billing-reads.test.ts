@@ -180,7 +180,8 @@ describe('FR-003 payment reads', () => {
     const unknown = await expectProblem(await get(h, '/v1/payments?billId=BILL-ZZZ', { Cookie: landlord.cookie }), 404, 'NOT_FOUND');
     expect({ ...hidden, instance: '' }).toEqual({ ...unknown, instance: '' });
     await expectProblem(await get(h, '/v1/payments?tenancyId=TEN-1205-01', { Cookie: landlord.cookie }), 404, 'NOT_FOUND');
-    await expectProblem(await get(h, '/v1/payments', { Cookie: tenant.cookie }), 403, 'FORBIDDEN_ROLE');
+    // Contract 1.14.0 admits the tenant role on the list; until app/rent adds the tenant predicate (ADR0034 D3) the read answers an empty page.
+    expect((await (await get(h, '/v1/payments', { Cookie: tenant.cookie })).json() as Page<Row>).total).toBe(0);
     await expectProblem(await get(h, '/v1/payments'), 401, 'SESSION_INVALID');
   });
 

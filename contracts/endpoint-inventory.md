@@ -1,6 +1,6 @@
 # Lintel Endpoint Inventory
 
-Version:1.10.0. Date:2026-10-19. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
+Version:1.14.0. Date:2026-10-20. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
 
 | Method | Path | Request schema | Response schema | Roles | Scope | Requirement |
 |---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Version:1.10.0. Date:2026-10-19. Status: authored review surface; app/README.md 
 | GET | /v1/statements/{id} | - | Statement | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | GET | /v1/tenants/{id}/statements | - | StatementPage | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | POST | /v1/payments | CreatePayment | MutationResult | admin, landlord | property | FR-003, FR-024 |
-| GET | /v1/payments | - | PaymentPage | admin, landlord | property | FR-003 |
+| GET | /v1/payments | - | PaymentPage | admin, landlord, tenant | property_or_self | FR-003, FR-005, FR-008 |
 | GET | /v1/bills/{id} | - | Statement | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | GET | /v1/bills | - | StatementPage | admin, landlord | property | FR-005 |
 | GET | /v1/history/occupancy | - | OccupancyHistoryPage | admin, landlord | property | FR-006 |
