@@ -503,7 +503,7 @@ Relationships: asset_id -> property_asset.asset_id
 
 ## T25 maintenance_task - Maintenance Task
 
-Purpose: auto-generated tasks with due dates, overdue marking, and completed records with next-due dates.
+Purpose: auto-generated tasks with due dates, overdue marking, and completed records with next-due dates. Since migration 020 a pending task can be cancelled with a reason, and a done or cancelled task can be reopened to pending (ADR0031); rows are never deleted, and the earlier state stays in the audit log.
 
 Granularity: one row per task.
 
@@ -514,9 +514,11 @@ Granularity: one row per task.
 | schedule_id | bigint | YES | - | FK -> maintenance_schedule.schedule_id | Source schedule; NULL for ad-hoc tasks [INF]. |
 | asset_id | bigint | NO | - | FK -> property_asset.asset_id | Task asset; always set even for ad-hoc tasks. |
 | due_date | date | NO | - | - | Due date. |
-| status | text | NO | 'pending' | CHECK pending/done; overdue derived | Task status. Overdue is never stored. |
-| completed_at | timestamptz | YES | - | - | Completion time; NULL until done. |
+| status | text | NO | 'pending' | CHECK pending/done/cancelled; overdue derived | Task status. Overdue is never stored. cancelled since migration 020 (ADR0031 D5). |
+| completed_at | timestamptz | YES | - | - | Completion time; NULL unless done (cleared by a reopen, ADR0031 D7). |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
+| cancelled_at | timestamptz | YES | - | CHECK ck_maintenance_task_cancel | Cancellation time; set if and only if status is cancelled (migration 020, ADR0031 D5). |
+| cancel_reason | text | YES | - | CHECK ck_maintenance_task_cancel (non-blank) | Why the task was cancelled, as entered; set if and only if status is cancelled (migration 020, ADR0031 D5). |
 
 Relationships: schedule_id -> maintenance_schedule.schedule_id; asset_id -> property_asset.asset_id
 

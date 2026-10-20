@@ -8,7 +8,7 @@ the ADR0022 refund of leftover credit at move-out; migration 017 added
 verified_charge_report, the reports one verified charge charges, for the
 ADR0023 verified-charge write; migration 018 makes a tenancy transfer record paired
 transfer_out/transfer_in history instead of move_out/assign, for the ADR0025
-transfer, with no table change; migration 019 adds payment.official_receipt_number and payment.payment_method with their CHECKs and the guard_payment_receipt trigger, which refuses an OR number already recorded at the same property, for ADR0029). Ordered SQL is authoritative; schema.ts is a
+transfer, with no table change; migration 019 adds payment.official_receipt_number and payment.payment_method with their CHECKs and the guard_payment_receipt trigger, which refuses an OR number already recorded at the same property, for ADR0029; migration 020 adds maintenance_task.cancelled_at and cancel_reason, status cancelled, ck_maintenance_task_cancel and the replaced lintel_guard_task that lets a done or cancelled task return to pending, for ADR0031). Ordered SQL is authoritative; schema.ts is a
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
 

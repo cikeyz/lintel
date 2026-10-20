@@ -124,6 +124,7 @@ export function intervalText(days: number): string {
 /** The status words of a task row: the server's derived overdue flag, or the completion day. */
 export function taskStatusText(task: MaintenanceTask, completedDay: (iso: string) => string): string {
   if (task.status === 'done') return task.completedAt ? `Done ${completedDay(task.completedAt)}` : 'Done';
+  if (task.status === 'cancelled') return task.cancelledAt ? `Cancelled ${completedDay(task.cancelledAt)}` : 'Cancelled';
   return task.overdue ? 'Overdue' : 'Pending';
 }
 
