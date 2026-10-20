@@ -343,9 +343,11 @@ Table maintenance_task {
   schedule_id bigint [ref: > maintenance_schedule.schedule_id]
   asset_id bigint [not null, ref: > property_asset.asset_id]
   due_date date [not null]
-  status text [not null, default: 'pending', note: 'CHECK pending/done; overdue derived']
+  status text [not null, default: 'pending', note: 'CHECK pending/done/cancelled (020); overdue derived']
   completed_at timestamptz
   created_at timestamptz [not null, default: `now()`]
+  cancelled_at timestamptz [note: 'ADR0031; set if and only if status is cancelled']
+  cancel_reason text [note: 'ADR0031; non-blank, set if and only if status is cancelled']
   indexes { (schedule_id, due_date) [unique] }
 }
 // T26

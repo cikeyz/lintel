@@ -1,0 +1,28 @@
+ADR0031 app mutation controls (app/care/maintenance-write-routes.ts at 340be86, the same source as 56200a8)
+Each mutation is applied alone to the source, then tests/maintenance-task-edit.test.ts and
+tests/maintenance-task-writes.test.ts run on a fresh 001_core1205 template (PostgreSQL 16.15, Node 22).
+The source is restored after each run (git diff clean after the sequence).
+Killed: the named test cases fail. SURVIVED: both files pass.
+
+M1 edit allowed on a done or cancelled task (status check removed): killed by TC-FR-014-APP-38, TC-FR-014-APP-42
+M2 same-date edit accepted (no-change check removed): killed by TC-FR-014-APP-38, TC-FR-014-APP-39, TC-FR-014-APP-40, TC-FR-014-APP-41, TC-FR-014-APP-42
+M3 schedule date clash not checked before the update: SURVIVED
+M4 unique violation on the edit not mapped to 409 dueDate (with M3 applied): killed by TC-FR-014-APP-38, TC-FR-014-APP-39, TC-FR-014-APP-40, TC-FR-014-APP-41, TC-FR-014-APP-42
+M5 blank reason accepted on cancel and reopen: killed by TC-FR-014-APP-40, TC-FR-014-APP-42, TC-FR-014-APP-44
+M6 cancel of a done task allowed: killed by TC-FR-014-APP-40
+M7 cancel of a cancelled task allowed: killed by TC-FR-014-APP-40
+M8 reopen of a pending task allowed: killed by TC-FR-014-APP-42
+M9 complete of a cancelled task allowed (ADR0031 D6): killed by TC-FR-014-APP-39, TC-FR-014-APP-43
+M10 reopen keeps completed_at: killed by TC-FR-014-APP-41
+M11 cancel stores a fixed reason instead of the sent one: killed by TC-FR-014-APP-39, TC-FR-014-APP-42
+M12 task scope ignores the property grant: killed by TC-FR-014-APP-25, TC-FR-014-APP-27, TC-FR-014-APP-37, TC-FR-014-APP-38, TC-FR-014-APP-39, TC-FR-014-APP-40, TC-FR-014-APP-41, TC-FR-014-APP-42
+M13 task row not locked FOR UPDATE: killed by TC-FR-014-APP-28, TC-FR-014-APP-43
+M14 cancel audits under TASK_UPDATE: killed by TC-FR-014-APP-39, TC-FR-014-APP-43
+M15 reopen audit drops the reason: killed by TC-FR-014-APP-41
+M16 reopen rolls the schedule next due date back to the task date: killed by TC-FR-014-APP-41
+M17 edit also moves the schedule next due date: killed by TC-FR-014-APP-37
+
+Result: 17 mutations, 16 killed, 1 survives.
+M3 is an equivalent mutant: without the schedule date check before the update, the UPDATE hits the
+unique index on (schedule_id, due_date) and the 23505 is mapped to the same 409 DUPLICATE_RESOURCE naming
+dueDate, with nothing written (the transaction rolls back). M4 removes both the check and the mapping and is killed.
