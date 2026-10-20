@@ -251,7 +251,7 @@ export function MaintenanceTasksPage() {
                 <tr>
                   <Th>Task</Th>
                   <Th>Asset</Th>
-                  <Th>Schedule</Th>
+                  <Th className="hidden xl:table-cell">Schedule</Th>
                   <Th className="w-[120px]">Due</Th>
                   <Th className="w-[136px]">Status</Th>
                   <Th>
@@ -264,10 +264,12 @@ export function MaintenanceTasksPage() {
                   <Tr key={t.taskCode} interactive>
                     <Td>
                       <span className="block">{codeText(t.taskCode)}</span>
+                      {/* Below 1280 the schedule rides under the task code, so the row keeps its three actions on one line. */}
+                      <span className="block text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
                       {cancelNote(t)}
                     </Td>
                     <Td className="whitespace-nowrap">{t.assetCode}</Td>
-                    <Td className="whitespace-nowrap">{t.scheduleCode ?? adHoc}</Td>
+                    <Td className="hidden whitespace-nowrap xl:table-cell">{t.scheduleCode ?? adHoc}</Td>
                     <Td>
                       <DateText date={t.dueDate} />
                     </Td>
