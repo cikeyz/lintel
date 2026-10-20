@@ -21,7 +21,7 @@ Date: 2026-10-13. Status: authored target; web/ builds the routes listed under B
 | /dashboard | Property dashboard: one sentence (places free, money still owed), the overdue bills, inspections and maintenance tasks waiting, then tables (latest billing run, inspections to perform, maintenance tasks, occupancy by unit) | Landlord scoped; admin | FR-016 |
 | /stays/:tenancyCode/deposit | Deposit entries of a stay, still held, Post deposit entry (hold, apply to the final bill, refund, settle) | Landlord scoped; admin | FR-007, FR-002 |
 | /bills/:billNumber (Post adjustment dialog) | Signed bill adjustment with a reason, appended as a new line | Landlord scoped; admin | FR-006 |
-| /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement | Staff scoped; tenant own | FR-005 |
+| /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement, with the property address and the space of the bill's own stay (ADR0033) | Staff scoped; tenant own | FR-005 |
 | /bills/:billNumber/receipts/:reference | Printable payment receipt, 80 mm roll or A4 | Landlord scoped; admin | FR-003 |
 | /account (Change password) | Own password change | All account roles | FR-008 |
 | /maintenance | Maintenance tasks by property and asset, pending first, Complete on a pending task | Landlord scoped; admin | FR-014 |

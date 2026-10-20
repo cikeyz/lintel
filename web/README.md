@@ -162,8 +162,9 @@ Docker image builds it in its web stage.
   - The adjustment write returns resultId `<billNumber>/adj:<n>` but no read
     exposes who posted a line or why beyond its description.
   - Since contract 1.9.0 the printed statement and the receipt carry the
-    property name and the tenant's name (ADR0029); Statement still carries no
-    property address and no unit, room or bed name, so those are not printed.
+    property name and the tenant's name (ADR0029); since contract 1.13.0 it
+    also carries the property address and the space of the bill's own stay
+    (ADR0033), shown on the bill and statement pages and printed.
     The brand area is the plain "lintel" wordmark in text until a logo is
     chosen (another branch adds a BrandMark component).
   - A tenant cannot read payments (GET /v1/payments is staff only), so a
@@ -231,6 +232,16 @@ Docker image builds it in its web stage.
   has no accessibility requirement (the planning snapshot's NFR-A11Y-002 was
   not carried over), so the checks trace to NFR-USE-001 and the
   design-language.md quality floor.
+- Statement address and space (ADR0033, contract 1.13.0; evidence in
+  docs/07-testing/evidence/2026-10-20-statement-address):
+  - The address and the labels are the server's, read at request time, so a
+    reprint after the property's address or a room or bed label changes shows
+    the new text; nothing on the page keeps the old one.
+  - A whole-unit stay reads "Whole unit" and its code because units carry no
+    label; the address is one line and a city, as stored.
+  - The statement lists (`/statements`, `/bills`) and the payment receipt
+    carry no address or space; they are on the bill, the statement and the
+    printed statement only.
 - Payment OR number, method and statement names (ADR0029, contract 1.9.0; no
   contract change; evidence in docs/07-testing/evidence/2026-10-19-ui-payments-or):
   - No route edits a payment (ADR0029 D9), so a wrong OR number or method

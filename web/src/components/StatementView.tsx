@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { CreditRefund, Statement } from '../api/types';
 import { allocationTrace } from '../lib/trace';
 import { formatCentavos, formatDayOf } from '../lib/format';
+import { stayCode, stayText } from '../lib/place';
 import { BillStatus } from './BillStatus';
 import { RefundList } from './RefundList';
 import { DateText, Money, Panel, Table, Td, Th } from './ui';
@@ -43,6 +44,9 @@ function wholeCodes(text: string): ReactNode {
  * Contract 1.9.0 (ADR0029 D13, D14): staff see the tenant's name and the
  * property; a tenant sees the property of its own stay. The tenant's own name
  * is not repeated on its own screen (the printed statement carries both).
+ * Contract 1.13.0 (ADR0033): both viewers see the property address and the
+ * space of the bill's own stay (unit, room label, bed label); staff also see
+ * the code of the finest level, the code used on the occupancy screens.
  */
 export function StatementView({ s, showCodes = false, viewer = 'tenant', action, refunds }: { s: Statement; showCodes?: boolean; viewer?: 'tenant' | 'staff'; action?: ReactNode; refunds?: CreditRefund[] }) {
   const lineSum = s.items.reduce((n, i) => n + i.amountCentavos, 0);
@@ -71,6 +75,16 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           ) : null}
           <dt className="text-ink-2">Property</dt>
           <dd className="break-words">{s.propertyName}</dd>
+          <dt className="text-ink-2">Address</dt>
+          <dd className="break-words">
+            {s.propertyAddressLine}
+            <span className="block">{s.propertyCity}</span>
+          </dd>
+          <dt className="text-ink-2">Space</dt>
+          <dd className="break-words">
+            {stayText(s.stay)}
+            {viewer === 'staff' ? <span className="mt-2 block text-sm tabular-nums text-ink-2">{stayCode(s.stay)}</span> : null}
+          </dd>
           <dt className="text-ink-2">Due</dt>
           <dd>
             <DateText date={s.dueDate} />
