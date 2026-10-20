@@ -109,7 +109,7 @@ describe('FR-003 billing cycle reads', () => {
     const body = await res.json() as Page<Row>;
     expect(schemas.BillingCyclePage.safeParse(body).success).toBe(true);
     expect(body.items.map(({ createdAt, ...r }) => r)).toEqual([
-      { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted' }]);
+      { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted', reversedAt: null }]);
     // Other suites share the clone and may add open cycles; keep this file's own.
     const all = await (await get(h, '/v1/billing/cycles?status=open&limit=100', { Cookie: admin.cookie })).json() as Page<Row>;
     expect(all.items.map(i => i.cycleCode).filter(c => (c as string).startsWith('CYC-BL-'))).toEqual(['CYC-BL-A', 'CYC-BL-B']);

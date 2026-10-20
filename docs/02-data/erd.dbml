@@ -396,6 +396,13 @@ Table verified_charge_report {
     (verified_charge_id, position) [unique]
   }
 }
+// T32
+Table billing_run_reversal {
+  cycle_id bigint [pk, ref: > billing_cycle.cycle_id, note: 'one reversal per posted run; guard_billing_run_reversal refuses an open cycle or a run with money applied (ADR0032)']
+  reason text [not null, note: 'CHECK nonblank']
+  reversed_by uuid [not null, ref: > app_user.id]
+  reversed_at timestamptz [not null, default: `now()`]
+}
 
 // GROUP: infra (5 tables, DDL-only, excluded from conceptual ERD)
 Table app_user {

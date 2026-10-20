@@ -728,6 +728,18 @@ export const credit_refund_payout = pgTable('credit_refund_payout', {
   foreignKey({ name: 'fk_credit_refund_payout_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
 ]);
 
+export const billing_run_reversal = pgTable('billing_run_reversal', {
+  cycle_id: bigint('cycle_id', { mode: 'bigint' }).notNull(),
+  reason: text('reason').notNull(),
+  reversed_by: uuid('reversed_by').notNull(),
+  reversed_at: timestamp('reversed_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+}, t => [
+  primaryKey({ name: 'pk_billing_run_reversal', columns: [t.cycle_id] }),
+  foreignKey({ name: 'fk_billing_run_reversal_cycle', columns: [t.cycle_id], foreignColumns: [billing_cycle.cycle_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_billing_run_reversal_reversed_by', columns: [t.reversed_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_billing_run_reversal_reason', sql.raw("length(btrim(reason)) > 0")),
+]);
+
 export const v_bill_paid = pgView('v_bill_paid', {
   bill_id: bigint('bill_id', {mode:'bigint'}), bill_number:text('bill_number'),cycle_id:bigint('cycle_id',{mode:'bigint'}),
   tenancy_id:bigint('tenancy_id',{mode:'bigint'}),kind:text('kind'),issue_date:date('issue_date',{mode:'string'}),due_date:date('due_date',{mode:'string'}),

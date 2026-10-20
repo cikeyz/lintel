@@ -611,6 +611,21 @@ Granularity: one row per (verified charge, report).
 
 Relationships: verified_charge_id -> verified_charge.verified_charge_id; report_id -> damage_report.report_id
 
+## T32 billing_run_reversal - Billing Run Reversal
+
+Purpose: records that a posted billing run was reversed, why, by whom and when (ADR0032 D6, D8). The reversal itself is one negating adjustment line (adj:<n>) on each regular bill of the cycle; bills, run lines, allocations and outbox rows are kept and the cycle stays posted. Append-only; guard_billing_run_reversal locks the cycle, refuses a cycle that is not posted or whose regular bills carry a payment, credit application or deposit settlement, and requires a current staff grant on the cycle's property (lintel_require_staff).
+
+Granularity: at most one row per billing cycle.
+
+| field | type | nullable | default | constraints | description |
+|---|---|---|---|---|---|
+| cycle_id | bigint | NO | - | PK; FK -> billing_cycle.cycle_id | The reversed cycle. |
+| reason | text | NO | - | CHECK nonblank | Why the run was reversed; also the negating lines' description. |
+| reversed_by | uuid | NO | - | FK -> app_user.id | Staff user who reversed the run. |
+| reversed_at | timestamptz | NO | now() | - | Database time of the reversal; BillingCycle.reversedAt. |
+
+Relationships: cycle_id -> billing_cycle.cycle_id; reversed_by -> app_user.id
+
 ## Infra tables (excluded from the conceptual ERD)
 
 ### I01 app_user - App User
@@ -750,7 +765,7 @@ For each table, primary/unique/composite keys, CHECKs, FK actions and indexes ar
 
 Migrations 001-014 reproduced the 30-table, 293-column, 68-FK model on isolated
 PG16; migration 015 (ADR0021 credit forward) adds payment_credit and
-credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views; migration 017 (ADR0023 verified-charge write) adds verified_charge_report for 36 tables, 318 columns and 79 FKs. There are no new model fields or migration-ledger relation. Money checks
+credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views; migration 017 (ADR0023 verified-charge write) adds verified_charge_report for 36 tables, 318 columns and 79 FKs; migration 019 (ADR0029) adds two payment columns (320 columns); migration 021 (ADR0032 billing run reversal) adds billing_run_reversal for 37 tables, 324 columns and 81 FKs. There are no new model fields or migration-ledger relation. Money checks
 retain their named inequalities and also reject PostgreSQL NaN in 011.
 Migrations 012/013 serialize bill-line creation with posting and preserve a
 charge's posted source cycle. Current capacity can shrink after occupants leave.
