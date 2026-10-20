@@ -85,6 +85,8 @@ Docker image builds it in its web stage.
 | /bills/:billNumber | admin, landlord | GET /v1/bills/{id}, GET /v1/payments (method and OR number per payment), POST /v1/payments (paymentMethod, optional officialReceiptNumber), POST /v1/bills/{id}/adjustments |
 | /bills/:billNumber/print | admin, landlord (no shell) | GET /v1/bills/{id} |
 | /bills/:billNumber/receipts/:reference | admin, landlord (no shell; ?paper=a4, 80 mm roll by default) | GET /v1/bills/{id}, GET /v1/payments?billId |
+| /payments | tenant | GET /v1/payments (own bills only, every page; contract 1.14.0, ADR0034) |
+| /payments/:billNumber/receipts/:reference | tenant (no shell; A4 by default, ?paper=80mm) | GET /v1/statements/{id}, GET /v1/payments?billId (own bill only; another bill is 404) |
 | /stays/:tenancyCode/deposit | admin, landlord | GET /v1/tenancies/{id}, GET /v1/tenancies/{id}/deposit-settlements, GET /v1/bills?tenancyId (final bill for an apply), POST /v1/tenancies/{id}/deposit-settlements |
 | /inspections | admin, landlord | GET /v1/inspections (CareQuery propertyCode, tenancyCode, assetCode) |
 | /inspections/:inspectionCode | admin, landlord | GET /v1/inspections/{inspectionCode}, GET /v1/condition-records and GET /v1/damage-reports by tenancyCode, GET /v1/inspections?tenancyCode (move-in baseline), GET and POST /v1/inspections/{inspectionCode}/verified-charge (move-out only) |
@@ -166,13 +168,17 @@ Docker image builds it in its web stage.
     property address and no unit, room or bed name, so those are not printed.
     The brand area is the plain "lintel" wordmark in text until a logo is
     chosen (another branch adds a BrandMark component).
-  - A tenant cannot read payments (GET /v1/payments is staff only), so a
-    tenant has no printable receipt; the tenant prints the statement, which
-    carries the paid total.
-  - The receipt prints the OR number staff entered (ADR0029) but is still
-    keyed by the transaction reference (the receipt link and resultId) and is
-    not a BIR invoice or official receipt: Lintel holds no ATP or serial
-    range and no cashier is on the wire.
+  - Since contract 1.14.0 (ADR0034) a tenant reads the payments of its own
+    bills: `/payments` lists them with the method and the OR number on file,
+    and each opens its printable receipt at
+    `/payments/:billNumber/receipts/:reference` (A4 by default, the 80 mm roll
+    on request). The statement screens are unchanged and link no receipt yet
+    (another workstream is changing Statement; ADR0034 open item).
+  - The receipt is titled "Acknowledgement receipt" and prints "This is not a
+    BIR official receipt or invoice." (ADR0034 D7, D8); the OR number staff
+    entered (ADR0029) prints as "OR number on file". It is keyed by the
+    transaction reference (the receipt link and resultId): Lintel holds no
+    TIN, ATP or serial range and no cashier is on the wire.
   - CSS cannot size a page to its content: the 80 mm roll prints on an
     80 x 200 mm page (one receipt fits). The receipt's "Balance of this bill
     when printed" is the bill read at print time, not a balance stored with
