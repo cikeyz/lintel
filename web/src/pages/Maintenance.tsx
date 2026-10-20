@@ -126,7 +126,7 @@ function statusCell(t: MaintenanceTask): ReactNode {
 
 /** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
 function cancelNote(t: MaintenanceTask): ReactNode {
-  return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
+  return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block max-w-[240px] break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
 }
 
 type TaskDialog = { kind: 'complete' | 'edit' | 'cancel' | 'reopen'; task: MaintenanceTask };
@@ -165,7 +165,7 @@ export function MaintenanceTasksPage() {
   // ADR0031 D15: Complete stays the row's one outlined action; the corrections are quiet text buttons.
   const actions = (t: MaintenanceTask) =>
     t.status === 'pending' ? (
-      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start' : 'justify-end')}>
+      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start' : 'justify-end whitespace-nowrap')}>
         <Button size="sm" onClick={() => setOpen({ kind: 'complete', task: t })} aria-label={`Complete ${t.taskCode}`}>
           Complete
         </Button>
@@ -255,7 +255,7 @@ export function MaintenanceTasksPage() {
                 {rows.map(t => (
                   <Tr key={t.taskCode} interactive>
                     <Td>
-                      <span className="break-all">{t.taskCode}</span>
+                      <span className="whitespace-nowrap">{t.taskCode}</span>
                       {cancelNote(t)}
                     </Td>
                     <Td className="whitespace-nowrap">{t.assetCode}</Td>
