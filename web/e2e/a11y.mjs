@@ -125,7 +125,12 @@ const SCANS = [
   // are opened (and New schedule sent empty, refused in the page) but nothing is written.
   ['maintenance-tasks', 'landlord', '/maintenance', NARROW, 'TASK-EXTRA-01'],
   ['maintenance-tasks-all', 'landlord', '/maintenance?show=all', STAFF, 'TASK-EXTRA-01'],
-  ['maintenance-complete-dialog', 'landlord', '/maintenance', NARROW, 'cannot be reopened', openDialog('Complete TASK-EXTRA-01')],
+  ['maintenance-complete-dialog', 'landlord', '/maintenance', NARROW, 'reopen it from the task list', openDialog('Complete TASK-EXTRA-01')],
+  // ADR0031 D15: the task corrections, opened on the still pending TASK-EXTRA-01 (nothing is sent).
+  ['maintenance-edit-due-dialog', 'landlord', '/maintenance', NARROW, 'Only this task moves', openDialog('Edit due date of TASK-EXTRA-01')],
+  ['maintenance-cancel-dialog', 'landlord', '/maintenance', NARROW, 'stays on record as cancelled', openDialog('Cancel TASK-EXTRA-01')],
+  ['maintenance-cancel-blank', 'landlord', '/maintenance', STAFF, 'Say why the task is cancelled', submitEmpty(openDialog('Cancel TASK-EXTRA-01'), 'Cancel task')],
+  ['maintenance-tasks-cancelled', 'landlord', '/maintenance?show=cancelled', STAFF, 'No task is cancelled'],
   ['maintenance-schedules', 'landlord', '/maintenance/schedules', NARROW, 'SCHED-EXTRA-01'],
   ['maintenance-new-dialog', 'landlord', '/maintenance/schedules', NARROW, 'Creating it adds no task', openDialog('New schedule')],
   ['maintenance-new-missing', 'landlord', '/maintenance/schedules', STAFF, 'Choose the asset this schedule is for', submitEmpty(openDialog('New schedule'), 'Create schedule')],
@@ -133,6 +138,7 @@ const SCANS = [
   // The seeds' SCHED-EXTRA-01 already has its task on the next due date, so Generate task shows only
   // after TASK-EXTRA-01 is completed through the dialog (one write, which moves the schedule on).
   ['maintenance-completed', 'landlord', '/maintenance', STAFF, 'Task completed', completeTask],
+  ['maintenance-reopen-dialog', 'landlord', '/maintenance?show=done', NARROW, 'returns to pending', openDialog('Reopen TASK-EXTRA-01')],
   ['maintenance-generate-dialog', 'landlord', '/maintenance/schedules', NARROW, "the schedule's next due date", openDialog('Generate task from SCHED-EXTRA-01')],
   ['maintenance-admin', 'admin', '/maintenance/schedules', STAFF, 'SCHED-EXTRA-01'],
   ['account-menu', 'landlord', '/properties', NARROW, 'Synthetic Lintel Property', openAccountMenu],
