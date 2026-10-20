@@ -71,7 +71,8 @@ export function CompleteTaskDialog({ task, schedule, onDone }: { task: Maintenan
       title="Complete task"
       description={
         <>
-          Task <span className="whitespace-nowrap">{task.taskCode}</span> on <span className="whitespace-nowrap">{task.assetCode}</span>, due {formatDate(task.dueDate)}. It is recorded as done now. If that is a mistake, reopen it from the task list.
+          Task <span className="whitespace-nowrap">{task.taskCode}</span> on <span className="whitespace-nowrap">{task.assetCode}</span>, due {formatDate(task.dueDate)}.
+          {final ? null : ' It is recorded as done now. If that is a mistake, reopen it from the task list.'}
         </>
       }
     >
@@ -439,7 +440,8 @@ export function EditTaskDueDialog({ task, schedule, onDone }: { task: Maintenanc
             </div>
             {taken && refusal?.fix ? <p className="text-sm text-ink-2">{refusal.fix}</p> : null}
             <p className="text-md text-ink">
-              Only this task moves. <ScheduleStays task={task} schedule={schedule} />
+              {task.scheduleCode ? 'Only this task moves. ' : null}
+              <ScheduleStays task={task} schedule={schedule} />
             </p>
             {changed ? null : (
               <p id="edit-task-unchanged" className="text-sm text-ink-2">

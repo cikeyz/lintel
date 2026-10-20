@@ -126,7 +126,7 @@ function statusCell(t: MaintenanceTask): ReactNode {
 
 /** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
 function cancelNote(t: MaintenanceTask): ReactNode {
-  return t.status === 'cancelled' && t.cancelReason ? <span className="mt-2 block break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
+  return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
 }
 
 type TaskDialog = { kind: 'complete' | 'edit' | 'cancel' | 'reopen'; task: MaintenanceTask };
@@ -165,7 +165,7 @@ export function MaintenanceTasksPage() {
   // ADR0031 D15: Complete stays the row's one outlined action; the corrections are quiet text buttons.
   const actions = (t: MaintenanceTask) =>
     t.status === 'pending' ? (
-      <div className={cx('flex flex-wrap items-center gap-x-4 gap-y-4', narrow ? 'justify-start' : 'justify-end')}>
+      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start' : 'justify-end')}>
         <Button size="sm" onClick={() => setOpen({ kind: 'complete', task: t })} aria-label={`Complete ${t.taskCode}`}>
           Complete
         </Button>
@@ -226,17 +226,13 @@ export function MaintenanceTasksPage() {
               label="Maintenance tasks"
               items={rows.map(t => ({
                 key: t.taskCode,
-                title: (
-                  <>
-                    <span className="break-all">{t.taskCode}</span>
-                    {cancelNote(t)}
-                  </>
-                ),
+                title: <span className="break-all">{t.taskCode}</span>,
                 facts: [
                   ['Asset', <span className="break-all">{t.assetCode}</span>],
                   ['Schedule', t.scheduleCode ? <span className="break-all">{t.scheduleCode}</span> : adHoc],
                   ['Due', <DateText date={t.dueDate} />],
                   ['Status', statusCell(t)],
+                  ...(t.status === 'cancelled' && t.cancelReason ? ([['Reason', <span className="break-words">{t.cancelReason}</span>]] as [string, ReactNode][]) : []),
                   ['', <div className="pt-4">{actions(t)}</div>],
                 ],
               }))}
@@ -250,7 +246,7 @@ export function MaintenanceTasksPage() {
                   <Th>Schedule</Th>
                   <Th className="w-[120px]">Due</Th>
                   <Th className="w-[136px]">Status</Th>
-                  <Th className="w-[200px] xl:w-[288px]">
+                  <Th>
                     <span className="sr-only">Actions</span>
                   </Th>
                 </tr>
