@@ -36,3 +36,24 @@ read in app/rent/statement-routes.ts already fills the three fields from the
 tenancy-space leg it joins for scope (TENANCY_SPACE: bed, room of the room or
 bed leg, unit, property), and the web test stubs of a Statement carry them.
 The route tests of ADR0033 follow in the app PR.
+
+## App: the place on real PostgreSQL 16
+
+The route code is the contract PR's fill of app/rent/statement-routes.ts (no
+app source change in this PR). Tests in app/tests/statement-address.test.ts
+(TC-FR-005-APP-08..11, fixture prefix SA): two properties with their own
+address and city, a bed, a room and a whole-unit stay at PROP-SA-A, a bed stay
+at PROP-SA-B whose tenant is registered at PROP-SA-A, a transfer from bed 1
+to bed 2 (POST /v1/tenancies/{id}/transfer), and the admin, landlord (granted
+one property each), tenant and signed-out callers.
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | The four cases against main's app (cd2867d): 4 of 4 fail; the statements carry no propertyAddressLine, propertyCity or stay. |
+| [app-green.txt](app-green.txt) | The four cases pass on this branch. |
+| [app-mutation-controls.txt](app-mutation-controls.txt) | Eight source mutations of app/rent/statement-routes.ts, each applied alone: all 8 killed (M1 stay kind order, M2 address and city swapped, M3 room label as code, M4 bed label as code, M5 the tenant's current bed instead of the bill's stay, M6 null finer fields on a room stay, M7 tenant scope dropped, M8 the registration property's address instead of the stay's). A first run killed 7; M8 survived until the fixture registered a tenant away from its stay's property. |
+
+The whole app suite with these tests runs in the local CI job app on this
+PR's head; the results are posted on the PR.
+
+No review, approval or sign-off is recorded by this evidence.
