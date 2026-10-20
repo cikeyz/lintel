@@ -1,0 +1,162 @@
+Red before: app/tests/maintenance-task-edit.test.ts (TC-FR-014-APP-37..44, at 340be86) run against the contract head's app/care/maintenance-write-routes.ts (origin/feat/maint-task-edit-contract: no task edit, cancel or reopen routes), on a fresh 001_core1205 template, PostgreSQL 16.15, Node 22. The source was restored afterwards (git diff clean).
+NOTICE:  database "lintel_test_maintedit_apptpl" does not exist, skipping
+
+ RUN  v3.2.4 /workspace/work/par/maint-edit-app/app
+
+ ❯ tests/maintenance-task-edit.test.ts (8 tests | 8 failed) 8268ms
+   × FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-37 staff move a pending task's due date: 200 UPDATED, the read shows the date and the derived overdue, the schedule is unchanged, audit TASK_UPDATE; a same-key replay is 200 DUPLICATE_IGNORED; a changed body is KEY_REUSE; scope is re-checked before a replay 255ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-38 edit refusals: a patch that changes nothing 400; a done or cancelled task 422 rule FR-014; a schedule date that already has a task 409 naming dueDate; unknown and out-of-scope 404; tenant 403; extra fields, a bad date, a missing key and a missing CSRF token rejected; nothing is written 76ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B","code":"NOT_FOUND","retryable":false}
+   × FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-39 staff cancel a pending task with a reason: 200 UPDATED, the read shows cancelled with cancelledAt and cancelReason and never overdue, the schedule is unchanged, generate on that date stays 409, complete is 422, audit TASK_CANCEL; a same-key replay is 200 DUPLICATE_IGNORED 50ms
+     → expected 409 to be 200 // Object.is equality
+   × FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-40 cancel refusals: a blank or missing reason 400; a cancelled task 422 already cancelled; a done task 422; unknown and out-of-scope 404; tenant 403; nothing is written 6ms
+     → expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B/cancel","code":"NOT_FOUND","retryable":false}
+   × FR-014 maintenance task reopen (ADR0031 D7, D8) > TC-FR-014-APP-41 reopening a done task: 200 UPDATED, pending with completedAt null, the advanced schedule stays, completing again does not advance it twice, audit TASK_REOPEN keeps the completion 4ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-014 maintenance task reopen (ADR0031 D7, D8) > TC-FR-014-APP-42 reopening a cancelled task clears the cancellation and keeps the date; a pending task is 422 already pending; a blank reason 400; unknown, out-of-scope and tenant refused; nothing is written by a refusal 1ms
+     → expected 404 to be 200 // Object.is equality
+   × FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-43 a concurrent cancel and complete of one task change it once: one 200 and one 422; one audit row 593ms
+     → expected [ 200, 404 ] to deeply equal [ 200, 422 ]
+   × FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-44 a failure after the task update rolls back every row (500, task unchanged, no audit or replay fact); once the cause is gone the same key cancels 662ms
+     → expected 500 INTERNAL, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B/cancel","code":"NOT_FOUND","retryable":false}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-37 staff move a pending task's due date: 200 UPDATED, the read shows the date and the derived overdue, the schedule is unchanged, audit TASK_UPDATE; a same-key replay is 200 DUPLICATE_IGNORED; a changed body is KEY_REUSE; scope is re-checked before a replay
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/maintenance-task-edit.test.ts:104:24
+    102|     const key = randomUUID();
+    103|     const res = await edit(landlord, 'TASK-MTE-ADHOC', { dueDate: '209…
+    104|     expect(res.status).toBe(200);
+       |                        ^
+    105|     expect(res.headers.get('X-Idempotent-Replay')).toBe('false');
+    106|     const result = await res.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-38 edit refusals: a patch that changes nothing 400; a done or cancelled task 422 rule FR-014; a schedule date that already has a task 409 naming dueDate; unknown and out-of-scope 404; tenant 403; extra fields, a bad date, a missing key and a missing CSRF token rejected; nothing is written
+Error: expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/maintenance-task-edit.test.ts:56:19
+ ❯ tests/maintenance-task-edit.test.ts:134:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-39 staff cancel a pending task with a reason: 200 UPDATED, the read shows cancelled with cancelledAt and cancelReason and never overdue, the schedule is unchanged, generate on that date stays 409, complete is 422, audit TASK_CANCEL; a same-key replay is 200 DUPLICATE_IGNORED
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ tests/maintenance-task-edit.test.ts:169:62
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-40 cancel refusals: a blank or missing reason 400; a cancelled task 422 already cancelled; a done task 422; unknown and out-of-scope 404; tenant 403; nothing is written
+Error: expected 400 INVALID_INPUT, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B/cancel","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/maintenance-task-edit.test.ts:56:19
+ ❯ tests/maintenance-task-edit.test.ts:200:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task reopen (ADR0031 D7, D8) > TC-FR-014-APP-41 reopening a done task: 200 UPDATED, pending with completedAt null, the advanced schedule stays, completing again does not advance it twice, audit TASK_REOPEN keeps the completion
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/maintenance-task-edit.test.ts:222:24
+    220|     const key = randomUUID();
+    221|     const res = await reopen(landlord, 'TASK-MTE-1-A', { reason: 'Comp…
+    222|     expect(res.status).toBe(200);
+       |                        ^
+    223|     expect(await res.json()).toEqual({ resultId: 'TASK-MTE-1-A', resou…
+    224|     expect(await readTask(landlord, 'TASK-MTE-1-A', 'ASSET-MTE-1')).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 maintenance task reopen (ADR0031 D7, D8) > TC-FR-014-APP-42 reopening a cancelled task clears the cancellation and keeps the date; a pending task is 422 already pending; a blank reason 400; unknown, out-of-scope and tenant refused; nothing is written by a refusal
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/maintenance-task-edit.test.ts:241:24
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-43 a concurrent cancel and complete of one task change it once: one 200 and one 422; one audit row
+AssertionError: expected [ 200, 404 ] to deeply equal [ 200, 422 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   422,
++   404,
+  ]
+
+ ❯ tests/maintenance-task-edit.test.ts:272:47
+    270|       results = await pending;
+    271|     } finally { holder.release(); }
+    272|     expect(results.map(r => r.status).sort()).toEqual([200, 422]);
+       |                                               ^
+    273|     const loser = await expectProblem(results.find(r => r.status === 4…
+    274|     expect(['The task is cancelled.', 'A done task cannot be cancelled…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/maintenance-task-edit.test.ts > FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-44 a failure after the task update rolls back every row (500, task unchanged, no audit or replay fact); once the cause is gone the same key cancels
+Error: expected 500 INTERNAL, got 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/maintenance-tasks/TASK-MTE-1-B/cancel","code":"NOT_FOUND","retryable":false}
+ ❯ expectProblem tests/helpers.ts:125:36
+    123| export async function expectProblem(res: Response, status: number, cod…
+    124|   const text = await res.text();
+    125|   if (res.status !== status) throw new Error(`expected ${status} ${cod…
+       |                                    ^
+    126|   if (!(res.headers.get('Content-Type') ?? '').startsWith('application…
+    127|   const body = JSON.parse(text);
+ ❯ refused tests/maintenance-task-edit.test.ts:56:19
+ ❯ tests/maintenance-task-edit.test.ts:286:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  11:12:15
+   Duration  98.66s (transform 6.46s, setup 0ms, collect 27.01s, tests 8.27s, environment 0ms, prepare 5.15s)
+
+APPTEST-EXIT 1

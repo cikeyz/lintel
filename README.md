@@ -224,7 +224,7 @@ alone is not evidence; dated output lives under
 
 See the [changelog](CHANGELOG.md) and [release history](docs/releases.md) for
 source commits and development dates. Versions before 1.0 describe a
-developing prototype. The API contract has its own version, currently 1.13.0.
+developing prototype. The API contract has its own version, currently 1.14.0.
 
 ## Repository Layout
 
@@ -238,7 +238,7 @@ lintel/
 |   `-- tests/            Vitest suite on real PostgreSQL 16
 |-- web/                  React + Vite SPA (see web/README.md)
 |-- docker/               Container entrypoint, migrate step and smoke test
-|-- contracts/            OpenAPI 1.13.0, Zod schemas, route inventory, checker
+|-- contracts/            OpenAPI 1.14.0, Zod schemas, route inventory, checker
 |-- db/                   Migrations, seeds, verify SQL, Drizzle mirror, tests
 |-- scripts/              Document and model consistency checker
 |-- docs/                 Documentation by layer (00-pm ... 09-development)

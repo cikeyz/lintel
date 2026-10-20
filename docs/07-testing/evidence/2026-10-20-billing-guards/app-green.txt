@@ -1,0 +1,10 @@
+# app/tests/billing-run.test.ts at cd7a8d9 (route and tests of this PR), 2026-10-20, Node 22, PostgreSQL 16.15 local PGDG build, template lintel_test_bg_tpl (001 to 021, empty uncommitted 020 placeholder, seed 001_core1205)
+ ✓ tests/billing-run.test.ts (17 tests) 16978ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-27 a landlord runs an open cycle: 201 POSTED; one regular bill per billed stay with the pinned rent and one line per positive allocation; Largest Remainder shares; the cycle is posted with a hashed run key; audit BILLING_RUN; the statement reads the bill  1227ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-28 a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE; scope is re-checked before a replay; another key on the posted cycle is the 200 POSTED existing result with replay false; nothing is written, including for a seed-posted cycle  1089ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-29 an unknown or out-of-scope cycle is the same 404; a tenant is 403; a bad body, content type, Origin, CSRF token or a missing key is rejected; nothing is written  412ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-31 a failure after partial writes rolls back every row (500 INTERNAL, cycle still open, no audit or replay fact); once the cause is gone the same cycle posts  533ms
+   ✓ FR-003 billing run (ADR0027) > TC-NFR-SEC-005-APP-13 POST /v1/billing/runs allows 5 per minute per user, then 429 with Retry-After and no write; another user is unaffected  649ms
+   ✓ FR-006 billing run reversal (ADR0032) > TC-NFR-SEC-005-APP-14 the reversal shares the billing runs bucket: runs and reversals together allow 5 per minute per user, then 429 with Retry-After and no write; another user is unaffected  494ms
+ Test Files  1 passed (1)
+      Tests  17 passed (17)

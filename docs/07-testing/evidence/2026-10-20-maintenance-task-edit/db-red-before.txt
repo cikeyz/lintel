@@ -1,0 +1,29 @@
+NOTICE:  database "lintel_test_maintedit_sub" does not exist, skipping
+test_FR_014_PG16_01_task_rerun_key_and_derived_overdue (test_database.DatabaseBehaviorTests.test_FR_014_PG16_01_task_rerun_key_and_derived_overdue) ... ok
+test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks (test_database.DatabaseBehaviorTests.test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks) ... FAIL
+test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes (test_database.DatabaseBehaviorTests.test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes) ... FAIL
+
+======================================================================
+FAIL: test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks (test_database.DatabaseBehaviorTests.test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/par/maint-edit/db/tests/test_database.py", line 248, in test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks
+    self.assertEqual(self.sql("""SELECT string_agg(column_name||':'||data_type||':'||is_nullable,',' ORDER BY column_name) FROM information_schema.columns
+AssertionError: '' != 'cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES'
++ cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES
+
+
+======================================================================
+FAIL: test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes (test_database.DatabaseBehaviorTests.test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/par/maint-edit/db/tests/test_database.py", line 266, in test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes
+    self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+  File "/workspace/work/par/maint-edit/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 202.387s
+
+FAILED (failures=2)

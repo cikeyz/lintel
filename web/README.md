@@ -233,7 +233,7 @@ Docker image builds it in its web stage.
   not carried over), so the checks trace to NFR-USE-001 and the
   design-language.md quality floor.
 - Statement address and space (ADR0033, contract 1.13.0; evidence in
-  docs/07-testing/evidence/2026-10-20-statement-address):
+  docs/07-testing/evidence/2026-10-21-ui-statement-address):
   - The address and the labels are the server's, read at request time, so a
     reprint after the property's address or a room or bed label changes shows
     the new text; nothing on the page keeps the old one.

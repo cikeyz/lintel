@@ -89,7 +89,8 @@ describe('FR-003 payment OR number and method (ADR0029)', () => {
     expect(audit.after_row).toMatchObject({ officialReceiptNumber: '0001234', paymentMethod: 'gcash' });
     const [none] = await rows(h.fixtures, `SELECT after_row FROM audit_log WHERE action='PAYMENT_CREATE' AND target_id='CASH-NO-OR'`);
     expect(none.after_row).toMatchObject({ officialReceiptNumber: null, paymentMethod: 'cash' });
-    await expectProblem(await get(h, '/v1/payments?billId=BILL-OR-A1-1', { Cookie: tenantOne.cookie }), 403, 'FORBIDDEN_ROLE');
+    // Contract 1.14.0 admits the tenant role; until app/rent resolves the tenant's own bill (ADR0034 D3) a named bill answers 404.
+    await expectProblem(await get(h, '/v1/payments?billId=BILL-OR-A1-1', { Cookie: tenantOne.cookie }), 404, 'NOT_FOUND');
   });
 
   it('TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing', async () => {
