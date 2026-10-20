@@ -24,6 +24,11 @@ const statement: Statement = {
 beforeEach(() => polyfillRadix());
 afterEach(() => vi.unstubAllGlobals());
 
+// The space is one phrase split over StayText's spans ("unit <code>" sits in a no-wrap span), so match the
+// innermost element whose whole text is the phrase.
+const phrase = (text: string) => (_: string, el: Element | null) =>
+  !!el && el.textContent === text && ![...el.children].some(child => child.textContent === text);
+
 describe('TC-FR-005-WEB-07 the statement names its place (ADR0033)', () => {
   it('words the space by grain from the server labels and codes only', () => {
     expect(stayText(BED)).toBe('B1 in BR1, unit U-1205');
@@ -38,7 +43,7 @@ describe('TC-FR-005-WEB-07 the statement names its place (ADR0033)', () => {
     expect(screen.getByText('Synthetic address')).toBeTruthy();
     expect(screen.getByText('Synthetic city')).toBeTruthy();
     expect(screen.getByText('Space')).toBeTruthy();
-    expect(screen.getAllByText('B1 in BR1, unit U-1205').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(phrase('B1 in BR1, unit U-1205')).length).toBeGreaterThan(0);
     expect(screen.queryByText('U-1205-BR1-B1')).toBeNull();
   });
   it('shows staff the code of the finest level under the words, for a room and a whole unit too', () => {
@@ -47,10 +52,10 @@ describe('TC-FR-005-WEB-07 the statement names its place (ADR0033)', () => {
     // The unit and its code stay on one line; a code never breaks at its hyphens.
     expect(screen.getByText('unit U-1205').className).toContain('whitespace-nowrap');
     rerender(<StatementView s={{ ...statement, stay: ROOM }} viewer="staff" showCodes />);
-    expect(screen.getAllByText('Bedroom 2 (solo), unit U-SA-A1').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(phrase('Bedroom 2 (solo), unit U-SA-A1')).length).toBeGreaterThan(0);
     expect(screen.getByText('U-SA-A1-R2')).toBeTruthy();
     rerender(<StatementView s={{ ...statement, stay: UNIT }} viewer="staff" showCodes />);
-    expect(screen.getAllByText('Whole unit U-SA-A2').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(phrase('Whole unit U-SA-A2')).length).toBeGreaterThan(0);
     expect(screen.getByText('U-SA-A2')).toBeTruthy();
   });
 });
@@ -64,7 +69,7 @@ describe('TC-FR-005-WEB-08 the printed statement carries the address and the spa
       renderRoute(path.replace(':billNumber', 'BILL-TEN-1205-01'), path, <StatementPrintPage viewer={viewer} />);
       expect(await screen.findByRole('heading', { name: 'Statement of account' })).toBeTruthy();
       expect(screen.getByText('Synthetic address, Synthetic city')).toBeTruthy();
-      expect(screen.getAllByText('B1 in BR1, unit U-1205').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(phrase('B1 in BR1, unit U-1205')).length).toBeGreaterThan(0);
     });
   }
 });
