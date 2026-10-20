@@ -52,6 +52,8 @@ The cases below run in contracts/tests/contract.test.ts. CONTRACT-qualified IDs 
 | TC-FR-016-CONTRACT-01 | TC-FR-016-01 in the contract source only | requires the property for a single-property dashboard | Authoring regression only |
 | TC-FR-016-CONTRACT-02 | none (added in contract 1.10.0) | the dashboard carries a required billing object: nonnegative bill counts and owed and overdue centavos, currency PHP, the latest posted cycle or null (ADR0030 D7) | Authoring regression only |
 | TC-FR-005-CONTRACT-02 | none (added in contract 1.10.0) | GET /v1/bills takes the optional pastDue (true only) and propertyCode filters beside status (ADR0030 D12) | Authoring regression only |
+| TC-NFR-API-001-CONTRACT-14 | none (added in contract 1.11.0) | publishes version 1.11.0 with the ADR0031 task edit, cancel and reopen rulings: the three operations are staff only, property scope, FR-014, committed-domain-key replay with Origin, CSRF and 200 MutationResult (the version assertion moved here from CONTRACT-13) | Authoring regression only |
+| TC-FR-014-CONTRACT-03 | none (added in contract 1.11.0) | PatchMaintenanceTask takes dueDate only; CancelMaintenanceTask and ReopenMaintenanceTask take a required nonempty reason and nothing else; TaskStatus adds cancelled; MaintenanceTask requires the nullable cancelledAt and cancelReason (ADR0031 D4, D5, D7, D9) | Authoring regression only |
 | TC-FR-008-CONTRACT-02 | TC-FR-008-02 in the contract source only | detects removal of session authentication | Authoring regression only |
 | TC-FR-008-CONTRACT-03 | TC-FR-008-03 in the contract source only | detects changes to required authentication header definitions | Authoring regression only |
 | TC-NFR-API-001-CONTRACT-04 | TC-NFR-API-001-04 in the contract source only | detects changed query and required path parameters | Authoring regression only |
@@ -115,6 +117,8 @@ Scope tests prove a SQL helper's current grants, not the HTTP role matrix.
 | TC-FR-012-PG16-01 | FR-012 | baseline and inspection consistency | Executed on isolated PG16; passes |
 | TC-FR-012-PG16-02 | FR-012 | incomplete move out checklist stays pending | Executed on isolated PG16; passes |
 | TC-FR-014-PG16-01 | FR-014 | task rerun key and derived overdue | Executed on isolated PG16; passes |
+| TC-FR-014-PG16-02 | FR-014 | maintenance_task.cancelled_at and cancel_reason are nullable; ck_maintenance_task_cancel refuses a cancelled task without a time or a non-blank reason, and a time or reason on a task that is not cancelled, with 23514; the owner role cancels a pending task with both (migration 020, ADR0031 D5, D10) | Executed on native PG16; passes |
+| TC-FR-014-PG16-03 | FR-014 | lintel_guard_task (020): task_code, schedule_id, asset_id and created_at never change (55000); a pending task's due date moves; a status change keeps the due date; a done or cancelled task takes no change but a return to pending with the same due date (55000 otherwise; pending with completed_at set is 23514); reopen from done and from cancelled clears the state; DELETE stays 55000 (migration 020, ADR0031 D4, D7, D10) | Executed on native PG16; passes |
 | TC-FR-021-PG16-01 | FR-021 | unverified damage and duplicate share fail | Executed on isolated PG16; passes |
 | TC-FR-021-APP-01 | FR-021 | an ended tenancy without a final bill header is 422 rule FR-021 "final bill not issued"; nothing written (ADR0023 D4) | Executed on local PG16; passes |
 | TC-FR-024-PG16-01 | FR-024 | durable audit key arbitrates body facts | Executed on isolated PG16; passes |
