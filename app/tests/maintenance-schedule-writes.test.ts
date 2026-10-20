@@ -172,7 +172,7 @@ describe('FR-014 maintenance task generation (ADR0028 D6)', () => {
     expect(result).toEqual({ resultId: 'TASK-SCHED-MWS-1-2026-07-30', resource: 'maintenance_task', code: 'CREATED' });
     expect(await tasksOf('SCHED-MWS-1')).toEqual([{ task_code: 'TASK-SCHED-MWS-1-2026-07-30', due_date: '2026-07-30', status: 'pending' }]);
     expect(await readSchedule(landlord, 'SCHED-MWS-1', 'ASSET-MWS-1')).toMatchObject({ nextDueDate: '2026-07-30' });
-    const audits = await q(`SELECT actor_id, target_type, target_id, before_row, after_row FROM audit_log WHERE action='TASK_GENERATE'`);
+    const audits = await q(`SELECT actor_id, target_type, target_id, before_row, after_row FROM audit_log WHERE action='TASK_GENERATE' AND target_id LIKE 'TASK-SCHED-MWS-1-%'`);
     expect(audits).toEqual([{ actor_id: landlordId, target_type: 'maintenance_task', target_id: 'TASK-SCHED-MWS-1-2026-07-30', before_row: null,
       after_row: { taskCode: 'TASK-SCHED-MWS-1-2026-07-30', scheduleCode: 'SCHED-MWS-1', assetCode: 'ASSET-MWS-1', dueDate: '2026-07-30', status: 'pending' } }]);
     const before = await footprint();

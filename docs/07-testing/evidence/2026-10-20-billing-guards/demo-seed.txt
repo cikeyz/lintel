@@ -1,0 +1,12 @@
+# Demo seed on the app branch (afef8aa), 2026-10-20: freshly migrated database (001 to 021, empty uncommitted 020 placeholder) on local PostgreSQL 16.15; app/demo/seed-demo.ts posts every cycle through POST /v1/billing/runs (billing dates 2026-08-01 to 2026-10-01, all before the Asia/Manila date of the run)
+{"seed":"demo","loaded":true,"properties":2,"units":4,"rooms":8,"beds":16,"tenants":12,"tenancies":12,"posted_cycles":6,"bills":37,"payments":35,"credits":2,"verified_charges":1,"refund_payouts":1,"performed_inspections":14,"maintenance_tasks":3,"accounts":6}
+SEED EXIT 0
+## regular bills | numbered BILL-2026-07/08/09-<tenancyCode> | numbered BILL-<cycleCode>-<tenancyCode>
+35|35|0
+## cycles | posted
+6|6
+## BILLING_RUN audit rows
+6
+## billing_run_reversal rows
+0
+Every cycle starts on the first of a month, so every demo bill keeps its BILL-<YYYY-MM>-<tenancyCode> number (ADR0032 D2); no run is refused by the billing-date guard (D1).

@@ -1,6 +1,6 @@
 # Lintel Endpoint Inventory
 
-Version:1.11.0. Date:2026-10-20. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
+Version:1.14.0. Date:2026-10-20. Status: authored review surface; app/README.md lists the implemented routes. The original 50 method/path pairs retain their spelling. Additions expose existing care, configuration and security requirements. CSV/audit export and peer/stub endpoints are not scheduled.
 
 | Method | Path | Request schema | Response schema | Roles | Scope | Requirement |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,7 @@ Version:1.11.0. Date:2026-10-20. Status: authored review surface; app/README.md 
 | POST | /v1/billing/runs | BillingRun | MutationResult | admin, landlord | property | FR-003, FR-004, FR-005, FR-025, FR-024 |
 | GET | /v1/billing/runs | - | BillingCyclePage | admin, landlord | property | FR-003 |
 | GET | /v1/billing/runs/{id} | - | BillingCycle | admin, landlord | property | FR-003 |
+| POST | /v1/billing/runs/{id}/reversal | BillingRunReversal | MutationResult | admin, landlord | property | FR-006, FR-003, FR-024 |
 | POST | /v1/billing/cycles | CreateBillingCycle | MutationResult | admin, landlord | property | FR-003 |
 | GET | /v1/billing/cycles | - | BillingCyclePage | admin, landlord | property | FR-003 |
 | POST | /v1/utility-charges | CreateUtilityCharge | MutationResult | admin, landlord | property | FR-004 |
@@ -47,7 +48,7 @@ Version:1.11.0. Date:2026-10-20. Status: authored review surface; app/README.md 
 | GET | /v1/statements/{id} | - | Statement | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | GET | /v1/tenants/{id}/statements | - | StatementPage | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | POST | /v1/payments | CreatePayment | MutationResult | admin, landlord | property | FR-003, FR-024 |
-| GET | /v1/payments | - | PaymentPage | admin, landlord | property | FR-003 |
+| GET | /v1/payments | - | PaymentPage | admin, landlord, tenant | property_or_self | FR-003, FR-005, FR-008 |
 | GET | /v1/bills/{id} | - | Statement | admin, landlord, tenant | property_or_self | FR-005, FR-008 |
 | GET | /v1/bills | - | StatementPage | admin, landlord | property | FR-005 |
 | GET | /v1/history/occupancy | - | OccupancyHistoryPage | admin, landlord | property | FR-006 |
@@ -116,6 +117,6 @@ Version:1.11.0. Date:2026-10-20. Status: authored review surface; app/README.md 
 | POST | /v1/evidence | EvidenceUpload | MutationResult | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 | GET | /v1/evidence/{evidenceRef} | - | EvidenceObject | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 
-Script-counted pairs: 111; source baseline pairs: 50; JSON schemas: 153. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
+Script-counted pairs: 112; source baseline pairs: 50; JSON schemas: 154. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
 
 Source: [wire rules](wire-rules.md), [YAML](openapi.yaml), [Zod](zod/index.ts), PRD/use-cases and current schema/ADR design.

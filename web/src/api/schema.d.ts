@@ -496,6 +496,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing/runs/{id}/reversal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing/runs/{id}/reversal
+         * @description Authored interface, not implemented route code. Scope, ancestry, state and rollback are checked in the operation; Zod validates wire shape only.
+         */
+        post: operations["post_v1_billing_runs_id_reversal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing/cycles": {
         parameters: {
             query?: never;
@@ -2177,6 +2197,7 @@ export interface components {
             /** @enum {string} */
             status: "open" | "posted";
             createdAt: string;
+            reversedAt: (string) | null;
         };
         CreateBillingCycle: {
             cycleCode: string;
@@ -2192,6 +2213,9 @@ export interface components {
         };
         BillingRun: {
             cycleCode: string;
+        };
+        BillingRunReversal: {
+            reason: string;
         };
         UtilityCharge: {
             chargeCode: string;
@@ -2397,6 +2421,27 @@ export interface components {
             status: "paid" | "partial" | "unpaid" | "overdue";
             propertyName: string;
             tenantName: string;
+            propertyAddressLine: string;
+            propertyCity: string;
+            stay: {
+                /** @constant */
+                kind: "unit";
+                unitCode: string;
+            } | {
+                /** @constant */
+                kind: "room";
+                unitCode: string;
+                roomCode: string;
+                roomLabel: string;
+            } | {
+                /** @constant */
+                kind: "bed";
+                unitCode: string;
+                roomCode: string;
+                roomLabel: string;
+                spaceCode: string;
+                spaceLabel: string;
+            };
         };
         AllocationRule: {
             ruleCode: string;
@@ -3255,6 +3300,7 @@ export interface components {
                 /** @enum {string} */
                 status: "open" | "posted";
                 createdAt: string;
+                reversedAt: (string) | null;
             }[];
             page: number;
             limit: number;
@@ -3369,6 +3415,27 @@ export interface components {
                 status: "paid" | "partial" | "unpaid" | "overdue";
                 propertyName: string;
                 tenantName: string;
+                propertyAddressLine: string;
+                propertyCity: string;
+                stay: {
+                    /** @constant */
+                    kind: "unit";
+                    unitCode: string;
+                } | {
+                    /** @constant */
+                    kind: "room";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                } | {
+                    /** @constant */
+                    kind: "bed";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                    spaceCode: string;
+                    spaceLabel: string;
+                };
             }[];
             page: number;
             limit: number;
@@ -3828,6 +3895,27 @@ export interface components {
                 status: "paid" | "partial" | "unpaid" | "overdue";
                 propertyName: string;
                 tenantName: string;
+                propertyAddressLine: string;
+                propertyCity: string;
+                stay: {
+                    /** @constant */
+                    kind: "unit";
+                    unitCode: string;
+                } | {
+                    /** @constant */
+                    kind: "room";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                } | {
+                    /** @constant */
+                    kind: "bed";
+                    unitCode: string;
+                    roomCode: string;
+                    roomLabel: string;
+                    spaceCode: string;
+                    spaceLabel: string;
+                };
             };
             moveOut: {
                 tenancyCode: string;
@@ -5835,6 +5923,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BillingCycle"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+            500: components["responses"]["Problem500"];
+        };
+    };
+    post_v1_billing_runs_id_reversal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Exact approved same-origin value; login/password reset require origin without an existing CSRF session. */
+                Origin: components["parameters"]["Origin"];
+                /** @description Exact token check for unsafe authenticated session requests; never logged. */
+                "X-CSRF-Token": components["parameters"]["CsrfToken"];
+                /** @description Scoped to actor and canonical route; original minimal result200 on same key/body;422 KEY_REUSE on changed body. No credential body enters the domain replay store. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description Public code of the resource, never its private BIGINT key. Scope is checked in SQL. */
+                id: components["schemas"]["PublicCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillingRunReversal"];
+            };
+        };
+        responses: {
+            /** @description Original committed minimal result, or existing posted cycle result, with zero new domain writes. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["Cache-Control"];
+                    "X-Content-Type-Options": components["headers"]["X-Content-Type-Options"];
+                    "Referrer-Policy": components["headers"]["Referrer-Policy"];
+                    "X-Frame-Options": components["headers"]["X-Frame-Options"];
+                    "Cross-Origin-Opener-Policy": components["headers"]["Cross-Origin-Opener-Policy"];
+                    "Content-Security-Policy": components["headers"]["Content-Security-Policy"];
+                    "Strict-Transport-Security": components["headers"]["Strict-Transport-Security"];
+                    /** @description Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally. */
+                    "Set-Cookie"?: string;
+                    /** @description true on a committed same-key/body replay; no new domain writes */
+                    "X-Idempotent-Replay"?: "true" | "false";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResult"];
+                };
+            };
+            /** @description Authorized success; business/SQL guards in the live requirement and schema design. */
+            201: {
+                headers: {
+                    "Cache-Control": components["headers"]["Cache-Control"];
+                    "X-Content-Type-Options": components["headers"]["X-Content-Type-Options"];
+                    "Referrer-Policy": components["headers"]["Referrer-Policy"];
+                    "X-Frame-Options": components["headers"]["X-Frame-Options"];
+                    "Cross-Origin-Opener-Policy": components["headers"]["Cross-Origin-Opener-Policy"];
+                    "Content-Security-Policy": components["headers"]["Content-Security-Policy"];
+                    "Strict-Transport-Security": components["headers"]["Strict-Transport-Security"];
+                    /** @description Renewal rotation (BR-AUTH-12): sent on the first authenticated response after the session is 60 minutes old. The client then re-reads its CSRF token from GET /v1/auth/me. __Host-rt_session in production; rt_session_dev locally. */
+                    "Set-Cookie"?: string;
+                    /** @description true on a committed same-key/body replay; no new domain writes */
+                    "X-Idempotent-Replay"?: "true" | "false";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResult"];
                 };
             };
             400: components["responses"]["Problem400"];

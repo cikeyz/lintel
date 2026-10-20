@@ -56,10 +56,16 @@ const item = z.discriminatedUnion('kind', [
   O({ kind: z.literal('utility'), itemKey: T, description: T, amountCentavos: positive, currency, allocation }),
   O({ kind: z.literal('damage'), itemKey: T, description: T, amountCentavos: positive, currency, inspectionCode: C, evidenceRefs: refs }),
   O({ kind: z.literal('adjustment'), itemKey: T, description: T, amountCentavos: signed, currency })]);
+/** ADR0033 D5: the space of the bill's own stay, by the grain of the tenancy's leg; codes are display labels (BR-STMT-05). */
+const statementStay = z.discriminatedUnion('kind', [
+  O({ kind: z.literal('unit'), unitCode: C }),
+  O({ kind: z.literal('room'), unitCode: C, roomCode: C, roomLabel: T }),
+  O({ kind: z.literal('bed'), unitCode: C, roomCode: C, roomLabel: T, spaceCode: C, spaceLabel: T }),
+]);
 const statement = O({ billNumber: C, cycleCode: C, tenancyCode: C, kind: z.enum(['regular', 'final']), issueDate: D, dueDate: D,
   items: z.array(item), billedCentavos: aggregate, paidCentavos: z.int().nonnegative(), depositAppliedCentavos: z.int().nonnegative(), balanceCentavos: aggregate,
   creditAppliedCentavos: z.int().nonnegative(), creditForwardedCentavos: z.int().nonnegative(), creditRefundOwedCentavos: z.int().nonnegative(), previousBalanceCentavos: aggregate, totalDueCentavos: aggregate, currency, status: z.enum(['paid', 'partial', 'unpaid', 'overdue']),
-  propertyName: T, tenantName: T });
+  propertyName: T, tenantName: T, propertyAddressLine: T, propertyCity: T, stay: statementStay });
 /** ADR0030 D4 to D7: the property's billing figures, all read from v_bill_paid (bill money is never stored). */
 const dashboardBilling = O({ currency, outstandingBills: z.int().nonnegative(), outstandingCentavos: z.int().nonnegative(), overdueBills: z.int().nonnegative(), overdueCentavos: z.int().nonnegative(),
   latestCycle: O({ cycleCode: C, periodStart: D, periodEnd: D, dueDate: D, bills: z.int().nonnegative(), billedCentavos: aggregate, collectedCentavos: aggregate }).nullable() });
@@ -93,8 +99,8 @@ export const schemas: Record<string, z.ZodType> = {
   CreateTenancy: O({ tenancyCode: C, tenantCode: C, rateCode: C, space, moveIn: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency }),
   TransferTenancy: O({ tenancyCode: C, rateCode: C, space, transferDate: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency, billingCycleCode: C }),
   CloseTenancy: O({ moveOut: D, billingCycleCode: C }),
-  BillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D, status: z.enum(['open', 'posted']), createdAt: DT }),
-  CreateBillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D }), BillingRun: O({ cycleCode: C }),
+  BillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D, status: z.enum(['open', 'posted']), createdAt: DT, reversedAt: DT.nullable() }),
+  CreateBillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D }), BillingRun: O({ cycleCode: C }), BillingRunReversal: O({ reason: T }),
   UtilityCharge: O({ chargeCode: C, cycleCode: C, target, utilityType, description: T, amountCentavos: positive, currency, createdAt: DT }),
   CreateUtilityCharge: O({ chargeCode: C, billingCycleCode: C, target, utilityType, description: T, amountCentavos: positive, currency }),
   RuleInputs: ruleInputs, Allocation: allocation, BillItem: item, Statement: statement,

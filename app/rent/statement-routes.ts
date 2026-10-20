@@ -20,7 +20,9 @@
 // above zero and due_date before the Asia/Manila date of the read, partly
 // paid or not; the dashboard's overdue figure uses the same predicate) and
 // propertyCode narrows after scope (an ungranted or unknown code is an empty
-// page).
+// page). Contract 1.13.0 (ADR0033): every statement also carries the property
+// address (address_line, city) and the space of the bill's own stay by grain,
+// read at request time from the same tenancy-space leg as the scope.
 import { sql, type SQL } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -47,7 +49,8 @@ export const PAST_DUE = sql`(v.balance > 0 AND v.due_date < ${manilaDate(sql`now
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
   billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; refund_owed: string; status: string;
-  property_name: string; tenant_name: string;
+  property_name: string; tenant_name: string; address_line: string; city: string;
+  stay_kind: 'unit' | 'room' | 'bed'; unit_code: string; room_code: string | null; room_label: string | null; space_code: string | null; space_label: string | null;
 };
 type ItemRow = {
   bill_id: string; item_key: string; kind: 'rent' | 'utility' | 'damage' | 'adjustment'; description: string; amount: string;
@@ -67,8 +70,22 @@ const SELECT = sql`
          ${centavos(sql`coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id
            AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)`)} AS previous,
          ${centavos(sql`coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)`)} AS refund_owed,
-         v.status, p.property_name, tn.full_name AS tenant_name
+         v.status, p.property_name, tn.full_name AS tenant_name, p.address_line, p.city,
+         CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS stay_kind,
+         u.unit_code, r.room_code, r.room_label, b.space_code, b.space_label
   ${FROM}`;
+
+/**
+ * ADR0033 D4, D5: the space of the bill's own tenancy (never the tenant's
+ * current stay), by the grain of its one leg (ck_tenancy_one_level); the
+ * labels are the stored room and bed labels, read at request time (D6).
+ */
+function stay(h: HeaderRow) {
+  if (h.stay_kind === 'unit') return { kind: 'unit' as const, unitCode: h.unit_code };
+  const room = { unitCode: h.unit_code, roomCode: h.room_code as string, roomLabel: h.room_label as string };
+  if (h.stay_kind === 'room') return { kind: 'room' as const, ...room };
+  return { kind: 'bed' as const, ...room, spaceCode: h.space_code as string, spaceLabel: h.space_label as string };
+}
 
 /** Bill visibility: staff through the tenancy's property under current grants; a tenant through its own tenant record. */
 function billScope(actor: Actor): SQL {
@@ -118,6 +135,7 @@ async function statements(deps: Deps, headers: HeaderRow[]) {
       creditRefundOwedCentavos: Number(h.refund_owed),
       previousBalanceCentavos: previous, totalDueCentavos: balance + previous, currency: 'PHP', status: h.status,
       propertyName: h.property_name, tenantName: h.tenant_name,
+      propertyAddressLine: h.address_line, propertyCity: h.city, stay: stay(h),
     };
   });
 }

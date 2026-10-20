@@ -526,7 +526,17 @@
     "currency": "PHP",
     "status": "unpaid",
     "propertyName": "Synthetic Lintel Property",
-    "tenantName": "Synthetic Tenant 1"
+    "tenantName": "Synthetic Tenant 1",
+    "propertyAddressLine": "Synthetic address",
+    "propertyCity": "Synthetic city",
+    "stay": {
+      "kind": "bed",
+      "unitCode": "U-1205",
+      "roomCode": "U-1205-BR1",
+      "roomLabel": "BR1",
+      "spaceCode": "U-1205-BR1-B1",
+      "spaceLabel": "B1"
+    }
   },
   "moveOut": {
     "tenancyCode": "TEN-1205-01",

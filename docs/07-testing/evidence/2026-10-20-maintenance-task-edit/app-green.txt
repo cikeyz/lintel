@@ -1,0 +1,22 @@
+Green: the same file on the ADR0031 routes (app/care/maintenance-write-routes.ts at 340be86, the same source as 56200a8), fresh 001_core1205 template, PostgreSQL 16.15, Node 22.
+
+ RUN  v3.2.4 /workspace/work/par/maint-edit-app/app
+
+stderr | tests/maintenance-task-edit.test.ts > FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-44 a failure after the task update rolls back every row (500, task unchanged, no audit or replay fact); once the cause is gone the same key cancels
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/maintenance-tasks/:taskCode/cancel
+
+ ✓ tests/maintenance-task-edit.test.ts (8 tests) 13729ms
+   ✓ FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-37 staff move a pending task's due date: 200 UPDATED, the read shows the date and the derived overdue, the schedule is unchanged, audit TASK_UPDATE; a same-key replay is 200 DUPLICATE_IGNORED; a changed body is KEY_REUSE; scope is re-checked before a replay  1174ms
+   ✓ FR-014 maintenance task edit (ADR0031 D4) > TC-FR-014-APP-38 edit refusals: a patch that changes nothing 400; a done or cancelled task 422 rule FR-014; a schedule date that already has a task 409 naming dueDate; unknown and out-of-scope 404; tenant 403; extra fields, a bad date, a missing key and a missing CSRF token rejected; nothing is written  1830ms
+   ✓ FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-39 staff cancel a pending task with a reason: 200 UPDATED, the read shows cancelled with cancelledAt and cancelReason and never overdue, the schedule is unchanged, generate on that date stays 409, complete is 422, audit TASK_CANCEL; a same-key replay is 200 DUPLICATE_IGNORED  473ms
+   ✓ FR-014 maintenance task cancel (ADR0031 D5, D6) > TC-FR-014-APP-40 cancel refusals: a blank or missing reason 400; a cancelled task 422 already cancelled; a done task 422; unknown and out-of-scope 404; tenant 403; nothing is written  432ms
+   ✓ FR-014 maintenance task reopen (ADR0031 D7, D8) > TC-FR-014-APP-42 reopening a cancelled task clears the cancellation and keeps the date; a pending task is 422 already pending; a blank reason 400; unknown, out-of-scope and tenant refused; nothing is written by a refusal  725ms
+   ✓ FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-43 a concurrent cancel and complete of one task change it once: one 200 and one 422; one audit row  909ms
+   ✓ FR-014 task state changes under concurrency and failure (ADR0031 D11) > TC-FR-014-APP-44 a failure after the task update rolls back every row (500, task unchanged, no audit or replay fact); once the cause is gone the same key cancels  688ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  11:15:32
+   Duration  77.15s (transform 6.85s, setup 0ms, collect 24.61s, tests 13.73s, environment 1ms, prepare 4.82s)
+
+APPTEST-EXIT 0
