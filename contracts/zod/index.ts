@@ -29,7 +29,7 @@ const scope = z.enum(['unit', 'room', 'individual']);
 const method = z.enum(['included', 'equal', 'room_based', 'occupancy_day', 'fixed']);
 const damageClass = z.enum(['normal_wear', 'existing_damage', 'tenant_caused', 'undetermined']);
 const damageStatus = z.enum(['REPORTED', 'VERIFIED', 'FOR_REPAIR', 'REPAIRED', 'CLOSED']);
-const taskStatus = z.enum(['pending', 'done']);
+const taskStatus = z.enum(['pending', 'done', 'cancelled']);
 const assetType = z.enum(['bed', 'cabinet', 'door', 'window', 'aircon', 'light', 'outlet', 'refrigerator', 'table', 'sink', 'other']);
 const utilityType = z.enum(['electricity', 'water', 'internet', 'aircon', 'other']);
 const jsonObject = z.record(z.string(), z.unknown()); // Redacted read-only audit data.
@@ -93,8 +93,8 @@ export const schemas: Record<string, z.ZodType> = {
   CreateTenancy: O({ tenancyCode: C, tenantCode: C, rateCode: C, space, moveIn: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency }),
   TransferTenancy: O({ tenancyCode: C, rateCode: C, space, transferDate: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency, billingCycleCode: C }),
   CloseTenancy: O({ moveOut: D, billingCycleCode: C }),
-  BillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D, status: z.enum(['open', 'posted']), createdAt: DT }),
-  CreateBillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D }), BillingRun: O({ cycleCode: C }),
+  BillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D, status: z.enum(['open', 'posted']), createdAt: DT, reversedAt: DT.nullable() }),
+  CreateBillingCycle: O({ cycleCode: C, propertyCode: C, periodStart: D, periodEnd: D, billingDate: D, dueDate: D }), BillingRun: O({ cycleCode: C }), BillingRunReversal: O({ reason: T }),
   UtilityCharge: O({ chargeCode: C, cycleCode: C, target, utilityType, description: T, amountCentavos: positive, currency, createdAt: DT }),
   CreateUtilityCharge: O({ chargeCode: C, billingCycleCode: C, target, utilityType, description: T, amountCentavos: positive, currency }),
   RuleInputs: ruleInputs, Allocation: allocation, BillItem: item, Statement: statement,
@@ -129,8 +129,9 @@ export const schemas: Record<string, z.ZodType> = {
   RestrictSpace: O({ space: restrictionTarget, reportCode: C, reason: T }), ClearSpace: O({ space: restrictionTarget, reportCode: C, reason: T }),
   MaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D, isActive: z.boolean(), createdAt: DT }),
   CreateMaintenanceSchedule: O({ scheduleCode: C, assetCode: C, intervalDays: z.int().min(1).max(2147483647), nextDueDate: D }), PatchMaintenanceSchedule: O({ intervalDays: z.int().min(1).max(2147483647).optional(), nextDueDate: D.optional(), isActive: z.boolean().optional() }),
-  MaintenanceTask: O({ taskCode: C, scheduleCode: C.nullable(), assetCode: C, dueDate: D, status: taskStatus, completedAt: DT.nullable(), overdue: z.boolean(), createdAt: DT }),
+  MaintenanceTask: O({ taskCode: C, scheduleCode: C.nullable(), assetCode: C, dueDate: D, status: taskStatus, completedAt: DT.nullable(), cancelledAt: DT.nullable(), cancelReason: z.string().nullable(), overdue: z.boolean(), createdAt: DT }),
   CreateMaintenanceTask: O({ taskCode: C, scheduleCode: C.nullable().optional(), assetCode: C, dueDate: D }),
+  PatchMaintenanceTask: O({ dueDate: D.optional() }), CancelMaintenanceTask: O({ reason: T }), ReopenMaintenanceTask: O({ reason: T }),
   RecurringFlag: O({ assetCode: C, categoryCode: C, reportCount: z.int().min(3), windowStart: DT, asOf: DT }),
   ReportContext: O({ tenancyCode: C, propertyCode: C, unitCode: C, roomCode: C.nullable(), spaceCode: C.nullable(), assetCodes: z.array(C), categoryCodes: z.array(C) }),
   EvidenceUpload: O({ propertyCode: C, mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']), contentBase64: T.regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/) }),

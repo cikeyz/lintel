@@ -106,7 +106,10 @@ perform write in care/inspection-perform-routes.ts (ADR0024):
 writes in care/maintenance-write-routes.ts (ADR0028):
 `POST /v1/maintenance-schedules`, `PATCH /v1/maintenance-schedules/{scheduleCode}`,
 `POST /v1/maintenance-schedules/{scheduleCode}/generate`,
-`POST /v1/maintenance-tasks` and `POST /v1/maintenance-tasks/{taskCode}/complete`. Every other contract pair
+`POST /v1/maintenance-tasks` and `POST /v1/maintenance-tasks/{taskCode}/complete`, and the
+ADR0031 task corrections in the same file: `PATCH /v1/maintenance-tasks/{taskCode}`,
+`POST /v1/maintenance-tasks/{taskCode}/cancel` and
+`POST /v1/maintenance-tasks/{taskCode}/reopen`. Every other contract pair
 answers 404 until its module lands.
 
 User/grant administration (FR-008, BR-AUTH-06/12, NFR-SEC-005): the last
@@ -633,6 +636,30 @@ value. Each is a reviewable choice, not a new business rule.
   scheduleCode, nextDueDate} (no nextDueDate for an ad-hoc task). Two
   concurrent completes complete once (one 200, one 422). A guard_task refusal
   the service did not catch first is 422 with rule FR-014.
+- Maintenance task edit, cancel and reopen (FR-014/FR-024, ADR0031, contract
+  1.11.0, migration 020) follow the same guards, scope (re-checked before a
+  replay, 404) and replay store, and lock only the task row FOR UPDATE.
+  Edit (PATCH, D4) takes dueDate only and only on a pending task (a done or
+  cancelled task 422 rule FR-014 "Only a pending task can be edited."); a
+  missing or unchanged dueDate is 400 "The patch changes nothing."; on a
+  scheduled task a date that already has a task of the schedule is 409
+  DUPLICATE_RESOURCE naming dueDate (also when a concurrent create or
+  generate takes it first, 23505); the schedule never changes; audit
+  TASK_UPDATE with before and after dueDate. Cancel (D5, D6) needs a reason
+  that is not blank (400 on reason "The reason is blank."); only a pending
+  task (422 "The task is already cancelled." or "A done task cannot be
+  cancelled."); the task becomes cancelled with cancelled_at now() and
+  cancel_reason, keeps its (schedule, due date) key, is never overdue, and the
+  schedule never changes; audit TASK_CANCEL. Reopen (D7, D8) needs a reason
+  with the same rule; a done or cancelled task returns to pending with the
+  same due date (completed_at, cancelled_at and cancel_reason cleared; the
+  reason is kept in the audit row only); a pending task is 422 "The task is
+  already pending."; the schedule never changes, so an advance a completion
+  made stays and completing the reopened task does not advance it twice;
+  audit TASK_REOPEN with the cleared completion or cancellation as before.
+  Complete refuses a cancelled task, 422 "The task is cancelled." (D6). Each
+  answers 200 UPDATED with resultId the taskCode; two concurrent state changes
+  of one task change it once (one 200, one 422).
 - Maintenance schedule writes and generate (FR-014/FR-024, ADR0028 D4..D6)
   follow the same guards; the asset or schedule is resolved under scope before
   a replay as well. Schedule create: the asset under scope (404); several
@@ -997,8 +1024,11 @@ Upkeep gaps not covered by ADR0020:
   no column), so a late entry cannot be back-dated; the next due date runs
   from the completed task's due date, not the completion date, and only a
   task due on or after the next due date moves it (no document decides
-  either); no route edits, cancels or reopens a task (append-only, a done task
-  never changes); no NFR-SEC-005 bucket for care writes; the web dashboard
+  either); task edit, cancel and reopen are built under ADR0031, which closes
+  this gap (its own open items: no reason length bound, an earlier completion
+  is kept only in the admin audit log, cancel and reopen never move the
+  schedule, a cancelled scheduled task keeps its date key); no NFR-SEC-005
+  bucket for care writes; the web dashboard
   lists pending tasks but has no complete, generate or schedule screen.
   Generation is one task per call at the current next due date (no horizon,
   batch or scheduler worker); a second generate under a new key is 409, not a

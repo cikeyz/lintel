@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 79)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 81)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -235,6 +235,53 @@ class DatabaseBehaviorTests(unittest.TestCase):
         pg.seed('002_extra_demo', self.database)
         self.rejected("INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date) SELECT 'COPIED-TASK',schedule_id,asset_id,due_date FROM maintenance_task LIMIT 1;", '23505')
         self.rejected("UPDATE maintenance_task SET status='overdue';", '23514')
+
+    def _task(self, sets, where="task_code='TASK-EXTRA-01'"):
+        return pg.execute(f"BEGIN; SET LOCAL ROLE lintel_app; UPDATE maintenance_task SET {sets} WHERE {where}; COMMIT;", self.database)
+
+    def _state(self):
+        return self.sql("SELECT status||'/'||(completed_at IS NOT NULL)||'/'||(cancelled_at IS NOT NULL)||'/'||coalesce(cancel_reason,'-')||'/'||due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+
+    def test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks(self):
+        # ADR0031 D5/D10 (migration 020): two nullable columns, status cancelled, and a cancelled task records a non-blank reason and time; no other task does.
+        pg.seed('002_extra_demo', self.database)
+        self.assertEqual(self.sql("""SELECT string_agg(column_name||':'||data_type||':'||is_nullable,',' ORDER BY column_name) FROM information_schema.columns
+          WHERE table_name='maintenance_task' AND column_name IN ('cancelled_at','cancel_reason');"""), 'cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES')
+        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        for sets in ("status='cancelled'", "status='cancelled',cancelled_at=now()", "status='cancelled',cancel_reason='Replaced'",
+                     "status='cancelled',cancelled_at=now(),cancel_reason='   '", "cancelled_at=now()", "cancel_reason='Stray'",
+                     "status='done',completed_at=now(),cancelled_at=now(),cancel_reason='Both'", "status='cancelled',cancelled_at=now(),cancel_reason='Done too',completed_at=now()"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '23514')
+        result = self._task("status='cancelled',cancelled_at=now(),cancel_reason='Aircon replaced'")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self._state(), f'cancelled/false/true/Aircon replaced/{due}')
+
+    def test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes(self):
+        # ADR0031 D4/D7/D10: identity never changes; a done or cancelled task only returns to pending with the same due date; only a pending task's date moves; no delete.
+        pg.seed('002_extra_demo', self.database)
+        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        for sets in ("task_code='TASK-RENAMED'", "schedule_id=NULL", "created_at=created_at - interval '1 day'",
+                     "asset_id=(SELECT asset_id FROM property_asset WHERE asset_id<>maintenance_task.asset_id LIMIT 1)"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("due_date=due_date + 3").returncode, 0)
+        self.assertEqual(self._task("due_date=due_date - 3").returncode, 0)
+        self.rejected("UPDATE maintenance_task SET status='done',completed_at=now(),due_date=due_date+1 WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("status='done',completed_at=now()").returncode, 0)
+        for sets in ("due_date=due_date + 1", "completed_at=now() - interval '1 day'", "status='cancelled',completed_at=NULL,cancelled_at=now(),cancel_reason='After done'",
+                     "status='pending',completed_at=NULL,due_date=due_date+1"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.rejected("UPDATE maintenance_task SET status='pending' WHERE task_code='TASK-EXTRA-01';", '23514')
+        reopened = self._task("status='pending',completed_at=NULL")
+        self.assertEqual(reopened.returncode, 0, reopened.stderr)
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        self.assertEqual(self._task("status='cancelled',cancelled_at=now(),cancel_reason='Visit called off'").returncode, 0)
+        for sets in ("due_date=due_date + 1", "cancel_reason='Changed reason'", "status='done',completed_at=now(),cancelled_at=NULL,cancel_reason=NULL",
+                     "status='pending',cancelled_at=NULL,cancel_reason=NULL,due_date=due_date+1"):
+            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.assertEqual(self._task("status='pending',cancelled_at=NULL,cancel_reason=NULL").returncode, 0)
+        self.assertEqual(self._state(), f'pending/false/false/-/{due}')
+        self.rejected("DELETE FROM maintenance_task WHERE task_code='TASK-EXTRA-01';", '55000')
 
     def test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts(self):
         statement = "INSERT INTO audit_log(actor_type,actor_id,action,meta) VALUES('user','00000000-0000-4000-8000-000000000001','TEST','{\"idempotency\":{\"route\":\"POST /v1/payments\",\"key_hash\":\"fixture-key-hash\",\"request_digest\":\"fixture-request-digest\",\"result\":{\"resource\":\"fixture\"}}}');"
@@ -562,6 +609,28 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.assertNotEqual(second.returncode, 0)
         self.assertIn('23505', out[1])
         self.assertEqual(self.sql("SELECT string_agg(transaction_reference,',') FROM payment WHERE official_receipt_number='OR-RACE';"), 'RACE-A')
+
+    def test_FR_006_PG16_04_billing_run_reversal_needs_a_posted_run_with_no_money_moved(self):
+        # ADR0032 D5/D8 (migration 021): guard_billing_run_reversal refuses an open cycle, a caller without a
+        # current staff grant and a run whose regular bills carry a payment, credit application or deposit
+        # settlement; one reversal per cycle; append-only.
+        admin, landlord, tenant = ('00000000-0000-4000-8000-00000000000' + n for n in '123')
+        reverse = lambda code, who: f"""SET ROLE lintel_app; INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by)
+          SELECT cycle_id,'Synthetic wrong charge','{who}' FROM billing_cycle WHERE cycle_code='{code}';"""
+        self.sql("""INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date)
+          SELECT property_id,'CYC-REV-OPEN','2026-10-01','2026-11-01','2026-11-01','2026-11-05' FROM property WHERE property_code='PROP-001';""")
+        self.rejected(reverse('CYC-REV-OPEN', admin), '23514')
+        self.rejected(reverse('CYC-2026-09', tenant), '42501')
+        self.rejected("INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by) SELECT cycle_id,'  ','00000000-0000-4000-8000-000000000001' FROM billing_cycle WHERE cycle_code='CYC-2026-09';", '23514')
+        # One payment on one regular bill of the posted run blocks the reversal.
+        self.rejected("""SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference)
+          SELECT b.bill_id,1,'REV-PAID' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-03' AND b.kind='regular';
+          """ + reverse('CYC-2026-09', admin), '23514')
+        self.sql(reverse('CYC-2026-09', landlord))
+        self.assertEqual(self.sql("SELECT r.reason||'/'||(r.reversed_by='" + landlord + "') FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-2026-09';"), 'Synthetic wrong charge/true')
+        self.rejected(reverse('CYC-2026-09', admin), '23505')
+        self.rejected('UPDATE billing_run_reversal SET reason=reason;', '55000')
+        self.rejected('DELETE FROM billing_run_reversal;', '55000')
 
     def test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement(self):
         # ADR0022 D2/D4: an overpaid later bill leaves credit while the earlier bill is unpaid (ADR0021 D3);
