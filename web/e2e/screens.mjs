@@ -170,7 +170,8 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   // edit it onto 2026-10-29 (409), edit the hand-made task to 2026-10-31, cancel TASK-EXTRA-01, then the
   // three refusals after a second page wrote first.
   ['mx-tasks', 'landlord', '/maintenance', ALL, 'TASK-EXTRA-01'],
-  ['mx-edit-dialog', 'landlord', '/maintenance#mx-edit-open-TASK-UI-ADHOC-01', [1280, 1024, 375], 'Only this task moves'],
+  ['mx-edit-dialog', 'landlord', '/maintenance#mx-edit-open-TASK-UI-ADHOC-01', [1280, 1024, 375], 'nothing else changes'],
+  ['mx-edit-dialog-scheduled', 'landlord', '/maintenance#mx-edit-open-TASK-EXTRA-01', [1280], 'Only this task moves'],
   ['mx-cancel-dialog', 'landlord', '/maintenance#mx-cancel-open-TASK-EXTRA-01', [1280, 1024, 375], 'stays on record as cancelled'],
   ['mx-cancel-blank', 'landlord', '/maintenance#mx-cancel-blank-TASK-EXTRA-01', [1280, 375], 'Say why the task is cancelled'],
   ['mx-tasks-cancelled-empty', 'landlord', '/maintenance?show=cancelled', [1280], 'No task is cancelled'],
