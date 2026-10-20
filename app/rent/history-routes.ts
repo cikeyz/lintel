@@ -44,12 +44,13 @@ export async function historyFilters(c: Context<Env>, deps: Deps, q: HistoryQuer
 
 export const historyLinks = (q: HistoryQuery) => ({ propertyCode: q.propertyCode, tenancyId: q.tenancyId, from: q.from, to: q.to });
 
-type CycleRow = { cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string };
+type CycleRow = { cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string; reversed_at: string | null };
 const cycleSelect = sql`
   SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
-         bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at
+         bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at,
+         ${iso(sql`(SELECT rv.reversed_at FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id)`)} AS reversed_at
   FROM billing_cycle bc JOIN property p ON p.property_id = bc.property_id`;
-const cycleDto = (r: CycleRow) => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at });
+const cycleDto = (r: CycleRow) => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at, reversedAt: r.reversed_at });
 
 type HistoryRow = { tenancy_code: string | null; event: string; snapshot: Record<string, string | null>; restricted_at: string | null; recorded_at: string };
 

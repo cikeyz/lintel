@@ -1,0 +1,62 @@
+Local CI job contracts on 1dbc1c7 (same code as f6fe4a5), Node 22, sandbox.
+
+added 69 packages, and audited 70 packages in 9s
+
+21 packages are looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (3 moderate, 2 critical)
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+> lintel-contracts@1.11.0 check
+> tsx scripts/check-contract.ts
+
+{
+  "errors": [],
+  "passed": true,
+  "metrics": {
+    "schemas": 153,
+    "authoredMethodPathPairs": 111,
+    "sourceBaselinePairs": 50,
+    "goldenCharges": 5,
+    "goldenAllocations": 23,
+    "storedStatementLines": 5
+  },
+  "limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
+}
+
+> lintel-contracts@1.11.0 test
+> vitest run
+
+
+ RUN  v3.2.4 <repo>/contracts
+
+ ✓ tests/contract.test.ts (42 tests) 10015ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  1114ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  787ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  1236ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  664ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  547ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  498ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  575ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  497ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0  308ms
+
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  11:02:29
+   Duration  11.62s (transform 253ms, setup 0ms, collect 898ms, tests 10.01s, environment 0ms, prepare 291ms)
+
+
+> lintel-contracts@1.11.0 typecheck
+> tsc --noEmit
+
