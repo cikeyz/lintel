@@ -202,7 +202,7 @@ Docker image builds it in its web stage.
     Hand-made tasks (POST /v1/maintenance-tasks) have no screen; they are
     listed as "Ad hoc".
   - Task corrections (ADR0031 D15; evidence in
-    docs/07-testing/evidence/2026-10-20-ui-maintenance-task-edit): a pending
+    docs/07-testing/evidence/2026-10-21-ui-maintenance-task-edit): a pending
     row carries Complete, Edit due date and Cancel task; a done or cancelled
     row carries Reopen. The dialogs send PATCH dueDate, or a cancel or reopen
     reason (blank refused in the page and by the server), and say that the
