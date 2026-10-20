@@ -1,0 +1,12 @@
+ADR0033 statement place mutations: each source mutation applied alone to app/rent/statement-routes.ts, then tests/statement-address.test.ts run on a 001_core1205 template (PostgreSQL 16.15). The source is restored after each run.
+
+M1 stay kind checks the room leg before the bed leg (a bed stay reads as a room): killed by TC-FR-005-APP-08, TC-FR-005-APP-09, TC-FR-005-APP-10 [3 failed | 1 passed (4)]
+M2 address line and city swapped: killed by TC-FR-005-APP-08, TC-FR-005-APP-09, TC-FR-005-APP-10, TC-FR-005-APP-11 [4 failed (4)]
+M3 room label replaced by the room code: killed by TC-FR-005-APP-08, TC-FR-005-APP-09, TC-FR-005-APP-10, TC-FR-005-APP-11 [4 failed (4)]
+M4 bed label replaced by the bed code: killed by TC-FR-005-APP-08, TC-FR-005-APP-09, TC-FR-005-APP-10 [3 failed | 1 passed (4)]
+M5 bed of the tenant's current active stay instead of the bill's own stay: killed by TC-FR-005-APP-10 [1 failed | 3 passed (4)]
+M6 a room stay also returns a null bed (one shape for every grain): killed by TC-FR-005-APP-08, TC-FR-005-APP-09, TC-FR-005-APP-11 [3 failed | 1 passed (4)]
+M7 tenant scope dropped (a tenant reads every bill): killed by TC-FR-005-APP-09, TC-FR-005-APP-10 [2 failed | 2 passed (4)]
+M8 address of the tenant's registration property instead of the stay's property: killed by TC-FR-005-APP-08 [1 failed | 3 passed (4)]
+
+Earlier run on a816fb5 (before dc28c5a): M1 to M7 killed with the same cases; M8 survived (4 passed), because every fixture tenant was registered at the property of its stay. dc28c5a registers T-SA-4 at PROP-SA-A while it stays at PROP-SA-B, and TC-FR-005-APP-08 now kills M8. The run above is on dc28c5a.

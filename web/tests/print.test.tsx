@@ -15,7 +15,7 @@ const BILL = {
     { kind: 'rent', itemKey: 'rent', description: 'Pinned September rent', amountCentavos: 400000, currency: 'PHP' },
     { kind: 'adjustment', itemKey: 'adj:1', description: 'Water share corrected', amountCentavos: -15000, currency: 'PHP' },
   ],
-  billedCentavos: 385000, paidCentavos: 300000, depositAppliedCentavos: 0, balanceCentavos: 85000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 85000, currency: 'PHP', status: 'partial', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
+  billedCentavos: 385000, paidCentavos: 300000, depositAppliedCentavos: 0, balanceCentavos: 85000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 85000, currency: 'PHP', status: 'partial', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
 };
 // 2026-10-18 17:30 UTC is 19 Oct 2026, 01:30 on the Asia/Manila clock.
 const PAYMENT = { billNumber: 'BILL-TEN-1205-04', transactionReference: 'OR-UI-0001', amountCentavos: 300000, creditForwardedCentavos: 0, currency: 'PHP', paidAt: '2026-10-18T17:30:00.000Z', createdAt: '2026-10-18T17:30:00.000Z', officialReceiptNumber: null, paymentMethod: null };
