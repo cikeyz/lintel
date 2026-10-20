@@ -1,0 +1,81 @@
+# Red before: contracts/tests/contract.test.ts of this PR run against contracts/openapi.yaml and wire-rules.md of main cd2867d (contract 1.10.0)
+# npx vitest run -t 'CONTRACT-14|TC-FR-003-CONTRACT-03'
+ ❯ tests/contract.test.ts (42 tests | 2 failed | 40 skipped) 1896ms
+   ↓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos
+   ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles
+   ↓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields
+   ↓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-01 encodes exactly one requested space grain
+   ↓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-01 cannot store overdue as a task status
+   ↓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-01 accepts opaque evidence refs and rejects URLs/paths
+   ↓ requirement-backed contract regression checks > TC-NFR-API-002-CONTRACT-01 requires the violated rule on a 422 problem
+   ↓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-02 preserves individual-scope recipient shape
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers
+   ↓ requirement-backed contract regression checks > TC-FR-019-CONTRACT-01 restricts and clears only persisted room or bed targets
+   ↓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-02 allows the empty checklist when no registered assets apply
+   ↓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard
+   ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication
+   ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters
+   ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field
+   ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal
+   ↓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-01 allows a ready verified charge without a bill number and keeps reportCodes an array
+   ↓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-05 keeps the ADR0020 wire rulings published in 1.2.0
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-06 keeps the ADR0021 overpayment credit rulings published in 1.3.0
+   ↓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0
+   ↓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-08 keeps the tenant credit refund read published in 1.5.0
+   ↓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-09 keeps the ADR0023 verified-charge write rulings published in 1.6.0
+   ↓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-10 keeps the ADR0024 inspection perform write rulings published in 1.7.0
+   ↓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-11 keeps the ADR0025 tenancy transfer rulings published in 1.8.0
+   ↓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-02 the tenancy transfer keeps its shape: TransferTenancy fields, 200 replay and 201 MutationResult, staff only with replay, CSRF and Origin
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-12 keeps the ADR0029 payment OR number, method and statement name rulings published in 1.9.0
+   ↓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent
+   ↓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-01 every Statement carries a nonempty propertyName and tenantName
+   ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0
+   ↓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status
+   ↓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read 1151ms
+     → expected '1.10.0' to be '1.14.0' // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only 742ms
+     → expected [ 'admin', 'landlord' ] to deeply equal [ 'admin', 'landlord', 'tenant' ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read
+AssertionError: expected '1.10.0' to be '1.14.0' // Object.is equality
+Expected: "1.14.0"
+Received: "1.10.0"
+ ❯ tests/contract.test.ts:421:35
+    419|   it('TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR…
+    420|     const document = loadContract();
+    421|     expect(document.info.version).toBe('1.14.0');
+       |                                   ^
+    422|     const rules = readFileSync(new URL('../wire-rules.md', import.meta…
+    423|     for (const phrase of ['## Rulings applied in 1.14.0', 'ADR0034', '…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only
+AssertionError: expected [ 'admin', 'landlord' ] to deeply equal [ 'admin', 'landlord', 'tenant' ]
+- Expected
++ Received
+  [
+    "admin",
+    "landlord",
+-   "tenant",
+  ]
+ ❯ tests/contract.test.ts:432:29
+    430|     const document = loadContract();
+    431|     const read = document.paths['/v1/payments'].get;
+    432|     expect(read['x-roles']).toEqual(['admin', 'landlord', 'tenant']);
+       |                             ^
+    433|     expect(read['x-property-scope']).toBe('property_or_self');
+    434|     expect(read['x-requirements']).toEqual(['FR-003', 'FR-005', 'FR-00…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 skipped (42)
+   Start at  09:55:54
+   Duration  25.82s (transform 1.66s, setup 0ms, collect 14.99s, tests 1.90s, environment 0ms, prepare 6.93s)
