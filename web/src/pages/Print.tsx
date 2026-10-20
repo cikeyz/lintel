@@ -18,11 +18,12 @@ import type { ApiProblem } from '../api/client';
 import { useBill, usePayments, useStatement } from '../api/queries';
 import type { Payment, Statement } from '../api/types';
 import { BillStatus } from '../components/BillStatus';
+import { StayText } from '../components/StayText';
 import { Button, Loading, Money, ProblemNotice, Select } from '../components/ui';
 import { cx } from '../components/ui/cx';
 import { formatCentavos, formatDate, formatDateTime } from '../lib/format';
 import { methodText, officialReceiptText } from '../lib/payment';
-import { addressText, stayText } from '../lib/place';
+import { addressText } from '../lib/place';
 import { allocationTrace } from '../lib/trace';
 
 const KIND = { regular: 'Regular', final: 'Final' } as const;
@@ -108,7 +109,9 @@ function PrintedStatement({ s, showCodes, mismatch, lineSum }: { s: Statement; s
         <dt className="text-ink-2">Address</dt>
         <dd className="break-words md:col-span-3">{addressText(s)}</dd>
         <dt className="text-ink-2">Space</dt>
-        <dd className="break-words md:col-span-3">{stayText(s.stay)}</dd>
+        <dd className="break-words md:col-span-3">
+          <StayText stay={s.stay} />
+        </dd>
         <dt className="text-ink-2">Stay</dt>
         <dd>{s.tenancyCode}</dd>
         <dt className="text-ink-2">Issued</dt>

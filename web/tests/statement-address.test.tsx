@@ -38,17 +38,19 @@ describe('TC-FR-005-WEB-07 the statement names its place (ADR0033)', () => {
     expect(screen.getByText('Synthetic address')).toBeTruthy();
     expect(screen.getByText('Synthetic city')).toBeTruthy();
     expect(screen.getByText('Space')).toBeTruthy();
-    expect(screen.getByText('B1 in BR1, unit U-1205')).toBeTruthy();
+    expect(screen.getAllByText('B1 in BR1, unit U-1205').length).toBeGreaterThan(0);
     expect(screen.queryByText('U-1205-BR1-B1')).toBeNull();
   });
   it('shows staff the code of the finest level under the words, for a room and a whole unit too', () => {
     const { rerender } = render(<StatementView s={statement} viewer="staff" showCodes />);
     expect(screen.getByText('U-1205-BR1-B1').className).toContain('tabular-nums');
+    // The unit and its code stay on one line; a code never breaks at its hyphens.
+    expect(screen.getByText('unit U-1205').className).toContain('whitespace-nowrap');
     rerender(<StatementView s={{ ...statement, stay: ROOM }} viewer="staff" showCodes />);
-    expect(screen.getByText('Bedroom 2 (solo), unit U-SA-A1')).toBeTruthy();
+    expect(screen.getAllByText('Bedroom 2 (solo), unit U-SA-A1').length).toBeGreaterThan(0);
     expect(screen.getByText('U-SA-A1-R2')).toBeTruthy();
     rerender(<StatementView s={{ ...statement, stay: UNIT }} viewer="staff" showCodes />);
-    expect(screen.getByText('Whole unit U-SA-A2')).toBeTruthy();
+    expect(screen.getAllByText('Whole unit U-SA-A2').length).toBeGreaterThan(0);
     expect(screen.getByText('U-SA-A2')).toBeTruthy();
   });
 });
@@ -62,7 +64,7 @@ describe('TC-FR-005-WEB-08 the printed statement carries the address and the spa
       renderRoute(path.replace(':billNumber', 'BILL-TEN-1205-01'), path, <StatementPrintPage viewer={viewer} />);
       expect(await screen.findByRole('heading', { name: 'Statement of account' })).toBeTruthy();
       expect(screen.getByText('Synthetic address, Synthetic city')).toBeTruthy();
-      expect(screen.getByText('B1 in BR1, unit U-1205')).toBeTruthy();
+      expect(screen.getAllByText('B1 in BR1, unit U-1205').length).toBeGreaterThan(0);
     });
   }
 });

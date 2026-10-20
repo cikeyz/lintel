@@ -175,6 +175,13 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['demo-dash-settled', 'landlord', '/dashboard?property=PROP-DEMO-KTP', ALL, 'Waiting on you'],
   ['demo-dash-admin', 'admin', '/dashboard', DESKTOP, 'Waiting on you'],
   ['demo-bills-past-due', 'landlord', '/bills?pastDue=true&propertyCode=PROP-DEMO-SMP', ALL, 'BILL-2026-09-TEN-DEMO-02'],
+  // ADR0033 (contract 1.13.0) on the demo seed: the statement's Address and Space, on screen and on paper, for the
+  // tenant (demo.tenant01, a bed at PROP-DEMO-SMP) and staff (a bed at each demo property).
+  ['demo-place-statement', 'tenant', '/statements/BILL-2026-09-TEN-DEMO-01', TENANT, '88 Halimbawa Street'],
+  ['demo-place-statement-print', 'tenant', '/statements/BILL-2026-09-TEN-DEMO-01/print', TENANT, '88 Halimbawa Street'],
+  ['demo-place-bill', 'landlord', '/bills/BILL-2026-09-TEN-DEMO-01', ALL, '88 Halimbawa Street'],
+  ['demo-place-bill-ktp', 'landlord', '/bills/BILL-2026-09-TEN-DEMO-10', DESKTOP, '1 Kunwari Avenue'],
+  ['demo-place-bill-print', 'landlord', '/bills/BILL-2026-09-TEN-DEMO-01/print', ALL, '88 Halimbawa Street'],
   // Payment OR number, method and statement names (ADR0029, contract 1.9.0), on its own fresh database
   // after web/e2e/seed-payment.ts (OR-UI-0001, cash, OR 0001234) and web/e2e/seed-payment-or.ts (OR-UI-0002,
   // GCash, no OR; OR-UI-LEGACY, inserted in SQL with neither, as before migration 019). LINTEL_ONLY='^or-'

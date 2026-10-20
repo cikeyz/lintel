@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { CreditRefund, Statement } from '../api/types';
 import { allocationTrace } from '../lib/trace';
 import { formatCentavos, formatDayOf } from '../lib/format';
-import { stayCode, stayText } from '../lib/place';
+import { stayCode } from '../lib/place';
+import { StayText } from './StayText';
 import { BillStatus } from './BillStatus';
 import { RefundList } from './RefundList';
 import { DateText, Money, Panel, Table, Td, Th } from './ui';
@@ -82,8 +83,8 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           </dd>
           <dt className="text-ink-2">Space</dt>
           <dd className="break-words">
-            {stayText(s.stay)}
-            {viewer === 'staff' ? <span className="mt-2 block text-sm tabular-nums text-ink-2">{stayCode(s.stay)}</span> : null}
+            <StayText stay={s.stay} />
+            {viewer === 'staff' ? <span className="mt-2 block whitespace-nowrap text-sm tabular-nums text-ink-2">{stayCode(s.stay)}</span> : null}
           </dd>
           <dt className="text-ink-2">Due</dt>
           <dd>

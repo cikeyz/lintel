@@ -12,11 +12,20 @@ export function addressText(s: Pick<Statement, 'propertyAddressLine' | 'property
   return `${s.propertyAddressLine}, ${s.propertyCity}`;
 }
 
+/**
+ * The space in words, split so the unit and its code can be kept on one line
+ * (a code never breaks at its hyphens): lead "B1 in BR1, " and unit "unit U-1205".
+ */
+export function stayParts(stay: Stay): { lead: string; unit: string } {
+  if (stay.kind === 'bed') return { lead: `${stay.spaceLabel} in ${stay.roomLabel}, `, unit: `unit ${stay.unitCode}` };
+  if (stay.kind === 'room') return { lead: `${stay.roomLabel}, `, unit: `unit ${stay.unitCode}` };
+  return { lead: 'Whole ', unit: `unit ${stay.unitCode}` };
+}
+
 /** The space in words, finest level first: "B1 in BR1, unit U-1205"; "BR1, unit U-1205"; "Whole unit U-1205". */
 export function stayText(stay: Stay): string {
-  if (stay.kind === 'bed') return `${stay.spaceLabel} in ${stay.roomLabel}, unit ${stay.unitCode}`;
-  if (stay.kind === 'room') return `${stay.roomLabel}, unit ${stay.unitCode}`;
-  return `Whole unit ${stay.unitCode}`;
+  const { lead, unit } = stayParts(stay);
+  return lead + unit;
 }
 
 /** The code of the finest level, the code staff use on the occupancy screens. */
