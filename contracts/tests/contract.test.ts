@@ -515,9 +515,8 @@ describe('requirement-backed contract regression checks', () => {
     expect(yaml.MaintenanceTask.required).toEqual(expect.arrayContaining(['cancelledAt', 'cancelReason']));
     expect(yaml.TaskStatus.enum).toEqual(['pending', 'done', 'cancelled']);
   });
-  it('TC-NFR-API-001-CONTRACT-16 publishes version 1.13.0 with the ADR0033 statement address and stay space rulings', () => {
+  it('TC-NFR-API-001-CONTRACT-16 keeps the ADR0033 statement address and stay space rulings published in 1.13.0', () => {
     const document = loadContract();
-    expect(document.info.version).toBe('1.13.0');
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.13.0', 'ADR0033', 'carries propertyAddressLine and propertyCity', 'the space of the bill\'s own tenancy',
       'kind unit: unitCode.', 'kind room: unitCode, roomCode and roomLabel.', 'kind bed: unitCode, roomCode, roomLabel, spaceCode and spaceLabel.',
@@ -559,5 +558,37 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, roomLabel: '' } }).success).toBe(false);
     expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, unitCode: 'u-1205' } }).success).toBe(false);
     expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, kind: 'property' } }).success).toBe(false);
+  });
+  it('TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.14.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.14.0', 'ADR0034', 'property_or_self', 'its own tenant record', 'same 404', 'ended stays included',
+      'POST /v1/payments and GET /v1/history/payments keep roles admin and landlord', 'acknowledgement receipt', 'not a BIR official receipt or invoice',
+      '1.14.0 lets a tenant read the payments of its own bills']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only', () => {
+    const document = loadContract();
+    const read = document.paths['/v1/payments'].get;
+    expect(read['x-roles']).toEqual(['admin', 'landlord', 'tenant']);
+    expect(read['x-property-scope']).toBe('property_or_self');
+    expect(read['x-requirements']).toEqual(['FR-003', 'FR-005', 'FR-008']);
+    expect(read.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/PaymentPage');
+    expect(read.responses['404'].$ref).toBe('#/components/responses/Problem404');
+    expect((read.parameters as { name: string }[]).map(p => p.name)).toEqual(['page', 'limit', 'billId', 'tenancyId']);
+    const write = document.paths['/v1/payments'].post;
+    expect(write['x-roles']).toEqual(['admin', 'landlord']);
+    expect(write['x-property-scope']).toBe('property');
+    const history = document.paths['/v1/history/payments'].get;
+    expect(history['x-roles']).toEqual(['admin', 'landlord']);
+    expect(history['x-property-scope']).toBe('property');
+    // The tenant reads the same Payment staff read: no new field, no recorder or private key.
+    expect(Object.keys(document.components.schemas.Payment.properties).sort()).toEqual(['amountCentavos', 'billNumber', 'createdAt', 'creditForwardedCentavos', 'currency', 'officialReceiptNumber', 'paidAt', 'paymentMethod', 'transactionReference']);
+    const payment = { billNumber: 'BILL-1205-01', transactionReference: 'GCASH-REF-1', amountCentavos: 255000, creditForwardedCentavos: 0, currency: 'PHP', paidAt: '2026-10-05T10:00:00+08:00', createdAt: '2026-10-05T10:00:00+08:00', officialReceiptNumber: null, paymentMethod: null };
+    expect(schemas.Payment.safeParse(payment).success).toBe(true);
+    expect(schemas.Payment.safeParse({ ...payment, recordedBy: 'staff' }).success).toBe(false);
+    expect(schemas.Payment.safeParse({ ...payment, paymentId: 7 }).success).toBe(false);
   });
 });

@@ -917,7 +917,14 @@ value. Each is a reviewable choice, not a new business rule.
   grants; a tenant sees bills of its own tenant record only. Every statement
   carries propertyName (the property of the stay's space) and tenantName (the
   bill's tenant's full name), read at request time (ADR0029 D13, D14); no
-  contact, address or other tenant's name is returned.
+  contact or other tenant's name is returned. ADR0033 (contract 1.13.0, no
+  migration): every statement also carries propertyAddressLine and
+  propertyCity (property.address_line and city) and stay, the space of the
+  bill's own tenancy by the grain of its one leg (unit {unitCode}; room
+  {unitCode, roomCode, roomLabel}; bed {unitCode, roomCode, roomLabel,
+  spaceCode, spaceLabel}), read at request time from the same tenancy-space
+  join that scopes the read; a transferred stay's final bill names the old
+  space (ADR0025 D2), and no other tenancy's space is returned.
   GET /v1/tenants/{id}/statements first requires the tenant to be visible
   under SR-33, then lists that tenant's bills in scope. StatementQuery
   from/to and the billing history filter on bill.issue_date, both inclusive.
@@ -1086,6 +1093,12 @@ Upkeep gaps not covered by ADR0020:
   numbers; statement names are read at request time, so a reprint shows a
   changed name; credit refund payouts and deposit applies record no OR number
   or method.
+- Statement address and stay space (ADR0033 open items): the address and the
+  room and bed labels are read at request time, so a reprint shows a changed
+  address or label; a whole-unit stay is named by its unit code (no unit
+  label column); the address is one line and a city (no barangay, province or
+  postal code column); the payment receipt and the statement lists carry no
+  address or space.
 - CreateDamageReport makes reportCode optional, but no document defines a
   server-generated report code (format, sequence or prefix), so a filing
   without reportCode is 400 INVALID_INPUT on reportCode until one is ruled.
