@@ -1,0 +1,19 @@
+# Mutation M1 of app/rent/billing-routes.ts GET /v1/utility-charges: the billingCycleId filter dropped
+# ([cycleId === null ? null : sql`uc.cycle_id = ${cycleId}`] replaced by []; the scope check of the named cycle stays).
+# Applied in scratch copies of app/ only, never committed. Each run: fresh `vitest run --reporter=verbose tests/billing-reads.test.ts`
+# alone on a fresh clone of a template migrated to 019 with seed 001_core1205; PostgreSQL 16.15, Node 22, 2026-10-20.
+
+TC-FR-004-APP-02 as on main cd2867d: mutant killed in 0 of 3 runs (survived every run)
+  run 1 exit 0 112s ; Tests 7 passed (7)
+  run 2 exit 0 86s ; Tests 7 passed (7)
+  run 3 exit 0 77s ; Tests 7 passed (7)
+
+TC-FR-004-APP-02 as in this PR: mutant killed in 3 of 3 runs
+  run 1 exit 1 93s ; Tests 1 failed | 6 passed (7) ; TC-FR-004-APP-02 fails: expected 6 to be 5 // Object.is equality at tests/billing-reads.test.ts:140:23
+  run 2 exit 1 118s ; Tests 1 failed | 6 passed (7) ; TC-FR-004-APP-02 fails: expected 6 to be 5 // Object.is equality at tests/billing-reads.test.ts:140:23
+  run 3 exit 1 73s ; Tests 1 failed | 6 passed (7) ; TC-FR-004-APP-02 fails: expected 6 to be 5 // Object.is equality at tests/billing-reads.test.ts:140:23
+
+Reading: run alone, the core landlord (PROP-001 only) sees no charge outside CYC-2026-09, so the main version cannot tell a
+dropped filter from a working one unless another file happens to have added PROP-001 charges first. The admin read in this PR
+also sees CHG-BL-IND of CYC-BL-A (inserted by this file and asserted present), so it gets 6 charges instead of 5 (line 140,
+expect(all.total).toBe(5)).

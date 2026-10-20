@@ -729,6 +729,29 @@
     },
     {
       "method": "POST",
+      "path": "/v1/billing/runs/{id}/reversal",
+      "operationId": "post_v1_billing_runs_id_reversal",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-006",
+        "FR-003",
+        "FR-024"
+      ],
+      "body": "BillingRunReversal",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 201,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
       "path": "/v1/billing/cycles",
       "operationId": "post_v1_billing_cycles",
       "response": "MutationResult",
@@ -2186,6 +2209,69 @@
         "FR-014"
       ],
       "body": null,
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v1/maintenance-tasks/{taskCode}",
+      "operationId": "patch_v1_maintenance_tasks_taskCode",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "PatchMaintenanceTask",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-tasks/{taskCode}/cancel",
+      "operationId": "post_v1_maintenance_tasks_taskCode_cancel",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "CancelMaintenanceTask",
+      "roles": [
+        "admin",
+        "landlord"
+      ],
+      "scope": "property",
+      "query": null,
+      "success": 200,
+      "idempotent": true,
+      "csrf": true,
+      "origin": true,
+      "credential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/maintenance-tasks/{taskCode}/reopen",
+      "operationId": "post_v1_maintenance_tasks_taskCode_reopen",
+      "response": "MutationResult",
+      "requirements": [
+        "FR-014"
+      ],
+      "body": "ReopenMaintenanceTask",
       "roles": [
         "admin",
         "landlord"

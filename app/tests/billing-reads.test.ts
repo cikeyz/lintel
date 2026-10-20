@@ -109,7 +109,7 @@ describe('FR-003 billing cycle reads', () => {
     const body = await res.json() as Page<Row>;
     expect(schemas.BillingCyclePage.safeParse(body).success).toBe(true);
     expect(body.items.map(({ createdAt, ...r }) => r)).toEqual([
-      { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted' }]);
+      { cycleCode: 'CYC-2026-09', propertyCode: 'PROP-001', periodStart: '2026-09-01', periodEnd: '2026-10-01', billingDate: '2026-10-01', dueDate: '2026-10-05', status: 'posted', reversedAt: null }]);
     // Other suites share the clone and may add open cycles; keep this file's own.
     const all = await (await get(h, '/v1/billing/cycles?status=open&limit=100', { Cookie: admin.cookie })).json() as Page<Row>;
     expect(all.items.map(i => i.cycleCode).filter(c => (c as string).startsWith('CYC-BL-'))).toEqual(['CYC-BL-A', 'CYC-BL-B']);
@@ -123,7 +123,7 @@ describe('FR-003 billing cycle reads', () => {
 });
 
 describe('FR-004/FR-005 utility charge and allocation reads', () => {
-  it('TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope', async () => {
+  it("TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope and keeps only that cycle's charges on an all-property read", async () => {
     const res = await get(h, '/v1/utility-charges?billingCycleId=CYC-2026-09', { Cookie: core.cookie });
     const body = await res.json() as Page<Row>;
     expect(schemas.UtilityChargePage.safeParse(body).success).toBe(true);
@@ -131,6 +131,15 @@ describe('FR-004/FR-005 utility charge and allocation reads', () => {
     expect(body.items.map(i => i.chargeCode)).toEqual(order);
     expect(Object.fromEntries(body.items.map(i => [i.chargeCode, i.amountCentavos]))).toEqual({
       'CHG-EL-COMMON': 300000, 'CHG-AC-BR1': 240000, 'CHG-AC-BR2': 90000, 'CHG-WA-UNIT': 120000, 'CHG-NET-UNIT': 150000 });
+    // Other test files share this clone and run in no fixed order, so other cycles may hold any
+    // charges. This file's CHG-BL-IND is always one; the admin read sees every property, so only
+    // the cycle filter keeps the list to the five CYC-2026-09 charges.
+    const [others] = await q(`SELECT count(*)::int AS n FROM utility_charge c JOIN billing_cycle b USING(cycle_id) WHERE b.cycle_code<>'CYC-2026-09'`);
+    expect(others.n).toBeGreaterThan(0);
+    const all = await (await get(h, '/v1/utility-charges?billingCycleId=CYC-2026-09&limit=100', { Cookie: admin.cookie })).json() as Page<Row>;
+    expect(all.total).toBe(5);
+    expect(all.items.map(i => i.chargeCode)).toEqual(order);
+    expect(all.items.every(i => i.cycleCode === 'CYC-2026-09')).toBe(true);
     expect(body.items.find(i => i.chargeCode === 'CHG-EL-COMMON')?.target).toEqual({ scope: 'unit', unitCode: 'U-1205' });
     expect(body.items.find(i => i.chargeCode === 'CHG-AC-BR1')?.target).toEqual({ scope: 'room', unitCode: 'U-1205', roomCode: 'U-1205-BR1' });
     const ind = await (await get(h, '/v1/utility-charges', { Cookie: landlord.cookie })).json() as Page<Row>;

@@ -1,0 +1,9 @@
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.11.0 with the ADR0031 task edit, cancel and reopen rulings 780ms
+   × requirement-backed contract regression checks > TC-FR-014-CONTRACT-03 a task edit takes dueDate only; cancel and reopen take a required reason; a task reads status cancelled with cancelledAt and cancelReason 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.11.0 with the ADR0031 task edit, cancel and reopen rulings
+AssertionError: expected '1.10.0' to be '1.11.0' // Object.is equality
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-014-CONTRACT-03 a task edit takes dueDate only; cancel and reopen take a required reason; a task reads status cancelled with cancelledAt and cancelReason
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 passed (42)
