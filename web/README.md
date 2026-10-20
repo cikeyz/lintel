@@ -174,8 +174,9 @@ Docker image builds it in its web stage.
     `/payments/:billNumber/receipts/:reference` (A4 by default, the 80 mm roll
     on request). The statement screens are unchanged and link no receipt yet
     (another workstream is changing Statement; ADR0034 open item).
-  - The receipt is titled "Acknowledgement receipt" and prints "This is not a
-    BIR official receipt or invoice." (ADR0034 D7, D8); the OR number staff
+  - The receipt is titled "Acknowledgement receipt" and prints "Acknowledgement
+    of payment received. This is not a BIR official receipt or invoice."
+    (ADR0034 D7, D8); the OR number staff
     entered (ADR0029) prints as "OR number on file". It is keyed by the
     transaction reference (the receipt link and resultId): Lintel holds no
     TIN, ATP or serial range and no cashier is on the wire.
