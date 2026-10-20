@@ -1,0 +1,42 @@
+# AFTER: this PR, app/tests/billing-reads.test.ts
+# Each line is one fresh `vitest run --reporter=verbose --sequence.shuffle.files --sequence.seed=<run>` of the two files
+# below in one process on one fresh clone (tests/global-setup.ts) of a template migrated to 019 with seed 001_core1205.
+# PostgreSQL 16.15 (PGDG 16.15-1.pgdg13+2), Node 22, Hark sandbox, 2026-10-20. The billing-reads variants differ only
+# in the lines named above; the scratch copies were not committed.
+# The repo head below was read when the runs started; the working tree already held the test change committed as e3eb801
+# during the runs (git diff e3eb801 -- app/tests/billing-reads.test.ts is empty).
+# app dir /workspace/work/par/flaky-test/repo/app, repo head cd2867d, template lintel_test_flaky_test_tpl_c, mode shuffle, files: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+# RESULT: 0 of 30 runs failed (0.0%)
+#   0 of 18 runs failed when billing-reads ran first
+#   0 of 12 runs failed when tenant-charge-writes ran first
+
+run 1 exit 0 213s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 2 exit 0 112s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 3 exit 0 100s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 4 exit 0 86s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 5 exit 0 131s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 6 exit 0 99s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 7 exit 0 137s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 8 exit 0 72s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 9 exit 0 98s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 10 exit 0 83s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 11 exit 0 95s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 12 exit 0 76s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 13 exit 0 70s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 14 exit 0 97s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 15 exit 0 67s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 16 exit 0 69s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 17 exit 0 65s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 18 exit 0 73s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 19 exit 0 89s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 20 exit 0 72s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 21 exit 0 79s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 22 exit 0 59s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 23 exit 0 65s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 24 exit 0 59s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 25 exit 0 90s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 26 exit 0 150s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 27 exit 0 75s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 28 exit 0 55s order: tests/tenant-charge-writes.test.ts tests/billing-reads.test.ts
+run 29 exit 0 59s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts
+run 30 exit 0 37s order: tests/billing-reads.test.ts tests/tenant-charge-writes.test.ts

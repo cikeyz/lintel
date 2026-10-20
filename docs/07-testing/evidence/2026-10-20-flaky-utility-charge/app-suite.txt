@@ -1,0 +1,236 @@
+# CI app job (.github/workflows/ci.yml commands via a private copy of run-portkill.sh with lintel_test_flaky_test_* database names)
+# on git archive of branch commit becc366 (test change e3eb801), 2026-10-20; PostgreSQL 16.15, Node 22
+# template migrated to 019 with seed 001_core1205; then npm ci, typecheck (tsc --noEmit) and the full suite (vitest run)
+
+NOTICE:  database "lintel_test_flaky_test_ci_app" does not exist, skipping
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql", "015_credit_forward.sql", "016_credit_refund.sql", "017_verified_charge_report.sql", "018_transfer_history.sql", "019_payment_receipt.sql"]}
+{"seed": "001_core1205", "transaction": "committed"}
+19 packages are looking for funding
+  run `npm fund` for details
+3 vulnerabilities (1 moderate, 2 critical)
+To address all issues, run:
+  npm audit fix --force
+Run `npm audit` for details.
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+> lintel-app@0.1.0 test
+> vitest run
+ RUN  v3.2.4 /tmp/flaky-ci/app
+stderr | tests/billing-run.test.ts > FR-003 billing run (ADR0027) > TC-FR-003-APP-31 a failure after partial writes rolls back every row (500 INTERNAL, cycle still open, no audit or replay fact); once the cause is gone the same cycle posts
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/billing/runs
+ ✓ tests/billing-run.test.ts (10 tests) 17526ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-27 a landlord runs an open cycle: 201 POSTED; one regular bill per billed stay with the pinned rent and one line per positive allocation; Largest Remainder shares; the cycle is posted with a hashed run key; audit BILLING_RUN; the statement reads the bill  1210ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-28 a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE; scope is re-checked before a replay; another key on the posted cycle is the 200 POSTED existing result with replay false; nothing is written, including for a seed-posted cycle  1679ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-29 an unknown or out-of-scope cycle is the same 404; a tenant is 403; a bad body, content type, Origin, CSRF token or a missing key is rejected; nothing is written  1287ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-30 two concurrent runs of one cycle post it once: one 201 POSTED and one 200 POSTED existing result; one set of bills and one audit row  925ms
+   ✓ FR-003 billing run (ADR0027) > TC-FR-003-APP-31 a failure after partial writes rolls back every row (500 INTERNAL, cycle still open, no audit or replay fact); once the cause is gone the same cycle posts  653ms
+   ✓ FR-003 billing run (ADR0027) > TC-NFR-SEC-005-APP-13 POST /v1/billing/runs allows 5 per minute per user, then 429 with Retry-After and no write; another user is unaffected  1296ms
+   ✓ FR-004 billing run allocation (ADR0027) > TC-FR-004-APP-24 a charge with no matching rule, two matching rules, an included rule, invalid fixed shares or no eligible recipient is 422 UNPROCESSABLE rule FR-004 naming the charge; nothing is written and the cycle stays open  344ms
+   ✓ FR-004 billing run allocation (ADR0027) > TC-FR-004-APP-25 occupancy_day, fixed amount and fixed percentage shares by Largest Remainder with their input snapshots; a restricted bed is outside the shared denominators but keeps its rent; open credit is consumed by the new bill (ADR0021)  476ms
+ ✓ tests/care-report-writes.test.ts (8 tests) 15753ms
+   ✓ FR-010 report context and tenant filing > TC-FR-010-APP-05 a tenant reads its report context and files a report for its own stay: server supplies reporter and tenancy, REPORTED and undetermined; replay writes nothing  1322ms
+   ✓ FR-010 report context and tenant filing > TC-FR-010-APP-06 tenant filing refusals: another room, bed, stay, retired or foreign asset, other property and evidence refs are 404; verification fields 400; missing reportCode 400; no stay 404; staff-only routes 403; nothing written  1702ms
+   ✓ FR-010 report context and tenant filing > TC-FR-010-APP-07 staff file inside their property scope: codes 404 out of scope before ancestry 400 and duplicate reportCode 409  1573ms
+   ✓ FR-011 verification and classification > TC-FR-011-APP-01 staff verify REPORTED reports into each of the four classifications with verifier and time; chargeable classes need the matching performed baseline  2685ms
+   ✓ FR-011 verification and classification > TC-FR-011-APP-02 verification refusals: second verify, tenant-caused without tenancy, existing damage without baseline and no matching performed baseline are 422; disagreeing refs 400; out of scope 404  1541ms
+   ✓ FR-010 transitions and FR-015 repairs > TC-FR-015-APP-02 staff record a repair against a report: cost in centavos, recorder, replay adds no second row; currency, cost and scope are checked  532ms
+   ✓ FR-010 transitions and FR-015 repairs > TC-FR-010-APP-08 the workflow runs VERIFIED -> FOR_REPAIR -> REPAIRED -> CLOSED; REPAIRED needs a completed repair; skipped, backward and unresolved closures are 422 FR-010  887ms
+   ✓ FR-010 transitions and FR-015 repairs > TC-FR-010-APP-09 a VERIFIED report closes without repair only with an authorized resolution note; the note is CLOSED-only and not blank; concurrent transitions apply once  712ms
+(node:19930) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ tests/dashboard-billing.test.ts (10 tests) 10836ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts every past-due bill with a balance, partly paid or not; the latest posted cycle carries its bills, billed and collected  429ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill  332ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-09 a partly paid bill past its due date counts in overdue while its statement still reads partial; a partly paid bill not yet due does not count  428ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-10 overdue turns over on the Asia/Manila date, not the database session date: due yesterday counts, due today does not, and the bill list agrees  921ms
+   ✓ ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-06 pastDue=true keeps the past-due bills in scope, propertyCode narrows after scope (ungranted or unknown is an empty page), both combine with status, and the Link header carries them  600ms
+   ✓ ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-07 pastDue accepts only true, propertyCode keeps the code pattern, and the bill list stays staff only (a tenant is 403 with the new filters)  329ms
+stderr | tests/maintenance-schedule-writes.test.ts > FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-36 a generate that fails after its task insert rolls back (500, no task, no audit or replay fact); scope is re-checked before a replay on the schedule routes
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/maintenance-schedules/:scheduleCode/generate
+ ✓ tests/maintenance-schedule-writes.test.ts (7 tests) 9457ms
+   ✓ FR-014 maintenance schedule create (ADR0028 D4) > TC-FR-014-APP-30 staff create a schedule: 201 CREATED, active, readable, no task generated, the audit row; a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE; a second schedule on the asset, a past date and a retired asset are accepted  774ms
+   ✓ FR-014 maintenance schedule create (ADR0028 D4) > TC-FR-014-APP-31 schedule create refusals: unknown and out-of-scope assets are the same 404; a taken scheduleCode is 409 naming scheduleCode; tenant 403; a zero interval, a bad date, an extra field and a missing key are 400; CSRF and Origin 403; nothing is written  455ms
+   ✓ FR-014 maintenance schedule patch (ADR0028 D5) > TC-FR-014-APP-32 staff patch interval, next due date and active flag: 200 UPDATED, updated_at moves, the audit row has before and after; existing tasks are not re-dated; a no-change or empty patch is 400; 404 scope; tenant 403; a replay is 200 DUPLICATE_IGNORED  2260ms
+   ✓ FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-33 generate makes one pending task at the next due date coded TASK-<scheduleCode>-<date> and leaves the schedule; the audit row; a replay is 200 DUPLICATE_IGNORED; generate, complete, generate walks the cadence  616ms
+   ✓ FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-34 generate refusals: a second generate on the same next due date and a date that already has a hand-made task are 409 naming scheduleCode; a taken generated code is 409; an inactive schedule is 422 rule FR-014; 404 scope; tenant 403; path, key and CSRF answers; nothing is written  936ms
+   ✓ FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-35 two concurrent generates of one schedule (the first held after its insert) create one task: one 200 and one 409; one TASK_GENERATE audit row; a generate that meets an uncommitted deactivation waits and answers 422  1169ms
+   ✓ FR-014 maintenance task generation (ADR0028 D6) > TC-FR-014-APP-36 a generate that fails after its task insert rolls back (500, no task, no audit or replay fact); scope is re-checked before a replay on the schedule routes  901ms
+ ✓ tests/care-asset-writes.test.ts (7 tests) 5652ms
+   ✓ FR-010 issue category create > TC-FR-010-APP-04 an admin creates an issue category: 201, one row and one audit row; replay is 200 with no write; landlord 403; duplicate code 409  353ms
+   ✓ FR-009 asset create and patch > TC-FR-009-APP-03 a landlord registers unit, room and bed assets on a granted property: 201, rows with the right legs, audit; a bed without roomCode takes its room; replay writes nothing  526ms
+   ✓ FR-009 asset create and patch > TC-FR-009-APP-04 scope is 404 for every body code before ancestry 400 and duplicate 409; tenant 403; nothing is written  462ms
+   ✓ FR-009 asset create and patch > TC-FR-009-APP-06 asset patch changes the description and retires or restores the asset with a before/after audit; a no-change patch is 400; scope 404  558ms
+   ✓ FR-012 condition record create > TC-FR-012-APP-02 staff record inspection-linked, tenancy-linked and ad-hoc conditions: the inspection supplies its tenancy, recordedBy is the caller, audit row per record  426ms
+   ✓ FR-012 condition record create > TC-FR-012-APP-03 refusals: out-of-scope or unknown codes and evidence refs 404; inspection/tenancy or asset/tenancy disagreement 400; a performed checklist 422 FR-012; duplicate 409; tenant 403; nothing written  436ms
+stderr | tests/maintenance-task-writes.test.ts > FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-29 a failure after the task update rolls back every row (500, task pending, schedule unmoved, no audit or replay fact); once the cause is gone the same key completes
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/maintenance-tasks/:taskCode/complete
+ ✓ tests/maintenance-task-writes.test.ts (7 tests) 5173ms
+   ✓ FR-014 maintenance task create (ADR0028 D7) > TC-FR-014-APP-23 staff create a schedule-linked and an ad-hoc task: 201 CREATED, pending, the read, the audit row; a same-key replay is 200 DUPLICATE_IGNORED with X-Idempotent-Replay true; a changed body is KEY_REUSE  798ms
+   ✓ FR-014 maintenance task create (ADR0028 D7) > TC-FR-014-APP-24 task create refusals: unknown or out-of-scope asset or schedule 404; a schedule of another asset 400 on scheduleCode; a taken taskCode 409 naming taskCode; a taken schedule due date 409 naming dueDate; tenant 403; wire 400 and 403; nothing is written  546ms
+   ✓ FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-25 completing the task due on the schedule's next due date: 200 UPDATED, done with completed_at, the schedule advances by its interval, the audit row; a same-key replay is 200 DUPLICATE_IGNORED; scope is re-checked before a replay  347ms
+   ✓ FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-26 the advance rule: an earlier task leaves the schedule, an ad-hoc task has no schedule, an inactive schedule still advances, and an advance past 9999-12-31 is 422 rule FR-014 with nothing written  495ms
+   ✓ FR-014 maintenance task complete (ADR0028 D8) > TC-FR-014-APP-28 two concurrent completes of one task complete it once: one 200 and one 422 already done; one update, one audit row and one advance  443ms
+ ✓ tests/tenancy-reads.test.ts (8 tests) 5535ms
+   ✓ FR-007 deposit settlements > TC-FR-002-APP-07 a revoked grant removes the tenancy, its history and its settlements from the next read on the existing session  481ms
+   ✓ FR-002 tenant reads (SR-33 scope) > TC-FR-002-APP-09 tenant detail: staff by SR-33 scope, a tenant only its own record; everything else the same 404  1153ms
+ ✓ tests/inspection-perform.test.ts (8 tests) 6184ms
+   ✓ FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-31 staff perform a pending move-in inspection whose checklist was recorded through the API: 200 UPDATED, the read, the audit row and the replay  624ms
+   ✓ FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-32 move-out end to end with no SQL perform: baseline performed, stay closed through the API, the charge refused until the move-out inspection is performed, then recorded  1087ms
+   ✓ FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-36 the checklist must be exact: unknown or foreign codes, an unsent record and missing applicable assets are 422 rule FR-012 with the reason; assets registered after the request or retired before it are not required  382ms
+   ✓ FR-012 inspection perform write (ADR0024) > TC-FR-012-APP-37 one record per asset per inspection: a second record of the asset is 409 DUPLICATE_RESOURCE naming assetCode; a record outside the inspection is unaffected; two records built directly are 422 at perform  471ms
+ ✓ tests/verified-charge-write.test.ts (8 tests) 11474ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-23 staff record one charge linked to every sent report: 201 with resultId the inspection code, the final damage line, the read, the audit row and the replay  630ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-24 a second charge on the inspection is 409 DUPLICATE_RESOURCE naming inspectionCode, after scope resolution  335ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-25 two concurrent posts on one inspection: one 201, one 409 DUPLICATE_RESOURCE; one charge and one damage line  305ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-27 a differing tenancyCode is 400 on tenancyCode (before the guard refusals); the amount is 1 to 10,000,000; reportCodes holds one or more distinct codes  353ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-28 each guard_verified condition is 422 UNPROCESSABLE (rule FR-018) with its reason; nothing is written  608ms
+   ✓ FR-018/FR-021 verified-charge write (ADR0023) > TC-FR-018-APP-29 every report code must be a verified tenant-caused report of the inspection: 422 naming the first offending code; an unknown code is 422 too, with the same detail as a report outside the inspection  2253ms
+ ✓ tests/tenancy-transfer.test.ts (5 tests) 4868ms
+   ✓ FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-23 a landlord transfers a stay to a bed in another unit: 201 CREATED; the old row is only end-dated; paired transfer_out/transfer_in history, move-out inspection, final header and move-in inspection; audits; deposit stays; same key replays, changed body is KEY_REUSE  734ms
+   ✓ FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-24 transfer: old stay, cycle, rate or space out of scope 404 first; then 400 on billingCycleCode, space in another property, the same space, rateCode; tenant 403; bad body or no key 400; nothing written  490ms
+   ✓ FR-002 tenancy transfer (ADR0025) > TC-FR-002-APP-27 two concurrent transfers into the last slot of a room commit exactly one; the other is 409 CAPACITY_EXCEEDED and its old stay stays open  508ms
+ ✓ tests/care-inspection-maintenance-reads.test.ts (7 tests) 7105ms
+   ✓ FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-21 inspections list by tenancy scope with CareQuery: propertyCode, tenancyCode and assetCode through a condition record; detail matches the contract  363ms
+   ✓ FR-012 inspection reads (ADR0020 D7) > TC-FR-012-APP-22 inspection reads: out-of-scope and unknown codes are the same 404; tenant role 403; tenancyCode is accepted and unknown query keys are 400  306ms
+   ✓ FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery) > TC-FR-014-APP-21 schedules and tasks list by asset scope with propertyCode and assetCode; overdue is derived (pending and due before today), never stored  670ms
+ ✓ tests/billing-reads.test.ts (7 tests) 7320ms
+   ✓ FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope  381ms
+   ✓ FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope and keeps only that cycle's charges on an all-property read  441ms
+   ✓ FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs  371ms
+   ✓ FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope  793ms
+   ✓ FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session  1020ms
+ ✓ tests/tenancy-writes.test.ts (6 tests) 7104ms
+   ✓ FR-002 tenancy assign > TC-FR-002-APP-15 a landlord assigns a tenant to a bed: 201, active stay, assign history, pending move-in inspection and audit in one write; same key replays, changed body is KEY_REUSE  576ms
+   ✓ FR-002 tenancy assign > TC-FR-002-APP-16 assign: tenant, rate or space out of scope 404 first; a rate of another space or an inactive rate 400 on rateCode; duplicate code 409; tenant role 403; nothing written  490ms
+   ✓ FR-002 tenancy assign > TC-FR-002-APP-17 guards answer 409 with zero partial rows: full room CAPACITY_EXCEEDED, same bed or same tenant OVERLAP_REJECTED, restricted room SPACE_RESTRICTED, a unit without rooms CAPACITY_EXCEEDED  549ms
+   ✓ FR-002 tenancy assign > TC-FR-002-APP-18 two concurrent assignments into the last slot of a room commit exactly one stay; the other is 409 CAPACITY_EXCEEDED  424ms
+   ✓ FR-007/FR-020 tenancy close > TC-FR-007-APP-01 a landlord closes a stay: 200 CLOSED; the stay ends at moveOut with move_out history, a pending move-out inspection and the final bill header in one write; replay is zero-write; a second close is 409 ALREADY_ENDED; the bed is free from moveOut  913ms
+ ✓ tests/user-admin.test.ts (8 tests) 9468ms
+   ✓ FR-008 user administration > TC-FR-008-APP-15 the admin user list is a contract page in stable creation order with Link and X-Total-Count  1109ms
+   ✓ FR-008 user administration > TC-FR-008-APP-16 disabling a user commits the change, its audit and the revocation of every live session at once  1131ms
+   ✓ FR-008 user administration > TC-FR-008-APP-17 role changes follow the tenant-link CHECK; unknown ids, unknown tenant codes and no-op patches change nothing  1085ms
+   ✓ FR-008 user administration > TC-FR-008-APP-18 user and grant writes need the CSRF token and an Idempotency-Key; landlord and tenant get 403  1136ms
+   ✓ FR-008 property grants > TC-FR-008-APP-19 grant list and revocation: revoked property leaves scope, sessions are revoked, replay and repeat are distinct  1097ms
+   ✓ NFR-SEC-005 users/grants rate bucket > TC-NFR-SEC-005-APP-01 the users/grants bucket allows 20 per minute per admin, then 429 with Retry-After and no write  1641ms
+   ✓ BR-AUTH-06 last active admin > TC-FR-008-APP-20 the last active admin cannot be demoted or disabled; the refusal writes and caches nothing  1015ms
+   ✓ BR-AUTH-06 last active admin > TC-FR-008-APP-21 two admins demoting each other concurrently leave exactly one active admin  1130ms
+ ✓ tests/rate-rule-writes.test.ts (6 tests) 5816ms
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-12 a landlord creates a rate on a granted bed: 201, exact NUMERIC rent, the GET reads it back; the same key replays and a changed body is KEY_REUSE  807ms
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-13 rate create: duplicate code 409 naming rateCode; out-of-scope property or space 404 first; a space of another property 400; tenant 403  681ms
+   ✓ FR-002 rental rate writes > TC-FR-002-APP-14 rate patch toggles isActive on a pinned rate with before/after audit; a no-change patch is 400; out of scope 404; the pinned tenancy keeps its rate  550ms
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-03 a landlord creates a unit rule and a fixed rule whose share names an in-scope tenancy; params are stored and read back as sent  431ms
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-04 rule create: duplicate code 409 naming ruleCode; unit or fixed-share tenancy out of scope 404; outside the property or unit 400; tenant 403; nothing written  329ms
+   ✓ FR-004 allocation rule writes > TC-FR-004-APP-05 rule patch changes name, method, params and isActive with audit; no change 400; room_based on unit scope 400; a rule consumed by a posted cycle is 422 FR-004 and unchanged  338ms
+ ✓ tests/care-reads.test.ts (7 tests) 5649ms
+   ✓ FR-010 damage report reads > TC-FR-010-APP-02 staff list damage reports by property scope with codes for every link, verification and attachments  396ms
+   ✓ FR-010 damage report reads > TC-FR-015-APP-01 repairs of a report list in order with cost in centavos; scope comes from current grants  837ms
+ ✓ tests/credit-refund.test.ts (5 tests) 10667ms
+   ✓ ADR0022 leftover credit at move-out > TC-FR-007-APP-06 the close offsets open credit against the unpaid earlier bill; the credit left at the settlement marker is a refund owed, listed for staff and the tenant and shown on statements; out-of-scope 404 on the list  2726ms
+   ✓ ADR0022 leftover credit at move-out > TC-FR-007-APP-07 payout: 201 POSTED makes the refund paid with its reference; replay is zero-write and a changed body is KEY_REUSE; a taken reference is 409 DUPLICATE_RESOURCE first, a paid refund 409 ALREADY_PAID; unknown or out-of-scope 404; tenant 403; a later overpayment is a further refund  1510ms
+   ✓ ADR0022 leftover credit at move-out > TC-FR-007-APP-08 credit reaches the final bill before the deposit: an apply above the credit-aware due is 409 ALREADY_PAID, the exact due is 201, and a settlement with no credit left writes no refund  1157ms
+   ✓ contract 1.5.0 tenant credit refund read > TC-FR-007-APP-09 a tenant reads every credit refund of its own stay, owed and paid with the payout reference and date, the same rows staff read  491ms
+ ✓ tests/payment-receipt.test.ts (6 tests) 12712ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null  1326ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing  812ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first  501ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber, also when the trigger and not the pre-check refuses it  517ms
+   ✓ FR-005 statement names (ADR0029 D13, D14) > TC-FR-005-APP-05 every statement read carries the property name and the tenant name under the statement scope; a tenant sees only its own  1208ms
+ ✓ tests/create-routes.test.ts (6 tests) 11464ms
+   ✓ FR-008 user creation > TC-FR-008-APP-25 an admin creates landlord and tenant users who can sign in; the audit row carries no credential  3550ms
+   ✓ FR-008 user creation > TC-FR-008-APP-26 a duplicate email in any letter case is 409 DUPLICATE_RESOURCE naming email; concurrent creates give one 201 and one 409  1669ms
+   ✓ FR-008 user creation > TC-FR-008-APP-27 the BR-AUTH-07 policy rejects a common-list, email-equal or short password with 400 INVALID_INPUT and a reason  1359ms
+   ✓ FR-008 property grant creation > TC-FR-008-APP-28 a grant widens landlord scope, revokes live sessions and is audited; replay is 200 and a second grant is 409  1755ms
+   ✓ FR-001 property create and patch > TC-FR-001-APP-07 an admin creates a property; a duplicate code is 409 DUPLICATE_RESOURCE naming propertyCode; concurrent creates give one 201  799ms
+   ✓ FR-001 property create and patch > TC-FR-001-APP-08 patch: admin any and landlord on a grant change name/address/city; ungranted equals unknown 404; no-change 400; the code cannot change  1325ms
+ ✓ tests/space-availability.test.ts (5 tests) 4636ms
+   ✓ FR-001 unit reads with derived availability > TC-FR-001-APP-14 unit reads: ungranted or unknown is the same 404; tenant 403; no session 401; malformed code 400  388ms
+   ✓ FR-001 room and bed-space reads with derived availability > TC-FR-001-APP-16 room detail embeds its beds; the bed list pages in creation order; out-of-scope or unknown is the same 404  381ms
+ ✓ tests/space-writes.test.ts (5 tests) 6624ms
+   ✓ FR-001 room and bed-space create > TC-FR-001-APP-17 a landlord creates a room in a granted unit: 201, stored fields, hasAc default false, one audit row; the same key replays  573ms
+   ✓ FR-001 room and bed-space create > TC-FR-001-APP-18 a duplicate room code or a duplicate label in the same unit is 409 naming the field, after scope 404; bad bodies 400; tenant 403  999ms
+   ✓ FR-001 room and bed-space create > TC-FR-001-APP-19 bed-space create: 201 and audit; duplicate code or label in the room 409 naming the field; scope 404; a create race commits one bed  841ms
+   ✓ FR-001 unit, room and bed-space patches > TC-FR-001-APP-20 a unit rename updates the code with a before/after audit; a taken code is 409 unitCode; no change 400; scope 404; a rename race commits one  897ms
+   ✓ FR-001 unit, room and bed-space patches > TC-FR-001-APP-21 room and bed patches: fields change with audit; a taken label is 409; a capacity cut below current stays is 409 CAPACITY_EXCEEDED; no change 400  1073ms
+ ✓ tests/deposit-adjustment-writes.test.ts (4 tests) 7585ms
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-03 hold 4000, apply 1500 to the final bill, refund 2500 and settle: each 201 POSTED; apply above the remaining due is 409 ALREADY_PAID; an outflow above the held balance and any write after settlement are 422 FR-007  1590ms
+   ✓ FR-007 deposit settlement posting > TC-FR-007-APP-04 scope 404 first for the tenancy and the bill; a regular bill or a final bill of another tenancy is 400 on billNumber; zero or wrong-sign amounts 400; tenant 403; nothing written  508ms
+   ✓ FR-006 bill adjustments > TC-FR-006-APP-06 adjustments append signed adj:<n> lines to a posted bill with audit; the derived balance follows; the same key replays without a second line  344ms
+ ✓ tests/auth-d10.test.ts (5 tests) 39079ms
+   ✓ FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-36 the common-password comparison folds letter case on user create, password change and token reset  4450ms
+   ✓ FR-008 ADR0020 D10 password policy adjustments > TC-FR-008-APP-37 a new password equal to the current one is 400 INVALID_INPUT on newPassword with no write; an email-only change keeps sessions  2578ms
+   ✓ FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-38 using a reset token revokes every live session and clears the lockout; a self password change clears a pending token  10022ms
+   ✓ FR-008 ADR0020 D10 reset token and lockout adjustments > TC-FR-008-APP-39 a wrong current password on PATCH /v1/auth/me counts toward the lockout; a locked account answers 429 ACCOUNT_LOCKED there and at login  5944ms
+   ✓ NFR-SEC-005 ADR0020 D10 buckets > TC-NFR-SEC-005-APP-11 token reset allows 20 per 15 minutes per client IP and self change 20 per 15 minutes per user; 429 writes nothing; the window resets  16001ms
+ ✓ tests/tenant-charge-writes.test.ts (5 tests) 5586ms
+   ✓ FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-21 a landlord registers a tenant under a granted property: 201, readable through registration scope, audit redacts personal fields; replay is zero-write  391ms
+   ✓ FR-002 tenant registration (POST /v1/tenants) > TC-FR-002-APP-22 tenant registration: an ungranted or unknown property is 404 first; duplicate tenantCode or contactEmail is 409 naming the field; tenant role 403; nothing written  560ms
+   ✓ FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-21 a landlord creates unit, room and individual charges on an open cycle: 201 with audit; each reads back through GET /v1/utility-charges; replay is zero-write  448ms
+   ✓ FR-004 utility charge create (POST /v1/utility-charges) > TC-FR-004-APP-22 charge create: out-of-scope or unknown cycle, unit, room and tenancy are 404 first; disagreeing refs are 400 on the field; duplicate code 409; tenant 403; nothing written  714ms
+ ✓ tests/auth-session.test.ts (12 tests) 18147ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-01 login issues a hashed-only session, contract body and strict dev cookie  964ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-02 wrong password, unknown email and disabled account give one uniform 401  1287ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-03 five failures in 15 minutes lock the account with Retry-After; success resets  2022ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-04 every invalid session state is the same 401 SESSION_INVALID  2166ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-05 me returns current scope from grants or tenant link, and the session CSRF token  842ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-06 unsafe requests need the exact Origin and the session CSRF token  512ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-07 a sixth live session evicts the oldest and audits the eviction  1840ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-08 carried-cookie login rotates the session with a 60-second grace  697ms
+   ✓ FR-008 login, me and logout > TC-FR-008-APP-09 login is rate limited per IP at 20 per 15 minutes with no writes on 429  5262ms
+   ✓ FR-008 password hashing parameters > TC-FR-008-APP-10 hashes use argon2id v19 m=65536 t=3 p=1 with 16-byte salt and 32-byte tag, two in flight  1744ms
+   ✓ FR-008 password hashing parameters > TC-FR-008-APP-11 login rehashes a stored hash whose parameters differ from the locked set  738ms
+stderr | tests/http-core.test.ts > NFR-API-002 problem documents and strict bodies > TC-NFR-API-002-APP-03 unhandled failures are 500 INTERNAL with no SQL text
+[lintel] unhandled Error on GET /v1/__test/explode
+ ✓ tests/http-core.test.ts (13 tests) 1660ms
+   ✓ FR-008 role guard and property scope predicate > TC-FR-008-APP-13 an admin-only contract route answers 403 FORBIDDEN_ROLE to landlord and tenant  1285ms
+ ✓ tests/dashboard-audit.test.ts (5 tests) 4546ms
+   ✓ FR-016 property dashboard (GET /v1/dashboard/summary) > TC-FR-016-APP-01 a landlord reads the granted property: units in creation order with room capacity and current occupants, pending inspections and maintenance tasks, and restricted rooms and beds counted by their own state  395ms
+ ✓ tests/statement-reads.test.ts (5 tests) 10165ms
+   ✓ FR-005 statements > TC-FR-005-APP-02 a statement carries its stored lines and SUM-derived money; previous balance is the earlier bills of the same tenancy only  506ms
+   ✓ FR-005 statements > TC-FR-005-APP-03 statement lists: staff by tenancy property, a tenant only its own bills; tenancyId and issue-date filters; same 404 when hidden  1249ms
+   ✓ FR-005 statements > TC-FR-005-APP-04 bill list: staff only, billingCycleId resolves under scope, status is the derived status  587ms
+   ✓ FR-005 statements > TC-NFR-SEC-005-APP-02 statement and bill reads share the 60 per minute statements bucket per user; the 61st is 429 with Retry-After  3762ms
+   ✓ FR-006 billing history > TC-FR-006-APP-05 billing history filters on the bill issue date with both bounds inclusive; tenancyId and propertyCode narrow after scope  320ms
+ ✓ tests/space-reads.test.ts (5 tests) 4114ms
+   ✓ FR-001/FR-002 occupancy reads > TC-FR-002-APP-03 out-of-scope refs are 404 before the agreement check, and scope follows current grants  743ms
+ ✓ tests/payment-writes.test.ts (4 tests) 9220ms
+   ✓ FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-21 a landlord records two partial payments that reach the full due; each is 201 with audit; replay is zero-write; a changed body is KEY_REUSE  684ms
+   ✓ FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-23 a duplicate transactionReference is 409 DUPLICATE_RESOURCE before the amount check; out-of-scope and unknown bills are 404 first; role and body errors write nothing  585ms
+   ✓ FR-003 payment create (POST /v1/payments) > TC-FR-003-APP-24 concurrent payments serialize on the bill lock: 3000 + 2550 both commit to 5550; two 3000 payments on 5550 both commit with one 450.00 credit (ADR0021); a concurrent duplicate reference on two bills commits one  761ms
+   ✓ NFR-SEC-005 payments bucket > TC-NFR-SEC-005-APP-12 POST /v1/payments allows 30 per minute per user, then 429 with Retry-After and no write; another user is unaffected; the window resets  2689ms
+ ✓ tests/history-run-reads.test.ts (4 tests) 5833ms
+   ✓ FR-003 billing run reads > TC-FR-003-APP-07 runs are posted cycles: open cycles are excluded from the list and 404 on detail; scope and role as for cycles  604ms
+   ✓ FR-006 occupancy and payment history > TC-FR-006-APP-02 occupancy history filters on the Asia/Manila date of recorded_at with both bounds inclusive, includes restrict/clear rows, and scopes by snapshot property  431ms
+   ✓ FR-006 occupancy and payment history > TC-FR-006-APP-03 payment history filters on the Asia/Manila date of paid_at, inclusive; tenancyId and propertyCode narrow after scope  646ms
+   ✓ FR-006 occupancy and payment history > TC-FR-006-APP-04 history reads: from after to is 400; an unknown or out-of-scope tenancyId is the same 404; tenant 403; malformed dates 400  573ms
+ ✓ tests/payment-credit.test.ts (3 tests) 3774ms
+   ✓ BR-PAY-06 overpayment credit (ADR0021) > TC-FR-003-APP-25 an overpayment is 201 CREATED: the payment keeps the full amount, the excess is credit, the bill reads 0 and paid; a payment on a fully paid bill is all credit; replay is zero-write; a duplicate reference stays 409 DUPLICATE_RESOURCE first  408ms
+   ✓ BR-PAY-06 overpayment credit (ADR0021) > TC-FR-003-APP-26 the tenancy's later bills consume the credit oldest first up to their due: an existing next bill at once, a later bill when an adjustment line posts; statements show credit applied and forwarded and the previous balance counts it once; another tenancy gets nothing  446ms
+   ✓ BR-PAY-06 overpayment credit (ADR0021) > TC-FR-007-APP-05 a deposit apply reads the credit-aware remaining due of the final bill: above it is 409 ALREADY_PAID with no write, the exact due is 201 and leaves the bill paid  304ms
+stderr | tests/idempotency.test.ts > FR-024 domain Idempotency-Key replay > TC-FR-024-APP-04 a failure after the business write rolls everything back and is not cached
+[lintel] unhandled Error (SQLSTATE P0001) on POST /v1/properties
+ ✓ tests/idempotency.test.ts (10 tests) 3523ms
+   ✓ FR-024 domain Idempotency-Key replay > TC-FR-024-APP-03 concurrent requests with one key commit exactly one business row and one fact  421ms
+   ✓ FR-024 domain Idempotency-Key replay > TC-FR-024-APP-06 replay authenticates and authorizes first; failed checks never reach the store  614ms
+ ✓ tests/password-routes.test.ts (4 tests) 9600ms
+   ✓ FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-29 a password change verifies the current password, applies the policy, logs out everywhere and issues a fresh session  3717ms
+   ✓ FR-008 password and email change (PATCH /v1/auth/me) > TC-FR-008-APP-30 an email change keeps the session; a taken email is 409 DUPLICATE_RESOURCE naming email; a no-op patch is 400  2463ms
+   ✓ FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-31 issuing a reset returns a one-time 256-bit token, stores only its hash and revokes the target sessions at issue time  1986ms
+   ✓ FR-008 admin password reset (BR-AUTH-10) > TC-FR-008-APP-32 the token resets once within 15 minutes under the policy; reuse, expiry and a concurrent second use are 401  1406ms
+ ✓ tests/ledger-create.test.ts (6 tests) 2595ms
+ ✓ tests/session-rotation.test.ts (3 tests) 6676ms
+   ✓ FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-33 the first authenticated response past 60 minutes rotates once, keeps the absolute expiry, and /me returns the new CSRF token  1584ms
+   ✓ FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-34 an unsafe request rotates after its guards pass; the client must re-read the CSRF token; problem responses rotate, 401 and guard 403 do not  1729ms
+   ✓ FR-008 session renewal rotation after 60 minutes (BR-AUTH-12) > TC-FR-008-APP-35 concurrent requests rotate exactly once; logout never rotates; a password change sends only its own fresh cookie  3265ms
+ ✓ tests/session-cleanup.test.ts (3 tests) 11412ms
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-22 a pass closes idle- and absolute-expired live rows as expired, touches nothing else, and audits its count  1990ms
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-23 the backlog is processed in batches of 500 with one audit row each; two concurrent passes close each row once  2508ms
+   ✓ FR-008 session cleanup worker > TC-FR-008-APP-24 the worker once mode runs one pass, prints its count and exits 0; it refuses to start without DATABASE_URL  6476ms
+ ✓ tests/web-static.test.ts (7 tests) 292ms
+ ✓ tests/property-reads.test.ts (4 tests) 4703ms
+   ✓ FR-001 property reads > TC-FR-001-APP-02 the propertyCode filter applies after scope: an ungranted code is an empty page, not a field leak  321ms
+   ✓ FR-001 property reads > TC-FR-001-APP-03 property detail: in scope 200, ungranted and unknown codes give the same 404, tenant gets 403  362ms
+   ✓ FR-001 property reads > TC-FR-001-APP-04 a revoked grant removes the property from the next read on the existing landlord session  871ms
+ Test Files  39 passed (39)
+      Tests  248 passed (248)
+   Start at  10:09:24
+   Duration  465.72s (transform 4.66s, setup 0ms, collect 72.20s, tests 329.53s, environment 19ms, prepare 9.69s)
