@@ -28,10 +28,10 @@ guard body as SQL, so the explicit reverse chain runs through 020.
 | File | What it shows |
 |---|---|
 | [contract-red-before.txt](contract-red-before.txt) | The 1.11.0 contract regressions against the 1.10.0 YAML and Zod: 2 failed, 40 passed of 42 (TC-NFR-API-001-CONTRACT-14 and TC-FR-014-CONTRACT-03, both new). |
-| [contract-green.txt](contract-green.txt) | Local CI job contracts: the checker (153 schemas, 111 authored method and path pairs, no drift), 42 of 42 regressions and the strict typecheck pass. |
+| [contract-green.txt](contract-green.txt) | Local CI job contracts on 1dbc1c7: the checker (153 schemas, 111 authored method and path pairs, no drift), 42 of 42 regressions and the strict typecheck pass. |
 | [db-red-before.txt](db-red-before.txt) | TC-FR-014-PG16-01..03 on a database migrated to 019: PG16-02 and PG16-03 fail (no cancel columns; the 010 guard refuses the reopen and allows no due date change). |
-| [database.txt](database.txt) | Local CI job database: migrate 001 to 020, the four seeds, verify core and care, the adapter and contract tests, the Drizzle mirror typecheck and check. |
-| [db-behavior.txt](db-behavior.txt) | Local CI job behavior: the native PostgreSQL 16 suite with TC-FR-014-PG16-02, -03 and the reverse chain TC-FR-006-PG16-03. |
+| [database.txt](database.txt) | Local CI job database on 1dbc1c7: migrate 001 to 020, the four seeds, verify core and care, the adapter (6) and contract (2) tests, the Drizzle mirror typecheck and check; all pass. |
+| [db-behavior.txt](db-behavior.txt) | Local CI job behavior on 1dbc1c7: the native PostgreSQL 16 suite, 49 tests OK (1 skipped: the live URL case, which needs DATABASE_URL_UNPOOLED and is skipped in this job), with TC-FR-014-PG16-02, -03 and the reverse chain TC-FR-006-PG16-03. |
 
 ### What the first local run found, and the fix
 
@@ -60,8 +60,12 @@ and the web contract types are regenerated (a cancelled task reads
 
 | File | What it shows |
 |---|---|
-| [app-suite.txt](app-suite.txt) | Local CI job app: typecheck and the whole suite on a 001_core1205 template. |
-| [web-tests.txt](web-tests.txt) | Local CI job web: contract types in sync, typecheck, the suite and the production build. |
-| [a11y.txt](a11y.txt) | Local CI job a11y: the axe scan over the seeded app. |
+| [app-suite.txt](app-suite.txt) | Local CI job app on 1dbc1c7: typecheck and the whole suite on a 001_core1205 template, 39 files and 248 tests pass. |
+| [web-tests.txt](web-tests.txt) | Local CI job web on f6fe4a5: contract types in sync, typecheck, 22 files and 171 tests pass, production build. Run with vitest `--maxWorkers=1`: on the loaded shared sandbox the default pool timed out two tests waiting for a worker; no test or timeout changed. |
+| [a11y.txt](a11y.txt) | Local CI job a11y on f6fe4a5: the axe scan over the seeded app, 89 scans and 9 keyboard checks, 0 failing. |
+
+1dbc1c7 and the head that adds this evidence differ only in docs/07-testing/evidence/; the
+database and behavior jobs ran with db/pg.py's fixed 30 s psql timeout raised through a local
+PYTHONPATH shim (shared disk contention in the sandbox), with no test change.
 
 No review, approval or sign-off is recorded by this evidence.
