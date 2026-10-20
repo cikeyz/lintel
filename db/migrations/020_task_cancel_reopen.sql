@@ -1,6 +1,6 @@
 -- Migration 020: maintenance task cancel and reopen (ADR0031 D4, D5, D7, D10).
 -- Requirements: FR-014; BR-MNT-02; SR-28; UC-07.
--- DOWN: (restore lintel_guard_task from migration 010; guard_task keeps calling it)
+-- DOWN: CREATE OR REPLACE FUNCTION lintel_guard_task() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$ BEGIN   IF NEW.schedule_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM maintenance_schedule WHERE schedule_id=NEW.schedule_id AND asset_id=NEW.asset_id) THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-014 schedule/task asset mismatch';   END IF;   IF NEW.status='done' AND NEW.completed_at IS NULL OR NEW.status='pending' AND NEW.completed_at IS NOT NULL THEN     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-014 completion state/time mismatch';   END IF;   IF TG_OP='UPDATE' AND OLD.status='done' AND NEW IS DISTINCT FROM OLD THEN RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='FR-014 completed task is retained'; END IF;   RETURN NEW; END $$;
 -- DOWN: ALTER TABLE maintenance_task DROP CONSTRAINT ck_maintenance_task_cancel;
 -- DOWN: ALTER TABLE maintenance_task DROP CONSTRAINT ck_maintenance_task_status;
 -- DOWN: ALTER TABLE maintenance_task ADD CONSTRAINT ck_maintenance_task_status CHECK (status IN ('pending','done'));
@@ -27,6 +27,12 @@ ALTER TABLE maintenance_task ADD CONSTRAINT ck_maintenance_task_cancel CHECK (
 -- moves (the edit). retain_tasks still refuses every delete.
 CREATE OR REPLACE FUNCTION lintel_guard_task() RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
 BEGIN
+  -- Identity is checked first, so an attempt to move a task to another asset
+  -- reads as a retained-identity refusal (55000), not a schedule mismatch.
+  IF TG_OP='UPDATE' AND (NEW.task_code IS DISTINCT FROM OLD.task_code OR NEW.schedule_id IS DISTINCT FROM OLD.schedule_id
+     OR NEW.asset_id IS DISTINCT FROM OLD.asset_id OR NEW.created_at IS DISTINCT FROM OLD.created_at) THEN
+    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='FR-014 task identity is retained';
+  END IF;
   IF NEW.schedule_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM maintenance_schedule WHERE schedule_id=NEW.schedule_id AND asset_id=NEW.asset_id) THEN
     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-014 schedule/task asset mismatch';
   END IF;
@@ -34,10 +40,6 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='FR-014 completion state/time mismatch';
   END IF;
   IF TG_OP='UPDATE' THEN
-    IF NEW.task_code IS DISTINCT FROM OLD.task_code OR NEW.schedule_id IS DISTINCT FROM OLD.schedule_id
-       OR NEW.asset_id IS DISTINCT FROM OLD.asset_id OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
-      RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='FR-014 task identity is retained';
-    END IF;
     IF OLD.status='done' AND NEW IS DISTINCT FROM OLD AND NOT (NEW.status='pending' AND NEW.due_date=OLD.due_date) THEN
       RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='FR-014 completed task is retained';
     END IF;
