@@ -21,6 +21,11 @@ const DESKTOP = [1280, 1024];
 const TENANT = [1280, 1024, 375];
 const ALL = [1280, 1024, 375];
 
+// ADR0034 tenant receipt shots (tr-): one payment of the signed-in demo tenant and a bill of another tenant.
+const TR_BILL = process.env.LINTEL_TR_BILL ?? 'BILL-2026-09-TEN-DEMO-01';
+const TR_REF = process.env.LINTEL_TR_REF ?? 'GCASH-0001';
+const TR_OTHER_BILL = process.env.LINTEL_TR_OTHER_BILL ?? 'BILL-2026-09-TEN-DEMO-02';
+
 // name, role (null = signed out), path, widths, ready text
 const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['sign-in', null, '/sign-in', [1280, 1024, 375], 'Sign in'],
@@ -126,9 +131,9 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['print-statement-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01/print', [1280], 'Deposit applied'],
   ['print-statement-tenant', 'tenant', '/statements/BILL-TEN-1205-03/print', TENANT, 'Statement of account'],
   ['print-statement-paper', 'tenant', '/statements/BILL-TEN-1205-03/print#print-media', [1280], 'Statement of account'],
-  ['receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', DESKTOP, 'Payment receipt'],
-  ['receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Payment receipt'],
-  ['receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', DESKTOP, 'Payment receipt'],
+  ['receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', DESKTOP, 'Acknowledgement receipt'],
+  ['receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Acknowledgement receipt'],
+  ['receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', DESKTOP, 'Acknowledgement receipt'],
   ['receipt-missing', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-9999', [1280], 'Receipt not found'],
   ['receipt-tenant', 'tenant', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', [375], 'Not available'],
   ['password-submit', 'admin', '/account#pw-submit', [1280], 'Password changed'],
@@ -187,9 +192,9 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['or-payment-dup', 'landlord', '/bills/BILL-TEN-1205-04#payor-dup', [1280, 375], 'That OR number is already used for this property.'],
   ['or-payment-submit', 'landlord', '/bills/BILL-TEN-1205-04#payor-submit', [1280], 'Payment recorded'],
   ['or-bill-after', 'landlord', '/bills/BILL-TEN-1205-04', ALL, 'OR-000125'],
-  ['or-receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', ALL, 'Payment receipt'],
-  ['or-receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Payment receipt'],
-  ['or-receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', ALL, 'Payment receipt'],
+  ['or-receipt-80', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', ALL, 'Acknowledgement receipt'],
+  ['or-receipt-80-paper', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001#print-media', [1280], 'Acknowledgement receipt'],
+  ['or-receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001?paper=a4', ALL, 'Acknowledgement receipt'],
   ['or-receipt-legacy', 'landlord', '/bills/BILL-TEN-1205-04/receipts/OR-UI-LEGACY', ALL, 'Not recorded'],
   ['or-receipt-tenant', 'tenant', '/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', TENANT, 'Not available'],
   ['or-statements', 'tenant', '/statements', TENANT, 'BILL-TEN-1205-03'],
@@ -197,6 +202,18 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['or-print-statement-tenant', 'tenant', '/statements/BILL-TEN-1205-03/print', TENANT, 'Billed to'],
   ['or-print-statement-paper', 'tenant', '/statements/BILL-TEN-1205-03/print#print-media', [1280], 'Billed to'],
   ['or-print-statement-staff', 'landlord', '/bills/BILL-TEN-1205-04/print', ALL, 'Billed to'],
+  // Tenant payments and the acknowledgement receipt (ADR0034, contract 1.14.0) on the demo seed
+  // (app/demo/seed-demo.ts), LINTEL_ONLY='^tr-' with LINTEL_ACCOUNTS naming demo.admin, demo.landlord and
+  // demo.tenant01 and LINTEL_UI_PASSWORD the documented demo-only password. LINTEL_TR_BILL and LINTEL_TR_REF
+  // name one of demo.tenant01's payments, LINTEL_TR_OTHER_BILL a bill of another tenant (read from the
+  // seeded database; the defaults are the demo seed's).
+  ['tr-payments', 'tenant', '/payments', ALL, 'recorded on your bills'],
+  ['tr-receipt-a4', 'tenant', `/payments/${TR_BILL}/receipts/${TR_REF}`, ALL, 'Acknowledgement receipt'],
+  ['tr-receipt-a4-paper', 'tenant', `/payments/${TR_BILL}/receipts/${TR_REF}#print-media`, [1280], 'Acknowledgement receipt'],
+  ['tr-receipt-80', 'tenant', `/payments/${TR_BILL}/receipts/${TR_REF}?paper=80mm`, ALL, 'Acknowledgement receipt'],
+  ['tr-receipt-other', 'tenant', `/payments/${TR_OTHER_BILL}/receipts/${TR_REF}`, ALL, 'Receipt not found'],
+  ['tr-receipt-staff', 'landlord', `/bills/${TR_BILL}/receipts/${TR_REF}`, ALL, 'Acknowledgement receipt'],
+  ['tr-statements', 'tenant', '/statements', [375], 'Statements'],
 ];
 
 // LINTEL_ONLY=<regex> limits the run to the matching shot names.
