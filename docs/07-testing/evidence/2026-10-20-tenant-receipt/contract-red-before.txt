@@ -1,6 +1,6 @@
 # Red before: contracts/tests/contract.test.ts of this PR run against contracts/openapi.yaml and wire-rules.md of main cd2867d (contract 1.10.0)
-# npx vitest run -t 'CONTRACT-14|TC-FR-003-CONTRACT-03'
- ❯ tests/contract.test.ts (42 tests | 2 failed | 40 skipped) 1896ms
+# npx vitest run -t 'CONTRACT-17|TC-FR-003-CONTRACT-03'
+ ❯ tests/contract.test.ts (42 tests | 2 failed | 40 skipped) 2471ms
    ↓ requirement-backed contract regression checks > TC-FR-004-CONTRACT-01 rejects fractional and overflowing centavos
    ↓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-01 rejects the retired maintenance/service roles
    ↓ requirement-backed contract regression checks > TC-FR-010-CONTRACT-01 prevents reporter-supplied verification fields
@@ -41,17 +41,17 @@
    ↓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0
    ↓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status
    ↓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null
-   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read 1151ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read 1368ms
      → expected '1.10.0' to be '1.14.0' // Object.is equality
-   × requirement-backed contract regression checks > TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only 742ms
+   × requirement-backed contract regression checks > TC-FR-003-CONTRACT-03 a tenant reads the payments of its own bills on GET /v1/payments; recording and the payment history stay staff only 1101ms
      → expected [ 'admin', 'landlord' ] to deeply equal [ 'admin', 'landlord', 'tenant' ]
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR0034 tenant payment read
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read
 AssertionError: expected '1.10.0' to be '1.14.0' // Object.is equality
 Expected: "1.14.0"
 Received: "1.10.0"
  ❯ tests/contract.test.ts:421:35
-    419|   it('TC-NFR-API-001-CONTRACT-14 publishes version 1.14.0 with the ADR…
+    419|   it('TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR…
     420|     const document = loadContract();
     421|     expect(document.info.version).toBe('1.14.0');
        |                                   ^
@@ -77,5 +77,5 @@ AssertionError: expected [ 'admin', 'landlord' ] to deeply equal [ 'admin', 'lan
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
  Test Files  1 failed (1)
       Tests  2 failed | 40 skipped (42)
-   Start at  09:55:54
-   Duration  25.82s (transform 1.66s, setup 0ms, collect 14.99s, tests 1.90s, environment 0ms, prepare 6.93s)
+   Start at  11:03:41
+   Duration  7.10s (transform 575ms, setup 0ms, collect 3.28s, tests 2.47s, environment 0ms, prepare 604ms)
