@@ -14,7 +14,7 @@ import { BillDetailPage } from '../src/pages/BillDetail';
 const finalBill = {
   billNumber: 'FINAL-CYC-2026-09-TEN-1205-04', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-04', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05',
   items: [], billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0,
-  creditRefundOwedCentavos: 35000, previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4',
+  creditRefundOwedCentavos: 35000, previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
 };
 const owed = { refundCode: 'REFUND-TEN-1205-04-1', tenancyCode: 'TEN-1205-04', amountCentavos: 35000, currency: 'PHP', status: 'owed', transactionReference: null, paidAt: null, createdAt: '2026-10-17T04:00:00Z' };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
