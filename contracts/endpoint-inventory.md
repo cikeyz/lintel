@@ -38,6 +38,7 @@ Version:1.13.0. Date:2026-10-20. Status: authored review surface; app/README.md 
 | POST | /v1/billing/runs | BillingRun | MutationResult | admin, landlord | property | FR-003, FR-004, FR-005, FR-025, FR-024 |
 | GET | /v1/billing/runs | - | BillingCyclePage | admin, landlord | property | FR-003 |
 | GET | /v1/billing/runs/{id} | - | BillingCycle | admin, landlord | property | FR-003 |
+| POST | /v1/billing/runs/{id}/reversal | BillingRunReversal | MutationResult | admin, landlord | property | FR-006, FR-003, FR-024 |
 | POST | /v1/billing/cycles | CreateBillingCycle | MutationResult | admin, landlord | property | FR-003 |
 | GET | /v1/billing/cycles | - | BillingCyclePage | admin, landlord | property | FR-003 |
 | POST | /v1/utility-charges | CreateUtilityCharge | MutationResult | admin, landlord | property | FR-004 |
@@ -107,12 +108,15 @@ Version:1.13.0. Date:2026-10-20. Status: authored review surface; app/README.md 
 | GET | /v1/maintenance-tasks | - | MaintenanceTaskPage | admin, landlord | property | FR-014 |
 | POST | /v1/maintenance-tasks | CreateMaintenanceTask | MutationResult | admin, landlord | property | FR-014 |
 | POST | /v1/maintenance-tasks/{taskCode}/complete | - | MutationResult | admin, landlord | property | FR-014 |
+| PATCH | /v1/maintenance-tasks/{taskCode} | PatchMaintenanceTask | MutationResult | admin, landlord | property | FR-014 |
+| POST | /v1/maintenance-tasks/{taskCode}/cancel | CancelMaintenanceTask | MutationResult | admin, landlord | property | FR-014 |
+| POST | /v1/maintenance-tasks/{taskCode}/reopen | ReopenMaintenanceTask | MutationResult | admin, landlord | property | FR-014 |
 | GET | /v1/recurring-maintenance | - | RecurringFlagPage | admin, landlord | property | FR-013 |
 | GET | /v1/assets/{assetCode}/repair-history | - | RepairPage | admin, landlord | property | FR-009, FR-016 |
 | GET | /v1/report-context | - | ReportContext | admin, landlord, tenant | own_report_or_property | FR-010, FR-017 |
 | POST | /v1/evidence | EvidenceUpload | MutationResult | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 | GET | /v1/evidence/{evidenceRef} | - | EvidenceObject | admin, landlord, tenant | evidence | FR-008, FR-012, FR-018 |
 
-Script-counted pairs: 108; source baseline pairs: 50; JSON schemas: 150. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
+Script-counted pairs: 112; source baseline pairs: 50; JSON schemas: 154. Actual Hono route coverage is a later implementation check; this manifest is an authored contract inventory.
 
 Source: [wire rules](wire-rules.md), [YAML](openapi.yaml), [Zod](zod/index.ts), PRD/use-cases and current schema/ADR design.
