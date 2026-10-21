@@ -35,3 +35,12 @@ Rubric: 100 − (8 × Critical + 4 × High + 1.5 × Medium) against the lintel-u
 18 shots: 0 Critical, 0 High, 0 Medium. The probe reports no horizontal overflow, no clipped button or nav link and no console error on any shot.
 
 Unscored notes (not on the banned list, not changed here): on bill-nothing-due at 1280 and 1024 the facts column is taller than the lines panel, so a gap opens above "Payments on this bill" (predates this PR); the "Payment recorded" toast covers part of the totals in payment-credit-tenant while it is shown.
+
+## Local CI (GitHub Actions minutes exhausted)
+
+Run in the sandbox, one heavy job at a time under a shared lock, mirroring `.github/workflows/ci.yml`. No Docker job ran.
+
+- web (`ci-web.txt`, `ci-web-docs-env.txt`, head 2ec4503, Node 22.23.3): `npm ci`, contract:check (in sync), typecheck, `vitest --maxWorkers=1` 26 files and 213 tests passed (slop-lint 7 tests, one new), build passed. Exit 0.
+- web-a11y (`ci-a11y.txt`, `ci-a11y.json`, `ci-a11y-env.txt`, head 020aef4, same web code): PostgreSQL 16.15 (PGDG) with the four seeds and the move-in, inspection and transfer fixtures, real API and `vite preview`, Debian Chromium 155.0.8059.79 headless shell. 139 scans, 10 keyboard checks, 0 failing. Exit 0. Earlier attempts were cut off by sandbox restarts before they finished; none reported a failure.
+- docs (`ci-docs.txt`): `python -m unittest discover -s scripts` 10 tests OK; `scripts/check_baseline.py` passed. Exit 0.
+- contracts, app and the database jobs were not run: this change touches only `web/`, the CHANGELOG and this evidence folder.
