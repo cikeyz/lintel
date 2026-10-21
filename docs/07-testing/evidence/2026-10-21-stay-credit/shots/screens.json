@@ -1,0 +1,245 @@
+[
+  {
+    "name": "stay-none",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/stay-none-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stay-none",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/sc/s4/stay-none-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stay-none",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/sc/s4/stay-none-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/sc/s4/statement-no-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/tmp/sc/s4/statement-no-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/sc/s4/statement-no-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/bill-no-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/sc/s4/bill-no-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/sc/s4/bill-no-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-credit-tenant",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/payment-credit-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stay-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/stay-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stay-credit",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/sc/s4/stay-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stay-credit",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/sc/s4/stay-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/bill-unused-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/sc/s4/bill-unused-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/sc/s4/bill-unused-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/sc/s4/statement-unused-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/tmp/sc/s4/statement-unused-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/sc/s4/statement-unused-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stays-list",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/stays-list-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "stays-list",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/sc/s4/stays-list-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statements-list",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/sc/s4/statements-list-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statements-list",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/tmp/sc/s4/statements-list-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statements-list",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/sc/s4/statements-list-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "print-statement-tenant",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/sc/s4/print-statement-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "print-statement-tenant",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/sc/s4/print-statement-tenant-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "print-statement-staff",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/sc/s4/print-statement-staff-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]
