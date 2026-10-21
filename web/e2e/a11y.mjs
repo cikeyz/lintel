@@ -9,7 +9,9 @@
 // the damage charge dialog are scanned too, completes TASK-EXTRA-01 so the
 // Generate task dialog is scanned, and records one payment (A11Y-PAY-0001, GCash,
 // OR A11Y-OR-0001) on BILL-TEN-1205-04 so the payment list and the receipt are
-// scanned with an OR number and a method; never point it at a shared DB.
+// scanned with an OR number and a method, then one more (A11Y-PAY-0003, OR A11Y-OR-0003)
+// on BILL-TEN-1205-03, ui.tenant's own bill, so the tenant Payments page and its
+// acknowledgement receipt (ADR0034) are scanned with a row; never point it at a shared DB.
 // Usage: LINTEL_UI_PASSWORD=... node e2e/a11y.mjs [out-dir] [base-url]
 // CHROMIUM_PATH overrides the browser binary (default /usr/bin/chromium).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -68,6 +70,11 @@ const fillPayment = async (page, reference, receipt) => {
   await dialog.getByRole('button', { name: 'Record payment' }).click();
 };
 const badOrNumber = page => fillPayment(page, 'A11Y-PAY-BAD', 'or 0001/25');
+// ADR0034: a payment on the tenant's own bill, so /payments and its receipt have a row to scan.
+const recordOwnPayment = async page => {
+  await fillPayment(page, 'A11Y-PAY-0003', 'a11y-or-0003');
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
 const recordPayment = async page => {
   await fillPayment(page, 'A11Y-PAY-0001', 'a11y-or-0001');
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
@@ -155,6 +162,15 @@ const SCANS = [
   ['not-allowed-tenant', 'tenant', '/properties', NARROW, 'Not available'],
   ['inspection-tenant', 'tenant', '/inspections/INSP-OUT-TEN-1205-01', [375], 'Not available'],
   ['maintenance-tenant', 'tenant', '/maintenance', NARROW, 'Not available'],
+  // Tenant payments and the acknowledgement receipt (ADR0034, contract 1.14.0). The empty page first; then
+  // the landlord records A11Y-PAY-0003 on BILL-TEN-1205-03 (ui.tenant's bill) and the tenant reads it.
+  ['tenant-payments-empty', 'tenant', '/payments', NARROW, 'No payments yet'],
+  ['payment-recorded-own', 'landlord', '/bills/BILL-TEN-1205-03', STAFF, 'Payment recorded', recordOwnPayment],
+  ['tenant-payments', 'tenant', '/payments', [1280, 1024, 375], 'A11Y-OR-0003'],
+  ['tenant-receipt-a4', 'tenant', '/payments/BILL-TEN-1205-03/receipts/A11Y-PAY-0003', NARROW, 'A11Y-OR-0003'],
+  ['tenant-receipt-80', 'tenant', '/payments/BILL-TEN-1205-03/receipts/A11Y-PAY-0003?paper=80mm', [375], 'A11Y-OR-0003'],
+  ['tenant-receipt-other-bill', 'tenant', '/payments/BILL-TEN-1205-04/receipts/A11Y-PAY-0001', [375], 'Receipt not found'],
+  ['receipt-staff-own-bill', 'landlord', '/bills/BILL-TEN-1205-03/receipts/A11Y-PAY-0003', STAFF, 'Acknowledgement receipt'],
 ];
 
 const only = process.env.LINTEL_ONLY ? new RegExp(process.env.LINTEL_ONLY) : null;
@@ -186,7 +202,7 @@ for (const [name, role, path, widths, ready, action] of SCANS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     await page.goto(`${base}${path}`);
     // A write runs once; the other widths scan the state it left behind.
-    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed', 'payment-recorded'].includes(name))) await action(page);
+    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed', 'payment-recorded', 'payment-recorded-own'].includes(name))) await action(page);
     await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
     await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
@@ -246,6 +262,30 @@ async function staffPage(path, width = 1280, reducedMotion = 'reduce') {
   await page.locator('main h1').first().waitFor({ timeout: 15000 });
   return page;
 }
+
+// ADR0034: a tenant reaches its receipt from /payments by keyboard, and the receipt's back link returns.
+await check('tenant-payments-receipt-by-keyboard', async () => {
+  const ctx = await contextFor('tenant');
+  const page = await ctx.newPage();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`${base}/payments`);
+  const link = page.getByRole('link', { name: 'Receipt for A11Y-PAY-0003' });
+  await link.waitFor({ timeout: 15000 });
+  await link.focus();
+  let a = await active(page);
+  assert(a.tag === 'A' && a.shadow !== 'none', `the receipt link has no focus ring: ${JSON.stringify(a)}`);
+  await page.keyboard.press('Enter');
+  await page.waitForURL(url => url.pathname === '/payments/BILL-TEN-1205-03/receipts/A11Y-PAY-0003', { timeout: 15000 });
+  await page.getByText('Acknowledgement receipt').first().waitFor({ timeout: 15000 });
+  const back = page.getByRole('link', { name: 'Back to payments' });
+  await back.focus();
+  a = await active(page);
+  assert(a.shadow !== 'none', `the back link has no focus ring: ${JSON.stringify(a)}`);
+  await page.keyboard.press('Enter');
+  await page.waitForURL(url => url.pathname === '/payments', { timeout: 15000 });
+  await page.close();
+});
 
 await check('skip-link-first-and-moves-focus', async () => {
   const page = await staffPage('/properties');

@@ -14,6 +14,7 @@ import { InspectionsPage } from './pages/Inspections';
 import { MaintenanceSchedulesPage, MaintenanceTasksPage } from './pages/Maintenance';
 import { NotAllowedPage, NotFoundPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
+import { TenantPaymentsPage } from './pages/Payments';
 import { PropertiesPage } from './pages/Properties';
 import { ReceiptPrintPage, StatementPrintPage } from './pages/Print';
 import { PropertyDetailPage } from './pages/PropertyDetail';
@@ -88,7 +89,10 @@ const router = createBrowserRouter([
       },
       {
         element: <RequireRole roles={['tenant']} />,
-        children: [{ path: 'statements/:billNumber/print', element: <StatementPrintPage viewer="tenant" /> }],
+        children: [
+          { path: 'statements/:billNumber/print', element: <StatementPrintPage viewer="tenant" /> },
+          { path: 'payments/:billNumber/receipts/:reference', element: <ReceiptPrintPage viewer="tenant" /> },
+        ],
       },
     ],
   },
@@ -119,6 +123,7 @@ const router = createBrowserRouter([
         children: [
           { path: 'statements', element: <StatementsPage /> },
           { path: 'statements/:billNumber', element: <StatementDetailPage /> },
+          { path: 'payments', element: <TenantPaymentsPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
