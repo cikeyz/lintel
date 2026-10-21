@@ -20,8 +20,9 @@ Date: 2026-10-13. Status: authored target; web/ builds the routes listed under B
 |---|---|---|---|
 | /dashboard | Property dashboard: one sentence (places free, money still owed), the overdue bills, inspections and maintenance tasks waiting, then tables (latest billing run, inspections to perform, maintenance tasks, occupancy by unit) | Landlord scoped; admin | FR-016 |
 | /stays | Stays list: property choice (All properties or one), Current, Ended and All tabs, each stay with tenant, space in words, move-in and move-out; read-only (ADR0037) | Landlord scoped; admin | FR-002 |
-| /stays/:tenancyCode | Stay page: the stay in words, its bills and inspections with links, the deposit link and the stay it was transferred from or to; read-only (ADR0037 D6) | Landlord scoped; admin | FR-002, FR-005, FR-007, FR-012 |
+| /stays/:tenancyCode | Stay page: the stay in words, its unused credit ("None" at zero; ADR0038 D5), its bills and inspections with links, the deposit link and the stay it was transferred from or to; read-only (ADR0037 D6) | Landlord scoped; admin | FR-002, FR-005, FR-007, FR-012 |
 | /stays/:tenancyCode/deposit | Deposit entries of a stay, still held, Post deposit entry (hold, apply to the final bill, refund, settle) | Landlord scoped; admin | FR-007, FR-002 |
+| /bills/:billNumber, /statements/:billNumber (unused credit) | The statement view shows the unused credit of the bill's own stay only above zero, apart from the lines and totals; not on the print views (ADR0038 D5) | Staff scoped; tenant own | FR-003, FR-005 |
 | /bills/:billNumber (Post adjustment dialog) | Signed bill adjustment with a reason, appended as a new line | Landlord scoped; admin | FR-006 |
 | /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement, with the property address and the space of the bill's own stay (ADR0033) | Staff scoped; tenant own | FR-005 |
 | /bills/:billNumber/receipts/:reference | Printable acknowledgement receipt (not a BIR official receipt or invoice; ADR0034 D7), 80 mm roll or A4 | Landlord scoped; admin | FR-003 |

@@ -108,6 +108,26 @@ describe('TC-FR-007-WEB-03 the tenant keeps seeing its refunds once paid (contra
   });
 });
 
+describe('TC-FR-003-WEB-12 unused credit of the stay on the statement (ADR0038 D5)', () => {
+  it('is hidden at zero and shown apart from the totals when the stay holds credit, for the tenant and for staff', () => {
+    const { rerender } = render(<StatementView s={statement} />);
+    expect(screen.queryByRole('region', { name: 'Unused credit on this stay' })).toBeNull();
+    rerender(<StatementView s={{ ...statement, creditBalanceCentavos: 15000 }} />);
+    const tenantView = screen.getByRole('region', { name: 'Unused credit on this stay' });
+    expect(tenantView.textContent).toContain('₱150.00');
+    // An h2 like the Lines and totals panel after it, so the heading order stays valid under the page h1.
+    expect(screen.getByRole('heading', { name: 'Unused credit on this stay', level: 2 })).toBeTruthy();
+    expect(tenantView.textContent).toContain('refunded to you. It is not part of the total due.');
+    // Not a line of the totals table, and the total due is unchanged.
+    expect(screen.getByRole('table', { name: 'Lines and totals of BILL-TEN-1205-03' }).textContent).not.toContain('Unused credit');
+    expect(screen.getAllByText('₱4,200.00').length).toBeGreaterThan(0);
+    rerender(<StatementView s={{ ...statement, creditBalanceCentavos: 15000 }} viewer="staff" showCodes />);
+    const staffView = screen.getByRole('region', { name: 'Unused credit on this stay' });
+    expect(staffView.textContent).toContain('₱150.00');
+    expect(staffView.textContent).toContain("Paid above this stay's bills");
+  });
+});
+
 describe('BillStatus', () => {
   it('badges overdue on a single bill and keeps lists plain', () => {
     const { rerender } = render(<BillStatus value="overdue" />);

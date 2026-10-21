@@ -1007,8 +1007,9 @@ Open for the Ledger write routes and not covered by ADR0020:
   transaction reference; a cancelled tenancy never reaches ended, so its
   credit is never offset or refunded. Carried over from ADR0021: a negative
   adjustment after a credit was consumed can leave the consuming bill below
-  zero; v_tenant_balance does not subtract open credit and no route reads a
-  tenancy's open credit; overpayment on an open cycle is accepted; the
+  zero; v_tenant_balance does not subtract open credit (the unused credit is
+  read as its own figure since ADR0038, contract 1.18.0); overpayment on an
+  open cycle is accepted; the
   statement's creditAppliedCentavos does not name the bill the credit came
   from.
 - Payment create: no document says whether a

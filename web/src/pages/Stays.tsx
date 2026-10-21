@@ -7,6 +7,8 @@
 // inspections (GET /v1/inspections?tenancyCode), the deposit page and the
 // stay it was transferred from or to when the server names one (D4, D6).
 // Nothing is computed here: no balance, no occupancy count, no history.
+// ADR0038 D5 (contract 1.18.0): the stay page also shows the server's
+// creditBalanceCentavos as "Unused credit", "None" at zero.
 // Both screens are read-only (D1); scope is the server's, an out-of-scope
 // code is its 404.
 import type { ReactNode } from 'react';
@@ -254,6 +256,17 @@ export function StayDetailPage() {
             </Fact>
             <Fact label="Agreed deposit">
               <Money centavos={t.depositAmountCentavos} />
+            </Fact>
+            {/* ADR0038 D5: the stay's unused credit, always shown; "None" at zero. */}
+            <Fact label="Unused credit">
+              {t.creditBalanceCentavos > 0 ? (
+                <>
+                  <Money centavos={t.creditBalanceCentavos} />
+                  <span className="block text-sm text-ink-2">Overpaid, not yet used by a bill or refunded</span>
+                </>
+              ) : (
+                <span className="text-ink-2">None</span>
+              )}
             </Fact>
             <Fact label="Status">{STATUS[t.status]}</Fact>
             {t.transferredFromTenancyCode ? (

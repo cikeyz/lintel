@@ -202,6 +202,25 @@ describe('TC-FR-002-WEB-03 stay page', () => {
   });
 });
 
+describe('TC-FR-003-WEB-11 unused credit on the stay page (ADR0038 D5)', () => {
+  it('shows the server figure with what it means when the stay holds credit', async () => {
+    stubStay(stay({ tenancyCode: 'TEN-A', tenantName: 'Synthetic Tenant A', creditBalanceCentavos: 15000 }));
+    renderRoute('/stays/TEN-A', '/stays/:tenancyCode', <StayDetailPage />);
+    const facts = await screen.findByRole('region', { name: 'Stay details' });
+    const value = within(facts).getByText('Unused credit').nextElementSibling as HTMLElement;
+    expect(value.textContent).toBe('₱150.00Overpaid, not yet used by a bill or refunded');
+    expect(within(facts).queryByText('None')).toBeNull();
+  });
+  it('says None at zero instead of a zero amount', async () => {
+    stubStay(stay({ tenancyCode: 'TEN-A', tenantName: 'Synthetic Tenant A', creditBalanceCentavos: 0 }));
+    renderRoute('/stays/TEN-A', '/stays/:tenancyCode', <StayDetailPage />);
+    const facts = await screen.findByRole('region', { name: 'Stay details' });
+    expect((within(facts).getByText('Unused credit').nextElementSibling as HTMLElement).textContent).toBe('None');
+    expect(within(facts).queryByText('₱0.00')).toBeNull();
+    expect(within(facts).queryByText(/not yet used by a bill/)).toBeNull();
+  });
+});
+
 describe('TC-FR-002-WEB-04 tenant route guard on Stays', () => {
   for (const path of ['/stays', '/stays/TEN-1205-03']) {
     it(`shows a tenant "not available" on ${path} and reads no tenancy`, async () => {

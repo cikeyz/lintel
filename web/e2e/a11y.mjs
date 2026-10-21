@@ -60,14 +60,14 @@ const completeTask = async page => {
 };
 // ADR0029 (contract 1.9.0): the payment dialog's method and OR number. fillPayment chooses GCash and types the
 // OR number in small letters (the field shows capitals); recordPayment writes A11Y-PAY-0001 with OR A11Y-OR-0001.
-const fillPayment = async (page, reference, receipt) => {
+const fillPayment = async (page, reference, receipt, pesos = '500.00') => {
   await openDialog('Record payment')(page);
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('combobox', { name: 'Payment method' }).click();
   await page.getByRole('option', { name: 'GCash', exact: true }).click();
   await dialog.getByLabel('Transaction reference').fill(reference);
   await dialog.getByLabel('OR number').pressSequentially(receipt);
-  await dialog.getByLabel('Amount in pesos').fill('500.00');
+  await dialog.getByLabel('Amount in pesos').fill(pesos);
   await dialog.getByRole('button', { name: 'Record payment' }).click();
 };
 const badOrNumber = page => fillPayment(page, 'A11Y-PAY-BAD', 'or 0001/25');
@@ -79,6 +79,12 @@ const recordOwnPayment = async page => {
 const recordPayment = async page => {
   await fillPayment(page, 'A11Y-PAY-0001', 'a11y-or-0001');
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+};
+// ADR0038 (contract 1.18.0): a payment above what is due on BILL-TEN-1205-03 leaves the stay unused credit, so
+// the stay page and both statement views show it. It runs after every other scan of that bill.
+const overpayForCredit = async page => {
+  await fillPayment(page, 'A11Y-PAY-0004', 'a11y-or-0004', '20,000.00');
+  await page.getByText('carried forward as credit to the next bill.', { exact: false }).first().waitFor({ timeout: 15000 });
 };
 const openAccountMenu = async page => {
   await page.locator('header button[aria-haspopup="menu"]').click();
@@ -183,6 +189,11 @@ const SCANS = [
   ['tenant-receipt-80', 'tenant', '/payments/BILL-TEN-1205-03/receipts/A11Y-PAY-0003?paper=80mm', [375], 'A11Y-OR-0003'],
   ['tenant-receipt-other-bill', 'tenant', '/payments/BILL-TEN-1205-04/receipts/A11Y-PAY-0001', [375], 'Receipt not found'],
   ['receipt-staff-own-bill', 'landlord', '/bills/BILL-TEN-1205-03/receipts/A11Y-PAY-0003', STAFF, 'Acknowledgement receipt'],
+  // A stay's unused credit (ADR0038, contract 1.18.0): the overpayment first, then the three screens that show it.
+  ['payment-over-credit', 'landlord', '/bills/BILL-TEN-1205-03', STAFF, 'carried forward as credit to the next bill.', overpayForCredit],
+  ['stay-unused-credit', 'landlord', '/stays/TEN-1205-03', [1280, 1024, 375], 'Overpaid, not yet used'],
+  ['bill-unused-credit', 'landlord', '/bills/BILL-TEN-1205-03', NARROW, 'Unused credit on this stay'],
+  ['statement-unused-credit', 'tenant', '/statements/BILL-TEN-1205-03', [1280, 1024, 375], 'Unused credit on this stay'],
 ];
 
 const only = process.env.LINTEL_ONLY ? new RegExp(process.env.LINTEL_ONLY) : null;
@@ -214,7 +225,7 @@ for (const [name, role, path, widths, ready, action] of SCANS) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
     await page.goto(`${base}${path}`);
     // A write runs once; the other widths scan the state it left behind.
-    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed', 'payment-recorded', 'payment-recorded-own'].includes(name))) await action(page);
+    if (action && (i === 0 || !['condition-recorded', 'inspection-performed', 'maintenance-completed', 'payment-recorded', 'payment-recorded-own', 'payment-over-credit'].includes(name))) await action(page);
     await page.getByText(ready, { exact: false }).first().waitFor({ timeout: 15000 });
     await page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some(e => /^Loading/.test(e.textContent ?? '')), null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);

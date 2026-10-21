@@ -108,12 +108,16 @@ Docker image builds it in its web stage.
 - The live palette's brick active-section bar on the slate beam is 2.51:1, under
   the 3:1 UI floor; tests/contrast.test.ts records it as the one known failure,
   and both finalist themes pass.
-- Open credit of a stay (credit carried forward that no later bill has consumed
-  yet) is not shown as one figure: no route reads it (ADR0021 open item,
-  app/README.md gaps). The screens show credit where the contract carries it
-  (contract 1.3.0 and later): "Carried forward as credit" on the overpaid bill,
-  "Credit applied" on the consuming bill, the carried part of each payment, and
-  refunds owed or paid once a stay's deposit is settled (ADR0022).
+- A stay's unused credit (ADR0038, contract 1.18.0) is shown only where
+  ADR0038 D5 puts it: the staff stay page always ("None" at zero) and the
+  statement view (`/bills/:billNumber`, `/statements/:billNumber`) only above
+  zero, apart from the totals. It is not on the Stays list, the bill and
+  statement lists or the print views, and it is never summed across a transfer
+  pair or across a tenant's stays. The other credit figures stay where the
+  contract carries them (contract 1.3.0 and later): "Carried forward as credit"
+  on the overpaid bill, "Credit applied" on the consuming bill, the carried
+  part of each payment, and refunds owed or paid once a stay's deposit is
+  settled (ADR0022).
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.
 - Inspection screens (ADR0023 and ADR0024, contracts 1.6.0 and 1.7.0; evidence in
