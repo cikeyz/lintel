@@ -24,7 +24,7 @@ const stay = (over: Record<string, unknown>) => ({
 // Deliberately not in code order: the page must keep the route's order (D7).
 const B = stay({ tenancyCode: 'TEN-B', tenantName: 'Synthetic Tenant B', space: { kind: 'room', roomCode: 'U-2104-BR1' }, expectedMoveOut: '2027-03-31', propertyCode: 'PROP-002' });
 const A = stay({ tenancyCode: 'TEN-A', tenantName: 'Synthetic Tenant A' });
-const E = stay({ tenancyCode: 'TEN-E', tenantName: 'Synthetic Tenant E', status: 'ended', moveOut: '2026-09-30', space: { kind: 'unit', unitCode: 'U-2104' } });
+const E = stay({ tenancyCode: 'TEN-E', tenantName: 'Synthetic Tenant E', status: 'ended', moveOut: '2026-10-30', space: { kind: 'unit', unitCode: 'U-2104' } });
 const C = stay({ tenancyCode: 'TEN-C', tenantName: 'Synthetic Tenant C', status: 'cancelled' });
 
 const query = (url: string) => Object.fromEntries(new URL(url, 'http://x').searchParams);
@@ -81,7 +81,7 @@ describe('TC-FR-002-WEB-01 stay list and its status tabs', () => {
     expect(reads(calls, '/v1/tenancies').at(-1)).toEqual({ page: '1', limit: '100', status: 'ended' });
     const ended = within(screen.getByRole('table', { name: 'Stays' })).getAllByRole('row')[1];
     expect(within(ended).getByText('Whole unit U-2104')).toBeTruthy();
-    expect(ended.textContent).toContain('30 Sep 2026');
+    expect(ended.textContent).toContain('30 Oct 2026');
 
     await user.click(screen.getByRole('tab', { name: 'All' }));
     expect(await screen.findByText('4 stays in your properties.')).toBeTruthy();
@@ -150,11 +150,11 @@ function stubStay(t: unknown | null) {
 
 describe('TC-FR-002-WEB-03 stay page', () => {
   it('shows the Tenancy in words with its bills, inspections, deposit link and the stay it was transferred to', async () => {
-    const t = stay({ tenancyCode: 'TEN-A', tenantName: 'Synthetic Tenant A', tenantCode: 'T-0020', status: 'ended', moveOut: '2026-10-10', transferredToTenancyCode: 'TEN-A-T' });
+    const t = stay({ tenancyCode: 'TEN-A', tenantName: 'Synthetic Tenant A', tenantCode: 'T-0020', status: 'ended', moveIn: '2026-08-01', moveOut: '2026-10-10', transferredToTenancyCode: 'TEN-A-T' });
     const calls = stubStay(t);
     renderRoute('/stays/TEN-A', '/stays/:tenancyCode', <StayDetailPage />);
     expect(await screen.findByRole('heading', { name: 'TEN-A', level: 1 })).toBeTruthy();
-    expect(screen.getByText(/Synthetic Tenant A stayed in/).textContent).toBe('Synthetic Tenant A stayed in Bed U-1205-BR1-B2 from 1 Sep 2026 to 10 Oct 2026.');
+    expect(screen.getByText(/Synthetic Tenant A stayed in/).textContent).toBe('Synthetic Tenant A stayed in Bed U-1205-BR1-B2 from 1 Aug 2026 to 10 Oct 2026.');
     const facts = screen.getByRole('region', { name: 'Stay details' });
     expect(within(facts).getByText('T-0020')).toBeTruthy();
     expect(within(facts).getByText('Synthetic Lintel Property')).toBeTruthy();
