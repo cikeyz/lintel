@@ -15,6 +15,11 @@ type Row = Record<string, unknown>;
 
 const q = async (text: string, params: unknown[] = []) => (await h.fixtures.query(text, params)).rows;
 
+/** A whole-unit room, so a unit-grain stay has a derived capacity (migration 003). */
+async function studio(unit: string): Promise<void> {
+  await q(`INSERT INTO room(unit_id,room_code,room_label,room_kind,capacity) SELECT unit_id,$1||'-S','Whole','studio',1 FROM rental_unit WHERE unit_code=$1`, [unit]);
+}
+
 /** A space with an active rate; grain by leg. */
 async function space(kind: 'unit' | 'room' | 'bed', parent: string, code: string): Promise<void> {
   if (kind === 'unit') await q(`INSERT INTO rental_unit(property_id,unit_code) SELECT property_id,$2 FROM property WHERE property_code=$1`, [parent, code]);
@@ -87,6 +92,7 @@ beforeAll(async () => {
   for (const code of ['PROP-SF-A', 'PROP-SF-B', 'PROP-SF-C']) await ensureProperty(h.fixtures, code);
   await space('unit', 'PROP-SF-A', 'U-SF-A1');
   await space('unit', 'PROP-SF-A', 'U-SF-A2');
+  await studio('U-SF-A2');
   await space('room', 'U-SF-A1', 'U-SF-A1-R1');
   await space('room', 'U-SF-A1', 'U-SF-A1-R2');
   await space('room', 'U-SF-A1', 'U-SF-A1-R3');
@@ -99,6 +105,7 @@ beforeAll(async () => {
   await space('room', 'U-SF-C1', 'U-SF-C1-R1');
   for (const b of ['B1', 'B2', 'B3']) await space('bed', 'U-SF-C1-R1', `U-SF-C1-R1-${b}`);
   await space('unit', 'PROP-SF-C', 'U-SF-C2');
+  await studio('U-SF-C2');
   for (const [p, c] of [['PROP-SF-A', 'CYC-SF-A'], ['PROP-SF-B', 'CYC-SF-B'], ['PROP-SF-C', 'CYC-SF-C']]) {
     await q(`INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date)
       SELECT property_id,$2,'2026-10-01','2026-11-01','2026-11-01','2026-11-05' FROM property WHERE property_code=$1`, [p, c]);
@@ -155,8 +162,8 @@ describe('FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contr
     // Admin, each property: every item names its own property; the core seed stay keeps its seeded name.
     expect((await list('propertyCode=PROP-SF-B', admin)).items.map(i => [i.tenancyCode, i.propertyCode, i.tenantName])).toEqual([['TEN-SF-B', 'PROP-SF-B', 'Synthetic Stay Other']]);
     expect((await list('propertyCode=PROP-SF-C', admin)).items.every(i => i.propertyCode === 'PROP-SF-C')).toBe(true);
-    const [core] = await q(`SELECT p.property_code, n.full_name FROM tenancy t JOIN tenant n USING(tenant_id) JOIN bed_space b USING(bed_space_id) JOIN room r USING(room_id)
-      JOIN rental_unit u USING(unit_id) JOIN property p USING(property_id) WHERE t.tenancy_code='TEN-1205-01'`);
+    const [core] = await q(`SELECT p.property_code, n.full_name FROM tenancy t JOIN tenant n ON n.tenant_id=t.tenant_id JOIN bed_space b ON b.bed_space_id=t.bed_space_id
+      JOIN room r ON r.room_id=b.room_id JOIN rental_unit u ON u.unit_id=r.unit_id JOIN property p ON p.property_id=u.property_id WHERE t.tenancy_code='TEN-1205-01'`);
     expect(await read('TEN-1205-01', admin)).toMatchObject({ propertyCode: core.property_code, tenantName: core.full_name, transferredFromTenancyCode: null, transferredToTenancyCode: null });
     // Scope is unchanged: PROP-SF-B stays are the same 404 for this landlord.
     await expectProblem(await get(h, '/v1/tenancies/TEN-SF-B', { Cookie: landlord.cookie }), 404, 'NOT_FOUND');
