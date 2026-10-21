@@ -163,7 +163,7 @@ Plain, sentence case, active voice, the same verb through a flow ("Record paymen
 | CSRF_ORIGIN, CSRF_TOKEN | The page lost its security token. Reload the page and repeat the action. |
 | NOT_FOUND | Nothing with that code is in your properties. Check the code or go back to the list. |
 | DUPLICATE_RESOURCE | That code or reference is already used. Choose a different one. |
-| ALREADY_PAID | The amount is more than what is still due on this bill. Lower the amount. |
+| ALREADY_PAID | The amount is more than what is still due on the final bill. Lower the amount. (Deposit apply only: since contract 1.3.0 a payment above the due is accepted and the excess is carried forward as credit, ADR0021; the refund payout dialog has its own copy.) |
 | CAPACITY_EXCEEDED | The room is full for those dates. Pick another place or other dates. |
 | RATE_LIMITED | Too many requests in a short time. Wait a moment, then repeat the action. |
 

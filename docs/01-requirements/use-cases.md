@@ -61,7 +61,7 @@ Authorize, lock the bill, recompute due and existing payment/deposit credit sums
 
 ### Alternate and error flows
 
-Duplicate reference or domain-key conflict adds no payment; same key/body returns original result as 200, changed body is 422 KEY_REUSE. Concurrent payments serialize; invalid/overpayment follows the existing ALREADY_PAID/validation rules with no partial writes.
+Duplicate reference or domain-key conflict adds no payment; same key/body returns original result as 200, changed body is 422 KEY_REUSE. Concurrent payments serialize; invalid input follows the validation rules with no partial writes. An amount above the remaining due, including a payment on a fully paid bill, is accepted: the payment keeps its full amount and the excess becomes credit for the same tenancy's later bills (BR-PAY-06, ADR0021).
 
 ### Postconditions
 
