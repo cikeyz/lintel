@@ -4,7 +4,7 @@ import { homeFor, navFor, sectionOf } from '../src/shell/nav';
 
 describe('TC-FR-008-WEB-01 navigation by role', () => {
   it('gives tenants their statements and no staff sections', () => {
-    expect(navFor('tenant').map(i => i.to)).toEqual(['/statements']);
+    expect(navFor('tenant').map(i => i.to)).toEqual(['/statements', '/payments']);
     expect(homeFor('tenant')).toBe('/statements');
   });
   it('gives landlords and admins the dashboard, Ledger space, bill, inspection and maintenance sections', () => {
@@ -32,5 +32,10 @@ describe('TC-FR-008-WEB-01 navigation by role', () => {
     expect(navFor('tenant').some(i => i.to === '/maintenance')).toBe(false);
     expect(sectionOf(navFor('landlord'), '/maintenance/schedules')?.label).toBe('Maintenance');
     expect(sectionOf(navFor('admin'), '/maintenance')?.label).toBe('Maintenance');
+  });
+  it('TC-FR-003-WEB-10 gives a tenant its Payments section (ADR0034), active on a receipt; staff keep payments on the bill', () => {
+    expect(sectionOf(navFor('tenant'), '/payments')?.label).toBe('Payments');
+    expect(sectionOf(navFor('tenant'), '/payments/BILL-1/receipts/REF-1')?.label).toBe('Payments');
+    for (const role of ['admin', 'landlord'] as const) expect(navFor(role).some(i => i.to === '/payments')).toBe(false);
   });
 });

@@ -1,0 +1,128 @@
+[
+ {
+  "name": "demo-place-statement",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-1280.png"
+ },
+ {
+  "name": "demo-place-statement",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-1024.png"
+ },
+ {
+  "name": "demo-place-statement",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-375.png"
+ },
+ {
+  "name": "demo-place-statement-print",
+  "role": "tenant",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-print-1280.png"
+ },
+ {
+  "name": "demo-place-statement-print",
+  "role": "tenant",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-print-1024.png"
+ },
+ {
+  "name": "demo-place-statement-print",
+  "role": "tenant",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-statement-print-375.png"
+ },
+ {
+  "name": "demo-place-bill",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-1280.png"
+ },
+ {
+  "name": "demo-place-bill",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-1024.png"
+ },
+ {
+  "name": "demo-place-bill",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-375.png"
+ },
+ {
+  "name": "demo-place-bill-ktp",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-ktp-1280.png"
+ },
+ {
+  "name": "demo-place-bill-ktp",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-ktp-1024.png"
+ },
+ {
+  "name": "demo-place-bill-print",
+  "role": "landlord",
+  "width": 1280,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-print-1280.png"
+ },
+ {
+  "name": "demo-place-bill-print",
+  "role": "landlord",
+  "width": 1024,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-print-1024.png"
+ },
+ {
+  "name": "demo-place-bill-print",
+  "role": "landlord",
+  "width": 375,
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": [],
+  "file": "after/demo-place-bill-print-375.png"
+ }
+]

@@ -1,0 +1,143 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "seed": "demo seed (app/demo/seed-demo.ts) on PostgreSQL 16.15, real API, vite preview",
+ "rounds": {
+  "round1": "first build of Address and Space (before/*-round1.png)",
+  "final": "round 2 after StayText keeps 'unit <code>' on one line (after/)"
+ },
+ "screens": [
+  {
+   "screen": "Tenant statement detail, BILL-2026-09-TEN-DEMO-01 (demo.tenant01)",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "\"unit U-SMP-0801\" broke at the code's hyphens at 1024"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024, 375)"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024, 375)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Tenant printed statement, BILL-2026-09-TEN-DEMO-01",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "\"unit U-SMP-0801\" broke at the code's hyphens at 375"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (375)"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (375)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Staff bill detail, BILL-2026-09-TEN-DEMO-01 (demo.landlord, PROP-DEMO-SMP)",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "\"unit U-SMP-0801\" broke at the code's hyphens at 1024"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024)"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Staff bill detail, BILL-2026-09-TEN-DEMO-10 (demo.landlord, PROP-DEMO-KTP)",
+   "widths": "1280, 1024",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "\"unit U-SMP-0801\" broke at the code's hyphens at 1024"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024)"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (1024)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Staff printed statement, BILL-2026-09-TEN-DEMO-01",
+   "widths": "1280, 1024, 375",
+   "round1": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "\"unit U-SMP-0801\" broke at the code's hyphens at 375"
+     },
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (375)"
+     }
+    ]
+   },
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "Server room label \"(4-share, AC)\" breaks at its own hyphen at the narrowest width (server text; accepted) (375)"
+     }
+    ]
+   }
+  }
+ ],
+ "out_of_scope": [
+  "Staff bill detail at 375 (not a required width for staff screens): the Lines and totals table is cut at the right edge because the charge and rule codes do not wrap; the table is unchanged by this PR (before/demo-place-bill-375-round1.png, after/demo-place-bill-375.png)"
+ ]
+}
