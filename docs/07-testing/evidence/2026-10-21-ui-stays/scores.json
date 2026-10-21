@@ -1,0 +1,433 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "gate": "every screen >= 90 and zero Critical",
+ "seed": "four seeds (001_core1205, 002_extra_demo, 003_move_out, 004_transfer) on PostgreSQL 16.15 (PGDG), then web/e2e/seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only and seed-transfer.ts through the real API; vite preview with /v1 proxied; headless Chromium 155 (web/e2e/screens.mjs)",
+ "rounds": {
+  "rounds1to3": "2026-10-21 before this folder: critique rounds 1 and 2 fixed on the branch (94cfd3f, 9d18e66); round 3 found nothing",
+  "round4": "2026-10-21, branch head 06dbdc5 (screens as of 9d18e66): two Medium findings at 375, the date split in the stay sentence (before/)",
+  "final": "2026-10-21, branch head c2b89ed after the fix (each date in the stay sentence kept on one line) and the tenant name on the deposit page (after/)"
+ },
+ "summary": {
+  "screens": 30,
+  "min_after": 100,
+  "critical_after": 0
+ },
+ "screens": [
+  {
+   "screen": "Stays list, Current (ui.landlord)",
+   "route": "/stays",
+   "width": 1280,
+   "file": "after/stays-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, Current (ui.landlord)",
+   "route": "/stays",
+   "width": 1024,
+   "file": "after/stays-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, Current (ui.landlord)",
+   "route": "/stays",
+   "width": 375,
+   "file": "after/stays-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, Ended (ui.landlord)",
+   "route": "/stays?status=ended",
+   "width": 1280,
+   "file": "after/stays-ended-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, Ended (ui.landlord)",
+   "route": "/stays?status=ended",
+   "width": 1024,
+   "file": "after/stays-ended-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, Ended (ui.landlord)",
+   "route": "/stays?status=ended",
+   "width": 375,
+   "file": "after/stays-ended-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, All with the Status column (ui.landlord)",
+   "route": "/stays?status=all",
+   "width": 1280,
+   "file": "after/stays-all-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, All with the Status column (ui.landlord)",
+   "route": "/stays?status=all",
+   "width": 1024,
+   "file": "after/stays-all-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list, All with the Status column (ui.landlord)",
+   "route": "/stays?status=all",
+   "width": 375,
+   "file": "after/stays-all-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list narrowed to one property (ui.admin)",
+   "route": "/stays?propertyCode=PROP-001",
+   "width": 1280,
+   "file": "after/stays-property-admin-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list narrowed to one property (ui.admin)",
+   "route": "/stays?propertyCode=PROP-001",
+   "width": 1024,
+   "file": "after/stays-property-admin-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays list narrowed to one property (ui.admin)",
+   "route": "/stays?propertyCode=PROP-001",
+   "width": 375,
+   "file": "after/stays-property-admin-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, current stay transferred from TEN-EXTRA-20, no bills yet",
+   "route": "/stays/TEN-EXTRA-20-T",
+   "width": 1280,
+   "file": "after/stay-transferred-in-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, current stay transferred from TEN-EXTRA-20, no bills yet",
+   "route": "/stays/TEN-EXTRA-20-T",
+   "width": 1024,
+   "file": "after/stay-transferred-in-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, current stay transferred from TEN-EXTRA-20, no bills yet",
+   "route": "/stays/TEN-EXTRA-20-T",
+   "width": 375,
+   "file": "after/stay-transferred-in-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, ended stay transferred to TEN-EXTRA-20-T",
+   "route": "/stays/TEN-EXTRA-20",
+   "width": 1280,
+   "file": "after/stay-transferred-out-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, ended stay transferred to TEN-EXTRA-20-T",
+   "route": "/stays/TEN-EXTRA-20",
+   "width": 1024,
+   "file": "after/stay-transferred-out-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, ended stay transferred to TEN-EXTRA-20-T",
+   "route": "/stays/TEN-EXTRA-20",
+   "width": 375,
+   "file": "after/stay-transferred-out-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   },
+   "before": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "the summary sentence broke the move-out date across two lines (\"10 / Oct 2026\")"
+     }
+    ],
+    "file": "before/stay-transferred-out-375.png"
+   }
+  },
+  {
+   "screen": "Stay page, ended stay with a regular and a final bill",
+   "route": "/stays/TEN-1205-02",
+   "width": 1280,
+   "file": "after/stay-ended-bills-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, ended stay with a regular and a final bill",
+   "route": "/stays/TEN-1205-02",
+   "width": 1024,
+   "file": "after/stay-ended-bills-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, ended stay with a regular and a final bill",
+   "route": "/stays/TEN-1205-02",
+   "width": 375,
+   "file": "after/stay-ended-bills-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   },
+   "before": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "the summary sentence broke the move-out date across two lines (\"30 / Sept 2026\")"
+     }
+    ],
+    "file": "before/stay-ended-bills-375.png"
+   }
+  },
+  {
+   "screen": "Stay page, server 404",
+   "route": "/stays/TEN-NOPE-01",
+   "width": 1280,
+   "file": "after/stay-not-found-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, server 404",
+   "route": "/stays/TEN-NOPE-01",
+   "width": 1024,
+   "file": "after/stay-not-found-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stay page, server 404",
+   "route": "/stays/TEN-NOPE-01",
+   "width": 375,
+   "file": "after/stay-not-found-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays opened by a tenant (Not available)",
+   "route": "/stays",
+   "width": 1280,
+   "file": "after/stays-tenant-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays opened by a tenant (Not available)",
+   "route": "/stays",
+   "width": 1024,
+   "file": "after/stays-tenant-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Stays opened by a tenant (Not available)",
+   "route": "/stays",
+   "width": 375,
+   "file": "after/stays-tenant-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit page under Stays, below its stay",
+   "route": "/stays/TEN-1205-02/deposit",
+   "width": 1280,
+   "file": "after/deposit-under-stays-1280.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit page under Stays, below its stay",
+   "route": "/stays/TEN-1205-02/deposit",
+   "width": 1024,
+   "file": "after/deposit-under-stays-1024.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Deposit page under Stays, below its stay",
+   "route": "/stays/TEN-1205-02/deposit",
+   "width": 375,
+   "file": "after/deposit-under-stays-375.png",
+   "after": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "score": 100,
+    "findings": []
+   }
+  }
+ ]
+}
