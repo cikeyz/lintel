@@ -108,7 +108,12 @@ Docker image builds it in its web stage.
 - The live palette's brick active-section bar on the slate beam is 2.51:1, under
   the 3:1 UI floor; tests/contrast.test.ts records it as the one known failure,
   and both finalist themes pass.
-- ADR0021 credit forward is not on the wire yet (contract 1.2.0); payment entry shows the current 409 ALREADY_PAID refusal and needs the credit figures once the contract carries them.
+- Open credit of a stay (credit carried forward that no later bill has consumed
+  yet) is not shown as one figure: no route reads it (ADR0021 open item,
+  app/README.md gaps). The screens show credit where the contract carries it
+  (contract 1.3.0 and later): "Carried forward as credit" on the overpaid bill,
+  "Credit applied" on the consuming bill, the carried part of each payment, and
+  refunds owed or paid once a stay's deposit is settled (ADR0022).
 - The seed has no restricted room or bed, so the restricted states are covered
   by component tests only.
 - Inspection screens (ADR0023 and ADR0024, contracts 1.6.0 and 1.7.0; evidence in
