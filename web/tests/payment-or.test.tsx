@@ -283,8 +283,8 @@ describe('TC-FR-003-WEB-07 OR number and method on the payment list and the rece
     const view = renderRoute('/bills/BILL-TEN-1205-04/receipts/UI-REF-0001', '/bills/:billNumber/receipts/:reference', <ReceiptPrintPage />);
     const sheet = await screen.findByRole('article', { name: 'Receipt UI-REF-0001' });
     const row = (term: string) => within(sheet).getByText(term).nextElementSibling?.textContent;
-    // The OR number sits with the title and the issuing property under the wordmark.
-    expect(sheet.querySelector('header')?.textContent).toContain('OR number 0001234');
+    // The OR number sits with the title and the issuing property under the wordmark (ADR0034 D7: "OR number on file").
+    expect(sheet.querySelector('header')?.textContent).toContain('OR number on file 0001234');
     expect(sheet.querySelector('header')?.textContent).toContain('Synthetic Lintel Property');
     expect(row('Method')).toBe('GCash');
     expect(row('Received from')).toBe('Synthetic Tenant 4');
@@ -292,7 +292,7 @@ describe('TC-FR-003-WEB-07 OR number and method on the payment list and the rece
 
     renderRoute('/bills/BILL-TEN-1205-04/receipts/OR-UI-0001', '/bills/:billNumber/receipts/:reference', <ReceiptPrintPage />);
     const old = await screen.findByRole('article', { name: 'Receipt OR-UI-0001' });
-    expect(old.querySelector('header')?.textContent).toContain('OR number Not recorded');
+    expect(old.querySelector('header')?.textContent).toContain('OR number on file Not recorded');
     expect(within(old).getByText('Method').nextElementSibling?.textContent).toBe('Not recorded');
   });
 });
