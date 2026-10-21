@@ -1,0 +1,121 @@
+# TC-FR-003-APP-47..50 (app/tests/stay-credit.test.ts at c1a4d4f) against the contract 1.17.0 routes: app/rent/tenancy-routes.ts and app/rent/statement-routes.ts as on main ba7ae2e, with the 1.18.0 contract; PostgreSQL 16.15
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql", "015_credit_forward.sql", "016_credit_refund.sql", "017_verified_charge_report.sql", "018_transfer_history.sql", "019_payment_receipt.sql", "020_task_cancel_reopen.sql", "021_billing_run_reversal.sql", "022_bill_status_manila_date.sql"]}
+{"seed": "001_core1205", "transaction": "committed"}
+
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-app@0.1.0 test
+> vitest run tests/stay-credit.test.ts
+
+
+ RUN  v3.2.4 /tmp/sc/repo/app
+
+stderr | tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-47 creditBalanceCentavos is 0 without credit, the overpaid part after an overpayment, and drops by what a later bill of the stay consumes; it stays outside balance and total due and each stay carries only its own
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+stderr | tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-49 credit turned into a refund at the settlement marker leaves the figure (refund owed shown apart), and stays out after the payout
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+stderr | tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-50 after a transfer the credit stays with the old stay (ADR0025 D8): the old stay shows it, the new stay shows 0, nothing is summed across the pair
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+ ❯ tests/stay-credit.test.ts (4 tests | 4 failed) 851ms
+   × ADR0038 unused credit of a stay > TC-FR-003-APP-47 creditBalanceCentavos is 0 without credit, the overpaid part after an overpayment, and drops by what a later bill of the stay consumes; it stays outside balance and total due and each stay carries only its own 21ms
+     → expected 500 to be 200 // Object.is equality
+   × ADR0038 unused credit of a stay > TC-FR-003-APP-48 a tenant reads the figure only on its own statements (another tenant 404, the Tenancy read 403); staff read it under scope (outsider 404) 10ms
+     → expected 404 to be 200 // Object.is equality
+   × ADR0038 unused credit of a stay > TC-FR-003-APP-49 credit turned into a refund at the settlement marker leaves the figure (refund owed shown apart), and stays out after the payout 21ms
+     → expected 500 to be 200 // Object.is equality
+   × ADR0038 unused credit of a stay > TC-FR-003-APP-50 after a transfer the credit stays with the old stay (ADR0025 D8): the old stay shows it, the new stay shows 0, nothing is summed across the pair 19ms
+     → expected 500 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-47 creditBalanceCentavos is 0 without credit, the overpaid part after an overpayment, and drops by what a later bill of the stay consumes; it stays outside balance and total due and each stay carries only its own
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ stay tests/stay-credit.test.ts:66:22
+     64| async function stay(code: string, s: Session = landlord): Promise<Tena…
+     65|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     66|   expect(res.status).toBe(200);
+       |                      ^
+     67|   const body = await res.json();
+     68|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/stay-credit.test.ts:95:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-48 a tenant reads the figure only on its own statements (another tenant 404, the Tenancy read 403); staff read it under scope (outsider 404)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ statement tests/stay-credit.test.ts:81:22
+     79| async function statement(billNumber: string, s: Session = landlord): P…
+     80|   const res = await get(h, `/v1/statements/${billNumber}`, { Cookie: s…
+     81|   expect(res.status).toBe(200);
+       |                      ^
+     82|   const body = await res.json();
+     83|   expect(schemas.Statement.safeParse(body).success).toBe(true);
+ ❯ tests/stay-credit.test.ts:116:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-49 credit turned into a refund at the settlement marker leaves the figure (refund owed shown apart), and stays out after the payout
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ stay tests/stay-credit.test.ts:66:22
+     64| async function stay(code: string, s: Session = landlord): Promise<Tena…
+     65|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     66|   expect(res.status).toBe(200);
+       |                      ^
+     67|   const body = await res.json();
+     68|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/stay-credit.test.ts:140:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/stay-credit.test.ts > ADR0038 unused credit of a stay > TC-FR-003-APP-50 after a transfer the credit stays with the old stay (ADR0025 D8): the old stay shows it, the new stay shows 0, nothing is summed across the pair
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ stay tests/stay-credit.test.ts:66:22
+     64| async function stay(code: string, s: Session = landlord): Promise<Tena…
+     65|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     66|   expect(res.status).toBe(200);
+       |                      ^
+     67|   const body = await res.json();
+     68|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/stay-credit.test.ts:154:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  10:58:27
+   Duration  2.21s (transform 459ms, setup 0ms, collect 1.08s, tests 851ms, environment 0ms, prepare 63ms)
+

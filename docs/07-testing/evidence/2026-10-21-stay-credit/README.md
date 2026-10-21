@@ -16,3 +16,13 @@ Date: 2026-10-21. Decided by Hark under delegation from CK (ADR0038). Local runs
 The web test fixtures gained the new required creditBalanceCentavos in d2fd68f; the web run above is at that head. No web run at 97c9276 is kept here.
 
 No migration: the figure is the migration 016 `lintel_credit_open` sum, derived on read (ADR0038); migration 023 is not used.
+
+## Application tests (app PR)
+
+| File | What it shows |
+|---|---|
+| app-red-before.txt | TC-FR-003-APP-47..50 against the contract 1.17.0 routes (app/rent/tenancy-routes.ts and app/rent/statement-routes.ts as on ba7ae2e) with the 1.18.0 contract: 4 of 4 fail. APP-47, APP-49 and APP-50 get 500 (the route's Tenancy lacks creditBalanceCentavos, so the response check fails); APP-48 gets 404 on a statement that APP-47's failed steps never created |
+| app-green.txt | The same file on the 1.18.0 routes (main 68a7c72): 4 passed |
+| app-pr-suite.txt | The full application suite on PostgreSQL 16.15 with the new file: typecheck, 45 files, 282 tests passed |
+
+The first green run of the branch's file found one test error, not a route error: TC-FR-003-APP-48 read `GET /v1/bills` as a tenant, which the contract gives to admin and landlord only (403). c1a4d4f reads the tenant's list through `GET /v1/statements` and the staff list through `GET /v1/bills`.
