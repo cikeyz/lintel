@@ -1,0 +1,3 @@
+# job a11y at 445a97b 2026-10-21T06:20:10Z
+{"scans":108,"keyboard_checks":10,"failing":0,"rules_by_impact":{}}
+exit 0

@@ -1,0 +1,61 @@
+
+ RUN  v3.2.4 /tmp/par/wt-main/contracts
+
+ ❯ tests/contract.test.ts (52 tests | 2 failed | 50 skipped) 589ms
+   × requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-20 publishes version 1.17.0 with the ADR0037 tenancy fields and transfer pair 330ms
+     → expected '1.15.0' to be '1.17.0' // Object.is equality
+   × requirement-backed contract regression checks > TC-FR-002-CONTRACT-03 a Tenancy carries propertyCode, tenantName and the nullable transfer codes on both reads; TenancyQuery keeps its filters (ADR0037) 257ms
+     → expected [ 'createdAt', 'currency', …(9) ] to deeply equal [ 'createdAt', 'currency', …(13) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-20 publishes version 1.17.0 with the ADR0037 tenancy fields and transfer pair
+AssertionError: expected '1.15.0' to be '1.17.0' // Object.is equality
+
+Expected: "1.17.0"
+Received: "1.15.0"
+
+ ❯ tests/contract.test.ts:603:35
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/contract.test.ts > requirement-backed contract regression checks > TC-FR-002-CONTRACT-03 a Tenancy carries propertyCode, tenantName and the nullable transfer codes on both reads; TenancyQuery keeps its filters (ADR0037)
+AssertionError: expected [ 'createdAt', 'currency', …(9) ] to deeply equal [ 'createdAt', 'currency', …(13) ]
+
+- Expected
++ Received
+
+@@ -3,15 +3,11 @@
+    "currency",
+    "depositAmountCentavos",
+    "expectedMoveOut",
+    "moveIn",
+    "moveOut",
+-   "propertyCode",
+    "rateCode",
+    "space",
+    "status",
+    "tenancyCode",
+    "tenantCode",
+-   "tenantName",
+-   "transferredFromTenancyCode",
+-   "transferredToTenancyCode",
+  ]
+
+ ❯ tests/contract.test.ts:615:57
+    613|     const fields = ['createdAt', 'currency', 'depositAmountCentavos', …
+    614|       'transferredFromTenancyCode', 'transferredToTenancyCode'];
+    615|     expect(Object.keys(yaml.Tenancy.properties).sort()).toEqual(fields…
+       |                                                         ^
+    616|     expect([...yaml.Tenancy.required].sort()).toEqual(fields);
+    617|     expect(Object.keys(yaml.TenancyPage.properties.items.items.propert…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 50 skipped (52)
+   Start at  06:14:31
+   Duration  1.04s (transform 137ms, setup 0ms, collect 265ms, tests 589ms, environment 0ms, prepare 57ms)
+
