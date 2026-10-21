@@ -17,9 +17,11 @@
 // references the charge, else null.
 //
 // Derived values, never stored: a task is overdue when it is pending and its
-// due_date is before the database current_date (FR-014, AC-D5: due_date < now
-// AND status = pending; the date grain follows the ADR0020 D1 current_date
-// predicate). A recurring flag is an (asset, issue category) pair with 3 or
+// due_date is before the Asia/Manila calendar date of the read,
+// (now() AT TIME ZONE 'Asia/Manila')::date, not the database session's
+// current_date (FR-014, AC-D5: due_date < now AND status = pending; ADR0036 D1
+// and D2, contract 1.16.0), so it turns over on the same day as the bill status
+// (ADR0035) at every hour; a task due today is not yet overdue. A recurring flag is an (asset, issue category) pair with 3 or
 // more damage reports whose reported_at falls in the trailing six months
 // ending at the read time (BR-MNT-01, BR-DMG-13, SR-15; the db/verify Q10
 // query); windowStart is asOf minus six months and asOf is the database now().
@@ -30,6 +32,7 @@ import { mount, readQuery, respond, type Deps, type Env } from '../core/http.ts'
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from '../rent/common.ts';
+import { manilaDate } from '../rent/history-routes.ts';
 import { centavos, TENANCY_SPACE } from '../rent/tenancy-routes.ts';
 
 type CareQuery = PageQuery & { propertyCode?: string; tenancyCode?: string; assetCode?: string };
@@ -125,7 +128,7 @@ export function mountInspectionMaintenanceRoutes(app: Hono<Env>, deps: Deps): vo
     const rows = await db.execute<TaskRow>(sql`
       SELECT x.task_code, s.schedule_code, a.asset_code, x.due_date::text AS due_date, x.status, ${iso(sql`x.completed_at`)} AS completed_at,
              ${iso(sql`x.cancelled_at`)} AS cancelled_at, x.cancel_reason,
-             (x.status = 'pending' AND x.due_date < current_date) AS overdue, ${iso(sql`x.created_at`)} AS created_at
+             (x.status = 'pending' AND x.due_date < ${manilaDate(sql`now()`)}) AS overdue, ${iso(sql`x.created_at`)} AS created_at
       ${taskFrom} WHERE ${where} ORDER BY x.due_date, x.task_id ${pageSql(q)}`);
     const total = await count(taskFrom, where);
     const items = rows.rows.map(r => ({ taskCode: r.task_code, scheduleCode: r.schedule_code, assetCode: r.asset_code, dueDate: r.due_date, status: r.status, completedAt: r.completed_at, cancelledAt: r.cancelled_at, cancelReason: r.cancel_reason, overdue: r.overdue, createdAt: r.created_at }));
