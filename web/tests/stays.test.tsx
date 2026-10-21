@@ -18,7 +18,7 @@ const PROPS = [
 const stay = (over: Record<string, unknown>) => ({
   tenancyCode: 'TEN-X', tenantCode: 'T-0001', rateCode: 'RATE-1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B2' }, moveIn: '2026-09-01', moveOut: null,
   expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'active', createdAt: T,
-  propertyCode: 'PROP-001', tenantName: 'Synthetic Tenant One', transferredFromTenancyCode: null, transferredToTenancyCode: null,
+  propertyCode: 'PROP-001', tenantName: 'Synthetic Tenant One', transferredFromTenancyCode: null, transferredToTenancyCode: null, creditBalanceCentavos: 0,
   ...over,
 });
 // Deliberately not in code order: the page must keep the route's order (D7).
@@ -133,7 +133,7 @@ describe('TC-FR-002-WEB-02 property choice and empty states', () => {
 const BILL = {
   billNumber: 'FINAL-CYC-2026-09-TEN-A', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-A', kind: 'final', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 450000, currency: 'PHP' }],
-  billedCentavos: 450000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 450000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 450000, currency: 'PHP', status: 'unpaid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant A', propertyAddressLine: 'a', propertyCity: 'c', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B2', spaceLabel: 'B2' },
+  billedCentavos: 450000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 450000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 450000, currency: 'PHP', status: 'unpaid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant A', propertyAddressLine: 'a', propertyCity: 'c', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B2', spaceLabel: 'B2' },
 };
 const INSP = { inspectionCode: 'INSP-OUT-TEN-A', tenancyCode: 'TEN-A', kind: 'move_out', status: 'pending', requestedAt: T, performedAt: null, performedBy: null, createdAt: T };
 

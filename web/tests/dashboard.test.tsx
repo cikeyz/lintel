@@ -147,7 +147,7 @@ describe('TC-FR-016-WEB-03 dashboard billing figures', () => {
 const pastDueBill = (billNumber: string, status: string, balanceCentavos: number) => ({
   billNumber, cycleCode: 'CYC-SMP-2026-09', tenancyCode: billNumber.replace('BILL-2026-09-', ''), kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: balanceCentavos, currency: 'PHP' }],
-  billedCentavos: balanceCentavos, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
+  billedCentavos: balanceCentavos, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0,
   previousBalanceCentavos: 0, totalDueCentavos: balanceCentavos, currency: 'PHP', status, propertyName: 'Sampaloc', tenantName: 'Synthetic Tenant', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
 });
 
