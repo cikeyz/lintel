@@ -30,3 +30,17 @@ value or Problem code changes, so the web contract types are unchanged.
 | [contract-red-before.txt](contract-red-before.txt) | this PR's contract suite on the ADR0035 record head 8d45d83 (contract 1.14.0): TC-NFR-API-001-CONTRACT-18 fails (version 1.14.0), 49 pass |
 
 The contract suite on head 4d658ce passes 50 of 50 (local CI comment on the PR).
+
+## App agreement tests (TC-FR-005-APP-12, TC-FR-016-APP-11)
+
+The two cases run on PROP-DBB-D through the normal app connection and
+through one whose session time zone puts current_date a day away from the
+Asia/Manila date (UTC-12 before 20:00 Manila, UTC+14 after). No route, SQL
+or contract change: every bill read takes its status from v_bill_paid.
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | `app/tests/dashboard-billing.test.ts` on head 38abfc4 against a template with the migration 022 DOWN applied (the migration 015 view), run at 07:42 Asia/Manila on 2026-10-21 with server TimeZone Etc/UTC: TC-FR-005-APP-12 fails (the view and `GET /v1/bills` read the bill due yesterday, Manila, as unpaid) and TC-FR-016-APP-11 fails (that past-due bill reads unpaid, not overdue); the other 10 cases pass |
+
+With migration 022 applied, the app suite on this PR's head is the record
+(local CI comment on the PR).

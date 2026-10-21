@@ -4,7 +4,8 @@
 // money: billed, paid, deposit_apply, the ADR0021 credit applied and credit
 // forwarded, and balance come from v_bill_paid (migration 015; independent
 // aggregates, no fanout) and the status is derived on read
-// (BR-PAY-05). previousBalanceCentavos is the summed balance of the same
+// (BR-PAY-05; overdue on the Asia/Manila date of the read since migration 022,
+// ADR0035, so it agrees with PAST_DUE below at every hour). previousBalanceCentavos is the summed balance of the same
 // tenancy's bills issued earlier (issue_date, then creation order) and
 // totalDueCentavos = balanceCentavos + previousBalanceCentavos; neither is
 // stored (D4). creditRefundOwedCentavos is the total of the bill's tenancy
