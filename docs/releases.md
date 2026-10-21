@@ -4,6 +4,7 @@ The catalog assigns semantic versions to real development milestones on `main`. 
 
 | Version | Development date | Milestone | Source | Changes |
 |---|---|---|---|---|
+| [v0.16.0](https://github.com/cikeyz/lintel/releases/tag/v0.16.0) | 2026-10-21 | Billing figures, guards and tenant receipts | the squash-merge commit of #118 (see the [`v0.16.0` tag](https://github.com/cikeyz/lintel/tree/v0.16.0)) | #90 to #118 |
 | [v0.15.0](https://github.com/cikeyz/lintel/releases/tag/v0.15.0) | 2026-10-19 | Billing run, maintenance and payment receipts | [`58cfdff`](https://github.com/cikeyz/lintel/commit/58cfdffaba2dc654fc2da1990381556814874aa2) | #79 to #89 |
 | [v0.14.0](https://github.com/cikeyz/lintel/releases/tag/v0.14.0) | 2026-10-19 | Tenancy transfer and deployable demo | [`a1ad8ab`](https://github.com/cikeyz/lintel/commit/a1ad8abeb85bc5fd79adb4a7fc89270f03dba8f8) | #65 to #78 |
 | [v0.13.0](https://github.com/cikeyz/lintel/releases/tag/v0.13.0) | 2026-10-17 | Inspections and damage charges | [`2d329a5`](https://github.com/cikeyz/lintel/commit/2d329a51811e79f02f55291a723a15ada4bb44f7) | #55 to #64 |

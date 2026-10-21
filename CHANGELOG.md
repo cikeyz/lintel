@@ -4,6 +4,13 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- None yet.
+
+## [0.16.0] - 2026-10-21
+
+Source: the squash-merge commit of #118, tagged `v0.16.0`. Changes: #90 to #118.
+
+- Record v0.16.0 in CHANGELOG.md and docs/releases.md (#118).
 - Render the tenant receipt's not-found states inside a main landmark (web/ only, no contract, schema or app change): `/payments/:billNumber/receipts/:reference` for another tenant's bill (server 404) or an unknown reference, and the other print-page refusals that share the same path, now sit in `<main id="main">` as every shell screen does, so the moderate axe findings landmark-one-main and region on the scan tenant-receipt-other-bill at 375 are gone; TC-FR-003-WEB-09 now asserts one main landmark holding the heading and the way back (red before: no main role); evidence in docs/07-testing/evidence/2026-10-21-ui-receipt-not-found-landmark/.
 - Edit, cancel and reopen maintenance tasks on /maintenance (ADR0031 D15, contract 1.11.0, no contract, schema or app change in this PR): a pending row offers Complete, Edit due date and Cancel task, a done or cancelled row offers Reopen; Edit due date sends `PATCH /v1/maintenance-tasks/{taskCode}` with dueDate only, Cancel task and Reopen send a reason (a blank reason is refused in the page) and each dialog says the schedule's next due date does not move; Show gains Cancelled and a cancelled task shows its reason; the 400, 404, 409 and 422 answers read as plain copy; TC-FR-014-WEB-09..12, critique evidence in docs/07-testing/evidence/2026-10-21-ui-maintenance-task-edit/.
 - Test the ADR0035 agreement on PostgreSQL 16 (contract 1.15.0, migration 022; no route change): TC-FR-005-APP-12 reads PROP-DBB-D's bills through the normal app connection and one whose session date is a day away from the Asia/Manila date and finds the same derived status on GET /v1/bills (and its status=overdue and status=unpaid filters), GET /v1/statements/{id}, GET /v1/bills/{id} and GET /v1/history/billing as in v_bill_paid on that connection (due yesterday unpaid reads overdue, due today unpaid); TC-FR-016-APP-11 shows the dashboard overdue figure equals pastDue=true, every unsettled past-due bill reads overdue, status=overdue is the unsettled part of that set and a bill due today is in none; app/README and the statement-routes header note the Manila clock and drop the closed ADR0030 open item; evidence in docs/07-testing/evidence/2026-10-21-manila-bill-status.
