@@ -182,7 +182,7 @@ describe('TC-FR-014-WEB-04 task list and Complete', () => {
     expect(calls.some(c => c.url.startsWith('/v1/maintenance-tasks?propertyCode=PROP-001'))).toBe(true);
     await user.click(within(table).getByRole('button', { name: 'Complete TASK-EXTRA-01' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/cannot be reopened/)).toBeTruthy();
+    expect(within(dialog).getByText(/reopen it from the task list/)).toBeTruthy();
     // The schedules read gives the exact move: 29 Sept 2026 to 29 Oct 2026 (ADR0028 D8).
     expect(await within(dialog).findByText('29 Oct 2026')).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Complete task' }));
@@ -204,12 +204,12 @@ describe('TC-FR-014-WEB-04 task list and Complete', () => {
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 
-  it('shows the done view and no Complete control on a done task', async () => {
+  it('shows the done view with Reopen and no Complete control on a done task (ADR0031 D15)', async () => {
     stubMaintenance([task({ status: 'done', overdue: false, completedAt: '2026-10-19T03:00:00Z' })], [], () => json(500, {}));
     renderRoute('/maintenance?show=done', '/maintenance', <MaintenanceTasksPage />);
     const table = await screen.findByRole('table', { name: 'Maintenance tasks' });
     expect(within(table).getByText('Done 19 Oct 2026')).toBeTruthy();
-    expect(within(table).queryByRole('button')).toBeNull();
+    expect(within(table).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Reopen TASK-EXTRA-01']);
   });
 });
 

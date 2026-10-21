@@ -2,7 +2,8 @@
 // maintenance"). Tasks: GET /v1/maintenance-tasks with the MaintenanceQuery
 // filters in the address, pending first by default (MaintenanceQuery has no
 // status filter, so the status choice narrows the page's own list), and
-// Complete on each pending task. Schedules: GET /v1/maintenance-schedules,
+// Complete, Edit due date and Cancel task on each pending task and Reopen on a
+// done or cancelled one (ADR0031 D15). Schedules: GET /v1/maintenance-schedules,
 // New schedule, Edit (interval, next due date, active) and Generate task.
 // Admin and landlord only (the route guard in App.tsx); a tenant gets no link,
 // no route and no control (role-visibility.md). The server scopes every read
@@ -13,7 +14,7 @@ import type { ApiProblem } from '../api/client';
 import { useMaintenanceSchedules, useMaintenanceTaskList, type MaintenanceFilters } from '../api/maintenance';
 import { useProperties } from '../api/queries';
 import type { MaintenanceSchedule, MaintenanceTask } from '../api/types';
-import { CompleteTaskDialog, EditScheduleDialog, GenerateTaskDialog, NewScheduleDialog } from '../components/MaintenanceDialogs';
+import { CancelTaskDialog, CompleteTaskDialog, EditScheduleDialog, EditTaskDueDialog, GenerateTaskDialog, NewScheduleDialog, ReopenTaskDialog } from '../components/MaintenanceDialogs';
 import { Button, DateText, Dialog, EmptyState, Loading, Panel, ProblemNotice, RowList, Select, Table, Td, TextField, Th, Tr, buttonClass, cx } from '../components/ui';
 import { PUBLIC_CODE } from '../lib/care';
 import { formatDayOf, plural } from '../lib/format';
@@ -25,6 +26,7 @@ const ALL = 'all';
 const VIEWS: { value: TaskView; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'done', label: 'Done' },
+  { value: 'cancelled', label: 'Cancelled' },
   { value: 'all', label: 'All tasks' },
 ];
 
@@ -122,6 +124,19 @@ function statusCell(t: MaintenanceTask): ReactNode {
   return t.status === 'pending' && t.overdue ? <span className="font-label text-amber-ink">{text}</span> : <span className="whitespace-nowrap tabular-nums">{text}</span>;
 }
 
+/** A long public code breaks only after its hyphens, never inside a word (a generated task code is the schedule code plus its date). */
+function codeText(code: string): ReactNode {
+  // Text nodes and <wbr> only, so the cell's own text stays the whole code.
+  return code.split('-').flatMap((part, i) => (i === 0 ? [part] : ['-', <wbr key={i} />, part]));
+}
+
+/** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
+function cancelNote(t: MaintenanceTask): ReactNode {
+  return t.status === 'cancelled' && t.cancelReason ? <span className="mt-4 block max-w-[240px] break-words text-sm text-ink-2">Reason: {t.cancelReason}</span> : null;
+}
+
+type TaskDialog = { kind: 'complete' | 'edit' | 'cancel' | 'reopen'; task: MaintenanceTask };
+
 const adHoc = <span className="text-ink-2">Ad hoc</span>;
 
 /** Summary sentence from the whole list the filters return (every status). */
@@ -130,7 +145,12 @@ export function tasksSentence(tasks: MaintenanceTask[], filtered: boolean): stri
   const overdue = pending.filter(t => t.overdue).length;
   const where = filtered ? 'for these filters' : 'in your properties';
   if (tasks.length === 0) return filtered ? 'No maintenance task matches these filters.' : 'No maintenance task yet in your properties.';
-  if (pending.length === 0) return `No task is pending ${where}; ${plural(tasks.length, 'task is', 'tasks are')} done.`;
+  const cancelled = tasks.filter(t => t.status === 'cancelled').length;
+  if (pending.length === 0) {
+    if (cancelled === 0) return `No task is pending ${where}; ${plural(tasks.length, 'task is', 'tasks are')} done.`;
+    const done = tasks.length - cancelled;
+    return `No task is pending ${where}; ${done ? `${done} done and ` : ''}${cancelled} cancelled.`;
+  }
   return `${plural(pending.length, 'task')} pending ${where}${overdue ? `, ${overdue} past the due date` : ''}.`;
 }
 
@@ -143,16 +163,32 @@ export function MaintenanceTasksPage() {
   const q = useMaintenanceTaskList(filters);
   // The schedules give the dialog the exact date a completion moves to (ADR0028 D8).
   const schedules = useMaintenanceSchedules(filters);
-  const [completing, setCompleting] = useState<MaintenanceTask | null>(null);
+  const [open, setOpen] = useState<TaskDialog | null>(null);
   const rows = filterTasks(q.data ?? [], view);
+  const scheduleOf = (t: MaintenanceTask) => schedules.data?.find(s => s.scheduleCode === t.scheduleCode);
 
   const apply = (next: MaintenanceFilters, show: TaskView = view) => setParams(new URLSearchParams(query(next, show === 'pending' ? {} : { show }).slice(1)));
-  const complete = (t: MaintenanceTask) =>
+  // ADR0031 D15: Complete stays the row's one outlined action; the corrections are quiet text buttons.
+  const actions = (t: MaintenanceTask) =>
     t.status === 'pending' ? (
-      <Button size="sm" onClick={() => setCompleting(t)} aria-label={`Complete ${t.taskCode}`}>
-        Complete
-      </Button>
-    ) : null;
+      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start' : 'justify-end whitespace-nowrap')}>
+        <Button size="sm" onClick={() => setOpen({ kind: 'complete', task: t })} aria-label={`Complete ${t.taskCode}`}>
+          Complete
+        </Button>
+        <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'edit', task: t })} aria-label={`Edit due date of ${t.taskCode}`}>
+          Edit due date
+        </Button>
+        <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'cancel', task: t })} aria-label={`Cancel ${t.taskCode}`}>
+          Cancel task
+        </Button>
+      </div>
+    ) : (
+      <div className={cx('flex items-center', narrow ? 'justify-start' : 'justify-end')}>
+        <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'reopen', task: t })} aria-label={`Reopen ${t.taskCode}`}>
+          Reopen
+        </Button>
+      </div>
+    );
 
   return (
     <>
@@ -166,10 +202,14 @@ export function MaintenanceTasksPage() {
       {q.data ? (
         <Panel flush>
           {rows.length === 0 ? (
-            view === 'pending' && q.data.length > 0 ? (
+            view === 'cancelled' && q.data.length > 0 ? (
+              <EmptyState title="No task is cancelled" body="A pending task that will not be done can be cancelled with a reason from the Pending list." />
+            ) : view === 'done' && q.data.length > 0 ? (
+              <EmptyState title="No task is done yet" body="A task is listed here once it is completed from the Pending list." />
+            ) : view === 'pending' && q.data.length > 0 ? (
               <EmptyState
                 title="No task is pending"
-                body="Every task here is done. Generate the next task from its schedule when it comes due."
+                body="Every task here is done or cancelled. Generate the next task from its schedule when it comes due."
                 action={
                   <Link to={`/maintenance/schedules${query({ propertyCode: filters.propertyCode })}`} className={buttonClass('secondary')}>
                     Go to schedules
@@ -180,7 +220,7 @@ export function MaintenanceTasksPage() {
               <EmptyState title="No tasks match these filters" body="Check the asset code, or clear the filters to see every task in your properties." />
             ) : (
               <EmptyState
-                title={view === 'done' ? 'No task is done yet' : 'No maintenance tasks yet'}
+                title={view === 'done' ? 'No task is done yet' : view === 'cancelled' ? 'No task is cancelled' : 'No maintenance tasks yet'}
                 body="Tasks are generated from a maintenance schedule. Create a schedule for an asset, then generate its first task."
                 action={
                   <Link to="/maintenance/schedules" className={buttonClass('secondary')}>
@@ -200,7 +240,8 @@ export function MaintenanceTasksPage() {
                   ['Schedule', t.scheduleCode ? <span className="break-all">{t.scheduleCode}</span> : adHoc],
                   ['Due', <DateText date={t.dueDate} />],
                   ['Status', statusCell(t)],
-                  ...(t.status === 'pending' ? ([['', <div className="pt-4">{complete(t)}</div>]] as [string, ReactNode][]) : []),
+                  ...(t.status === 'cancelled' && t.cancelReason ? ([['Reason', <span className="break-words">{t.cancelReason}</span>]] as [string, ReactNode][]) : []),
+                  ['', <div className="pt-4">{actions(t)}</div>],
                 ],
               }))}
             />
@@ -210,25 +251,30 @@ export function MaintenanceTasksPage() {
                 <tr>
                   <Th>Task</Th>
                   <Th>Asset</Th>
-                  <Th>Schedule</Th>
+                  <Th className="hidden xl:table-cell">Schedule</Th>
                   <Th className="w-[120px]">Due</Th>
                   <Th className="w-[136px]">Status</Th>
-                  <Th className="w-[112px]">
-                    <span className="sr-only">Action</span>
+                  <Th>
+                    <span className="sr-only">Actions</span>
                   </Th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(t => (
                   <Tr key={t.taskCode} interactive>
-                    <Td className="break-all">{t.taskCode}</Td>
+                    <Td>
+                      <span className="block">{codeText(t.taskCode)}</span>
+                      {/* Below 1280 the schedule rides under the task code, on one line, so the row keeps its three actions on one line. */}
+                      <span className="block whitespace-nowrap text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
+                      {cancelNote(t)}
+                    </Td>
                     <Td className="whitespace-nowrap">{t.assetCode}</Td>
-                    <Td className="whitespace-nowrap">{t.scheduleCode ?? adHoc}</Td>
+                    <Td className="hidden whitespace-nowrap xl:table-cell">{t.scheduleCode ?? adHoc}</Td>
                     <Td>
                       <DateText date={t.dueDate} />
                     </Td>
                     <Td>{statusCell(t)}</Td>
-                    <Td className="text-right">{complete(t)}</Td>
+                    <Td>{actions(t)}</Td>
                   </Tr>
                 ))}
               </tbody>
@@ -236,10 +282,11 @@ export function MaintenanceTasksPage() {
           )}
         </Panel>
       ) : null}
-      <Dialog open={completing !== null} onOpenChange={open => (open ? null : setCompleting(null))}>
-        {completing ? (
-          <CompleteTaskDialog task={completing} schedule={schedules.data?.find(s => s.scheduleCode === completing.scheduleCode)} onDone={() => setCompleting(null)} />
-        ) : null}
+      <Dialog open={open !== null} onOpenChange={next => (next ? null : setOpen(null))}>
+        {open?.kind === 'complete' ? <CompleteTaskDialog task={open.task} schedule={scheduleOf(open.task)} onDone={() => setOpen(null)} /> : null}
+        {open?.kind === 'edit' ? <EditTaskDueDialog task={open.task} schedule={scheduleOf(open.task)} onDone={() => setOpen(null)} /> : null}
+        {open?.kind === 'cancel' ? <CancelTaskDialog task={open.task} schedule={scheduleOf(open.task)} onDone={() => setOpen(null)} /> : null}
+        {open?.kind === 'reopen' ? <ReopenTaskDialog task={open.task} schedule={scheduleOf(open.task)} onDone={() => setOpen(null)} /> : null}
       </Dialog>
     </>
   );

@@ -1,5 +1,5 @@
-// Plain words for the maintenance screens (FR-014, ADR0028): the server's
-// refusals of the five writes mapped to copy with a fix, the schedule patch
+// Plain words for the maintenance screens (FR-014, ADR0028, ADR0031): the
+// server's refusals of the maintenance writes mapped to copy with a fix, the schedule patch
 // built from the changed fields only, and the input checks the page makes
 // before sending. The server checks everything again and its answer wins.
 import type { ApiProblem } from '../api/client';
@@ -10,10 +10,13 @@ export interface Refusal {
   fix?: string;
 }
 
-/** Complete (ADR0028 D8): 422 rule FR-014 already done or advance past 9999-12-31, and 404. */
+/** Complete (ADR0028 D8, ADR0031 D6): 422 rule FR-014 already done, cancelled or advance past 9999-12-31, and 404. */
 export function completeRefusal(problem: ApiProblem): Refusal | undefined {
   if (problem.code === 'UNPROCESSABLE' && /already done/i.test(problem.detail)) {
     return { copy: 'This task is already done.', fix: 'It was completed while this page was open. The list now shows it as done; nothing more is needed.' };
+  }
+  if (problem.code === 'UNPROCESSABLE' && /cancelled/i.test(problem.detail)) {
+    return { copy: 'This task was cancelled, so it cannot be completed.', fix: 'It was cancelled while this page was open. Reopen it first if the work was done after all.' };
   }
   if (problem.code === 'UNPROCESSABLE' && /9999-12-31/.test(problem.detail)) {
     return {
@@ -52,6 +55,45 @@ export function scheduleRefusal(problem: ApiProblem): Refusal | undefined {
     return { copy: 'Nothing changed.', fix: 'Change the interval, the next due date or whether the schedule is active, then save.' };
   }
   return undefined;
+}
+
+const NOT_IN_SCOPE: Refusal = { copy: 'This task is not in your properties.', fix: 'Its code may be wrong or your access to the property may have changed. Go back to the task list.' };
+
+/** Edit due date (ADR0031 D4): 400 no change, 409 on dueDate, 422 not pending, 404. */
+export function editRefusal(problem: ApiProblem): Refusal | undefined {
+  if (problem.code === 'INVALID_INPUT' && /changes nothing/i.test(problem.detail)) return { copy: 'That is already the due date.', fix: 'Choose a different date, or close this window.' };
+  if (problem.code === 'DUPLICATE_RESOURCE') return { copy: 'Another task of this schedule is already due on that date.', fix: 'Choose a different date. Show all tasks to see the one on that date.' };
+  if (problem.code === 'UNPROCESSABLE') {
+    return { copy: 'Only a pending task can get a new due date.', fix: 'It was completed or cancelled while this page was open. Reopen it first if its date is wrong.' };
+  }
+  if (problem.code === 'NOT_FOUND') return NOT_IN_SCOPE;
+  return undefined;
+}
+
+/** Cancel (ADR0031 D5): 422 already cancelled or done, 404. A blank reason is a field error. */
+export function cancelRefusal(problem: ApiProblem): Refusal | undefined {
+  if (problem.code === 'UNPROCESSABLE' && /already cancelled/i.test(problem.detail)) {
+    return { copy: 'This task is already cancelled.', fix: 'It was cancelled while this page was open; nothing more is needed.' };
+  }
+  if (problem.code === 'UNPROCESSABLE' && /done/i.test(problem.detail)) {
+    return { copy: 'A done task cannot be cancelled.', fix: 'It was completed while this page was open. If that was a mistake, reopen it first, then cancel it.' };
+  }
+  if (problem.code === 'NOT_FOUND') return NOT_IN_SCOPE;
+  return undefined;
+}
+
+/** Reopen (ADR0031 D7): 422 already pending, 404. A blank reason is a field error. */
+export function reopenRefusal(problem: ApiProblem): Refusal | undefined {
+  if (problem.code === 'UNPROCESSABLE' && /already pending/i.test(problem.detail)) {
+    return { copy: 'This task is already pending.', fix: 'It was reopened while this page was open; nothing more is needed.' };
+  }
+  if (problem.code === 'NOT_FOUND') return NOT_IN_SCOPE;
+  return undefined;
+}
+
+/** The reason a cancel or reopen sends: 1 or more characters that are not all white space (ADR0031 D5, D7). */
+export function reasonError(reason: string, verb: 'cancel' | 'reopen'): string | undefined {
+  return reason.trim() === '' ? (verb === 'cancel' ? 'Say why the task is cancelled, for example "Aircon replaced".' : 'Say why the task is reopened, for example "Marked done by mistake".') : undefined;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -110,7 +152,7 @@ export function scheduleChanged(schedule: MaintenanceSchedule, draft: ScheduleDr
   return draft.intervalDays.trim() !== String(schedule.intervalDays) || draft.nextDueDate !== schedule.nextDueDate || draft.isActive !== schedule.isActive;
 }
 
-export type TaskView = 'pending' | 'done' | 'all';
+export type TaskView = 'pending' | 'done' | 'cancelled' | 'all';
 
 export function filterTasks(tasks: MaintenanceTask[], view: TaskView): MaintenanceTask[] {
   return view === 'all' ? tasks : tasks.filter(t => t.status === view);

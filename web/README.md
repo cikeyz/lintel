@@ -194,8 +194,8 @@ Docker image builds it in its web stage.
     to the list for its asset instead of carrying a second Complete: it keeps
     one filled action (the inspection), and the write, its confirmation and
     its refusals stay on one screen.
-  - MaintenanceQuery has no status filter, so Show (pending, done, all)
-    narrows the page's own list after every page is read.
+  - MaintenanceQuery has no status filter, so Show (pending, done,
+    cancelled, all) narrows the page's own list after every page is read.
   - No read returns one task (there is no GET /v1/maintenance-tasks/{taskCode}),
     so after a write the page reads the task lists, the schedules and the
     dashboard summary again.
@@ -206,10 +206,20 @@ Docker image builds it in its web stage.
     the server applies the rules and its answer wins (a stale page still gets
     the 409 or 422 in plain copy).
   - Completion takes no body (ADR0028 D8): no note, cost or completion time
-    can be entered and the completion is recorded at the server's now(). No
-    route edits, cancels or reopens a task, so the dialog says a completed
-    task cannot be reopened. Hand-made tasks (POST /v1/maintenance-tasks) have
-    no screen; they are listed as "Ad hoc".
+    can be entered and the completion is recorded at the server's now().
+    Hand-made tasks (POST /v1/maintenance-tasks) have no screen; they are
+    listed as "Ad hoc".
+  - Task corrections (ADR0031 D15; evidence in
+    docs/07-testing/evidence/2026-10-21-ui-maintenance-task-edit): a pending
+    row carries Complete, Edit due date and Cancel task; a done or cancelled
+    row carries Reopen. The dialogs send PATCH dueDate, or a cancel or reopen
+    reason (blank refused in the page and by the server), and say that the
+    schedule does not move (D4, D6, D8). A cancelled task shows its reason
+    under its code; the reopen reason is kept only in the audit log, which no
+    staff screen reads (admin only), so the page cannot show why a task was
+    reopened or that it was ever completed before (ADR0031 open items).
+    Complete on a cancelled task is not offered; a stale page gets the 422 in
+    plain copy.
   - The new-schedule asset choice reads the property's units and then each
     unit's assets (AssetQuery filters by unit only); a retired asset is
     listed with "(retired)" because the server accepts it (ADR0028 D4).

@@ -1,0 +1,393 @@
+{
+ "formula": "100 - (8 x Critical + 4 x High + 1.5 x Medium)",
+ "pass_rule": "every screen >= 90 with zero Critical",
+ "rounds": {
+  "round2": "94eb4fe, after the round 1 fixes (every mx- state)",
+  "round3": "4fa19de (round 2 fixes 0a187f0)",
+  "round4": "7691f87 (round 3 fixes)",
+  "round5": "394c54e (round 4 fix: the schedule under the task code below 1280)",
+  "final": "round 7 on 52c8461 (c7203a0, the round 5 fix, merged with main df573f6), fresh database, after/"
+ },
+ "note": "Earlier-round entries are the findings that led to the round 2, 3, 4 and 5 fix commits. The before/ shots were re-taken on 2026-10-21 from those commits on a fresh database (the original before/ shots were lost with the working directory); every screen is scored on the final round; a screen without an earlier entry is scored on the final round only.",
+ "screens": [
+  {
+   "screen": "Maintenance tasks, pending (landlord)",
+   "widths": "1280, 1024, 375",
+   "round2": {
+    "score": 96.0,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "At 1024 the task codes wrapped inside words (TASK-E / XTRA-0 / 1)"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Edit due date dialog, ad hoc task",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input shows its own mm/dd/yyyy before a change (accepted: the chosen day is repeated under the field in the app's format, as in 2026-10-19-ui-maintenance)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Edit due date dialog, scheduled task",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input shows its own mm/dd/yyyy before a change (accepted: the chosen day is repeated under the field in the app's format, as in 2026-10-19-ui-maintenance)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Edit due date refused, date taken (409)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input shows its own mm/dd/yyyy before a change (accepted: the chosen day is repeated under the field in the app's format, as in 2026-10-19-ui-maintenance)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Due date changed, toast",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Cancel task dialog",
+   "widths": "1280, 1024, 375",
+   "round2": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The due date in the dialog line broke across lines (29 Sept / 2026)"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Cancel task refused in the page (blank reason)",
+   "widths": "1280, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Task cancelled, toast",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Cancel refused, already cancelled (422, second page cancelled first)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The refusal repeats the server's reason ('Server reason: ...') under a headline that already says it (accepted: the shared ProblemNotice shows the server text on every refusal; not changed by this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Maintenance tasks, Cancelled view (empty)",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, Cancelled view with reasons",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, Done view",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Reopen dialog",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Task reopened, toast over the now empty Done view",
+   "widths": "1280",
+   "round3": {
+    "score": 94.5,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "The empty Done view used the no-tasks-at-all copy (create a schedule, Go to schedules) although three tasks exist"
+     },
+     {
+      "severity": "Medium",
+      "issue": "The toast broke the due date across lines (29 Sept / 2026)"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Reopen refused, already pending (422, second page reopened first)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The refusal repeats the server's reason ('Server reason: ...') under a headline that already says it (accepted: the shared ProblemNotice shows the server text on every refusal; not changed by this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Complete refused, task cancelled (422, second page cancelled first)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The refusal repeats the server's reason ('Server reason: ...') under a headline that already says it (accepted: the shared ProblemNotice shows the server text on every refusal; not changed by this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Complete submitted, toast",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate task submitted, toast",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, all statuses after the writes",
+   "widths": "1280, 1024, 375",
+   "round3": {
+    "score": 92.0,
+    "findings": [
+     {
+      "severity": "Critical",
+      "issue": "At 1024 the row actions ran out of the table panel: Edit due date and Cancel task were cut off and the Reopen actions of the two cancelled rows could not be seen (task codes kept on one line pushed the table past 976px)"
+     }
+    ]
+   },
+   "round4": {
+    "score": 92.0,
+    "findings": [
+     {
+      "severity": "High",
+      "issue": "At 1024 the Task column was squeezed to one word per line (TASK- / SCHED- / EXTRA- / 01- / 2026- / 10-29, reason over three lines) so the rows grew to about 200px"
+     },
+     {
+      "severity": "High",
+      "issue": "At 1024 the row actions overflowed their column: Cancel task and Reopen sat flush on the panel edge with no cell padding"
+     }
+    ]
+   },
+   "round5": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "At 1024 the schedule line under the task code broke inside the code (Schedule SCHED- / EXTRA-01)"
+     }
+    ]
+   },
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, admin, all statuses",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant on /maintenance (not available)",
+   "widths": "375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  }
+ ],
+ "regression_note": "The maint- screens of 2026-10-19-ui-maintenance, re-shot on the same head and database recipe because this PR changes the task page and the shared maintenance dialogs; scored on this round only.",
+ "regression": [
+  {
+   "screen": "Maintenance tasks, pending, Done and all statuses (maint-tasks, maint-tasks-done, maint-tasks-after)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, admin (maint-tasks-admin)",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Maintenance tasks, no match for the filters (maint-tasks-filtered-empty)",
+   "widths": "1280",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Complete task dialog and toast (maint-complete-dialog, maint-complete-submit)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Complete refused, already done (maint-complete-stale)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The refusal repeats the server's reason ('Server reason: ...') under a headline that already says it (accepted: the shared ProblemNotice shows the server text on every refusal; not changed by this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Schedules list before and after the writes (maint-schedules, maint-schedules-after)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "New schedule dialog, blank submit, duplicate code, created toast (maint-new-*)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input shows its own mm/dd/yyyy before a change (accepted: the chosen day is repeated under the field in the app's format, as in 2026-10-19-ui-maintenance)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Edit schedule dialog (maint-edit-dialog, maint-edit-changed)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The browser's date input shows its own mm/dd/yyyy before a change (accepted: the chosen day is repeated under the field in the app's format, as in 2026-10-19-ui-maintenance)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Generate task dialog and toast (maint-generate-dialog, maint-generate-submit)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Generate refused, date taken or schedule inactive (maint-generate-duplicate, maint-generate-inactive)",
+   "widths": "1280",
+   "final": {
+    "score": 98.5,
+    "findings": [
+     {
+      "severity": "Medium",
+      "issue": "The refusal repeats the server's reason ('Server reason: ...') under a headline that already says it (accepted: the shared ProblemNotice shows the server text on every refusal; not changed by this PR)"
+     }
+    ]
+   }
+  },
+  {
+   "screen": "Dashboard maintenance block (maint-dashboard)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  },
+  {
+   "screen": "Tenant on /maintenance and /maintenance/schedules (maint-tenant, maint-tenant-schedules)",
+   "widths": "1280, 1024, 375",
+   "final": {
+    "score": 100.0,
+    "findings": []
+   }
+  }
+ ]
+}

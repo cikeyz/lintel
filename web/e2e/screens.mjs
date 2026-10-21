@@ -151,7 +151,7 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['maint-dashboard', 'landlord', '/dashboard', ALL, 'Go to maintenance tasks'],
   ['maint-tenant', 'tenant', '/maintenance', TENANT, 'Not available'],
   ['maint-tenant-schedules', 'tenant', '/maintenance/schedules', [375], 'Not available'],
-  ['maint-complete-dialog', 'landlord', '/maintenance#mt-open-TASK-EXTRA-01', [1280, 1024, 375], 'cannot be reopened'],
+  ['maint-complete-dialog', 'landlord', '/maintenance#mt-open-TASK-EXTRA-01', [1280, 1024, 375], 'reopen it from the task list'],
   ['maint-new-dialog', 'landlord', '/maintenance/schedules#ms-new-open', [1280, 1024, 375], 'Creating it adds no task'],
   ['maint-new-missing', 'landlord', '/maintenance/schedules#ms-new-empty', [1280, 375], 'Choose the asset this schedule is for'],
   ['maint-edit-dialog', 'landlord', '/maintenance/schedules#ms-edit-open-SCHED-EXTRA-01', [1280, 1024, 375], 'Change a field to save'],
@@ -167,6 +167,34 @@ const SHOTS = JSON.parse(process.env.LINTEL_SHOTS ?? 'null') ?? [
   ['maint-complete-stale', 'landlord', '/maintenance#mt-stale-TASK-UI-ADHOC-01', [1280], 'This task is already done'],
   ['maint-schedules-after', 'landlord', '/maintenance/schedules', [1280, 1024, 375], 'SCHED-UI-NEW'],
   ['maint-tasks-after', 'landlord', '/maintenance?show=all', [1280, 1024, 375], 'TASK-SCHED-EXTRA-01-2026-10-29'],
+  // Task edit, cancel and reopen (ADR0031 D15), on its own fresh database after web/e2e/seed-maintenance.ts,
+  // LINTEL_ONLY='^mx-'. mx-<edit|cancel|reopen|complete>-<open|blank|dup|submit|stale>-<taskCode>: the dialog
+  // open, sent empty, sent onto a taken date (409), sent, or sent after a second page changed the task first
+  // (cancel: the other page cancels; reopen: it reopens; complete: it cancels). The writes run in this order:
+  // complete TASK-EXTRA-01 (SCHED-EXTRA-01 moves to 2026-10-29), generate that date, reopen TASK-EXTRA-01,
+  // edit it onto 2026-10-29 (409), edit the hand-made task to 2026-10-31, cancel TASK-EXTRA-01, then the
+  // three refusals after a second page wrote first.
+  ['mx-tasks', 'landlord', '/maintenance', ALL, 'TASK-EXTRA-01'],
+  ['mx-edit-dialog', 'landlord', '/maintenance#mx-edit-open-TASK-UI-ADHOC-01', [1280, 1024, 375], 'nothing else changes'],
+  ['mx-edit-dialog-scheduled', 'landlord', '/maintenance#mx-edit-open-TASK-EXTRA-01', [1280], 'Only this task moves'],
+  ['mx-cancel-dialog', 'landlord', '/maintenance#mx-cancel-open-TASK-EXTRA-01', [1280, 1024, 375], 'stays on record as cancelled'],
+  ['mx-cancel-blank', 'landlord', '/maintenance#mx-cancel-blank-TASK-EXTRA-01', [1280, 375], 'Say why the task is cancelled'],
+  ['mx-tasks-cancelled-empty', 'landlord', '/maintenance?show=cancelled', [1280], 'No task is cancelled'],
+  ['mx-complete-submit', 'landlord', '/maintenance#mt-submit-TASK-EXTRA-01', [1280], 'Task completed'],
+  ['mx-generate-submit', 'landlord', '/maintenance/schedules#ms-gen-submit-SCHED-EXTRA-01', [1280], 'Task generated'],
+  ['mx-tasks-done', 'landlord', '/maintenance?show=done', [1280, 1024, 375], 'TASK-EXTRA-01'],
+  ['mx-reopen-dialog', 'landlord', '/maintenance?show=done#mx-reopen-open-TASK-EXTRA-01', [1280, 1024, 375], 'returns to pending'],
+  ['mx-reopen-submit', 'landlord', '/maintenance?show=done#mx-reopen-submit-TASK-EXTRA-01', [1280], 'Task reopened'],
+  ['mx-edit-dup', 'landlord', '/maintenance#mx-edit-dup-TASK-EXTRA-01', [1280], 'already due on that date'],
+  ['mx-edit-submit', 'landlord', '/maintenance#mx-edit-submit-TASK-UI-ADHOC-01', [1280], 'Due date changed'],
+  ['mx-cancel-submit', 'landlord', '/maintenance#mx-cancel-submit-TASK-EXTRA-01', [1280], 'Task cancelled'],
+  ['mx-tasks-cancelled', 'landlord', '/maintenance?show=cancelled', [1280, 1024, 375], 'Aircon replaced'],
+  ['mx-cancel-stale', 'landlord', '/maintenance#mx-cancel-stale-TASK-UI-ADHOC-01', [1280], 'This task is already cancelled'],
+  ['mx-reopen-stale', 'landlord', '/maintenance?show=cancelled#mx-reopen-stale-TASK-EXTRA-01', [1280], 'This task is already pending'],
+  ['mx-complete-cancelled', 'landlord', '/maintenance#mx-complete-stale-TASK-SCHED-EXTRA-01-2026-10-29', [1280], 'so it cannot be completed'],
+  ['mx-tasks-all-after', 'landlord', '/maintenance?show=all', [1280, 1024, 375], 'TASK-SCHED-EXTRA-01-2026-10-29'],
+  ['mx-tasks-admin', 'admin', '/maintenance?show=all', [1280], 'TASK-UI-ADHOC-01'],
+  ['mx-tenant', 'tenant', '/maintenance', [375], 'Not available'],
   // Dashboard billing figures (ADR0030, contract 1.10.0). On the four seeds after seed-accounts.ts,
   // seed-move-in.ts and seed-inspections.ts --reports-only (the a11y job's database), LINTEL_ONLY='^dash-'.
   ['dash-billing', 'landlord', '/dashboard', ALL, 'Waiting on you'],
@@ -410,6 +438,34 @@ for (const [name, role, path, widths, ready] of SHOTS) {
       await form.getByLabel('New password again').fill(hash === 'pw-mismatch' ? `${next}x` : next);
       await form.getByRole('button', { name: 'Change password' }).click();
     }
+    if (hash?.startsWith('mx-')) {
+      // Task corrections (ADR0031 D15); see the mx- shots above for the modes.
+      const [, kind, mode, code] = /^mx-(edit|cancel|reopen|complete)-([a-z]+)-(.+)$/.exec(hash) ?? [];
+      const dialog = page.getByRole('dialog');
+      const label = { edit: `Edit due date of ${code}`, cancel: `Cancel ${code}`, reopen: `Reopen ${code}`, complete: `Complete ${code}` };
+      const send = { edit: 'Save due date', cancel: 'Cancel task', reopen: 'Reopen task', complete: 'Complete task' };
+      const reason = { cancel: 'Aircon replaced', reopen: 'Marked done by mistake' };
+      const click = async (p, name) => {
+        await p.getByRole('button', { name, exact: true }).first().waitFor({ timeout: WAIT });
+        await p.getByRole('button', { name, exact: true }).first().click();
+      };
+      if (mode === 'stale') {
+        const by = kind === 'complete' ? 'cancel' : kind;
+        const p = await ctx.newPage();
+        await p.setViewportSize({ width: 1280, height: 800 });
+        await p.goto(`${base}${clean}`);
+        await click(p, label[by]);
+        await p.getByRole('dialog').getByLabel('Reason').fill(by === 'cancel' ? 'Visit called off' : 'Visit is back on');
+        await p.getByRole('dialog').getByRole('button', { name: send[by], exact: true }).click();
+        await p.getByRole('dialog').waitFor({ state: 'detached', timeout: WAIT });
+        await p.close();
+      }
+      await click(page, label[kind]);
+      if (kind === 'edit' && mode !== 'open') await dialog.getByLabel('New due date').fill(mode === 'dup' ? '2026-10-29' : '2026-10-31');
+      if (reason[kind] && !['open', 'blank'].includes(mode)) await dialog.getByLabel('Reason').fill(reason[kind]);
+      if (mode !== 'open') await dialog.getByRole('button', { name: send[kind], exact: true }).click();
+      if (mode === 'submit') await dialog.waitFor({ state: 'detached', timeout: WAIT });
+    }
     if (hash?.startsWith('mt-') || hash?.startsWith('ms-')) {
       // Maintenance states. mt-<open|submit|stale>-<taskCode>: the Complete dialog, sent, or sent after a
       // second page completed the task. ms-gen-<open|submit|stale>-<scheduleCode>: Generate task (stale: a
@@ -496,7 +552,7 @@ for (const [name, role, path, widths, ready] of SHOTS) {
     await page.screenshot({
       path: file,
       fullPage:
-        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj') || /^(mt|ms)-/.test(hash ?? '')) ||
+        !(hash?.startsWith('pay') || hash?.startsWith('refund') || hash?.startsWith('charge') || hash?.startsWith('cond') || hash?.startsWith('perform') || hash?.startsWith('dep') || hash?.startsWith('adj') || /^(mt|ms|mx)-/.test(hash ?? '')) ||
         hash.startsWith('pay-submit') || hash === 'payor-submit' || hash === 'refund-submit' || hash === 'charge-submit' || hash === 'cond-submit' || hash === 'perform-submit' ||
         (hash.startsWith('dep-submit') && !hash.includes('deposit_apply')) || hash === 'adj-submit' ||
         (/^(mt|ms)-/.test(hash) ? /^(mt-submit|ms-new-submit)/.test(hash) || /Task generated/.test(ready) : false),

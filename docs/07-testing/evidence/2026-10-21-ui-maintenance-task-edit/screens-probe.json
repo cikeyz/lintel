@@ -1,0 +1,501 @@
+{
+"note": "Per shot from web/e2e/screens.mjs on 52c8461: e = browser console errors (the 1s are the 409 or 422 the refusal shots provoke on purpose), o = horizontal overflow, c = clipped controls.",
+"runs": {
+"mx": [
+{
+"s": "mx-tasks-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-dialog-scheduled-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-blank-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-blank-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-cancelled-empty-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-complete-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-generate-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-done-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-done-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-done-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-reopen-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-reopen-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-reopen-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-reopen-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-dup-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "mx-edit-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-cancelled-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-cancelled-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-cancelled-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-cancel-stale-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "mx-reopen-stale-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "mx-complete-cancelled-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-all-after-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-all-after-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-all-after-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tasks-admin-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "mx-tenant-375",
+"e": 0,
+"o": false,
+"c": []
+}
+],
+"maint": [
+{
+"s": "maint-tasks-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-admin-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-filtered-empty-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-dashboard-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-dashboard-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-dashboard-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tenant-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tenant-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tenant-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tenant-schedules-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-complete-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-complete-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-complete-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-missing-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-missing-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-edit-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-edit-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-edit-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-edit-changed-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-dialog-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-dialog-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-dialog-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-complete-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-done-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-done-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-done-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-duplicate-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-duplicate-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "maint-new-submit-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-generate-inactive-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "maint-complete-stale-1280",
+"e": 1,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-after-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-after-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-schedules-after-375",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-after-1280",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-after-1024",
+"e": 0,
+"o": false,
+"c": []
+},
+{
+"s": "maint-tasks-after-375",
+"e": 0,
+"o": false,
+"c": []
+}
+]
+}
+}

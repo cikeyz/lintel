@@ -47,6 +47,7 @@ export type MaintenanceSchedule = Schemas['MaintenanceSchedule'];
 export type MaintenanceSchedulePage = Schemas['MaintenanceSchedulePage'];
 export type CreateMaintenanceSchedule = Schemas['CreateMaintenanceSchedule'];
 export type PatchMaintenanceSchedule = Schemas['PatchMaintenanceSchedule'];
+export type PatchMaintenanceTask = Schemas['PatchMaintenanceTask'];
 export type DepositSettlement = Schemas['DepositSettlement'];
 export type DepositSettlementPage = Schemas['DepositSettlementPage'];
 export type CreateDepositSettlement = Schemas['CreateDepositSettlement'];
