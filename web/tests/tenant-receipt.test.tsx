@@ -16,7 +16,7 @@ const STATEMENT: Statement = {
   billNumber: 'BILL-TEN-1205-03', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-03', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 555000, currency: 'PHP' }],
   billedCentavos: 555000, paidCentavos: 400000, depositAppliedCentavos: 0, balanceCentavos: 155000, creditAppliedCentavos: 0, creditForwardedCentavos: 0,
-  creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 155000, currency: 'PHP', status: 'partial',
+  creditRefundOwedCentavos: 0, creditBalanceCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 155000, currency: 'PHP', status: 'partial',
   propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 3',
   propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B3', spaceLabel: 'B3' },
 };

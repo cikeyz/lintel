@@ -2133,6 +2133,7 @@ export interface components {
             tenantName: string;
             transferredFromTenancyCode: string | null;
             transferredToTenancyCode: string | null;
+            creditBalanceCentavos: number;
         };
         CreateTenancy: {
             tenancyCode: string;
@@ -2417,6 +2418,7 @@ export interface components {
             creditAppliedCentavos: number;
             creditForwardedCentavos: number;
             creditRefundOwedCentavos: number;
+            creditBalanceCentavos: number;
             previousBalanceCentavos: number;
             totalDueCentavos: number;
             /** @constant */
@@ -3288,6 +3290,7 @@ export interface components {
                 tenantName: string;
                 transferredFromTenancyCode: string | null;
                 transferredToTenancyCode: string | null;
+                creditBalanceCentavos: number;
             }[];
             page: number;
             limit: number;
@@ -3415,6 +3418,7 @@ export interface components {
                 creditAppliedCentavos: number;
                 creditForwardedCentavos: number;
                 creditRefundOwedCentavos: number;
+                creditBalanceCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */
@@ -3895,6 +3899,7 @@ export interface components {
                 creditAppliedCentavos: number;
                 creditForwardedCentavos: number;
                 creditRefundOwedCentavos: number;
+                creditBalanceCentavos: number;
                 previousBalanceCentavos: number;
                 totalDueCentavos: number;
                 /** @constant */

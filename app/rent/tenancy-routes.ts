@@ -10,6 +10,8 @@
 // move-out is the separate planning column (SR-02). Money is converted from
 // NUMERIC(12,2) to integer centavos in SQL only. ADR0037 adds the property code,
 // the tenant's name and the derived ADR0025 D5 transfer pair to every Tenancy.
+// ADR0038 (contract 1.18.0) adds creditBalanceCentavos, the tenancy's unused
+// credit read in the same statement (creditBalance below).
 import { sql, type SQL } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -23,7 +25,7 @@ type TenancyQuery = PageQuery & { propertyCode?: string; status?: 'active' | 'en
 type TenancyRow = {
   tenancy_code: string; tenant_code: string; rate_code: string; unit_leg: string | null; room_leg: string | null; bed_leg: string | null;
   move_in: string; move_out: string | null; expected_move_out: string | null; deposit_centavos: string; status: 'active' | 'ended' | 'cancelled'; created_at: string;
-  property_code: string; tenant_name: string; transferred_from: string | null; transferred_to: string | null;
+  property_code: string; tenant_name: string; transferred_from: string | null; transferred_to: string | null; credit_balance: string;
 };
 
 /** Space ancestry of tenancy t: b (bed leg), r (room of the room or bed leg), u (unit), p (property). */
@@ -43,6 +45,15 @@ const COUNTERPART_PROPERTY = sql`
             JOIN rental_unit cu ON cu.unit_id = coalesce(o.unit_id, cr.unit_id)`;
 
 export const centavos = (expr: SQL) => sql`((${expr}) * 100)::bigint::text`;
+
+/**
+ * ADR0038 D1: the unused credit of a tenancy, the sum over its payment_credit
+ * rows of amount minus credit_application minus credit_refund_part
+ * (lintel_credit_open, migration 016), in centavos; 0 when it has no credit.
+ * Derived on read, never stored; a written refund has already left it.
+ */
+export const creditBalance = (tenancyId: SQL) =>
+  centavos(sql`coalesce((SELECT sum(lintel_credit_open(pc.payment_id)) FROM payment_credit pc WHERE pc.tenancy_id = ${tenancyId}), 0)`);
 
 const tenancySelect = sql`
   SELECT t.tenancy_code, tn.tenant_code, rr.rate_code,
@@ -65,7 +76,8 @@ const tenancySelect = sql`
             JOIN tenancy o ON o.tenancy_id = hi.tenancy_id AND o.tenant_id = t.tenant_id AND lower(o.stay) = upper(t.stay)
             ${COUNTERPART_PROPERTY}
           WHERE ho.tenancy_id = t.tenancy_id AND ho.event = 'transfer_out' AND cu.property_id = p.property_id
-          ORDER BY hi.history_id LIMIT 1) AS transferred_to
+          ORDER BY hi.history_id LIMIT 1) AS transferred_to,
+         ${creditBalance(sql`t.tenancy_id`)} AS credit_balance
   FROM tenancy t
   JOIN tenant tn ON tn.tenant_id = t.tenant_id
   JOIN rental_rate rr ON rr.rate_id = t.rate_id
@@ -83,6 +95,8 @@ const tenancyDto = (r: TenancyRow) => ({
   depositAmountCentavos: Number(r.deposit_centavos), currency: 'PHP', status: r.status, createdAt: r.created_at,
   // ADR0037 D3 to D5 (contract 1.17.0).
   propertyCode: r.property_code, tenantName: r.tenant_name, transferredFromTenancyCode: r.transferred_from, transferredToTenancyCode: r.transferred_to,
+  // ADR0038 D1, D3 (contract 1.18.0).
+  creditBalanceCentavos: Number(r.credit_balance),
 });
 
 /** Resolve a tenancy code under current staff scope; unknown and out-of-scope are the same 404. */
