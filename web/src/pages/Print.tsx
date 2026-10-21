@@ -8,6 +8,9 @@
 // Contract 1.9.0 (ADR0029): the statement prints the tenant's name and the
 // property for staff and tenant alike; the staff receipt adds both names, the
 // OR number and the payment method, "Not recorded" when the payment has none.
+// Contract 1.13.0 (ADR0033): the printed statement also carries the property
+// address and the space of the bill's own stay, for staff and tenant alike, so
+// the paper identifies the place on its own.
 // Contract 1.14.0 (ADR0034): the receipt is an acknowledgement receipt, not a
 // BIR official receipt or invoice, and says so on the paper (D7, D8). Staff
 // print it from the bill; a tenant prints its own from /payments (D9), read
@@ -19,10 +22,12 @@ import type { ApiProblem } from '../api/client';
 import { useBill, usePayments, useStatement } from '../api/queries';
 import type { Payment, Statement } from '../api/types';
 import { BillStatus } from '../components/BillStatus';
+import { StayText } from '../components/StayText';
 import { Button, Loading, Money, ProblemNotice, Select } from '../components/ui';
 import { cx } from '../components/ui/cx';
 import { formatCentavos, formatDate, formatDateTime } from '../lib/format';
 import { methodText, officialReceiptText } from '../lib/payment';
+import { addressText } from '../lib/place';
 import { allocationTrace } from '../lib/trace';
 
 const KIND = { regular: 'Regular', final: 'Final' } as const;
@@ -106,6 +111,12 @@ function PrintedStatement({ s, showCodes, mismatch, lineSum }: { s: Statement; s
         <dd className="break-words font-strong">{s.tenantName}</dd>
         <dt className="text-ink-2">Property</dt>
         <dd className="break-words">{s.propertyName}</dd>
+        <dt className="text-ink-2">Address</dt>
+        <dd className="break-words md:col-span-3">{addressText(s)}</dd>
+        <dt className="text-ink-2">Space</dt>
+        <dd className="break-words md:col-span-3">
+          <StayText stay={s.stay} />
+        </dd>
         <dt className="text-ink-2">Stay</dt>
         <dd>{s.tenancyCode}</dd>
         <dt className="text-ink-2">Issued</dt>

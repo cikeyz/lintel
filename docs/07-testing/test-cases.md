@@ -555,6 +555,8 @@ critique loop. Observed output is in the
 | TC-FR-003-WEB-10 | FR-003 | the tenant nav has a Payments section, active on a receipt; staff navs have no /payments and keep payments on the bill (ADR0034) | Executed in web/ (Vitest); passes |
 | TC-FR-005-WEB-04 | FR-005 | staff see the tenant's name and the property on the bill; a tenant sees the property of its own statement (GET /v1/statements/{id}) and not its own name repeated on screen; the printed statement shows Billed to and Property for the tenant and for staff | Executed in web/ (Vitest); passes |
 | TC-FR-005-WEB-05 | FR-005 | the tenant's statement list names no property when every statement is at one property and names it under each statement when the stays span two | Executed in web/ (Vitest); passes |
+| TC-FR-005-WEB-07 | FR-005 | the bill and statement pages list the property address and the space of the bill's own stay in words by grain (bed, room, whole unit) from the server's labels and codes; staff also see the code of the finest level, a tenant does not (ADR0033) | Executed in web/ (Vitest); passes |
+| TC-FR-005-WEB-08 | FR-005 | the printed statement carries the address and the space for staff and tenant alike (ADR0033) | Executed in web/ (Vitest); passes |
 
 ## Web accessibility cases
 
