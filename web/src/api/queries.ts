@@ -2,7 +2,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { ApiProblem, api } from './client';
 import type { StayLeg } from '../lib/care';
-import type { Asset, ConditionRecord, CreditRefund, DamageReport, DepositSettlement, Inspection, MaintenanceTask, Occupancy, Payment, Property, Statement, Unit } from './types';
+import type { Asset, ConditionRecord, CreditRefund, DamageReport, DepositSettlement, Inspection, MaintenanceTask, Occupancy, Payment, Property, Statement, Tenancy, Unit } from './types';
 
 export const LIMIT = 100; // PageQuery maximum (contracts/zod PageQuery).
 
@@ -246,7 +246,25 @@ export const ledgerKeys = {
   tenancy: (tenancyCode: string) => ['tenancy', tenancyCode] as const,
   deposits: (tenancyCode: string) => ['deposit-settlements', tenancyCode] as const,
   stayBills: (tenancyCode: string) => ['stay-bills', tenancyCode] as const,
+  tenancies: (status: StayFilter, propertyCode?: string) => ['tenancies', status, propertyCode ?? 'all'] as const,
 };
+
+/** The Stays tabs (ADR0037 D2): Current sends status=active, Ended status=ended, All no status. */
+export type StayFilter = 'current' | 'ended' | 'all';
+
+/** Staff stay list (GET /v1/tenancies), every page in the route's order (ADR0037 D7); propertyCode narrows after scope. */
+export function useTenancies(filter: StayFilter, propertyCode?: string) {
+  return useQuery({
+    queryKey: ledgerKeys.tenancies(filter, propertyCode),
+    queryFn: () =>
+      allPages<Tenancy>(page =>
+        api.get('/v1/tenancies', 'TenancyPage', {
+          page, limit: LIMIT, propertyCode,
+          status: filter === 'current' ? 'active' : filter === 'ended' ? 'ended' : undefined,
+        }),
+      ),
+  });
+}
 
 /** Property dashboard (GET /v1/dashboard/summary, FR-016): propertyCode is required and scoped. */
 export function useDashboard(propertyCode: string | undefined) {

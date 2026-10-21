@@ -8,6 +8,7 @@ import { AccountPage } from './pages/Account';
 import { BillDetailPage } from './pages/BillDetail';
 import { BillsPage } from './pages/Bills';
 import { DashboardPage } from './pages/Dashboard';
+import { StayDetailPage, StaysPage } from './pages/Stays';
 import { DepositPage } from './pages/Deposit';
 import { InspectionDetailPage } from './pages/InspectionDetail';
 import { InspectionsPage } from './pages/Inspections';
@@ -111,6 +112,8 @@ const router = createBrowserRouter([
           { path: 'occupancy', element: <OccupancyPage /> },
           { path: 'bills', element: <BillsPage /> },
           { path: 'bills/:billNumber', element: <BillDetailPage /> },
+          { path: 'stays', element: <StaysPage /> },
+          { path: 'stays/:tenancyCode', element: <StayDetailPage /> },
           { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
           { path: 'inspections', element: <InspectionsPage /> },
           { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
