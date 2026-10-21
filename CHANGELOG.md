@@ -4,7 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
-- None yet.
+- Add ADR0036 (decided by Hark under delegation from CK 2026-10-21): a maintenance task's derived overdue flag turns over on the Asia/Manila calendar date of the read, `(now() AT TIME ZONE 'Asia/Manila')::date`, not the database session's current_date, so it agrees with the ADR0035 bill status at every hour; exactly one read changes (`GET /v1/maintenance-tasks`, MaintenanceTask.overdue) and the /maintenance and dashboard screens follow it with no web change; a done or cancelled task is still never overdue; needs contract 1.16.0 and no migration; current stays keep current_date (ruled out of scope because the room capacity guard in migrations 011/012 uses the same predicate) and stay an open item.
 
 ## [0.16.0] - 2026-10-21
 
