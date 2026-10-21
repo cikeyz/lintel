@@ -6,6 +6,8 @@
 // staff predicate in the same statement as the read. Legacy parameter names
 // (billingCycleId, billId, tenancyId, {id}) carry public codes. An
 // out-of-scope or unknown code is the same 404 with no fields.
+// GET /v1/payments also admits a tenant-role account (contract 1.14.0,
+// ADR0034): only the payments on bills of its own tenant record.
 //
 // Billing cycle create (POST /v1/billing/cycles, FR-003, BR-BILL-08) is a
 // domain mutation under the Idempotency-Key store, scoped by the body
@@ -28,7 +30,7 @@ import type { FieldError } from '../core/problem.ts';
 import { problems } from '../core/problem.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { iso, pageSql, pathCode, type PageQuery } from './common.ts';
-import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
+import { centavos, TENANCY_SPACE } from './tenancy-routes.ts';
 import { mountHistoryRoutes } from './history-routes.ts';
 import { mountStatementRoutes } from './statement-routes.ts';
 import { mountBillingRunRoutes } from './billing-run-routes.ts';
@@ -53,6 +55,17 @@ async function count(deps: Deps, from: SQL, where: SQL): Promise<number> {
 
 function filters(base: SQL, extra: (SQL | null)[]): SQL {
   return sql.join([base, ...extra.filter((x): x is SQL => x !== null)], sql` AND `);
+}
+
+/**
+ * Payment visibility (ADR0034 D3, contract 1.14.0): staff through the bill's
+ * property under current grants (BR-AUTH-03); a tenant through its own tenant
+ * record (BR-STMT-04), as the statement reads. Expects the tenancy alias t and
+ * the property alias p of TENANCY_SPACE in the same statement.
+ */
+export function paymentScope(actor: Actor): SQL {
+  if (actor.role === 'tenant') return actor.tenantId === null ? sql`FALSE` : sql`t.tenant_id = ${String(actor.tenantId)}`;
+  return staffPropertyPredicate(actor, sql`p.property_id`);
 }
 
 /** Resolve a billing cycle code under staff scope; unknown and out-of-scope are the same 404. */
@@ -181,18 +194,29 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
   mount(app, deps, 'GET', '/v1/payments', async c => {
     const q = readQuery<PaymentQuery>(c);
     const actor = c.get('actor');
-    // Named bill and tenancy refs resolve under scope first: unknown and out-of-scope are 404.
+    // Contract 1.14.0 (ADR0034 D3): staff read through the bill's property under current grants;
+    // a tenant-role account reads only payments on bills of its own tenant record. The same
+    // predicate resolves the billId and tenancyId filters and filters the rows, in the same SQL.
+    const visible = paymentScope(actor);
+    // Named bill and tenancy refs resolve under scope first: unknown, another tenant's and out-of-scope are 404.
     let billId: string | null = null;
     if (q.billId !== undefined) {
       const bill = await db.execute<{ bill_id: string }>(sql`
         SELECT bl.bill_id::text AS bill_id FROM bill bl JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}
-        WHERE bl.bill_number = ${q.billId} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+        WHERE bl.bill_number = ${q.billId} AND ${visible}`);
       if (!bill.rows[0]) throw problems.notFound();
       billId = bill.rows[0].bill_id;
     }
-    const tenancyId = q.tenancyId === undefined ? null : await scopedTenancyId(deps, actor, q.tenancyId);
+    let tenancyId: string | null = null;
+    if (q.tenancyId !== undefined) {
+      const tenancy = await db.execute<{ tenancy_id: string }>(sql`
+        SELECT t.tenancy_id::text AS tenancy_id FROM tenancy t ${TENANCY_SPACE}
+        WHERE t.tenancy_code = ${q.tenancyId} AND ${visible}`);
+      if (!tenancy.rows[0]) throw problems.notFound();
+      tenancyId = tenancy.rows[0].tenancy_id;
+    }
     const from = sql`FROM payment py LEFT JOIN payment_credit pc ON pc.payment_id = py.payment_id JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
-    const where = filters(staffPropertyPredicate(actor, sql`p.property_id`), [
+    const where = filters(visible, [
       billId === null ? null : sql`py.bill_id = ${billId}`,
       tenancyId === null ? null : sql`bl.tenancy_id = ${tenancyId}`,
     ]);

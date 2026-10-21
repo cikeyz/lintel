@@ -1,0 +1,16 @@
+# Green: the three payment read files on the app PR head
+ ✓ tests/tenant-payments.test.ts (3 tests) 5514ms
+   ✓ FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the same 404  364ms
+   ✓ FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-008-APP-40 recording a payment and the payment history stay staff only; the staff read is unchanged by the tenant role  366ms
+ ✓ tests/payment-receipt.test.ts (6 tests) 8648ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null  760ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing  606ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first  575ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber, also when the trigger and not the pre-check refuses it  568ms
+   ✓ FR-005 statement names (ADR0029 D13, D14) > TC-FR-005-APP-05 every statement read carries the property name and the tenant name under the statement scope; a tenant sees only its own  1261ms
+ ✓ tests/billing-reads.test.ts (7 tests) 6303ms
+   ✓ FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope  728ms
+   ✓ FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope  546ms
+   ✓ FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session  695ms
+ Test Files  3 passed (3)
+      Tests  16 passed (16)

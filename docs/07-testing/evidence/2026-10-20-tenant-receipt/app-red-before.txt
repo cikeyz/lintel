@@ -1,0 +1,108 @@
+# Red before: app/tests of this PR run against app/rent/billing-routes.ts of the contract PR head (9733d33; tenant role admitted by the contract, no tenant predicate yet)
+ ❯ tests/billing-reads.test.ts (7 tests | 1 failed) 10325ms
+   ✓ FR-002 rental rate reads > TC-FR-002-APP-11 rates list by property scope with the pinned space leg, rent in centavos and active flag; detail is 404 out of scope  881ms
+   ✓ FR-004 allocation rule reads > TC-FR-004-APP-01 rules list by property scope with scope, method, utility type, stored params and active flag  324ms
+   ✓ FR-003 billing cycle reads > TC-FR-003-APP-01 cycles list by property scope with period, billing and due dates and status, filtered by propertyCode and status  933ms
+   ✓ FR-004/FR-005 utility charge and allocation reads > TC-FR-004-APP-02 charges list with the unit, room and individual targets and amounts in centavos; billingCycleId resolves under scope  477ms
+   ✓ FR-004/FR-005 utility charge and allocation reads > TC-FR-005-APP-01 allocations of a charge carry tenancy, rule, method, centavo amount and the stored rule inputs  415ms
+   × FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope 864ms
+     → expected { items: [], page: 1, limit: 20, …(1) } to deeply equal { items: [ { …(9) }, { …(9) } ], …(3) }
+   ✓ FR-003 payment reads > TC-FR-003-APP-03 a revoked grant removes rates, rules, cycles, charges and payments from the next read on the existing session  1311ms
+ ❯ tests/payment-receipt.test.ts (6 tests | 1 failed) 14294ms
+   × FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null 1328ms
+     → /v1/payments?billId=BILL-OR-A1-1 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/payments","code":"NOT_FOUND","retryable":false}
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-34 a missing or unknown method and a malformed OR number are 400 INVALID_INPUT on the field and write nothing  1065ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-35 an OR number already recorded at the property is 409 DUPLICATE_RESOURCE naming officialReceiptNumber; another property may reuse it; scope 404 and a taken reference come first  733ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-36 a same-key replay is 200 DUPLICATE_IGNORED; the same key with another OR number or method is 422 KEY_REUSE and writes nothing  409ms
+   ✓ FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-37 two concurrent payments with one OR number on two bills of one property commit once; the other is 409 naming officialReceiptNumber, also when the trigger and not the pre-check refuses it  528ms
+   ✓ FR-005 statement names (ADR0029 D13, D14) > TC-FR-005-APP-05 every statement read carries the property name and the tenant name under the statement scope; a tenant sees only its own  1412ms
+ ❯ tests/tenant-payments.test.ts (3 tests | 2 failed) 6625ms
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-38 a tenant reads every payment of its own stays, ended stays included, with the OR number and method; never another tenant's 169ms
+     → expected +0 to be 3 // Object.is equality
+   × FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the same 404 94ms
+     → /v1/payments?billId=BILL-TP-1B 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/payments","code":"NOT_FOUND","retryable":false}
+   ✓ FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-008-APP-40 recording a payment and the payment history stay staff only; the staff read is unchanged by the tenant role  663ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/billing-reads.test.ts > FR-003 payment reads > TC-FR-003-APP-02 payments list by scope with bill number, unique reference, centavo amount and paid time; billId and tenancyId resolve under scope
+AssertionError: expected { items: [], page: 1, limit: 20, …(1) } to deeply equal { items: [ { …(9) }, { …(9) } ], …(3) }
+- Expected
++ Received
+  {
+-   "items": [
+-     {
+-       "amountCentavos": 200025,
+-       "billNumber": "BILL-TEN-1205-01",
+-       "createdAt": "2026-10-20T11:11:20.543Z",
+-       "creditForwardedCentavos": 0,
+-       "currency": "PHP",
+-       "officialReceiptNumber": null,
+-       "paidAt": "2026-10-02T02:00:00.000Z",
+-       "paymentMethod": null,
+-       "transactionReference": "TXN-BL-001",
+-     },
+-     {
+-       "amountCentavos": 10000,
+-       "billNumber": "BILL-TEN-1205-01",
+-       "createdAt": "2026-10-20T11:11:20.683Z",
+-       "creditForwardedCentavos": 0,
+-       "currency": "PHP",
+-       "officialReceiptNumber": null,
+-       "paidAt": "2026-10-20T11:11:20.683Z",
+-       "paymentMethod": null,
+-       "transactionReference": "TXN-BL-002",
+-     },
+-   ],
++   "items": [],
+    "limit": 20,
+    "page": 1,
+-   "total": 2,
++   "total": 0,
+  }
+ ❯ tests/billing-reads.test.ts:186:17
+    184|     // golden tenant of TEN-1205-01, so it reads exactly that stay's p…
+    185|     const own = await (await get(h, '/v1/payments', { Cookie: tenant.c…
+    186|     expect(own).toEqual(byTenancy);
+       |                 ^
+    187|     await expectProblem(await get(h, '/v1/payments?billId=BILL-TEN-120…
+    188|     await expectProblem(await get(h, '/v1/payments'), 401, 'SESSION_IN…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+ FAIL  tests/payment-receipt.test.ts > FR-003 payment OR number and method (ADR0029) > TC-FR-003-APP-33 a payment stores its method and OR number as sent; both reads and the audit row return them; a payment without them reads null
+Error: /v1/payments?billId=BILL-OR-A1-1 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/payments","code":"NOT_FOUND","retryable":false}
+ ❯ read tests/payment-receipt.test.ts:68:33
+     66| const read = async <T>(path: string, s: Session) => {
+     67|   const res = await get(h, path, { Cookie: s.cookie });
+     68|   if (res.status !== 200) throw new Error(`${path} ${res.status} ${awa…
+       |                                 ^
+     69|   return res.json() as Promise<T>;
+     70| };
+ ❯ tests/payment-receipt.test.ts:93:17
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+ FAIL  tests/tenant-payments.test.ts > FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-38 a tenant reads every payment of its own stays, ended stays included, with the OR number and method; never another tenant's
+AssertionError: expected +0 to be 3 // Object.is equality
+- Expected
++ Received
+- 3
++ 0
+ ❯ tests/tenant-payments.test.ts:83:28
+     81|     const own = await read<Page<Pay>>('/v1/payments', tenantOne);
+     82|     expect(schemas.PaymentPage.safeParse(own.body).success).toBe(true);
+     83|     expect(own.body.total).toBe(3);
+       |                            ^
+     84|     expect(own.headers.get('X-Total-Count')).toBe('3');
+     85|     expect(facts(own.body)).toEqual([
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+ FAIL  tests/tenant-payments.test.ts > FR-003 tenant payment read (ADR0034, contract 1.14.0) > TC-FR-003-APP-39 billId and tenancyId resolve only among the tenant's own bills and stays; another tenant's, another property's and an unknown code are the same 404
+Error: /v1/payments?billId=BILL-TP-1B 404 {"type":"about:blank","title":"Not Found","status":404,"detail":"The resource does not exist.","instance":"/v1/payments","code":"NOT_FOUND","retryable":false}
+ ❯ read tests/tenant-payments.test.ts:74:33
+     72| const read = async <T>(path: string, s: Session) => {
+     73|   const res = await get(h, path, { Cookie: s.cookie });
+     74|   if (res.status !== 200) throw new Error(`${path} ${res.status} ${awa…
+       |                                 ^
+     75|   return { body: await res.json() as T, headers: res.headers };
+     76| };
+ ❯ tests/tenant-payments.test.ts:102:20
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+ Test Files  3 failed (3)
+      Tests  4 failed | 12 passed (16)
+   Start at  11:09:54
+   Duration  150.08s (transform 7.93s, setup 0ms, collect 54.29s, tests 31.24s, environment 0ms, prepare 8.14s)
