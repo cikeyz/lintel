@@ -14,7 +14,9 @@ export const NAV: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', roles: ['admin', 'landlord'], owns: ['/dashboard'] },
   { to: '/properties', label: 'Properties', roles: ['admin', 'landlord'], owns: ['/properties', '/units'] },
   { to: '/occupancy', label: 'Occupancy', roles: ['admin', 'landlord'], owns: ['/occupancy'] },
-  { to: '/bills', label: 'Bills', roles: ['admin', 'landlord'], owns: ['/bills', '/stays'] },
+  // ADR0037 D8: Stays owns /stays, so the deposit page (/stays/:tenancyCode/deposit) sits under Stays.
+  { to: '/stays', label: 'Stays', roles: ['admin', 'landlord'], owns: ['/stays'] },
+  { to: '/bills', label: 'Bills', roles: ['admin', 'landlord'], owns: ['/bills'] },
   { to: '/inspections', label: 'Inspections', roles: ['admin', 'landlord'], owns: ['/inspections'] },
   { to: '/maintenance', label: 'Maintenance', roles: ['admin', 'landlord'], owns: ['/maintenance'] },
   { to: '/statements', label: 'Statements', roles: ['tenant'], owns: ['/statements'] },

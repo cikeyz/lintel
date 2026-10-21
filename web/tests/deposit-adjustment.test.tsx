@@ -62,6 +62,9 @@ describe('TC-FR-007-WEB-05 deposit entry', () => {
     const calls = stubDeposit([entry('deposit_hold', 400000)], () => json(201, { resultId: 'TEN-1205-02', resource: 'deposit_settlement', code: 'POSTED' }));
     renderRoute('/stays/TEN-1205-02/deposit', '/stays/:tenancyCode/deposit', <DepositPage />);
     expect(await screen.findByText('₱4,000.00 received, ₱0.00 applied or refunded.')).toBeTruthy();
+    // ADR0037 D3: the stay's tenantName, with the code under it.
+    expect(screen.getByText('Synthetic Tenant Two')).toBeTruthy();
+    expect(screen.getByText('T-0002')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Post deposit entry' }));
     await choose(user, 'Entry', 'Refunded to the tenant');
     const dialog = screen.getByRole('dialog');

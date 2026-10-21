@@ -1,0 +1,278 @@
+[
+ {
+  "name": "stays",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stays-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stays-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays",
+  "role": "landlord",
+  "width": 375,
+  "file": "stays-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-ended",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stays-ended-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-ended",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stays-ended-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-ended",
+  "role": "landlord",
+  "width": 375,
+  "file": "stays-ended-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-all",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stays-all-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-all",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stays-all-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-all",
+  "role": "landlord",
+  "width": 375,
+  "file": "stays-all-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-property-admin",
+  "role": "admin",
+  "width": 1280,
+  "file": "stays-property-admin-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-property-admin",
+  "role": "admin",
+  "width": 1024,
+  "file": "stays-property-admin-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-property-admin",
+  "role": "admin",
+  "width": 375,
+  "file": "stays-property-admin-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-in",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stay-transferred-in-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-in",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stay-transferred-in-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-in",
+  "role": "landlord",
+  "width": 375,
+  "file": "stay-transferred-in-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-out",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stay-transferred-out-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-out",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stay-transferred-out-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-transferred-out",
+  "role": "landlord",
+  "width": 375,
+  "file": "stay-transferred-out-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-ended-bills",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stay-ended-bills-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-ended-bills",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stay-ended-bills-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-ended-bills",
+  "role": "landlord",
+  "width": 375,
+  "file": "stay-ended-bills-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-not-found",
+  "role": "landlord",
+  "width": 1280,
+  "file": "stay-not-found-1280.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-not-found",
+  "role": "landlord",
+  "width": 1024,
+  "file": "stay-not-found-1024.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stay-not-found",
+  "role": "landlord",
+  "width": 375,
+  "file": "stay-not-found-375.png",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-tenant",
+  "role": "tenant",
+  "width": 1280,
+  "file": "stays-tenant-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-tenant",
+  "role": "tenant",
+  "width": 1024,
+  "file": "stays-tenant-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "stays-tenant",
+  "role": "tenant",
+  "width": 375,
+  "file": "stays-tenant-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "deposit-under-stays",
+  "role": "landlord",
+  "width": 1280,
+  "file": "deposit-under-stays-1280.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "deposit-under-stays",
+  "role": "landlord",
+  "width": 1024,
+  "file": "deposit-under-stays-1024.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ },
+ {
+  "name": "deposit-under-stays",
+  "role": "landlord",
+  "width": 375,
+  "file": "deposit-under-stays-375.png",
+  "errors": [],
+  "horizontalOverflow": false,
+  "clipped": []
+ }
+]

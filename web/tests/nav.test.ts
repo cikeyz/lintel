@@ -9,7 +9,7 @@ describe('TC-FR-008-WEB-01 navigation by role', () => {
   });
   it('gives landlords and admins the dashboard, Ledger space, bill, inspection and maintenance sections', () => {
     for (const role of ['admin', 'landlord'] as const) {
-      expect(navFor(role).map(i => i.to)).toEqual(['/dashboard', '/properties', '/occupancy', '/bills', '/inspections', '/maintenance']);
+      expect(navFor(role).map(i => i.to)).toEqual(['/dashboard', '/properties', '/occupancy', '/stays', '/bills', '/inspections', '/maintenance']);
       expect(homeFor(role)).toBe('/dashboard');
     }
   });
@@ -17,8 +17,12 @@ describe('TC-FR-008-WEB-01 navigation by role', () => {
     expect(navFor('tenant').some(i => i.to === '/dashboard')).toBe(false);
     expect(sectionOf(navFor('landlord'), '/dashboard')?.label).toBe('Dashboard');
   });
-  it('TC-FR-007-WEB-07 marks Bills active on a stay deposit page', () => {
-    expect(sectionOf(navFor('landlord'), '/stays/TEN-1205-02/deposit')?.label).toBe('Bills');
+  it('TC-FR-007-WEB-07 marks Stays active on a stay deposit page (ADR0037 D8)', () => {
+    expect(sectionOf(navFor('landlord'), '/stays/TEN-1205-02/deposit')?.label).toBe('Stays');
+    expect(sectionOf(navFor('admin'), '/stays/TEN-1205-02')?.label).toBe('Stays');
+    expect(sectionOf(navFor('landlord'), '/stays')?.label).toBe('Stays');
+    expect(sectionOf(navFor('landlord'), '/bills/BILL-TEN-1205-04')?.label).toBe('Bills');
+    expect(navFor('tenant').some(i => i.to === '/stays')).toBe(false);
   });
   it('marks Properties active on a unit page', () => {
     expect(sectionOf(navFor('landlord'), '/units/U-1205')?.label).toBe('Properties');

@@ -43,14 +43,18 @@ export function DepositPage() {
   const entries = useDepositSettlements(tenancyCode, !!stay.data);
   const [open, setOpen] = useState(false);
   const narrow = useNarrow();
-  const crumbs = [{ to: '/bills', label: 'Bills' }];
+  // ADR0037 D8: the deposit page sits under Stays, below its stay.
+  const crumbs = [
+    { to: '/stays', label: 'Stays' },
+    { to: `/stays/${encodeURIComponent(tenancyCode)}`, label: tenancyCode },
+  ];
   const error = (stay.error ?? entries.error) as ApiProblem | null;
 
   if (error) {
     return (
       <>
-        <PageHeader title={error.code === 'NOT_FOUND' ? 'Stay not found' : `Deposit for ${tenancyCode}`} crumbs={crumbs} />
-        <ProblemNotice problem={error} action={<Link to="/bills" className="lt-link">Back to bills</Link>} />
+        <PageHeader title={error.code === 'NOT_FOUND' ? 'Stay not found' : 'Deposit'} crumbs={error.code === 'NOT_FOUND' ? crumbs.slice(0, 1) : crumbs} />
+        <ProblemNotice problem={error} action={<Link to="/stays" className="lt-link">Back to stays</Link>} />
       </>
     );
   }
@@ -70,7 +74,7 @@ export function DepositPage() {
 
   return (
     <>
-      <PageHeader title={`Deposit for ${t.tenancyCode}`} crumbs={crumbs} summary={summary} />
+      <PageHeader title="Deposit" crumbs={crumbs} summary={summary} />
       <div className="grid grid-cols-1 gap-24 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="text-sm text-ink-2">Still held</p>
@@ -89,7 +93,10 @@ export function DepositPage() {
           )}
           <dl className="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md">
             <dt className="text-ink-2">Tenant</dt>
-            <dd>{t.tenantCode}</dd>
+            <dd>
+              {t.tenantName}
+              <span className="block text-sm text-ink-2">{t.tenantCode}</span>
+            </dd>
             <dt className="text-ink-2">Stay status</dt>
             <dd>{t.status === 'active' ? 'Active' : 'Ended'}</dd>
             <dt className="text-ink-2">Agreed deposit</dt>
