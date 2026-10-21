@@ -1,0 +1,39 @@
+# job docs at HEAD d2fd68f, PostgreSQL 16.15, Node v22.23.3, local sandbox run 2026-10-21 (UTC times in /tmp SUMMARY: gate avail=7072;START a11y 10:46:47;a11y exit 0 10:49:29;gate avail=6657;START web 10:49:30;web exit 0 10:50:21;gate avail=6648;START contracts 10:50:22;contracts exit 0 10:50:38;gate avail=6548;START docs 10:50:39;docs exit 0 10:50:39;gate avail=6536;START app 10:50:41;app exit 0 10:52:13;DONE;)
+test_FR_001_matching_model_and_trace_are_valid (test_check_baseline.DocumentValidatorTests.test_FR_001_matching_model_and_trace_are_valid) ... ok
+test_FR_001_unowned_requirement_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_001_unowned_requirement_is_reported) ... ok
+test_FR_002_missing_trace_row_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_002_missing_trace_row_is_reported) ... ok
+test_FR_008_actor_foreign_key_type_must_match (test_check_baseline.DocumentValidatorTests.test_FR_008_actor_foreign_key_type_must_match) ... ok
+test_FR_008_missing_foreign_key_target_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_008_missing_foreign_key_target_is_reported) ... ok
+test_FR_012_nullable_baseline_link_drift_is_reported (test_check_baseline.DocumentValidatorTests.test_FR_012_nullable_baseline_link_drift_is_reported) ... ok
+test_FR_021_catalog_cannot_reference_removed_backlink (test_check_baseline.DocumentValidatorTests.test_FR_021_catalog_cannot_reference_removed_backlink) ... ok
+test_counts_match_the_dbml_and_check_baseline (test_render_models.RenderInventoryTest.test_counts_match_the_dbml_and_check_baseline) ... ok
+test_inventory_section_of_erd_draft_is_current (test_render_models.RenderInventoryTest.test_inventory_section_of_erd_draft_is_current) ... ok
+test_views_are_every_create_view_in_db_migrations (test_render_models.RenderInventoryTest.test_views_are_every_create_view_in_db_migrations) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.018s
+
+OK
+{
+  "check": "document-model consistency only",
+  "metrics": {
+    "tables": 37,
+    "domain_tables": 32,
+    "infra_tables": 5,
+    "columns": 326,
+    "foreign_keys": 81,
+    "catalog_rows": 227,
+    "functional_requirements": 25,
+    "live_business_rules": 129,
+    "linked_business_rules": 128,
+    "functional_must_effort": 14.5,
+    "functional_total_effort": 31.5,
+    "must_percent": 46.03,
+    "live_markdown_files": 180
+  },
+  "errors": [],
+  "passed": true,
+  "database_tests": "not executed",
+  "G1": "review and sign-off not recorded"
+}
+exit 0

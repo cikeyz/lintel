@@ -80,7 +80,7 @@ function serve(opts: { code: string; kind: Kind; records?: ReturnType<typeof rec
     if (path === '/v1/tenancies/TEN-1205-02') {
       return json(200, { tenancyCode: 'TEN-1205-02', tenantCode: 'T-0002', rateCode: 'RATE-1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B2' }, moveIn: '2026-01-01', moveOut: null,
         expectedMoveOut: null, depositAmountCentavos: 0, currency: 'PHP', status: 'active', createdAt: REQUESTED,
-        propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant Two', transferredFromTenancyCode: null, transferredToTenancyCode: null });
+        propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant Two', transferredFromTenancyCode: null, transferredToTenancyCode: null, creditBalanceCentavos: 0 });
     }
     if (path === '/v1/bed-spaces/U-1205-BR1-B2') return json(200, { spaceCode: 'U-1205-BR1-B2', roomCode: 'U-1205-BR1', spaceLabel: 'B2', restrictionState: 'clear', availability: 'occupied', createdAt: BEFORE });
     if (path === '/v1/rooms/U-1205-BR1') return json(200, { roomCode: 'U-1205-BR1', unitCode: 'U-1205', roomLabel: 'Room 1', roomKind: 'bedroom', capacity: 4, hasAc: false, restrictionState: 'clear', createdAt: BEFORE, bedSpaces: [] });
