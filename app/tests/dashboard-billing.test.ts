@@ -9,9 +9,9 @@
 // overpayment carried forward as credit and the credit applied to the next
 // bill, a negative adjustment, a verified damage charge on a final bill, a
 // deposit apply, and a bill pushed below zero by an adjustment. Dates near
-// today are set against the Asia/Manila date and kept two days away from it,
-// so the derived status (database current_date) and the past-due rule agree
-// on them whatever the server's time zone; the day boundary itself is tested
+// today are set against the Asia/Manila date and kept two days away from it;
+// the derived status (v_bill_paid, on the Asia/Manila date since migration 022,
+// ADR0035) and the past-due rule agree on every bill; the day boundary itself is tested
 // on PROP-DBB-D through an app connection whose session date differs from
 // the Asia/Manila date. GET /v1/bills takes the matching pastDue and
 // propertyCode filters (ADR0030 D12).
@@ -265,6 +265,70 @@ describe('ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing)'
         const list = await bills(landlord, '&pastDue=true&propertyCode=PROP-DBB-D', harnessFor);
         expect(list.items.map(s => s.billNumber).sort()).toEqual(['B-DBB-D-1', 'B-DBB-D-3']);
         expect(list.items.every(s => s.dueDate === manila.minus1)).toBe(true);
+      }
+    } finally { await hs.close(); }
+  });
+});
+
+describe('ADR0035 bill status on the Asia/Manila date agrees with the dashboard and pastDue', () => {
+  /** An app connection whose session time zone puts current_date one day away from the Asia/Manila date right now (as in TC-FR-016-APP-10). */
+  async function skewedHarness(): Promise<{ hs: Harness; skewed: ReturnType<typeof createDatabase> }> {
+    const [{ hour }] = await q(`SELECT extract(hour FROM now() AT TIME ZONE 'Asia/Manila')::int AS hour`);
+    const zone = hour < 20 ? 'Etc/GMT+12' : 'Etc/GMT-14';
+    const skewed = createDatabase(testConfig().databaseUrl);
+    skewed.pool.on('connect', client => { void client.query(`SET TIME ZONE '${zone}'`); });
+    const hs = harness({ database: skewed });
+    const [clock] = (await skewed.pool.query(`SELECT current_date::text AS session, (now() AT TIME ZONE 'Asia/Manila')::date::text AS manila`)).rows;
+    expect(clock.session).not.toBe(clock.manila);
+    return { hs, skewed };
+  }
+  const D = ['B-DBB-D-1', 'B-DBB-D-2', 'B-DBB-D-3', 'B-DBB-D-4', 'B-DBB-D-5'];
+  // D-1 unpaid and due yesterday (Manila): overdue. D-2 unpaid and due today: unpaid. D-3 partly paid, due yesterday: partial.
+  // D-4 paid. D-5 partly paid, due in two days: partial. The same on every connection, whatever its session date.
+  const EXPECTED = { 'B-DBB-D-1': 'overdue', 'B-DBB-D-2': 'unpaid', 'B-DBB-D-3': 'partial', 'B-DBB-D-4': 'paid', 'B-DBB-D-5': 'partial' };
+
+  it('TC-FR-005-APP-12 the statement status follows the Asia/Manila date on every bill read (list, status filter, single statement, billing history) and equals the view read on the same connection', async () => {
+    const { hs, skewed } = await skewedHarness();
+    try {
+      for (const [harnessFor, pool] of [[h, h.database.pool], [hs, skewed.pool]] as const) {
+        const view = (await pool.query(`SELECT bill_number, status FROM v_bill_paid WHERE bill_number = ANY($1) ORDER BY bill_number`, [D])).rows as { bill_number: string; status: string }[];
+        expect(Object.fromEntries(view.map(r => [r.bill_number, r.status]))).toEqual(EXPECTED);
+        const list = await bills(admin, '&propertyCode=PROP-DBB-D', harnessFor);
+        expect(Object.fromEntries(list.items.map(s => [s.billNumber, s.status]))).toEqual(EXPECTED);
+        expect((await bills(admin, '&propertyCode=PROP-DBB-D&status=overdue', harnessFor)).items.map(s => s.billNumber)).toEqual(['B-DBB-D-1']);
+        expect((await bills(admin, '&propertyCode=PROP-DBB-D&status=unpaid', harnessFor)).items.map(s => s.billNumber)).toEqual(['B-DBB-D-2']);
+        for (const path of ['/v1/statements/B-DBB-D-1', '/v1/bills/B-DBB-D-1', '/v1/statements/B-DBB-D-2', '/v1/bills/B-DBB-D-2']) {
+          const res = await get(harnessFor, path, { Cookie: admin.cookie });
+          expect(res.status).toBe(200);
+          const one = (await res.json()) as Statement;
+          expect(one.status).toBe(EXPECTED[one.billNumber as keyof typeof EXPECTED]);
+        }
+        const history = await get(harnessFor, `/v1/history/billing?propertyCode=PROP-DBB-D&from=${manila.minus5}&to=${manila.minus5}&limit=100`, { Cookie: admin.cookie });
+        expect(history.status).toBe(200);
+        const rowsRead = ((await history.json()) as BillPage).items.filter(s => D.includes(s.billNumber));
+        expect(Object.fromEntries(rowsRead.map(s => [s.billNumber, s.status]))).toEqual(EXPECTED);
+      }
+    } finally { await hs.close(); }
+  });
+
+  it('TC-FR-016-APP-11 at the Asia/Manila day boundary the dashboard overdue figure, GET /v1/bills?pastDue=true and status=overdue name the same bills: every unsettled past-due bill reads overdue, every other past-due bill reads partial, and a bill due today is in none', async () => {
+    const { hs } = await skewedHarness();
+    try {
+      for (const harnessFor of [h, hs]) {
+        const res = await get(harnessFor, '/v1/dashboard/summary?propertyCode=PROP-DBB-D', { Cookie: admin.cookie });
+        expect(res.status).toBe(200);
+        const b = ((await res.json()) as { billing: Billing }).billing;
+        const pastDue = (await bills(admin, '&pastDue=true&propertyCode=PROP-DBB-D', harnessFor)).items;
+        const overdue = (await bills(admin, '&status=overdue&propertyCode=PROP-DBB-D', harnessFor)).items;
+        expect({ bills: b.overdueBills, centavos: b.overdueCentavos }).toEqual({ bills: pastDue.length, centavos: pastDue.reduce((n, s) => n + s.balanceCentavos, 0) });
+        expect(pastDue.map(s => s.billNumber).sort()).toEqual(['B-DBB-D-1', 'B-DBB-D-3']);
+        // The derived status of the overdue figure's bills: unsettled ones read overdue (never unpaid), the partly paid one partial.
+        expect(pastDue.filter(s => s.status !== 'partial').map(s => [s.billNumber, s.status])).toEqual([['B-DBB-D-1', 'overdue']]);
+        expect(pastDue.filter(s => s.status === 'partial').map(s => s.billNumber)).toEqual(['B-DBB-D-3']);
+        // status=overdue is the unsettled part of the past-due set, bill for bill.
+        expect(overdue.map(s => s.billNumber)).toEqual(pastDue.filter(s => s.status === 'overdue').map(s => s.billNumber));
+        // B-DBB-D-2, due today (Manila), is in none of them.
+        for (const set of [pastDue, overdue]) expect(set.map(s => s.billNumber)).not.toContain('B-DBB-D-2');
       }
     } finally { await hs.close(); }
   });

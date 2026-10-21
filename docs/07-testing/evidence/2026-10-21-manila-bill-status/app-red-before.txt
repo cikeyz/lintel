@@ -1,0 +1,81 @@
+head 38abfc4; template lintel_test_manila_red = migrations 001-022 + seed 001_core1205, then the migration 022 DOWN header (v_bill_paid as of migration 015/021); Tue Oct 20 23:42:35 UTC 2026
+Etc/UTC
+manila now 2026-10-21 07:42:35.282448
+
+ RUN  v3.2.4 /workspace/work/par/manila-status/app-wt/app
+
+(node:22785) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/dashboard-billing.test.ts (12 tests | 2 failed) 1995ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-03 the fixture bills read as the statement reads derive them (payments, credit forward and apply, adjustments, damage, deposit apply) 8ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-04 a landlord reads the granted property: still owed sums balances above zero over regular and final bills of open and posted cycles; overdue counts every past-due bill with a balance, partly paid or not; the latest posted cycle carries its bills, billed and collected 42ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-05 the figures agree with the statement reads: still owed with the balances above zero on GET /v1/bills?propertyCode and overdue with GET /v1/bills?pastDue=true&propertyCode, bill for bill 105ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-06 each property reads only its own bills: an admin reads PROP-DBB-B; a property with no posted cycle reads latestCycle null but still owes its open-cycle bill 43ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-07 property-wide money stays staff only: an ungranted property is the same 404 with no figure; a tenant is 403; signed out is 401 12ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-08 the read writes nothing, and posting a later cycle makes it the latest run result (its bills, billed and collected) 36ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-09 a partly paid bill past its due date counts in overdue while its statement still reads partial; a partly paid bill not yet due does not count 70ms
+   ✓ ADR0030 dashboard billing figures (GET /v1/dashboard/summary billing) > TC-FR-016-APP-10 overdue turns over on the Asia/Manila date, not the database session date: due yesterday counts, due today does not, and the bill list agrees 106ms
+   × ADR0035 bill status on the Asia/Manila date agrees with the dashboard and pastDue > TC-FR-005-APP-12 the statement status follows the Asia/Manila date on every bill read (list, status filter, single statement, billing history) and equals the view read on the same connection 35ms
+     → expected { 'B-DBB-D-1': 'unpaid', …(4) } to deeply equal { 'B-DBB-D-1': 'overdue', …(4) }
+   × ADR0035 bill status on the Asia/Manila date agrees with the dashboard and pastDue > TC-FR-016-APP-11 at the Asia/Manila day boundary the dashboard overdue figure, GET /v1/bills?pastDue=true and status=overdue name the same bills: every unsettled past-due bill reads overdue, every other past-due bill reads partial, and a bill due today is in none 63ms
+     → expected [ [ 'B-DBB-D-1', 'unpaid' ] ] to deeply equal [ [ 'B-DBB-D-1', 'overdue' ] ]
+   ✓ ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-06 pastDue=true keeps the past-due bills in scope, propertyCode narrows after scope (ungranted or unknown is an empty page), both combine with status, and the Link header carries them 94ms
+   ✓ ADR0030 D12 bill list filters (GET /v1/bills pastDue and propertyCode) > TC-FR-005-APP-07 pastDue accepts only true, propertyCode keeps the code pattern, and the bill list stays staff only (a tenant is 403 with the new filters) 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0035 bill status on the Asia/Manila date agrees with the dashboard and pastDue > TC-FR-005-APP-12 the statement status follows the Asia/Manila date on every bill read (list, status filter, single statement, billing history) and equals the view read on the same connection
+AssertionError: expected { 'B-DBB-D-1': 'unpaid', …(4) } to deeply equal { 'B-DBB-D-1': 'overdue', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "B-DBB-D-1": "overdue",
++   "B-DBB-D-1": "unpaid",
+    "B-DBB-D-2": "unpaid",
+    "B-DBB-D-3": "partial",
+    "B-DBB-D-4": "paid",
+    "B-DBB-D-5": "partial",
+  }
+
+ ❯ tests/dashboard-billing.test.ts:295:78
+    293|       for (const [harnessFor, pool] of [[h, h.database.pool], [hs, ske…
+    294|         const view = (await pool.query(`SELECT bill_number, status FRO…
+    295|         expect(Object.fromEntries(view.map(r => [r.bill_number, r.stat…
+       |                                                                              ^
+    296|         const list = await bills(admin, '&propertyCode=PROP-DBB-D', ha…
+    297|         expect(Object.fromEntries(list.items.map(s => [s.billNumber, s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/dashboard-billing.test.ts > ADR0035 bill status on the Asia/Manila date agrees with the dashboard and pastDue > TC-FR-016-APP-11 at the Asia/Manila day boundary the dashboard overdue figure, GET /v1/bills?pastDue=true and status=overdue name the same bills: every unsettled past-due bill reads overdue, every other past-due bill reads partial, and a bill due today is in none
+AssertionError: expected [ [ 'B-DBB-D-1', 'unpaid' ] ] to deeply equal [ [ 'B-DBB-D-1', 'overdue' ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "B-DBB-D-1",
+-     "overdue",
++     "unpaid",
+    ],
+  ]
+
+ ❯ tests/dashboard-billing.test.ts:326:96
+    324|         expect(pastDue.map(s => s.billNumber).sort()).toEqual(['B-DBB-…
+    325|         // The derived status of the overdue figure's bills: unsettled…
+    326|         expect(pastDue.filter(s => s.status !== 'partial').map(s => [s…
+       |                                                                                                ^
+    327|         expect(pastDue.filter(s => s.status === 'partial').map(s => s.…
+    328|         // status=overdue is the unsettled part of the past-due set, b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  23:42:37
+   Duration  9.06s (transform 3.06s, setup 0ms, collect 4.76s, tests 1.99s, environment 0ms, prepare 242ms)
+
