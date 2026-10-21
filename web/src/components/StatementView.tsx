@@ -48,6 +48,8 @@ function wholeCodes(text: string): ReactNode {
  * Contract 1.13.0 (ADR0033): both viewers see the property address and the
  * space of the bill's own stay (unit, room label, bed label); staff also see
  * the code of the finest level, the code used on the occupancy screens.
+ * Contract 1.18.0 (ADR0038): the stay's unused credit, when there is some,
+ * under the facts and apart from the totals (UnusedCredit).
  */
 export function StatementView({ s, showCodes = false, viewer = 'tenant', action, refunds }: { s: Statement; showCodes?: boolean; viewer?: 'tenant' | 'staff'; action?: ReactNode; refunds?: CreditRefund[] }) {
   const lineSum = s.items.reduce((n, i) => n + i.amountCentavos, 0);
@@ -101,6 +103,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           <dt className="text-ink-2">Kind</dt>
           <dd>{KIND[s.kind]}</dd>
         </dl>
+        <UnusedCredit s={s} viewer={viewer} />
         {viewer === 'tenant' ? <TenantRefunds s={s} refunds={refunds ?? []} /> : null}
       </div>
       <div className="lg:col-span-8">
@@ -169,6 +172,28 @@ function TotalRow({ label, centavos, strong, hint, last }: { label: string; cent
         <Money centavos={centavos} />
       </Td>
     </tr>
+  );
+}
+
+/**
+ * Contract 1.18.0 (ADR0038 D5): the unused credit of the bill's stay at the
+ * time of the read, only when there is some. It is not part of any total, so
+ * it sits apart from the lines and totals, for staff and the tenant alike.
+ */
+function UnusedCredit({ s, viewer }: { s: Statement; viewer: 'tenant' | 'staff' }) {
+  if (s.creditBalanceCentavos <= 0) return null;
+  return (
+    <section aria-labelledby="unused-credit" className="mt-24 border-t border-concrete pt-16">
+      <h3 id="unused-credit" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
+        Unused credit on this stay
+      </h3>
+      <p className="mt-2 text-lg font-strong tabular-nums text-ink">{formatCentavos(s.creditBalanceCentavos)}</p>
+      <p className="mt-4 text-sm text-ink-2">
+        {viewer === 'tenant'
+          ? 'Paid above your bills and not yet used by a later bill or refunded to you. It is not part of the total due.'
+          : "Paid above this stay's bills and not yet used by a later bill or refunded. It is not part of the total due."}
+      </p>
+    </section>
   );
 }
 
