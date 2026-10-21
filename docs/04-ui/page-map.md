@@ -14,15 +14,17 @@ Date: 2026-10-13. Status: authored target; web/ builds the routes listed under B
 | Reports | View scoped occupancy, billing result and care history | Staff scoped; tenant own submissions | FR-016 |
 | Users / property grants / audit | Administer access and review protected trail | Admin only | FR-008 |
 
-## Built routes for the screens above (web/, 2026-10-19)
+## Built routes for the screens above (web/, 2026-10-20)
 
 | Route | Page | Roles | Requirements |
 |---|---|---|---|
 | /dashboard | Property dashboard: one sentence (places free, money still owed), the overdue bills, inspections and maintenance tasks waiting, then tables (latest billing run, inspections to perform, maintenance tasks, occupancy by unit) | Landlord scoped; admin | FR-016 |
 | /stays/:tenancyCode/deposit | Deposit entries of a stay, still held, Post deposit entry (hold, apply to the final bill, refund, settle) | Landlord scoped; admin | FR-007, FR-002 |
 | /bills/:billNumber (Post adjustment dialog) | Signed bill adjustment with a reason, appended as a new line | Landlord scoped; admin | FR-006 |
-| /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement | Staff scoped; tenant own | FR-005 |
-| /bills/:billNumber/receipts/:reference | Printable payment receipt, 80 mm roll or A4 | Landlord scoped; admin | FR-003 |
+| /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement, with the property address and the space of the bill's own stay (ADR0033) | Staff scoped; tenant own | FR-005 |
+| /bills/:billNumber/receipts/:reference | Printable acknowledgement receipt (not a BIR official receipt or invoice; ADR0034 D7), 80 mm roll or A4 | Landlord scoped; admin | FR-003 |
+| /payments | Own payments, newest first: received, bill, method, OR number on file, amount, Receipt link (ADR0034 D9) | Tenant own | FR-003, FR-005 |
+| /payments/:billNumber/receipts/:reference | Own printable acknowledgement receipt, A4 by default or the 80 mm roll; the same document staff print | Tenant own | FR-003, FR-005 |
 | /account (Change password) | Own password change | All account roles | FR-008 |
 | /maintenance | Maintenance tasks by property and asset, pending first, Complete on a pending task | Landlord scoped; admin | FR-014 |
 | /maintenance/schedules | Maintenance schedules: New schedule, Edit (interval, next due date, active), Generate task | Landlord scoped; admin | FR-014 |

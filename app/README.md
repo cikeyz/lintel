@@ -776,6 +776,16 @@ value. Each is a reviewable choice, not a new business rule.
   without them) and added to the PAYMENT_CREATE after row. No route edits
   them (payments are immutable).
 
+- Tenant payment read (GET /v1/payments for a tenant-role account; ADR0034,
+  contract 1.14.0; FR-003, FR-005, FR-008, BR-STMT-04): a tenant reads only
+  the payments on bills of its own tenant record (paymentScope in
+  rent/billing-routes.ts, t.tenant_id in the same SQL as the read), every stay
+  of its own, ended stays included, in creation order, with the OR number and
+  method. billId and tenancyId resolve only among its own bills and stays;
+  another tenant's, another property's and an unknown code are the same 404.
+  Staff scope is unchanged. POST /v1/payments and GET /v1/history/payments
+  stay staff only (403 for a tenant).
+
 - Deposit settlement posting (POST /v1/tenancies/{id}/deposit-settlements;
   FR-002, FR-007, BR-TEN-05, wire-rules.md "Deposit kind determines
   direction") runs in the domain replay store. The tenancy resolves under
@@ -1091,8 +1101,9 @@ Upkeep gaps not covered by ADR0020:
   is not protected; the method list is closed and other has no detail; no
   route corrects a wrong number or method (payments are immutable and there is
   no reversal); payments recorded before migration 019 and the fixture seed
-  payments read null; tenants read no payment list, so they never see OR
-  numbers; statement names are read at request time, so a reprint shows a
+  payments read null; a tenant reads the payments of its own bills since
+  ADR0034 (contract 1.14.0), and its printed receipt is an acknowledgement,
+  not a BIR receipt; statement names are read at request time, so a reprint shows a
   changed name; credit refund payouts and deposit applies record no OR number
   or method.
 - Statement address and stay space (ADR0033 open items): the address and the
