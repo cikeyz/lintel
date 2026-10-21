@@ -86,7 +86,7 @@ export function StaysPage() {
   return (
     <>
       <PageHeader title="Stays" summary={summary} />
-      <div className="mb-16">
+      <div className="mb-16 w-full md:w-[320px]">
         <Select
           label="Property"
           value={propertyCode ?? ALL}
@@ -175,6 +175,11 @@ export function StaysPage() {
   );
 }
 
+/** Performed on its Asia/Manila day, or pending. */
+function InspectionState({ performedAt }: { performedAt: string | null }) {
+  return performedAt ? <span className="whitespace-nowrap tabular-nums">Performed {formatDayOf(performedAt)}</span> : <span className="font-label text-amber-ink">Pending</span>;
+}
+
 /** One fact of the stay; the label column is as wide as its longest label. */
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -208,12 +213,22 @@ export function StayDetailPage() {
   const t = stay.data;
   const property = properties.data?.find(p => p.propertyCode === t.propertyCode)?.propertyName ?? t.propertyCode;
   const space = spaceText(t.space);
+  // The space keeps its code on one line (a code never breaks at its hyphens).
+  const where = <span className="whitespace-nowrap">{space}</span>;
   const summary =
-    t.status === 'active'
-      ? `${t.tenantName} in ${space} since ${formatDate(t.moveIn)}.`
-      : t.status === 'ended' && t.moveOut
-        ? `${t.tenantName} stayed in ${space} from ${formatDate(t.moveIn)} to ${formatDate(t.moveOut)}.`
-        : `${t.tenantName}'s stay in ${space} was cancelled.`;
+    t.status === 'active' ? (
+      <>
+        {t.tenantName} in {where} since {formatDate(t.moveIn)}.
+      </>
+    ) : t.status === 'ended' && t.moveOut ? (
+      <>
+        {t.tenantName} stayed in {where} from {formatDate(t.moveIn)} to {formatDate(t.moveOut)}.
+      </>
+    ) : (
+      <>
+        {t.tenantName}&apos;s stay in {where} was cancelled.
+      </>
+    );
 
   return (
     <>
@@ -338,30 +353,48 @@ export function StayDetailPage() {
               <EmptyState title="No inspections yet" body="A move-in inspection is added when a stay is assigned and a move-out inspection when it ends." />
             ) : null}
             {inspections.data && inspections.data.length > 0 ? (
-              <Table caption={`Inspections of ${t.tenancyCode}`}>
-                <thead>
-                  <tr>
-                    <Th>Inspection</Th>
-                    <Th>Kind</Th>
-                    <Th>Status</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inspections.data.map(i => (
-                    <Tr key={i.inspectionCode} interactive>
-                      <Td className="whitespace-nowrap">
-                        <Link to={`/inspections/${encodeURIComponent(i.inspectionCode)}`} className="lt-link">
-                          {i.inspectionCode}
-                        </Link>
-                      </Td>
-                      <Td>{INSPECTION_KIND[i.kind]}</Td>
-                      <Td className="whitespace-nowrap tabular-nums">
-                        {i.performedAt ? `Performed ${formatDayOf(i.performedAt)}` : <span className="font-label text-amber-ink">Pending</span>}
-                      </Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
+              narrow ? (
+                <RowList
+                  label={`Inspections of ${t.tenancyCode}`}
+                  items={inspections.data.map(i => ({
+                    key: i.inspectionCode,
+                    title: (
+                      <Link to={`/inspections/${encodeURIComponent(i.inspectionCode)}`} className="lt-link">
+                        {i.inspectionCode}
+                      </Link>
+                    ),
+                    facts: [
+                      ['Kind', INSPECTION_KIND[i.kind]],
+                      ['Status', <InspectionState key="status" performedAt={i.performedAt} />],
+                    ],
+                  }))}
+                />
+              ) : (
+                <Table caption={`Inspections of ${t.tenancyCode}`}>
+                  <thead>
+                    <tr>
+                      <Th>Inspection</Th>
+                      <Th>Kind</Th>
+                      <Th>Status</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inspections.data.map(i => (
+                      <Tr key={i.inspectionCode} interactive>
+                        <Td className="whitespace-nowrap">
+                          <Link to={`/inspections/${encodeURIComponent(i.inspectionCode)}`} className="lt-link">
+                            {i.inspectionCode}
+                          </Link>
+                        </Td>
+                        <Td>{INSPECTION_KIND[i.kind]}</Td>
+                        <Td>
+                          <InspectionState performedAt={i.performedAt} />
+                        </Td>
+                      </Tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )
             ) : null}
           </Panel>
         </div>
