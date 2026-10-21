@@ -13,6 +13,6 @@ Date: 2026-10-21. Decided by Hark under delegation from CK (ADR0038). Local runs
 | contract-pr-a11y.txt, contract-pr-a11y.json | the a11y scan on the four seeds plus seed-move-in, seed-inspections --reports-only and seed-transfer (before the credit is shown on any screen): 130 scans, 10 keyboard checks, 0 failing |
 | contract-pr-docs.txt | docs job: scripts unit tests (10 OK) and check_baseline, exit 0 |
 
-The web fixtures gained creditBalanceCentavos in d2fd68f; at 97c9276 the web suite failed 42 tests on fixtures missing the new required field (that run's log was lost with a sandbox restart and is not kept here).
+The web test fixtures gained the new required creditBalanceCentavos in d2fd68f; the web run above is at that head. No web run at 97c9276 is kept here.
 
 No migration: the figure is the migration 016 `lintel_credit_open` sum, derived on read (ADR0038); migration 023 is not used.
