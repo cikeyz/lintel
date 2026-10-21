@@ -1,0 +1,216 @@
+NOTICE:  database "lintel_ui" does not exist, skipping
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql", "015_credit_forward.sql", "016_credit_refund.sql", "017_verified_charge_report.sql", "018_transfer_history.sql", "019_payment_receipt.sql", "020_task_cancel_reopen.sql", "021_billing_run_reversal.sql", "022_bill_status_manila_date.sql"]}
+{"seed": "001_core1205", "transaction": "committed"}
+{"seed": "002_extra_demo", "transaction": "committed"}
+{"seed": "003_move_out", "transaction": "committed"}
+{"seed": "004_transfer", "transaction": "committed"}
+
+added 83 packages, and audited 84 packages in 2s
+
+19 packages are looking for funding
+  run `npm fund` for details
+
+3 vulnerabilities (1 moderate, 2 critical)
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+added 200 packages, and audited 201 packages in 3s
+
+37 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+{"account":"admin","ready":true}
+{"account":"landlord","ready":true}
+{"account":"tenant","ready":true}
+{"fixture":"INSP-IN-TEN-1205-07","ready":true}
+{"fixture":"INSP-OUT-TEN-1205-02","ready":true,"performed":false}
+{"fixture":"TEN-EXTRA-20-T","ready":true,"from":"ended","to":"active"}
+
+> lintel-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 354 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                  0.91 kB │ gzip:   0.45 kB
+dist/assets/work-sans-vietnamese-wght-normal-BKsN3ITN.woff2     11.80 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2       34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2      35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2          50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2        86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2            90.10 kB
+dist/assets/index-CbfFXD5m.css                                  33.30 kB │ gzip:   7.46 kB
+dist/assets/index-DzsMqqCr.js                                1,061.26 kB │ gzip: 292.21 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 700 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 525ms
+T scan 12:30:41
+
+> lintel-web@0.1.0 a11y
+> node e2e/a11y.mjs /tmp/work/out/a11y7/a11y
+
+ok   sign-in-1280 no violations
+ok   sign-in-375 no violations
+ok   sign-in-error-1280 no violations
+ok   properties-1280 no violations
+ok   property-detail-1280 no violations
+ok   unit-detail-1280 no violations
+ok   occupancy-1280 no violations
+ok   dashboard-billing-1280 no violations
+ok   dashboard-billing-1024 no violations
+ok   dashboard-billing-375 no violations
+ok   dashboard-billing-admin-1280 no violations
+ok   bills-1280 no violations
+ok   bills-375 no violations
+ok   bills-overdue-1280 no violations
+ok   bills-past-due-1280 no violations
+ok   bills-past-due-1024 no violations
+ok   bills-past-due-375 no violations
+ok   bill-detail-1280 no violations
+ok   bill-detail-375 no violations
+ok   payment-dialog-1280 no violations
+ok   payment-dialog-375 no violations
+ok   payment-missing-1280 no violations
+ok   payment-or-refused-1280 no violations
+ok   payment-or-refused-375 no violations
+ok   payment-recorded-1280 no violations
+ok   bill-payments-1280 no violations
+ok   bill-payments-375 no violations
+ok   receipt-80-1280 no violations
+ok   receipt-80-375 no violations
+ok   receipt-a4-1280 no violations
+ok   print-statement-staff-1280 no violations
+ok   bill-final-1280 no violations
+ok   stays-1280 no violations
+ok   stays-1024 no violations
+ok   stays-375 no violations
+ok   stays-ended-1280 no violations
+ok   stays-ended-375 no violations
+ok   stays-all-1280 no violations
+ok   stays-all-375 no violations
+ok   stays-property-admin-1280 no violations
+ok   stay-transferred-in-1280 no violations
+ok   stay-transferred-in-1024 no violations
+ok   stay-transferred-in-375 no violations
+ok   stay-transferred-out-1280 no violations
+ok   stay-transferred-out-375 no violations
+ok   stay-ended-bills-1280 no violations
+ok   stay-ended-bills-1024 no violations
+ok   stay-ended-bills-375 no violations
+ok   stay-not-found-1280 no violations
+ok   stay-not-found-375 no violations
+ok   stays-tenant-1280 no violations
+ok   stays-tenant-375 no violations
+ok   deposit-under-stays-1280 no violations
+ok   deposit-under-stays-375 no violations
+ok   inspections-1280 no violations
+ok   inspections-375 no violations
+ok   inspections-filtered-1280 no violations
+ok   inspections-empty-1280 no violations
+ok   inspection-move-in-1280 no violations
+ok   inspection-charged-1280 no violations
+ok   inspection-charged-375 no violations
+ok   inspection-checklist-move-in-1280 no violations
+ok   inspection-checklist-1280 no violations
+ok   inspection-checklist-375 no violations
+ok   condition-dialog-1280 no violations
+ok   condition-dialog-375 no violations
+ok   condition-missing-1280 no violations
+ok   condition-recorded-1280 no violations
+ok   perform-dialog-1280 no violations
+ok   perform-dialog-375 no violations
+ok   inspection-performed-1280 no violations
+ok   charge-dialog-1280 no violations
+ok   charge-dialog-375 no violations
+ok   charge-missing-1280 no violations
+ok   maintenance-tasks-1280 no violations
+ok   maintenance-tasks-375 no violations
+ok   maintenance-tasks-all-1280 no violations
+ok   maintenance-complete-dialog-1280 no violations
+ok   maintenance-complete-dialog-375 no violations
+ok   maintenance-edit-due-dialog-1280 no violations
+ok   maintenance-edit-due-dialog-375 no violations
+ok   maintenance-cancel-dialog-1280 no violations
+ok   maintenance-cancel-dialog-375 no violations
+ok   maintenance-cancel-blank-1280 no violations
+ok   maintenance-tasks-cancelled-1280 no violations
+ok   maintenance-schedules-1280 no violations
+ok   maintenance-schedules-375 no violations
+ok   maintenance-new-dialog-1280 no violations
+ok   maintenance-new-dialog-375 no violations
+ok   maintenance-new-missing-1280 no violations
+ok   maintenance-edit-dialog-1280 no violations
+ok   maintenance-edit-dialog-375 no violations
+ok   maintenance-completed-1280 no violations
+ok   maintenance-reopen-dialog-1280 no violations
+ok   maintenance-reopen-dialog-375 no violations
+ok   maintenance-generate-dialog-1280 no violations
+ok   maintenance-generate-dialog-375 no violations
+ok   maintenance-admin-1280 no violations
+ok   account-menu-1280 no violations
+ok   account-menu-375 no violations
+ok   not-found-1280 no violations
+ok   properties-admin-1280 no violations
+ok   inspections-admin-1280 no violations
+ok   account-admin-1280 no violations
+ok   statements-1280 no violations
+ok   statements-375 no violations
+ok   statement-detail-1280 no violations
+ok   statement-detail-375 no violations
+ok   statement-not-found-375 no violations
+ok   print-statement-tenant-1280 no violations
+ok   print-statement-tenant-375 no violations
+ok   account-tenant-1280 no violations
+ok   account-tenant-375 no violations
+ok   account-menu-tenant-375 no violations
+ok   not-allowed-tenant-1280 no violations
+ok   not-allowed-tenant-375 no violations
+ok   inspection-tenant-375 no violations
+ok   maintenance-tenant-1280 no violations
+ok   maintenance-tenant-375 no violations
+ok   tenant-payments-empty-1280 no violations
+ok   tenant-payments-empty-375 no violations
+ok   payment-recorded-own-1280 no violations
+ok   tenant-payments-1280 no violations
+ok   tenant-payments-1024 no violations
+ok   tenant-payments-375 no violations
+ok   tenant-receipt-a4-1280 no violations
+ok   tenant-receipt-a4-375 no violations
+ok   tenant-receipt-80-375 no violations
+ok   tenant-receipt-other-bill-375 no violations
+ok   receipt-staff-own-bill-1280 no violations
+ok   payment-over-credit-1280 no violations
+ok   stay-unused-credit-1280 no violations
+ok   stay-unused-credit-1024 no violations
+ok   stay-unused-credit-375 no violations
+ok   bill-unused-credit-1280 no violations
+ok   bill-unused-credit-375 no violations
+ok   statement-unused-credit-1280 no violations
+ok   statement-unused-credit-1024 no violations
+ok   statement-unused-credit-375 no violations
+ok   keyboard tenant-payments-receipt-by-keyboard
+ok   keyboard skip-link-first-and-moves-focus
+ok   keyboard focus-ring-on-nav-link-and-controls
+ok   keyboard dialog-traps-and-restores-focus
+ok   keyboard payment-method-select-by-keyboard
+ok   keyboard maintenance-dialog-traps-and-restores-focus
+ok   keyboard dashboard-overdue-link-by-keyboard
+ok   keyboard menu-opens-by-keyboard-and-restores-focus
+ok   keyboard bill-tabs-by-keyboard
+ok   keyboard reduced-motion-stops-dialog-animation
+{"scans":139,"keyboard_checks":10,"failing":0,"rules_by_impact":{}}

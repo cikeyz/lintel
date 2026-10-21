@@ -131,7 +131,10 @@ export function BillDetailPage() {
         showCodes
         viewer="staff"
         action={
-          <div className="flex flex-wrap items-center gap-8">
+          // The bill's two actions. At lg the facts column is a third of 1024 and both buttons do not fit
+          // side by side, so they stack at the column's full width; from xl, and below lg where the column
+          // is the page width, they sit on one line.
+          <div className="flex flex-wrap items-center gap-8 lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
             <Dialog open={open} onOpenChange={setOpen}>
               <Button variant={paymentFocus ? 'primary' : 'secondary'} onClick={() => setOpen(true)}>
                 Record payment

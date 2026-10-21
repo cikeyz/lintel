@@ -39,6 +39,10 @@ describe('TC-NFR-SEC-006-WEB-01 UI source guards', () => {
   it('sets no monospace face and no all-caps tracking', () => {
     expect(offenders(/font-mono|monospace|uppercase|tracking-widest|tracking-wider/)).toEqual([]);
   });
+  it('uses only the md, lg and xl breakpoints the tokens define', () => {
+    // tokens.css resets --breakpoint-* and defines md, lg and xl only, so an sm: class compiles to nothing.
+    expect(offenders(/(?<![\w-])(sm|2xl):(?=[\w[!-])/)).toEqual([]);
+  });
   it('animates no property with transition-all', () => {
     expect(offenders(/transition-all|transition:\s*all/)).toEqual([]);
   });
