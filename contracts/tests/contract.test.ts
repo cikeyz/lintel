@@ -589,9 +589,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse({ ...payment, recordedBy: 'staff' }).success).toBe(false);
     expect(schemas.Payment.safeParse({ ...payment, paymentId: 7 }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-18 publishes version 1.15.0 with the ADR0035 bill status on the Asia/Manila calendar date', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.15.0');
+  it('TC-NFR-API-001-CONTRACT-18 keeps the ADR0035 bill status on the Asia/Manila calendar date published in 1.15.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.15.0', 'ADR0035', "(now() AT TIME ZONE 'Asia/Manila')::date", 'The database session\'s current_date is not used',
       'A bill due today (Asia/Manila) with nothing settled is unpaid', 'due yesterday (Asia/Manila) with nothing settled it is overdue, at every hour',
@@ -599,6 +597,42 @@ describe('requirement-backed contract regression checks', () => {
       expect(rules).toContain(phrase);
     }
     expect(rules).not.toContain('nothing settled and the database current_date after the due date)');
+  });
+  it('TC-NFR-API-001-CONTRACT-20 publishes version 1.17.0 with the ADR0037 tenancy fields and transfer pair', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.17.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.17.0', 'ADR0037', 'the ADR0025 D5 pairing; nothing is stored', 'a plain close followed by an assign writes move_out and assign rows and is not a pair',
+      "returned only when its property is the stay's own property", 'matched against the stored status, not a date', '1.17.0 applies ADR0037']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-002-CONTRACT-03 a Tenancy carries propertyCode, tenantName and the nullable transfer codes on both reads; TenancyQuery keeps its filters (ADR0037)', () => {
+    const document = loadContract();
+    const yaml = document.components.schemas;
+    const fields = ['createdAt', 'currency', 'depositAmountCentavos', 'expectedMoveOut', 'moveIn', 'moveOut', 'propertyCode', 'rateCode', 'space', 'status', 'tenancyCode', 'tenantCode', 'tenantName',
+      'transferredFromTenancyCode', 'transferredToTenancyCode'];
+    expect(Object.keys(yaml.Tenancy.properties).sort()).toEqual(fields);
+    expect([...yaml.Tenancy.required].sort()).toEqual(fields);
+    expect(Object.keys(yaml.TenancyPage.properties.items.items.properties).sort()).toEqual(fields);
+    expect(document.paths['/v1/tenancies/{id}'].get.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/Tenancy');
+    expect(document.paths['/v1/tenancies'].get.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/TenancyPage');
+    const names = (document.paths['/v1/tenancies'].get.parameters as { name: string }[]).map(p => p.name).sort();
+    expect(names).toEqual(['limit', 'page', 'propertyCode', 'status', 'tenantId', 'unitCode']);
+    expect(document.paths['/v1/tenancies'].get['x-roles']).toEqual(['admin', 'landlord']);
+    const tenancy = { tenancyCode: 'TEN-1205-01', tenantCode: 'T-1205-01', rateCode: 'RATE-1205-BR1-B1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B1' }, moveIn: '2026-09-01', moveOut: null,
+      expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'active', createdAt: '2026-09-01T00:00:00Z', propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant',
+      transferredFromTenancyCode: null, transferredToTenancyCode: null };
+    expect(schemas.Tenancy.safeParse(tenancy).success).toBe(true);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, transferredToTenancyCode: 'TEN-1205-01-T' }).success).toBe(true);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, transferredToTenancyCode: 'ten-1205' }).success).toBe(false);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, tenantName: '' }).success).toBe(false);
+    const { propertyCode: _p, ...noProperty } = tenancy;
+    expect(schemas.Tenancy.safeParse(noProperty).success).toBe(false);
+    const { transferredFromTenancyCode: _f, ...noFrom } = tenancy;
+    expect(schemas.Tenancy.safeParse(noFrom).success).toBe(false);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, contactEmail: 'a@example.com' }).success).toBe(false);
+    expect(schemas.TenancyPage.safeParse({ items: [tenancy], page: 1, limit: 20, total: 1 }).success).toBe(true);
   });
   it('TC-FR-005-CONTRACT-04 the derived bill status keeps its four values on Statement and BillQuery; ADR0035 changes only the day, not the wire shape', () => {
     const document = loadContract();

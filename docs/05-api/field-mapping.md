@@ -14,6 +14,7 @@ Date:2026-10-13. Version:1.0.0. Status: authored serializer/lookup contract; no 
 | Regular/final statement | bill.kind and unique(cycle,tenancy,kind); final contains closing amounts only |
 | DepositAppliedCentavos | Independent SUM deposit_settlement kind deposit_apply; never duplicate payment |
 | Statement propertyAddressLine, propertyCity, stay (contract 1.13.0, ADR0033) | property.address_line and city through the bill's tenancy space leg; stay from the tenancy's one leg (unit_code; room_code and room_label; space_code and space_label), read at request time, never copied onto bill |
+| Tenancy propertyCode, tenantName, transferredFromTenancyCode, transferredToTenancyCode (contract 1.17.0, ADR0037) | property.property_code through the tenancy's space leg; tenant.full_name; the other tenancy's tenancy_code of the ADR0025 D5 pair (occupancy_history transfer_out and transfer_in rows with one recorded_at, one tenant_id, upper(old stay) = lower(new stay)) when it is in the same property, else null; read at request time, nothing stored |
 | PreviousBalanceCentavos | Read aggregate of other outstanding bills, no new stored debt row |
 | Inspection/baseline public codes | inspection and condition_record real FK provenance, matching tenancy/asset |
 | conditionCodes on completion | Exact applicable-asset checklist checked in scoped service; empty only if no assets apply |

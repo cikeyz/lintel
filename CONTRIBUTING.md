@@ -15,7 +15,7 @@ once before your first edit, then use it as a checklist.
 |---|---|
 | `README.md` | What the fused system is, the stack, and the layout |
 | `docs/01-requirements/rtm.md` | Your requirement IDs (authored v0.2; G1 review pending) |
-| `contracts/openapi.yaml` | The API contract (authored 1.15.0; G2 freeze pending) |
+| `contracts/openapi.yaml` | The API contract (authored 1.17.0; G2 freeze pending) |
 | `docs/09-development/README.md` | Where the development standards will live |
 | `AGENTS.md` | The rules an agent must follow in this repo |
 

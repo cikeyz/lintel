@@ -1,9 +1,10 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.15.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.17.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
+- API contract 1.17.0 (ADR0037): `Tenancy` (`GET /v1/tenancies/{id}` and every `GET /v1/tenancies` item) gains the required `propertyCode` (the property of the stay's space leg) and `tenantName` (tenant.full_name) and the required nullable `transferredFromTenancyCode` and `transferredToTenancyCode`, the ADR0025 D5 transfer pair (transfer_out and transfer_in rows with one recorded_at, one tenant, old upper bound equal to new lower bound) returned only inside the stay's property; wire-rules.md publishes the rule; app/rent/tenancy-routes.ts returns the fields; web contract types regenerated; no path, query parameter, role or Problem code change; no migration. TC-NFR-API-001-CONTRACT-20 and TC-FR-002-CONTRACT-03 added.
 - Add ADR0037 (decided by Hark under delegation from CK 2026-10-21): a staff Stays list (`/stays`, `GET /v1/tenancies` by property and by status, Current meaning status active and Ended status ended) and a read-only stay page (`/stays/:tenancyCode`) that links to the stay's bills, inspections, deposit page and the stay it was transferred from or to; Tenancy gains `propertyCode`, `tenantName` and the nullable `transferredFromTenancyCode` and `transferredToTenancyCode` (the ADR0025 D5 pair, derived, nothing stored); needs contract 1.17.0, no migration.
 
 ## [0.16.0] - 2026-10-21
