@@ -4,7 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
-- None yet.
+- Add ADR0037 (decided by Hark under delegation from CK 2026-10-21): a staff Stays list (`/stays`, `GET /v1/tenancies` by property and by status, Current meaning status active and Ended status ended) and a read-only stay page (`/stays/:tenancyCode`) that links to the stay's bills, inspections, deposit page and the stay it was transferred from or to; Tenancy gains `propertyCode`, `tenantName` and the nullable `transferredFromTenancyCode` and `transferredToTenancyCode` (the ADR0025 D5 pair, derived, nothing stored); needs contract 1.17.0, no migration.
 
 ## [0.16.0] - 2026-10-21
 
