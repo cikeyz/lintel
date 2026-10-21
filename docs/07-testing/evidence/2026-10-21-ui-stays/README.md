@@ -13,4 +13,12 @@ Date: 2026-10-21. Decided by Hark under delegation from CK (ADR0037). Local runs
 | contract-pr-web.txt | Web contract-type check, typecheck, Vitest (`--maxWorkers=1`) 25 files, 197 tests passed, build |
 | contract-pr-a11y.txt | The a11y scan on the four seeds (before the stays screens exist): 108 scans, 10 keyboard checks, 0 failing |
 
+## Application tests (app PR)
+
+| File | What it shows |
+|---|---|
+| app-red-before.txt | TC-FR-002-APP-28..31 against the contract 1.16.0 route (app/rent/tenancy-routes.ts as on a1b8327) with the 1.17.0 contract: 4 of 4 fail; the route's Tenancy lacks the four fields, so the response check answers 500 |
+| app-green.txt | The same file on the 1.17.0 route (main ce86959): 4 passed |
+| app-pr-suite.txt | The full application suite on PostgreSQL 16.15 with the new file |
+
 No migration: every value comes from existing columns (ADR0037 D9); migration 024 is not used.
