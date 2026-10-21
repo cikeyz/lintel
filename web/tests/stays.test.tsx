@@ -155,6 +155,8 @@ describe('TC-FR-002-WEB-03 stay page', () => {
     renderRoute('/stays/TEN-A', '/stays/:tenancyCode', <StayDetailPage />);
     expect(await screen.findByRole('heading', { name: 'TEN-A', level: 1 })).toBeTruthy();
     expect(screen.getByText(/Synthetic Tenant A stayed in/).textContent).toBe('Synthetic Tenant A stayed in Bed U-1205-BR1-B2 from 1 Aug 2026 to 10 Oct 2026.');
+    // Each date of the sentence is kept on one line.
+    expect(screen.getByText('10 Oct 2026', { selector: 'span.whitespace-nowrap' })).toBeTruthy();
     const facts = screen.getByRole('region', { name: 'Stay details' });
     expect(within(facts).getByText('T-0020')).toBeTruthy();
     expect(within(facts).getByText('Synthetic Lintel Property')).toBeTruthy();

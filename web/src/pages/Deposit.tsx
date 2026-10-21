@@ -93,7 +93,10 @@ export function DepositPage() {
           )}
           <dl className="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md">
             <dt className="text-ink-2">Tenant</dt>
-            <dd>{t.tenantCode}</dd>
+            <dd>
+              {t.tenantName}
+              <span className="block text-sm text-ink-2">{t.tenantCode}</span>
+            </dd>
             <dt className="text-ink-2">Stay status</dt>
             <dd>{t.status === 'active' ? 'Active' : 'Ended'}</dd>
             <dt className="text-ink-2">Agreed deposit</dt>

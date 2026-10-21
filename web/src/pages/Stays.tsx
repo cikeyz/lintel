@@ -215,14 +215,16 @@ export function StayDetailPage() {
   const space = spaceText(t.space);
   // The space keeps its code on one line (a code never breaks at its hyphens).
   const where = <span className="whitespace-nowrap">{space}</span>;
+  // A date in the sentence stays on one line too ("30 Sept 2026" never breaks at 375).
+  const day = (d: string) => <span className="whitespace-nowrap">{formatDate(d)}</span>;
   const summary =
     t.status === 'active' ? (
       <>
-        {t.tenantName} in {where} since {formatDate(t.moveIn)}.
+        {t.tenantName} in {where} since {day(t.moveIn)}.
       </>
     ) : t.status === 'ended' && t.moveOut ? (
       <>
-        {t.tenantName} stayed in {where} from {formatDate(t.moveIn)} to {formatDate(t.moveOut)}.
+        {t.tenantName} stayed in {where} from {day(t.moveIn)} to {day(t.moveOut)}.
       </>
     ) : (
       <>
