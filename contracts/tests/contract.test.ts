@@ -559,9 +559,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, unitCode: 'u-1205' } }).success).toBe(false);
     expect(schemas.Statement.safeParse({ ...base, stay: { ...bed, kind: 'property' } }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-17 publishes version 1.14.0 with the ADR0034 tenant payment read', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.14.0');
+  it('TC-NFR-API-001-CONTRACT-17 keeps the ADR0034 tenant payment read published in 1.14.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.14.0', 'ADR0034', 'property_or_self', 'its own tenant record', 'same 404', 'ended stays included',
       'POST /v1/payments and GET /v1/history/payments keep roles admin and landlord', 'acknowledgement receipt', 'not a BIR official receipt or invoice',
@@ -590,5 +588,23 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse(payment).success).toBe(true);
     expect(schemas.Payment.safeParse({ ...payment, recordedBy: 'staff' }).success).toBe(false);
     expect(schemas.Payment.safeParse({ ...payment, paymentId: 7 }).success).toBe(false);
+  });
+  it('TC-NFR-API-001-CONTRACT-18 publishes version 1.15.0 with the ADR0035 bill status on the Asia/Manila calendar date', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.15.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.15.0', 'ADR0035', "(now() AT TIME ZONE 'Asia/Manila')::date", 'The database session\'s current_date is not used',
+      'A bill due today (Asia/Manila) with nothing settled is unpaid', 'due yesterday (Asia/Manila) with nothing settled it is overdue, at every hour',
+      'the Asia/Manila calendar date of the read after the due date since 1.15.0', '1.15.0 applies ADR0035']) {
+      expect(rules).toContain(phrase);
+    }
+    expect(rules).not.toContain('nothing settled and the database current_date after the due date)');
+  });
+  it('TC-FR-005-CONTRACT-04 the derived bill status keeps its four values on Statement and BillQuery; ADR0035 changes only the day, not the wire shape', () => {
+    const document = loadContract();
+    const yaml = document.components.schemas;
+    expect(yaml.Statement.properties.status.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
+    const query = (document.paths['/v1/bills'].get.parameters as { name: string; schema?: { enum?: string[] } }[]).find(p => p.name === 'status');
+    expect(query?.schema?.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
   });
 });
