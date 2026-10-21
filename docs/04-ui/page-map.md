@@ -14,11 +14,13 @@ Date: 2026-10-13. Status: authored target; web/ builds the routes listed under B
 | Reports | View scoped occupancy, billing result and care history | Staff scoped; tenant own submissions | FR-016 |
 | Users / property grants / audit | Administer access and review protected trail | Admin only | FR-008 |
 
-## Built routes for the screens above (web/, 2026-10-20)
+## Built routes for the screens above (web/, 2026-10-21)
 
 | Route | Page | Roles | Requirements |
 |---|---|---|---|
 | /dashboard | Property dashboard: one sentence (places free, money still owed), the overdue bills, inspections and maintenance tasks waiting, then tables (latest billing run, inspections to perform, maintenance tasks, occupancy by unit) | Landlord scoped; admin | FR-016 |
+| /stays | Stays list: property choice (All properties or one), Current, Ended and All tabs, each stay with tenant, space in words, move-in and move-out; read-only (ADR0037) | Landlord scoped; admin | FR-002 |
+| /stays/:tenancyCode | Stay page: the stay in words, its bills and inspections with links, the deposit link and the stay it was transferred from or to; read-only (ADR0037 D6) | Landlord scoped; admin | FR-002, FR-005, FR-007, FR-012 |
 | /stays/:tenancyCode/deposit | Deposit entries of a stay, still held, Post deposit entry (hold, apply to the final bill, refund, settle) | Landlord scoped; admin | FR-007, FR-002 |
 | /bills/:billNumber (Post adjustment dialog) | Signed bill adjustment with a reason, appended as a new line | Landlord scoped; admin | FR-006 |
 | /bills/:billNumber/print, /statements/:billNumber/print | Printable A4 statement, with the property address and the space of the bill's own stay (ADR0033) | Staff scoped; tenant own | FR-005 |

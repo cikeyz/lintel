@@ -6,13 +6,15 @@ Admin sees administrative and operational pages. Landlord sees operational pages
 
 Hiding an action is not authorization. Server SQL scopes every request/secondary ID and evidence read. Admin still uses the canonical repair/resolution/clearance guards; generic space editing cannot lift restrictions. Exports or future views cannot widen scope just because they are a different screen.
 
-## Built screens (web/, 2026-10-20)
+## Built screens (web/, 2026-10-21)
 
 | Screen | Admin | Landlord | Tenant |
 |---|---|---|---|
 | Dashboard (`/dashboard`, the staff start page) | any property | granted properties | not shown; the route answers "Not available" |
 | Dashboard billing figures (money still owed, overdue bills, latest billing run; ADR0030) | any property | granted properties | never shown: property-wide money is staff only (the summary read answers a tenant 403) |
-| Deposit entry (`/stays/:tenancyCode/deposit`) | any stay | stays of granted properties | not shown |
+| Stays (`/stays`, staff nav; ADR0037) | any stay, with a property column when more than one property can appear | stays of granted properties | not shown; the route answers "Not available" |
+| Stay page (`/stays/:tenancyCode`, read-only; ADR0037 D6) | any stay: tenant name and code, bills, inspections, deposit link, the stay it was transferred from or to | stays of granted properties; a transfer link only to a stay in the same property (ADR0037 D5) | not shown; the route answers "Not available" |
+| Deposit entry (`/stays/:tenancyCode/deposit`, under Stays below its stay; ADR0037 D8) | any stay | stays of granted properties | not shown |
 | Post adjustment (dialog on `/bills/:billNumber`) | yes | granted properties | not shown |
 | Printable statement | `/bills/:billNumber/print` | `/bills/:billNumber/print` | own statements at `/statements/:billNumber/print` |
 | Acknowledgement receipt (`/bills/:billNumber/receipts/:reference` for staff, `/payments/:billNumber/receipts/:reference` for a tenant; ADR0034 D7, D9) | yes | granted properties | own payments only, from `/payments`; the same document staff print, titled "Acknowledgement receipt" and saying it is not a BIR official receipt or invoice |

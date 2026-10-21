@@ -523,7 +523,7 @@ PostgreSQL 16 in the critique loop. Observed output is in the
 | TC-FR-016-WEB-03 | FR-016 | dashboard billing figures (ADR0030): the header sentence states the money still owed on how many bills (or that nothing is owed) from the server figures; Waiting on you leads with the overdue bills, the amount unpaid and a secondary link to /bills?status=overdue (none when nothing is overdue); the latest billing run table shows the cycle, its period (exclusive end), due date, bills, billed and collected as sent; no posted cycle shows the empty state; the inspection keeps the one filled action | Executed in web/ (Vitest); passes |
 | TC-FR-007-WEB-05 | FR-007 | the still-held figure is the sum of the server's entries; a refund posts kind, centavos and PHP with CSRF and an Idempotency-Key; an outflow above the held deposit and a settlement while deposit is held are refused before sending; a reconciled settlement sends amount 0 | Executed in web/ (Vitest); passes |
 | TC-FR-007-WEB-06 | FR-007 | 409 ALREADY_PAID on an apply lands on the amount with the final bill's due and the retry reuses the key; a 422 rule FR-007 refusal shows plain copy and the server reason; a settled deposit hides the action | Executed in web/ (Vitest); passes |
-| TC-FR-007-WEB-07 | FR-007 | the deposit page sits under Bills in the navigation | Executed in web/ (Vitest); passes |
+| TC-FR-007-WEB-07 | FR-007 | the deposit page sits under Stays in the navigation (ADR0037 D8): Stays is the active section on /stays, on a stay page and on its deposit page, a bill page stays under Bills, and the tenant navigation has no Stays entry (web/tests/nav.test.ts) | Executed in web/ (Vitest); passes |
 | TC-FR-006-WEB-01 | FR-006 | Post adjustment sends a signed nonzero amount and the reason; a field refusal keeps the entry and the retry reuses the key; the bill refetches | Executed in web/ (Vitest); passes |
 | TC-FR-008-WEB-02 | FR-008 | the password form refuses a short, email-equal, unchanged or mismatched password without sending; the server's common-password refusal (400 INVALID_INPUT on newPassword) shows plain copy on the field; PATCH /v1/auth/me carries the CSRF token | Executed in web/ (Vitest); passes |
 | TC-FR-008-WEB-03 | FR-008 | a wrong current password lands on its field; ACCOUNT_LOCKED says how long from Retry-After | Executed in web/ (Vitest); passes |
@@ -578,6 +578,22 @@ critique loop. Observed output is in the
 | TC-FR-005-WEB-05 | FR-005 | the tenant's statement list names no property when every statement is at one property and names it under each statement when the stays span two | Executed in web/ (Vitest); passes |
 | TC-FR-005-WEB-07 | FR-005 | the bill and statement pages list the property address and the space of the bill's own stay in words by grain (bed, room, whole unit) from the server's labels and codes; staff also see the code of the finest level, a tenant does not (ADR0033) | Executed in web/ (Vitest); passes |
 | TC-FR-005-WEB-08 | FR-005 | the printed statement carries the address and the space for staff and tenant alike (ADR0033) | Executed in web/ (Vitest); passes |
+
+## Web stays cases
+
+The cases below run in web/ with Vitest and jsdom against stubbed contract
+1.17.0 responses (web/tests/stays.test.tsx). The screens use ADR0037 as built
+in contract 1.17.0 and the app route; no contract change. Screens were also
+checked against the real API on PostgreSQL 16 in the critique loop, with the
+transfer pair posted through the route by web/e2e/seed-transfer.ts. Observed
+output is in the [Stays screens evidence](evidence/2026-10-21-ui-stays/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-002-WEB-01 | FR-002 | /stays opens on Current and reads GET /v1/tenancies with status=active; Ended sends status=ended and All sends no status (never status=current); the list keeps the route's order, links each stay to /stays/:tenancyCode, puts the space leg in words by grain (bed, room, whole unit), shows the move-out, the expected move-out or Open, and a Status column (Current, Ended, Cancelled) on All only; the tab is read from the address (ADR0037 D2, D7) | Executed in web/ (Vitest); passes |
+| TC-FR-002-WEB-02 | FR-002 | the property choice sends propertyCode with the status, the header names the property and the property column shows only when more than one property can appear; an empty page says when a stay is listed; the list has no write control (ADR0037 D1, D2) | Executed in web/ (Vitest); passes |
+| TC-FR-002-WEB-03 | FR-002 | the stay page shows the Tenancy in words (tenant name with code, property, space, rate, move-in, move-out or expected move-out, agreed deposit, status) with a sentence from the stored dates, the stay's bills from GET /v1/bills?tenancyId and inspections from GET /v1/inspections?tenancyCode each linking to its page, the deposit link and the Transferred from or Transferred to link only when the server names one; a server 404 reads Stay not found with the way back and reads no bills or inspections; no write control (ADR0037 D4, D6) | Executed in web/ (Vitest); passes |
+| TC-FR-002-WEB-04 | FR-002 | a tenant opening /stays or a stay page sees "not available", no Stays link, and nothing is read from /v1/tenancies (ADR0037 D1) | Executed in web/ (Vitest); passes |
 
 ## Web accessibility cases
 
