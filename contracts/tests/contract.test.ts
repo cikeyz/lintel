@@ -167,7 +167,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse(noCredit).success).toBe(false);
     expect(schemas.Payment.safeParse({ ...payment, creditForwardedCentavos: -1 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05', items: [],
-      billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0,
+      billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0,
       previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Sampaloc Residences', tenantName: 'Juan Dela Cruz', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['creditAppliedCentavos', 'creditForwardedCentavos'] as const) {
@@ -203,7 +203,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.CreditRefundPayout.safeParse({ transactionReference: '' }).success).toBe(false);
     expect(schemas.CreditRefundPayout.safeParse({ transactionReference: 'RF-1', amountCentavos: 35000 }).success).toBe(false);
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'final', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
-      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 35000,
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 35000, creditBalanceCentavos: 0,
       previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     const { creditRefundOwedCentavos: _, ...missing } = statement;
@@ -352,7 +352,7 @@ describe('requirement-backed contract regression checks', () => {
     for (const field of ['propertyName', 'tenantName']) expect(yaml.Statement.properties[field].minLength).toBe(1);
     expect(yaml.StatementPage.properties.items.items.required).toEqual(expect.arrayContaining(['propertyName', 'tenantName']));
     const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
-      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0,
       previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1', ...place };
     expect(schemas.Statement.safeParse(statement).success).toBe(true);
     for (const field of ['propertyName', 'tenantName'] as const) {
@@ -535,7 +535,7 @@ describe('requirement-backed contract regression checks', () => {
       unit: ['kind', 'unitCode'], room: ['kind', 'roomCode', 'roomLabel', 'unitCode'], bed: ['kind', 'roomCode', 'roomLabel', 'spaceCode', 'spaceLabel', 'unitCode'],
     });
     const base = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-09-30', dueDate: '2026-10-05', items: [],
-      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0,
+      billedCentavos: 0, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0,
       previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1',
       propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city' };
     const unit = { kind: 'unit', unitCode: 'U-1205' };
@@ -598,9 +598,7 @@ describe('requirement-backed contract regression checks', () => {
     }
     expect(rules).not.toContain('nothing settled and the database current_date after the due date)');
   });
-  it('TC-NFR-API-001-CONTRACT-20 publishes version 1.17.0 with the ADR0037 tenancy fields and transfer pair', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.17.0');
+  it('TC-NFR-API-001-CONTRACT-20 keeps the ADR0037 tenancy fields and transfer pair published in 1.17.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.17.0', 'ADR0037', 'the ADR0025 D5 pairing; nothing is stored', 'a plain close followed by an assign writes move_out and assign rows and is not a pair',
       "returned only when its property is the stay's own property", 'matched against the stored status, not a date', '1.17.0 applies ADR0037']) {
@@ -610,7 +608,8 @@ describe('requirement-backed contract regression checks', () => {
   it('TC-FR-002-CONTRACT-03 a Tenancy carries propertyCode, tenantName and the nullable transfer codes on both reads; TenancyQuery keeps its filters (ADR0037)', () => {
     const document = loadContract();
     const yaml = document.components.schemas;
-    const fields = ['createdAt', 'currency', 'depositAmountCentavos', 'expectedMoveOut', 'moveIn', 'moveOut', 'propertyCode', 'rateCode', 'space', 'status', 'tenancyCode', 'tenantCode', 'tenantName',
+    // creditBalanceCentavos joined in 1.18.0 (ADR0038).
+    const fields = ['createdAt', 'creditBalanceCentavos', 'currency', 'depositAmountCentavos', 'expectedMoveOut', 'moveIn', 'moveOut', 'propertyCode', 'rateCode', 'space', 'status', 'tenancyCode', 'tenantCode', 'tenantName',
       'transferredFromTenancyCode', 'transferredToTenancyCode'];
     expect(Object.keys(yaml.Tenancy.properties).sort()).toEqual(fields);
     expect([...yaml.Tenancy.required].sort()).toEqual(fields);
@@ -622,7 +621,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(document.paths['/v1/tenancies'].get['x-roles']).toEqual(['admin', 'landlord']);
     const tenancy = { tenancyCode: 'TEN-1205-01', tenantCode: 'T-1205-01', rateCode: 'RATE-1205-BR1-B1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B1' }, moveIn: '2026-09-01', moveOut: null,
       expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'active', createdAt: '2026-09-01T00:00:00Z', propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant',
-      transferredFromTenancyCode: null, transferredToTenancyCode: null };
+      transferredFromTenancyCode: null, transferredToTenancyCode: null, creditBalanceCentavos: 0 };
     expect(schemas.Tenancy.safeParse(tenancy).success).toBe(true);
     expect(schemas.Tenancy.safeParse({ ...tenancy, transferredToTenancyCode: 'TEN-1205-01-T' }).success).toBe(true);
     expect(schemas.Tenancy.safeParse({ ...tenancy, transferredToTenancyCode: 'ten-1205' }).success).toBe(false);
@@ -633,6 +632,48 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Tenancy.safeParse(noFrom).success).toBe(false);
     expect(schemas.Tenancy.safeParse({ ...tenancy, contactEmail: 'a@example.com' }).success).toBe(false);
     expect(schemas.TenancyPage.safeParse({ items: [tenancy], page: 1, limit: 20, total: 1 }).success).toBe(true);
+  });
+  it('TC-NFR-API-001-CONTRACT-21 publishes version 1.18.0 with the ADR0038 unused credit of a stay', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.18.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.18.0', 'ADR0038', 'minus its credit_application rows minus its credit_refund_part rows', 'never below zero, and 0 when the tenancy has no credit',
+      'not part of balanceCentavos, previousBalanceCentavos or totalDueCentavos', 'never summed across a transfer pair or across the tenant\'s stays', 'a tenant reads it only for its own stays, through its own statements',
+      '1.18.0 applies ADR0038']) {
+      expect(rules).toContain(phrase);
+    }
+  });
+  it('TC-FR-003-CONTRACT-04 Tenancy and Statement carry creditBalanceCentavos as a required nonnegative integer; reads, roles and scopes are unchanged (ADR0038)', () => {
+    const document = loadContract();
+    const yaml = document.components.schemas;
+    for (const name of ['Tenancy', 'Statement']) {
+      expect(yaml[name].properties.creditBalanceCentavos).toMatchObject({ type: 'integer', minimum: 0 });
+      expect(yaml[name].required).toContain('creditBalanceCentavos');
+    }
+    expect(yaml.TenancyPage.properties.items.items.required).toContain('creditBalanceCentavos');
+    expect(yaml.StatementPage.properties.items.items.required).toContain('creditBalanceCentavos');
+    expect(document.paths['/v1/tenancies/{id}'].get['x-roles']).toEqual(['admin', 'landlord']);
+    expect(document.paths['/v1/tenancies'].get['x-roles']).toEqual(['admin', 'landlord']);
+    for (const path of ['/v1/statements', '/v1/statements/{id}']) {
+      expect(document.paths[path].get['x-roles']).toEqual(['admin', 'landlord', 'tenant']);
+      expect(document.paths[path].get['x-property-scope']).toBe('property_or_self');
+    }
+    const tenancy = { tenancyCode: 'TEN-1205-01', tenantCode: 'T-1205-01', rateCode: 'RATE-1205-BR1-B1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B1' }, moveIn: '2026-09-01', moveOut: null,
+      expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'active', createdAt: '2026-09-01T00:00:00Z', propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant',
+      transferredFromTenancyCode: null, transferredToTenancyCode: null, creditBalanceCentavos: 45000 };
+    expect(schemas.Tenancy.safeParse(tenancy).success).toBe(true);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, creditBalanceCentavos: 0 }).success).toBe(true);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, creditBalanceCentavos: -1 }).success).toBe(false);
+    expect(schemas.Tenancy.safeParse({ ...tenancy, creditBalanceCentavos: 1.5 }).success).toBe(false);
+    const { creditBalanceCentavos: _t, ...noTenancyCredit } = tenancy;
+    expect(schemas.Tenancy.safeParse(noTenancyCredit).success).toBe(false);
+    const statement = { billNumber: 'BILL-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05', items: [],
+      billedCentavos: 555000, paidCentavos: 600000, depositAppliedCentavos: 0, balanceCentavos: 0, creditAppliedCentavos: 0, creditForwardedCentavos: 45000, creditRefundOwedCentavos: 0, creditBalanceCentavos: 45000,
+      previousBalanceCentavos: 0, totalDueCentavos: 0, currency: 'PHP', status: 'paid', propertyName: 'Sampaloc Residences', tenantName: 'Juan Dela Cruz', ...place };
+    expect(schemas.Statement.safeParse(statement).success).toBe(true);
+    expect(schemas.Statement.safeParse({ ...statement, creditBalanceCentavos: -1 }).success).toBe(false);
+    const { creditBalanceCentavos: _s, ...noStatementCredit } = statement;
+    expect(schemas.Statement.safeParse(noStatementCredit).success).toBe(false);
   });
   it('TC-FR-005-CONTRACT-04 the derived bill status keeps its four values on Statement and BillQuery; ADR0035 changes only the day, not the wire shape', () => {
     const document = loadContract();

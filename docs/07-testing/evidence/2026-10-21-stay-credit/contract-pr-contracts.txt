@@ -1,0 +1,57 @@
+# job contracts at HEAD d2fd68f, PostgreSQL 16.15, Node v22.23.3, local sandbox run 2026-10-21 (UTC times in /tmp SUMMARY: gate avail=7072;START a11y 10:46:47;a11y exit 0 10:49:29;gate avail=6657;START web 10:49:30;web exit 0 10:50:21;gate avail=6648;START contracts 10:50:22;contracts exit 0 10:50:38;gate avail=6548;START docs 10:50:39;docs exit 0 10:50:39;gate avail=6536;START app 10:50:41;app exit 0 10:52:13;DONE;)
+
+added 69 packages, and audited 70 packages in 1s
+
+21 packages are looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (3 moderate, 2 critical)
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> lintel-contracts@1.18.0 check
+> tsx scripts/check-contract.ts
+
+{
+  "errors": [],
+  "passed": true,
+  "metrics": {
+    "schemas": 154,
+    "authoredMethodPathPairs": 112,
+    "sourceBaselinePairs": 50,
+    "goldenCharges": 5,
+    "goldenAllocations": 23,
+    "storedStatementLines": 5
+  },
+  "limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
+}
+
+> lintel-contracts@1.18.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /tmp/sc/repo/contracts
+
+ ✓ tests/contract.test.ts (56 tests) 10284ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  757ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  622ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  905ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  496ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  445ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  445ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  472ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  423ms
+
+ Test Files  1 passed (1)
+      Tests  56 passed (56)
+   Start at  10:50:25
+   Duration  10.82s (transform 173ms, setup 0ms, collect 334ms, tests 10.28s, environment 0ms, prepare 51ms)
+
+
+> lintel-contracts@1.18.0 typecheck
+> tsc --noEmit
+
+exit 0

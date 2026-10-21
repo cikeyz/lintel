@@ -16,13 +16,13 @@ const page = (items: unknown[]) => ({ items, page: 1, limit: 100, total: items.l
 const STAY = {
   tenancyCode: 'TEN-1205-02', tenantCode: 'T-0002', rateCode: 'RATE-1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B2' }, moveIn: '2026-09-01', moveOut: '2026-09-30',
   expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'ended', createdAt: T,
-  propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant Two', transferredFromTenancyCode: null, transferredToTenancyCode: null,
+  propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant Two', transferredFromTenancyCode: null, transferredToTenancyCode: null, creditBalanceCentavos: 0,
 };
 const entry = (kind: DepositSettlement['kind'], amountCentavos: number, billNumber: string | null = null): DepositSettlement => ({ tenancyCode: 'TEN-1205-02', billNumber, kind, amountCentavos, currency: 'PHP', status: kind === 'settlement' ? 'settled' : 'open', createdAt: T });
 const FINAL = {
   billNumber: 'FINAL-CYC-2026-09-TEN-1205-02', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-02', kind: 'final', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Rent', amountCentavos: 50000, currency: 'PHP' }],
-  billedCentavos: 50000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 50000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 50000, currency: 'PHP', status: 'unpaid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
+  billedCentavos: 50000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 50000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 50000, currency: 'PHP', status: 'unpaid', propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 4', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: { kind: 'bed' as const, unitCode: 'U-1205', roomCode: 'U-1205-BR1', roomLabel: 'BR1', spaceCode: 'U-1205-BR1-B4', spaceLabel: 'B4' },
 };
 
 async function choose(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {

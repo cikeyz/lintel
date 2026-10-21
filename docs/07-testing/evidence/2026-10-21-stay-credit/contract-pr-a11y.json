@@ -1,0 +1,956 @@
+{
+  "scans": [
+    {
+      "name": "sign-in",
+      "role": null,
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "sign-in",
+      "role": null,
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "sign-in-error",
+      "role": null,
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "properties",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "property-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "unit-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "occupancy",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "dashboard-billing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "dashboard-billing",
+      "role": "landlord",
+      "width": 1024,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "dashboard-billing",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "dashboard-billing-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "bills",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "bills",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "bills-overdue",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "bills-past-due",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "bills-past-due",
+      "role": "landlord",
+      "width": 1024,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "bills-past-due",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "bill-detail",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "bill-detail",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "payment-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-or-refused",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-or-refused",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "payment-recorded",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "bill-payments",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "bill-payments",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "receipt-80",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "receipt-80",
+      "role": "landlord",
+      "width": 375,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "receipt-a4",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "print-statement-staff",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "bill-final",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stays",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "stays",
+      "role": "landlord",
+      "width": 1024,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "stays",
+      "role": "landlord",
+      "width": 375,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "stays-ended",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "stays-ended",
+      "role": "landlord",
+      "width": 375,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "stays-all",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "stays-all",
+      "role": "landlord",
+      "width": 375,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "stays-property-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "stay-transferred-in",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stay-transferred-in",
+      "role": "landlord",
+      "width": 1024,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stay-transferred-in",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "stay-transferred-out",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stay-transferred-out",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "stay-ended-bills",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stay-ended-bills",
+      "role": "landlord",
+      "width": 1024,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "stay-ended-bills",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "stay-not-found",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "stay-not-found",
+      "role": "landlord",
+      "width": 375,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "stays-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "stays-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "deposit-under-stays",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "deposit-under-stays",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "inspections",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "inspections",
+      "role": "landlord",
+      "width": 375,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "inspections-filtered",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "inspections-empty",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-move-in",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-charged",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "inspection-charged",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist-move-in",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "inspection-checklist",
+      "role": "landlord",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "condition-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "condition-recorded",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "perform-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "perform-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "inspection-performed",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "charge-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "charge-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "charge-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tasks",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tasks",
+      "role": "landlord",
+      "width": 375,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tasks-all",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "maintenance-complete-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "maintenance-complete-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "maintenance-edit-due-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-edit-due-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-cancel-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-cancel-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-cancel-blank",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tasks-cancelled",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "name": "maintenance-schedules",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "maintenance-schedules",
+      "role": "landlord",
+      "width": 375,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "maintenance-new-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-new-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-new-missing",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-edit-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-edit-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "name": "maintenance-completed",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "maintenance-reopen-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-reopen-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 33,
+      "violations": []
+    },
+    {
+      "name": "maintenance-generate-dialog",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "maintenance-generate-dialog",
+      "role": "landlord",
+      "width": 375,
+      "passes": 30,
+      "violations": []
+    },
+    {
+      "name": "maintenance-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "account-menu",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 46,
+      "violations": []
+    },
+    {
+      "name": "account-menu",
+      "role": "landlord",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "not-found",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "properties-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "inspections-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 47,
+      "violations": []
+    },
+    {
+      "name": "account-admin",
+      "role": "admin",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "statements",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "statements",
+      "role": "tenant",
+      "width": 375,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "statement-detail",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "statement-detail",
+      "role": "tenant",
+      "width": 375,
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "name": "statement-not-found",
+      "role": "tenant",
+      "width": 375,
+      "passes": 37,
+      "violations": []
+    },
+    {
+      "name": "print-statement-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "print-statement-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "account-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "account-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "name": "account-menu-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 46,
+      "violations": []
+    },
+    {
+      "name": "not-allowed-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "not-allowed-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "inspection-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tenant",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "maintenance-tenant",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "tenant-payments-empty",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "tenant-payments-empty",
+      "role": "tenant",
+      "width": 375,
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "name": "payment-recorded-own",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 45,
+      "violations": []
+    },
+    {
+      "name": "tenant-payments",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "tenant-payments",
+      "role": "tenant",
+      "width": 1024,
+      "passes": 41,
+      "violations": []
+    },
+    {
+      "name": "tenant-payments",
+      "role": "tenant",
+      "width": 375,
+      "passes": 39,
+      "violations": []
+    },
+    {
+      "name": "tenant-receipt-a4",
+      "role": "tenant",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "tenant-receipt-a4",
+      "role": "tenant",
+      "width": 375,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "tenant-receipt-80",
+      "role": "tenant",
+      "width": 375,
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "name": "tenant-receipt-other-bill",
+      "role": "tenant",
+      "width": 375,
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "name": "receipt-staff-own-bill",
+      "role": "landlord",
+      "width": 1280,
+      "passes": 38,
+      "violations": []
+    }
+  ],
+  "keyboard": [
+    {
+      "name": "tenant-payments-receipt-by-keyboard",
+      "ok": true
+    },
+    {
+      "name": "skip-link-first-and-moves-focus",
+      "ok": true
+    },
+    {
+      "name": "focus-ring-on-nav-link-and-controls",
+      "ok": true
+    },
+    {
+      "name": "dialog-traps-and-restores-focus",
+      "ok": true
+    },
+    {
+      "name": "payment-method-select-by-keyboard",
+      "ok": true
+    },
+    {
+      "name": "maintenance-dialog-traps-and-restores-focus",
+      "ok": true
+    },
+    {
+      "name": "dashboard-overdue-link-by-keyboard",
+      "ok": true
+    },
+    {
+      "name": "menu-opens-by-keyboard-and-restores-focus",
+      "ok": true
+    },
+    {
+      "name": "bill-tabs-by-keyboard",
+      "ok": true
+    },
+    {
+      "name": "reduced-motion-stops-dialog-animation",
+      "ok": true
+    }
+  ]
+}

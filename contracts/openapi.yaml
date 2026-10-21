@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.17.0
+  version: 1.18.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -12271,6 +12271,10 @@ components:
               minLength: 1
               pattern: ^[A-Z][A-Z0-9-]*$
             - type: "null"
+        creditBalanceCentavos:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
       required:
         - tenancyCode
         - tenantCode
@@ -12287,6 +12291,7 @@ components:
         - tenantName
         - transferredFromTenancyCode
         - transferredToTenancyCode
+        - creditBalanceCentavos
       additionalProperties: false
     CreateTenancy:
       type: object
@@ -13339,6 +13344,10 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
+        creditBalanceCentavos:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
         previousBalanceCentavos:
           type: integer
           minimum: -9007199254740991
@@ -13452,6 +13461,7 @@ components:
         - creditAppliedCentavos
         - creditForwardedCentavos
         - creditRefundOwedCentavos
+        - creditBalanceCentavos
         - previousBalanceCentavos
         - totalDueCentavos
         - currency
@@ -16792,6 +16802,10 @@ components:
                     minLength: 1
                     pattern: ^[A-Z][A-Z0-9-]*$
                   - type: "null"
+              creditBalanceCentavos:
+                type: integer
+                minimum: 0
+                maximum: 9007199254740991
             required:
               - tenancyCode
               - tenantCode
@@ -16808,6 +16822,7 @@ components:
               - tenantName
               - transferredFromTenancyCode
               - transferredToTenancyCode
+              - creditBalanceCentavos
             additionalProperties: false
         page:
           type: integer
@@ -17290,6 +17305,10 @@ components:
                 type: integer
                 minimum: 0
                 maximum: 9007199254740991
+              creditBalanceCentavos:
+                type: integer
+                minimum: 0
+                maximum: 9007199254740991
               previousBalanceCentavos:
                 type: integer
                 minimum: -9007199254740991
@@ -17403,6 +17422,7 @@ components:
               - creditAppliedCentavos
               - creditForwardedCentavos
               - creditRefundOwedCentavos
+              - creditBalanceCentavos
               - previousBalanceCentavos
               - totalDueCentavos
               - currency
@@ -19445,6 +19465,10 @@ components:
               type: integer
               minimum: 0
               maximum: 9007199254740991
+            creditBalanceCentavos:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
             previousBalanceCentavos:
               type: integer
               minimum: -9007199254740991
@@ -19558,6 +19582,7 @@ components:
             - creditAppliedCentavos
             - creditForwardedCentavos
             - creditRefundOwedCentavos
+            - creditBalanceCentavos
             - previousBalanceCentavos
             - totalDueCentavos
             - currency

@@ -17,7 +17,7 @@ const UNIT = { kind: 'unit' as const, unitCode: 'U-SA-A2' };
 const statement: Statement = {
   billNumber: 'BILL-TEN-1205-01', cycleCode: 'CYC-2026-09', tenancyCode: 'TEN-1205-01', kind: 'regular', issueDate: '2026-10-01', dueDate: '2026-10-05',
   items: [{ kind: 'rent', itemKey: 'rent', description: 'Pinned September rent', amountCentavos: 400000, currency: 'PHP' }],
-  billedCentavos: 400000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 400000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 400000, currency: 'PHP', status: 'unpaid',
+  billedCentavos: 400000, paidCentavos: 0, depositAppliedCentavos: 0, balanceCentavos: 400000, creditAppliedCentavos: 0, creditForwardedCentavos: 0, creditRefundOwedCentavos: 0, creditBalanceCentavos: 0, previousBalanceCentavos: 0, totalDueCentavos: 400000, currency: 'PHP', status: 'unpaid',
   propertyName: 'Synthetic Lintel Property', tenantName: 'Synthetic Tenant 1', propertyAddressLine: 'Synthetic address', propertyCity: 'Synthetic city', stay: BED,
 };
 

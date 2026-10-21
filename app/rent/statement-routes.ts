@@ -24,6 +24,9 @@
 // page). Contract 1.13.0 (ADR0033): every statement also carries the property
 // address (address_line, city) and the space of the bill's own stay by grain,
 // read at request time from the same tenancy-space leg as the scope.
+// Contract 1.18.0 (ADR0038): creditBalanceCentavos is the unused credit of the
+// bill's tenancy at the time of the read (credit not yet applied to a bill or
+// turned into a refund); like the refund owed it is outside balance and total due.
 import { sql, type SQL } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -33,7 +36,7 @@ import { RATE_LIMITS } from '../core/rate-limit.ts';
 import { staffPropertyPredicate, type Actor } from '../core/scope.ts';
 import { pageSql, pathCode, type PageQuery } from './common.ts';
 import { historyFilters, historyLinks, manilaDate, type HistoryQuery } from './history-routes.ts';
-import { centavos, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
+import { centavos, creditBalance, scopedTenancyId, TENANCY_SPACE } from './tenancy-routes.ts';
 import { tenantScope } from './tenant-routes.ts';
 
 type StatementQuery = PageQuery & { tenancyId?: string; from?: string; to?: string };
@@ -49,7 +52,7 @@ export const PAST_DUE = sql`(v.balance > 0 AND v.due_date < ${manilaDate(sql`now
 
 type HeaderRow = {
   bill_id: string; bill_number: string; cycle_code: string; tenancy_code: string; kind: 'regular' | 'final'; issue_date: string; due_date: string;
-  billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; refund_owed: string; status: string;
+  billed: string; paid: string; deposit_applied: string; balance: string; credit_applied: string; credit_forwarded: string; previous: string; refund_owed: string; credit_balance: string; status: string;
   property_name: string; tenant_name: string; address_line: string; city: string;
   stay_kind: 'unit' | 'room' | 'bed'; unit_code: string; room_code: string | null; room_label: string | null; space_code: string | null; space_label: string | null;
 };
@@ -71,6 +74,7 @@ const SELECT = sql`
          ${centavos(sql`coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id
            AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)`)} AS previous,
          ${centavos(sql`coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)`)} AS refund_owed,
+         ${creditBalance(sql`bl.tenancy_id`)} AS credit_balance,
          v.status, p.property_name, tn.full_name AS tenant_name, p.address_line, p.city,
          CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS stay_kind,
          u.unit_code, r.room_code, r.room_label, b.space_code, b.space_label
@@ -134,6 +138,7 @@ async function statements(deps: Deps, headers: HeaderRow[]) {
       billedCentavos: Number(h.billed), paidCentavos: Number(h.paid), depositAppliedCentavos: Number(h.deposit_applied), balanceCentavos: balance,
       creditAppliedCentavos: Number(h.credit_applied), creditForwardedCentavos: Number(h.credit_forwarded),
       creditRefundOwedCentavos: Number(h.refund_owed),
+      creditBalanceCentavos: Number(h.credit_balance),
       previousBalanceCentavos: previous, totalDueCentavos: balance + previous, currency: 'PHP', status: h.status,
       propertyName: h.property_name, tenantName: h.tenant_name,
       propertyAddressLine: h.address_line, propertyCity: h.city, stay: stay(h),
