@@ -602,6 +602,21 @@ output is in the [Stays screens evidence](evidence/2026-10-21-ui-stays/README.md
 | TC-FR-002-WEB-03 | FR-002 | the stay page shows the Tenancy in words (tenant name with code, property, space, rate, move-in, move-out or expected move-out, agreed deposit, status) with a sentence from the stored dates, the stay's bills from GET /v1/bills?tenancyId and inspections from GET /v1/inspections?tenancyCode each linking to its page, the deposit link and the Transferred from or Transferred to link only when the server names one; a server 404 reads Stay not found with the way back and reads no bills or inspections; no write control (ADR0037 D4, D6) | Executed in web/ (Vitest); passes |
 | TC-FR-002-WEB-04 | FR-002 | a tenant opening /stays or a stay page sees "not available", no Stays link, and nothing is read from /v1/tenancies (ADR0037 D1) | Executed in web/ (Vitest); passes |
 
+## Web stay credit cases
+
+The cases below run in web/ with Vitest and jsdom against stubbed contract
+1.18.0 responses (web/tests/stays.test.tsx and web/tests/statement.test.tsx).
+web/e2e/a11y.mjs (CI job web-a11y) also posts an overpayment on
+BILL-TEN-1205-03 after its other scans and scans the stay page, the staff bill
+and the tenant statement with the credit shown. Observed output and the
+critique loop are in the
+[stay credit evidence](evidence/2026-10-21-stay-credit/README.md).
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-003-WEB-11 | FR-003 | the staff stay page shows the server's creditBalanceCentavos as "Unused credit" with what it means when above zero, and "None" (not a zero amount) at zero (ADR0038 D5) | Executed in web/ (Vitest); passes |
+| TC-FR-003-WEB-12 | FR-003 | the statement view hides the unused credit at zero; above zero it shows the figure in its own region headed by an h2, outside the lines and totals table, with the total due unchanged, in the tenant's and the staff wording (ADR0038 D5) | Executed in web/ (Vitest); passes |
+
 ## Web accessibility cases
 
 The cases below run in web/ with Vitest and jsdom (web/tests/a11y.test.tsx).
