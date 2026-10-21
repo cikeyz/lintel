@@ -468,6 +468,37 @@ class DatabaseBehaviorTests(unittest.TestCase):
     def _money(self, number):
         return self.sql(f"SELECT billed::text||'/'||paid::text||'/'||credit_forwarded::text||'/'||credit_applied::text||'/'||balance::text||'/'||status FROM v_bill_paid WHERE bill_number='{number}';")
 
+    def test_FR_005_PG16_03_bill_status_turns_overdue_on_the_asia_manila_date(self):
+        # ADR0035 D1, D2 (migration 022): v_bill_paid compares the due date with the Asia/Manila calendar
+        # date of the read, never the session's current_date. Two unsettled final bills: one due today
+        # (Manila), one due yesterday (Manila). Each session time zone below puts current_date on another
+        # day than Manila at this hour: UTC is still the previous day from 00:00 to 08:00 Manila, UTC-12
+        # until 20:00 Manila, and UTC+14 is already the next day from 18:00 Manila.
+        manila = self.sql("SELECT (now() AT TIME ZONE 'Asia/Manila')::date::text;")
+        hour = int(self.sql("SELECT extract(hour FROM now() AT TIME ZONE 'Asia/Manila')::int;"))
+        zones = [z for z, on in (('UTC', hour < 8), ('Etc/GMT+12', 8 <= hour < 20), ('Etc/GMT-14', hour >= 18)) if on]
+        self.assertTrue(zones)
+        for number, tenancy, days in (('MANILA-TODAY', 'TEN-1205-01', 0), ('MANILA-YESTERDAY', 'TEN-1205-02', 1)):
+            self.sql(f"""INSERT INTO bill(bill_number,cycle_id,tenancy_id,kind,issue_date,due_date)
+              SELECT '{number}',b.cycle_id,b.tenancy_id,'final',DATE '{manila}'-10,DATE '{manila}'-{days} FROM bill b JOIN tenancy t USING(tenancy_id)
+              WHERE t.tenancy_code='{tenancy}' AND b.kind='regular';
+              INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic line',100 FROM bill WHERE bill_number='{number}';""")
+        statuses = lambda zone: self.sql(f"""SET TIME ZONE '{zone}'; SET ROLE lintel_app;
+          SELECT current_date::text||' '||string_agg(bill_number||'='||status||'/'||balance::text,',' ORDER BY bill_number) FROM v_bill_paid WHERE bill_number LIKE 'MANILA-%';""")
+        expected = 'MANILA-TODAY=unpaid/100.00,MANILA-YESTERDAY=overdue/100.00'
+        for zone in zones:
+            session, read = statuses(zone).split(' ')
+            self.assertNotEqual(session, manila, zone)
+            self.assertEqual(read, expected, zone)
+        if hour < 8:
+            # The ADR0035 boundary itself: a bill due today in Manila while UTC is still the previous day.
+            self.assertEqual(statuses('UTC').split(' ')[0], self.sql(f"SELECT (DATE '{manila}'-1)::text;"))
+        self.assertEqual(statuses('Asia/Manila'), f'{manila} {expected}')
+        # Only the clock changed: the view keeps its columns in order and no status branch reads current_date.
+        self.assertEqual(self.sql("SELECT string_agg(attname,',' ORDER BY attnum) FROM pg_attribute WHERE attrelid='v_bill_paid'::regclass AND attnum>0;"),
+          'bill_id,bill_number,cycle_id,tenancy_id,kind,issue_date,due_date,billed,paid,deposit_applied,balance,status,credit_applied,credit_forwarded')
+        self.assertEqual(self.sql("SELECT pg_get_viewdef('v_bill_paid'::regclass) ILIKE '%current_date%';"), 'f')
+
     def test_FR_003_PG16_04_overpayment_becomes_credit_on_the_next_bill(self):
         # ADR0021 D2/D3/D4 as the application role: the full payment is kept, the excess is credit,
         # a later bill of the tenancy consumes it as its lines post, never beyond its due.

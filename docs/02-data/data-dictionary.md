@@ -745,7 +745,7 @@ Relationships: property_id -> property.property_id
 
 ### V1 v_bill_paid - Bill paid state
 
-Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = deposit_apply), credit_applied = SUM(credit_application.amount) on the consuming bill and credit_forwarded = SUM(payment_credit.amount) of the bill's payments (migration 015, ADR0021). Balance = billed - paid + credit_forwarded - deposit_applied - credit_applied, so an overpaid bill reads 0, never negative. Do not join all three detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status. A deposit application is not a second payment row.
+Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = deposit_apply), credit_applied = SUM(credit_application.amount) on the consuming bill and credit_forwarded = SUM(payment_credit.amount) of the bill's payments (migration 015, ADR0021). Balance = billed - paid + credit_forwarded - deposit_applied - credit_applied, so an overpaid bill reads 0, never negative. Do not join all three detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status: paid when paid - credit_forwarded + deposit_applied + credit_applied reaches billed, partial when it is above zero, otherwise overdue when the Asia/Manila calendar date of the read, (now() AT TIME ZONE 'Asia/Manila')::date, is after due_date, else unpaid (migration 022, ADR0035; migration 015 used the session's current_date). A deposit application is not a second payment row.
 
 ### V2 v_tenant_balance - Tenant balance
 
