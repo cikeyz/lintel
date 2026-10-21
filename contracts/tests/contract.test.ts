@@ -589,9 +589,7 @@ describe('requirement-backed contract regression checks', () => {
     expect(schemas.Payment.safeParse({ ...payment, recordedBy: 'staff' }).success).toBe(false);
     expect(schemas.Payment.safeParse({ ...payment, paymentId: 7 }).success).toBe(false);
   });
-  it('TC-NFR-API-001-CONTRACT-18 publishes version 1.15.0 with the ADR0035 bill status on the Asia/Manila calendar date', () => {
-    const document = loadContract();
-    expect(document.info.version).toBe('1.15.0');
+  it('TC-NFR-API-001-CONTRACT-18 keeps the ADR0035 bill status on the Asia/Manila calendar date published in 1.15.0', () => {
     const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
     for (const phrase of ['## Rulings applied in 1.15.0', 'ADR0035', "(now() AT TIME ZONE 'Asia/Manila')::date", 'The database session\'s current_date is not used',
       'A bill due today (Asia/Manila) with nothing settled is unpaid', 'due yesterday (Asia/Manila) with nothing settled it is overdue, at every hour',
@@ -606,5 +604,31 @@ describe('requirement-backed contract regression checks', () => {
     expect(yaml.Statement.properties.status.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
     const query = (document.paths['/v1/bills'].get.parameters as { name: string; schema?: { enum?: string[] } }[]).find(p => p.name === 'status');
     expect(query?.schema?.enum).toEqual(['paid', 'partial', 'unpaid', 'overdue']);
+  });
+  it('TC-NFR-API-001-CONTRACT-19 publishes version 1.16.0 with the ADR0036 maintenance task overdue on the Asia/Manila calendar date', () => {
+    const document = loadContract();
+    expect(document.info.version).toBe('1.16.0');
+    const rules = readFileSync(new URL('../wire-rules.md', import.meta.url), 'utf8');
+    for (const phrase of ['## Rulings applied in 1.16.0', 'ADR0036', "status pending and due_date < (now() AT TIME ZONE 'Asia/Manila')::date",
+      'A pending task due today (Asia/Manila) is not overdue; a pending task due yesterday (Asia/Manila) is overdue, at every hour',
+      'overdue stays pending and due before the Asia/Manila calendar date of the read since 1.16.0', 'Current stays are not changed and keep the database current_date',
+      '1.16.0 applies ADR0036']) {
+      expect(rules).toContain(phrase);
+    }
+    // The 1.11.0 and 1.15.0 sentences that kept the task on the database current_date are corrected.
+    expect(rules).not.toContain('overdue stays pending and due before the database current_date, so');
+    expect(rules).not.toContain('Maintenance task overdue and current stays are not bill status and keep the database current_date');
+  });
+  it('TC-FR-014-CONTRACT-04 MaintenanceTask.overdue stays a required boolean on the one task read and TaskStatus has no overdue value; ADR0036 changes only the day, not the wire shape', () => {
+    const document = loadContract();
+    const task = document.components.schemas.MaintenanceTask;
+    expect(task.properties.overdue).toEqual({ type: 'boolean' });
+    expect(task.required).toContain('overdue');
+    expect(task.properties.status.enum).toEqual(['pending', 'done', 'cancelled']);
+    // MaintenanceTask is read through GET /v1/maintenance-tasks only; the task writes answer with the Write envelope.
+    const readers = Object.entries(document.paths as Record<string, Record<string, { responses?: unknown }>>)
+      .flatMap(([path, ops]) => Object.entries(ops).filter(([, op]) => JSON.stringify(op?.responses ?? {}).includes('#/components/schemas/MaintenanceTaskPage')).map(([method]) => `${method.toUpperCase()} ${path}`));
+    expect(readers).toEqual(['GET /v1/maintenance-tasks']);
+    expect(JSON.stringify(document.paths).includes('#/components/schemas/MaintenanceTask"')).toBe(false);
   });
 });
