@@ -28,3 +28,23 @@ task flag, so migration 023 is not used.
 
 After the change the contract suite passes 52 of 52 with 154 schemas and 112
 method/path pairs (local CI comment on the PR).
+
+## App: the task read on the Asia/Manila date (TC-FR-014-APP-45, TC-FR-014-APP-46)
+
+Change: `GET /v1/maintenance-tasks` computes MaintenanceTask.overdue as
+`x.status = 'pending' AND x.due_date < ((now()) AT TIME ZONE 'Asia/Manila')::date`
+(the shared manilaDate helper of app/rent/history-routes.ts) instead of
+`x.due_date < current_date` (app/care/inspection-maintenance-routes.ts). No
+other route, SQL, migration or web file changes. The two cases read through
+the normal app connection and through each app connection whose session time
+zone puts current_date on another day than Manila at the hour of the run
+(UTC before 08:00 Manila, UTC-12 before 20:00, UTC+14 from 18:00). The
+TC-FR-014-APP-21 fixtures now take their dates from the Manila date, so that
+case does not depend on the hour either.
+
+| File | What it shows |
+|---|---|
+| [app-red-before.txt](app-red-before.txt) | `app/tests/maintenance-task-overdue-manila.test.ts` on head eaecfdf (route still on current_date), run at 14:30 Asia/Manila on 2026-10-21 with server TimeZone Etc/UTC: both cases fail on the UTC-12 connection (session date 2026-10-20, Manila 2026-10-21): the pending task due 2026-10-20 reads not overdue, and no overdue task day matches the overdue bill's due date |
+
+With the route change the app suite on this PR's head is the record (local CI
+comment on the PR).

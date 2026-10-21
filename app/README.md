@@ -595,9 +595,12 @@ value. Each is a reviewable choice, not a new business rule.
   matches inspections with a condition record on that asset. Inspections page
   in creation order, schedules in creation order, tasks by due date then
   creation, recurring flags by asset then category creation order. A task's
-  overdue is computed as status pending and due_date before the database
-  current_date (FR-014 AC-D5 says due_date < now; a task due today is not yet
-  overdue, by the date grain of the ADR0020 D1 current_date predicate). A
+  overdue is computed as status pending and due_date before the Asia/Manila
+  calendar date of the read, (now() AT TIME ZONE 'Asia/Manila')::date, not the
+  database session's current_date (FR-014 AC-D5 says due_date < now; ADR0036,
+  contract 1.16.0), so it turns over at Asia/Manila midnight on the same day as
+  the bill status and past-due rule (ADR0035); a task due today is not yet
+  overdue, and a done or cancelled task never is. A
   recurring flag is an (asset, issue category) pair with 3 or more damage
   reports whose reported_at lies in [now() - 6 months, now()] (BR-MNT-01,
   SR-15, the db/verify Q10 query); asOf is that now() and windowStart is asOf

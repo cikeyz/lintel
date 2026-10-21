@@ -87,11 +87,11 @@ beforeAll(async () => {
   }
   await q(`UPDATE maintenance_schedule SET is_active=false WHERE schedule_code='SCHED-IM-B1'`);
   await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status,completed_at)
-    SELECT 'TASK-IM-PAST',s.schedule_id,s.asset_id,current_date - 3,'pending',NULL FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-A1'`);
+    SELECT 'TASK-IM-PAST',s.schedule_id,s.asset_id,(now() AT TIME ZONE 'Asia/Manila')::date - 3,'pending',NULL FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-A1'`);
   await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status,completed_at)
-    SELECT 'TASK-IM-DONE',s.schedule_id,s.asset_id,current_date - 33,'done',now() - interval '30 days' FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-A1'`);
-  await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status) SELECT 'TASK-IM-TODAY',NULL,asset_id,current_date,'pending' FROM property_asset WHERE asset_code='ASSET-IM-A3'`);
-  await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status) SELECT 'TASK-IM-B',s.schedule_id,s.asset_id,current_date - 1,'pending' FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-B1'`);
+    SELECT 'TASK-IM-DONE',s.schedule_id,s.asset_id,(now() AT TIME ZONE 'Asia/Manila')::date - 33,'done',now() - interval '30 days' FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-A1'`);
+  await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status) SELECT 'TASK-IM-TODAY',NULL,asset_id,(now() AT TIME ZONE 'Asia/Manila')::date,'pending' FROM property_asset WHERE asset_code='ASSET-IM-A3'`);
+  await q(`INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date,status) SELECT 'TASK-IM-B',s.schedule_id,s.asset_id,(now() AT TIME ZONE 'Asia/Manila')::date - 1,'pending' FROM maintenance_schedule s WHERE s.schedule_code='SCHED-IM-B1'`);
   // Recurring: A4/CAB 3 in six months (flag); A4/PLB 2 in six months + 1 older (no flag); A3/CAB exactly 3 (flag); B1/PLB 3 (out of the landlord's scope).
   for (const [i, age] of ['1 day', '60 days', '170 days'].entries()) await report(`REP-IM-R1-${i}`, 'ASSET-IM-A4', 'CAT-IM-CAB', `interval '${age}'`);
   for (const [i, age] of ['2 days', '100 days', '7 months'].entries()) await report(`REP-IM-R2-${i}`, 'ASSET-IM-A4', 'CAT-IM-PLB', `interval '${age}'`);
@@ -182,9 +182,9 @@ describe('FR-014 maintenance reads (ADR0020 D7 MaintenanceQuery)', () => {
     expect((await read(landlord, '/v1/maintenance-tasks?assetCode=ASSET-IM-B1')).total).toBe(0);
     expect(codes(await read(admin, '/v1/maintenance-tasks?propertyCode=PROP-IM-B'), 'overdue')).toEqual([true]);
     // Overdue is not a stored column: moving the clock forward in the data moves the answer.
-    await q(`UPDATE maintenance_task SET due_date = current_date + 1 WHERE task_code='TASK-IM-PAST'`);
+    await q(`UPDATE maintenance_task SET due_date = (now() AT TIME ZONE 'Asia/Manila')::date + 1 WHERE task_code='TASK-IM-PAST'`);
     expect((await read(landlord, '/v1/maintenance-tasks?assetCode=ASSET-IM-A4')).items.find(t => t.taskCode === 'TASK-IM-PAST')?.overdue).toBe(false);
-    await q(`UPDATE maintenance_task SET due_date = current_date - 3 WHERE task_code='TASK-IM-PAST'`);
+    await q(`UPDATE maintenance_task SET due_date = (now() AT TIME ZONE 'Asia/Manila')::date - 3 WHERE task_code='TASK-IM-PAST'`);
   });
 
   it('TC-FR-014-APP-22 maintenance reads reject tenancyCode (MaintenanceQuery) and the tenant role; the paging headers carry the filters', async () => {
