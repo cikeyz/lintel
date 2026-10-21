@@ -121,12 +121,17 @@ describe('ADR0038 unused credit of a stay', () => {
     await expectProblem(await get(h, '/v1/statements/BILL-SC-1B', { Cookie: outsider.cookie }), 404, 'NOT_FOUND');
     expect((await stay('TEN-SC-1', admin)).creditBalanceCentavos).toBe(15000);
     expect((await statement('BILL-SC-1B', admin)).creditBalanceCentavos).toBe(15000);
-    // The bill list carries the same Statement shape.
-    const res = await get(h, '/v1/bills?tenancyId=TEN-SC-1', { Cookie: tenant.cookie });
-    expect(res.status).toBe(200);
-    const page = await res.json() as { items: Statement[] };
-    expect(schemas.StatementPage.safeParse(page).success).toBe(true);
-    expect(page.items.map(s => s.creditBalanceCentavos)).toEqual([15000, 15000]);
+    // The lists carry the same Statement shape: the tenant's own statement list
+    // (GET /v1/statements, property_or_self) and the staff bill list (GET /v1/bills,
+    // admin and landlord only).
+    for (const [path, s] of [['/v1/statements?tenancyId=TEN-SC-1', tenant], ['/v1/bills?tenancyId=TEN-SC-1', landlord]] as const) {
+      const res = await get(h, path, { Cookie: s.cookie });
+      expect(res.status).toBe(200);
+      const page = await res.json() as { items: Statement[] };
+      expect(schemas.StatementPage.safeParse(page).success).toBe(true);
+      expect(page.items.map(x => x.creditBalanceCentavos)).toEqual([15000, 15000]);
+    }
+    await expectProblem(await get(h, '/v1/statements?tenancyId=TEN-SC-1', { Cookie: tenant2.cookie }), 404, 'NOT_FOUND');
   });
 
   it('TC-FR-003-APP-49 credit turned into a refund at the settlement marker leaves the figure (refund owed shown apart), and stays out after the payout', async () => {
