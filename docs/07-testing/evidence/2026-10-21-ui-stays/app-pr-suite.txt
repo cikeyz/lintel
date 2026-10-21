@@ -3,4 +3,3 @@
  Test Files  44 passed (44)
       Tests  278 passed (278)
    Duration  138.94s (transform 2.49s, setup 0ms, collect 39.01s, tests 83.73s, environment 14ms, prepare 5.02s)
-# passing file lines: 87
