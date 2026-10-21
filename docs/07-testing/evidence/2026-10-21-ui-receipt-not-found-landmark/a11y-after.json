@@ -1,0 +1,14 @@
+{
+ "source": "web/e2e/a11y.mjs on branch fix/web-receipt-not-found-main at a99cacf, local run 2026-10-21",
+ "total_scans": 108,
+ "total_violations": 0,
+ "scan": [
+  {
+   "name": "tenant-receipt-other-bill",
+   "role": "tenant",
+   "width": 375,
+   "passes": 29,
+   "violations": []
+  }
+ ]
+}

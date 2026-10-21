@@ -142,11 +142,22 @@ describe('TC-FR-003-WEB-09 tenant acknowledgement receipt', () => {
     expect(screen.queryByText(/in your properties/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Back to payments' }).getAttribute('href')).toBe('/payments');
     expect(screen.queryByRole('button', { name: 'Print' })).toBeNull();
+    // The refusal renders inside the page's one main landmark, as the shell screens do (axe landmark-one-main, region).
+    const main = screen.getByRole('main');
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(main.id).toBe('main');
+    expect(within(main).getByRole('heading', { name: 'Receipt not found' })).toBeTruthy();
+    expect(within(main).getByRole('link', { name: 'Back to payments' })).toBeTruthy();
     view.unmount();
     stubFetch(({ url }) => (url.startsWith('/v1/payments') ? json(200, page([GCASH])) : json(200, STATEMENT)));
     renderRoute('/payments/BILL-TEN-1205-03/receipts/NOPE-1', '/payments/:billNumber/receipts/:reference', <ReceiptPrintPage viewer="tenant" />);
-    expect(await screen.findByText('No payment with reference NOPE-1 is recorded on BILL-TEN-1205-03.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Back to payments' })).toBeTruthy();
+    const unknown = await screen.findByText('No payment with reference NOPE-1 is recorded on BILL-TEN-1205-03.');
+    // An unknown reference on the tenant's own bill: the same one main landmark holds the heading, the reason and the way back.
+    const main2 = screen.getByRole('main');
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(main2.contains(unknown)).toBe(true);
+    expect(within(main2).getByRole('heading', { name: 'Receipt not found' })).toBeTruthy();
+    expect(within(main2).getByRole('link', { name: 'Back to payments' })).toBeTruthy();
   });
 
   it('gives staff the same acknowledgement document from the bill, on the 80 mm roll by default', async () => {
