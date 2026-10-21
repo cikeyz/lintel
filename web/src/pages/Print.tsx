@@ -64,13 +64,26 @@ function PrintFrame({ back, children, canPrint, paper }: { back: { to: string; l
   );
 }
 
+/**
+ * A print page that has no paper to show (a refusal, an unknown reference) still sits outside the
+ * app shell, so it carries its own main landmark, as every shell screen does; otherwise its heading
+ * and the way back are loose content outside any landmark (axe landmark-one-main, region).
+ */
+function PrintMessage({ children }: { children: ReactNode }) {
+  return (
+    <main id="main" className="px-16 py-24 lg:px-24">
+      {children}
+    </main>
+  );
+}
+
 function failure(problem: ApiProblem, back: { to: string; label: string }, what: string, notFoundCopy?: string) {
   const copy = problem.code === 'NOT_FOUND' ? notFoundCopy : undefined;
   return (
-    <div className="px-16 py-24 lg:px-24">
+    <PrintMessage>
       <h1 className="mb-16 text-ink">{problem.code === 'NOT_FOUND' ? `${what} not found` : what}</h1>
       <ProblemNotice problem={problem} copy={copy} action={<Link to={back.to} className="lt-link">{back.label}</Link>} />
-    </div>
+    </PrintMessage>
   );
 }
 
@@ -250,13 +263,13 @@ export function ReceiptPrintPage({ viewer = 'staff' }: { viewer?: 'staff' | 'ten
   const payment = payments.data.find(p => p.transactionReference === reference);
   if (!payment) {
     return (
-      <div className="px-16 py-24 lg:px-24">
+      <PrintMessage>
         <h1 className="mb-8 text-ink">Receipt not found</h1>
         <p className="mb-16 text-md text-ink-2">No payment with reference {reference} is recorded on {billNumber}.</p>
         <Link to={back.to} className="lt-link">
           {back.label}
         </Link>
-      </div>
+      </PrintMessage>
     );
   }
   return (
