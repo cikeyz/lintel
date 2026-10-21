@@ -184,9 +184,10 @@ function UnusedCredit({ s, viewer }: { s: Statement; viewer: 'tenant' | 'staff' 
   if (s.creditBalanceCentavos <= 0) return null;
   return (
     <section aria-labelledby="unused-credit" className="mt-24 border-t border-concrete pt-16">
-      <h3 id="unused-credit" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
+      {/* h2: it comes before the Lines and totals panel heading (h2), straight under the page h1. */}
+      <h2 id="unused-credit" className="font-text text-sm font-regular text-ink-2 [font-variation-settings:normal]">
         Unused credit on this stay
-      </h3>
+      </h2>
       <p className="mt-2 text-lg font-strong tabular-nums text-ink">{formatCentavos(s.creditBalanceCentavos)}</p>
       <p className="mt-4 text-sm text-ink-2">
         {viewer === 'tenant'

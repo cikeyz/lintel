@@ -115,6 +115,8 @@ describe('TC-FR-003-WEB-12 unused credit of the stay on the statement (ADR0038 D
     rerender(<StatementView s={{ ...statement, creditBalanceCentavos: 15000 }} />);
     const tenantView = screen.getByRole('region', { name: 'Unused credit on this stay' });
     expect(tenantView.textContent).toContain('₱150.00');
+    // An h2 like the Lines and totals panel after it, so the heading order stays valid under the page h1.
+    expect(screen.getByRole('heading', { name: 'Unused credit on this stay', level: 2 })).toBeTruthy();
     expect(tenantView.textContent).toContain('refunded to you. It is not part of the total due.');
     // Not a line of the totals table, and the total due is unchanged.
     expect(screen.getByRole('table', { name: 'Lines and totals of BILL-TEN-1205-03' }).textContent).not.toContain('Unused credit');
