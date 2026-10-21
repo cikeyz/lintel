@@ -1,0 +1,164 @@
+[
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/bill-no-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/bill-no-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-no-credit",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/bill-no-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/statement-no-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/statement-no-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-no-credit",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/statement-no-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-nothing-due",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/bill-nothing-due-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-nothing-due",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/bill-nothing-due-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-nothing-due",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/bill-nothing-due-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-dialog",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/payment-dialog-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-dialog",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/payment-dialog-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "payment-credit-tenant",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/payment-credit-tenant-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/bill-unused-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/bill-unused-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "bill-unused-credit",
+    "role": "landlord",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/bill-unused-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 1280,
+    "file": "/tmp/work/ba-out/s2/statement-unused-credit-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 1024,
+    "file": "/tmp/work/ba-out/s2/statement-unused-credit-1024.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  },
+  {
+    "name": "statement-unused-credit",
+    "role": "tenant",
+    "width": 375,
+    "file": "/tmp/work/ba-out/s2/statement-unused-credit-375.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "clipped": []
+  }
+]
