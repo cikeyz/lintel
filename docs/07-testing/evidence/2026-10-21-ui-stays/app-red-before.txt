@@ -1,0 +1,116 @@
+# TC-FR-002-APP-28..31 against the contract 1.16.0 route (app/rent/tenancy-routes.ts from a1b8327, before #121) with the 1.17.0 contract, PostgreSQL 16.15, 2026-10-21
+# The 1.16.0 route builds a Tenancy without propertyCode, tenantName and the transfer codes, so the app's response check against the 1.17.0 schema answers 500 on every read: 4 of 4 fail.
+# command: npm --prefix app test -- tests/tenancy-stay-fields.test.ts (exit 1)
+ RUN  v3.2.4 <repo>/app
+
+stderr | tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-28 every Tenancy on the detail and list reads carries the stay's propertyCode and the tenant's full name at each grain; an untransferred stay has both transfer codes null
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+stderr | tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-29 a transfer posted through the route links both stays: the old stay names the new one as transferredTo, the new one names the old as transferredFrom; a second transfer gives the middle stay both links
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+stderr | tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-30 not a pair: a close and a same-day assign of the same tenant (move_out and assign rows) leave both links null; a transfer whose other stay is in another property returns no code from that property
+[lintel] unhandled Error on GET /v1/tenancies/:id
+
+stderr | tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-31 the Stays filters keep their published meaning with the new fields: status active (including a move-in after today), ended, cancelled, or none for every status, inside the property filter and the caller's scope
+[lintel] unhandled Error on GET /v1/tenancies
+
+ ❯ tests/tenancy-stay-fields.test.ts (4 tests | 4 failed) 715ms
+   × FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-28 every Tenancy on the detail and list reads carries the stay's propertyCode and the tenant's full name at each grain; an untransferred stay has both transfer codes null 26ms
+     → expected 500 to be 200 // Object.is equality
+   × FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-29 a transfer posted through the route links both stays: the old stay names the new one as transferredTo, the new one names the old as transferredFrom; a second transfer gives the middle stay both links 43ms
+     → expected 500 to be 200 // Object.is equality
+   × FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-30 not a pair: a close and a same-day assign of the same tenant (move_out and assign rows) leave both links null; a transfer whose other stay is in another property returns no code from that property 14ms
+     → expected 500 to be 200 // Object.is equality
+   × FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-31 the Stays filters keep their published meaning with the new fields: status active (including a move-in after today), ended, cancelled, or none for every status, inside the property filter and the caller's scope 13ms
+     → expected 500 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-28 every Tenancy on the detail and list reads carries the stay's propertyCode and the tenant's full name at each grain; an untransferred stay has both transfer codes null
+AssertionError: expected 500 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+ ❯ read tests/tenancy-stay-fields.test.ts:76:22
+     74| async function read(code: string, s: Session): Promise<Row> {
+     75|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     76|   expect(res.status).toBe(200);
+       |                      ^
+     77|   const body = await res.json() as Row;
+     78|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/tenancy-stay-fields.test.ts:144:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-29 a transfer posted through the route links both stays: the old stay names the new one as transferredTo, the new one names the old as transferredFrom; a second transfer gives the middle stay both links
+AssertionError: expected 500 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+ ❯ read tests/tenancy-stay-fields.test.ts:76:22
+     74| async function read(code: string, s: Session): Promise<Row> {
+     75|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     76|   expect(res.status).toBe(200);
+       |                      ^
+     77|   const body = await res.json() as Row;
+     78|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/tenancy-stay-fields.test.ts:177:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-30 not a pair: a close and a same-day assign of the same tenant (move_out and assign rows) leave both links null; a transfer whose other stay is in another property returns no code from that property
+AssertionError: expected 500 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+ ❯ read tests/tenancy-stay-fields.test.ts:76:22
+     74| async function read(code: string, s: Session): Promise<Row> {
+     75|   const res = await get(h, `/v1/tenancies/${code}`, { Cookie: s.cookie…
+     76|   expect(res.status).toBe(200);
+       |                      ^
+     77|   const body = await res.json() as Row;
+     78|   expect(schemas.Tenancy.safeParse(body).success).toBe(true);
+ ❯ tests/tenancy-stay-fields.test.ts:201:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/tenancy-stay-fields.test.ts > FR-002 Tenancy property, tenant name and transfer pair (ADR0037, contract 1.17.0) > TC-FR-002-APP-31 the Stays filters keep their published meaning with the new fields: status active (including a move-in after today), ended, cancelled, or none for every status, inside the property filter and the caller's scope
+AssertionError: expected 500 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+ ❯ list tests/tenancy-stay-fields.test.ts:83:22
+     81| async function list(query: string, s: Session): Promise<Page<Row>> {
+     82|   const res = await get(h, `/v1/tenancies?${query}`, { Cookie: s.cooki…
+     83|   expect(res.status).toBe(200);
+       |                      ^
+     84|   const body = await res.json() as Page<Row>;
+     85|   expect(schemas.TenancyPage.safeParse(body).success).toBe(true);
+ ❯ codes tests/tenancy-stay-fields.test.ts:233:68
+ ❯ tests/tenancy-stay-fields.test.ts:234:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  08:06:53
+   Duration  2.56s (transform 626ms, setup 0ms, collect 1.39s, tests 715ms, environment 0ms, prepare 102ms)
+

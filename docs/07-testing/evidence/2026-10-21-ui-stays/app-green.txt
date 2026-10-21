@@ -1,0 +1,11 @@
+# TC-FR-002-APP-28..31 on the 1.17.0 route (main ce86959), PostgreSQL 16.15, 2026-10-21
+# command: npm --prefix app test -- tests/tenancy-stay-fields.test.ts (exit 0)
+ RUN  v3.2.4 <repo>/app
+
+ ✓ tests/tenancy-stay-fields.test.ts (4 tests) 1908ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:06:19
+   Duration  5.09s (transform 1.10s, setup 0ms, collect 2.48s, tests 1.91s, environment 0ms, prepare 182ms)
+
