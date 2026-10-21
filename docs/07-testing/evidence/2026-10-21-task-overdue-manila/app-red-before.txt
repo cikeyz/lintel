@@ -1,0 +1,76 @@
+head eaecfdf (tree identical to 012ccef on this PR: contract 1.16.0 merged, the ADR0036 tests added, the route still on current_date); app job with only app/tests/maintenance-task-overdue-manila.test.ts; PostgreSQL 16.15, server TimeZone Etc/UTC; run 2026-10-21 14:30 Asia/Manila (06:30 UTC)
+{"server": "16.15 (Debian 16.15-1.pgdg13+2)", "applied": ["001_extensions.sql", "002_spaces.sql", "003_tenancy.sql", "004_billing.sql", "005_identity.sql", "006_audit.sql", "007_assets.sql", "008_inspections.sql", "009_damage.sql", "010_maintenance.sql", "011_correctness_edges.sql", "012_posted_charge_identity.sql", "013_preserve_posted_source.sql", "014_bill_lock_privilege.sql", "015_credit_forward.sql", "016_credit_refund.sql", "017_verified_charge_report.sql", "018_transfer_history.sql", "019_payment_receipt.sql", "020_task_cancel_reopen.sql", "021_billing_run_reversal.sql", "022_bill_status_manila_date.sql"]}
+{"seed": "001_core1205", "transaction": "committed"}
+
+> lintel-app@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-app@0.1.0 test
+> vitest run tests/maintenance-task-overdue-manila.test.ts
+
+
+ RUN  v3.2.4 /tmp/ck36/red/app
+
+(node:62316) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/maintenance-task-overdue-manila.test.ts (2 tests | 2 failed) 807ms
+   × ADR0036 maintenance task overdue on the Asia/Manila date > TC-FR-014-APP-45 MaintenanceTask.overdue follows the Asia/Manila date on every app connection, whatever its session date: a pending task due yesterday (Manila) is overdue, one due today or tomorrow is not, and a done or cancelled task never is 87ms
+     → Etc/GMT+12 (session date 2026-10-20, Manila 2026-10-21): expected { 'TASK-TOM-YESTERDAY': false, …(4) } to deeply equal { 'TASK-TOM-YESTERDAY': true, …(4) }
+   × ADR0036 maintenance task overdue on the Asia/Manila date > TC-FR-014-APP-46 a task and a bill due on the same Asia/Manila day turn overdue together on every app connection: due yesterday both overdue (task overdue, bill status overdue and past due), due today neither 106ms
+     → Etc/GMT+12 (session date 2026-10-20, Manila 2026-10-21): expected [] to deeply equal [ '2026-10-20' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/maintenance-task-overdue-manila.test.ts > ADR0036 maintenance task overdue on the Asia/Manila date > TC-FR-014-APP-45 MaintenanceTask.overdue follows the Asia/Manila date on every app connection, whatever its session date: a pending task due yesterday (Manila) is overdue, one due today or tomorrow is not, and a done or cancelled task never is
+AssertionError: Etc/GMT+12 (session date 2026-10-20, Manila 2026-10-21): expected { 'TASK-TOM-YESTERDAY': false, …(4) } to deeply equal { 'TASK-TOM-YESTERDAY': true, …(4) }
+
+- Expected
++ Received
+
+  {
+    "TASK-TOM-CANCELLED": false,
+    "TASK-TOM-DONE": false,
+    "TASK-TOM-TODAY": false,
+    "TASK-TOM-TOMORROW": false,
+-   "TASK-TOM-YESTERDAY": true,
++   "TASK-TOM-YESTERDAY": false,
+  }
+
+ ❯ tests/maintenance-task-overdue-manila.test.ts:103:142
+    101|       for (const c of all) {
+    102|         const read = await tasks(c.hs, landlord, '&propertyCode=PROP-T…
+    103|         expect(Object.fromEntries(read.map(t => [t.taskCode, t.overdue…
+       |                                                                                                                                              ^
+    104|           'TASK-TOM-YESTERDAY': true, 'TASK-TOM-TODAY': false, 'TASK-T…
+    105|         });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/maintenance-task-overdue-manila.test.ts > ADR0036 maintenance task overdue on the Asia/Manila date > TC-FR-014-APP-46 a task and a bill due on the same Asia/Manila day turn overdue together on every app connection: due yesterday both overdue (task overdue, bill status overdue and past due), due today neither
+AssertionError: Etc/GMT+12 (session date 2026-10-20, Manila 2026-10-21): expected [] to deeply equal [ '2026-10-20' ]
+
+- Expected
++ Received
+
+- [
+-   "2026-10-20",
+- ]
++ []
+
+ ❯ tests/maintenance-task-overdue-manila.test.ts:123:40
+    121|         const overdueBills = await bills(c.hs, admin, '&propertyCode=P…
+    122|         const pastDue = await bills(c.hs, admin, '&propertyCode=PROP-T…
+    123|         expect(overdueTaskDays, label).toEqual([manila.minus1]);
+       |                                        ^
+    124|         expect(overdueBills.map(s => s.billNumber), label).toEqual(['B…
+    125|         expect(pastDue.map(s => s.billNumber), label).toEqual(['B-TOM-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  06:30:21
+   Duration  2.90s (transform 682ms, setup 0ms, collect 1.61s, tests 807ms, environment 0ms, prepare 96ms)
+
