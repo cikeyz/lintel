@@ -1,9 +1,10 @@
 # Changelog
 
-Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.15.0. Versions before 1.0 describe a developing prototype.
+Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dates below record development milestones; GitHub records the actual publication date. The API contract has its own version, currently 1.16.0. Versions before 1.0 describe a developing prototype.
 
 ## Unreleased
 
+- API contract 1.16.0 (ADR0036): wire-rules.md publishes that MaintenanceTask.overdue on `GET /v1/maintenance-tasks` is true when the task is pending and its due date is before the Asia/Manila calendar date of the read, `(now() AT TIME ZONE 'Asia/Manila')::date`, not the database session's current_date (Task reads in 1.11.0 and the 1.15.0 Agreement sentence corrected; new Rulings applied in 1.16.0), and that current stays keep current_date; no path, field, schema, enum value or Problem code changes, and no migration (no DDL derives the flag; migration 023 is not used). TC-NFR-API-001-CONTRACT-19 (red before on contract 1.15.0: version 1.15.0, not 1.16.0) and TC-FR-014-CONTRACT-04 added; TC-NFR-API-001-CONTRACT-18 keeps the 1.15.0 wording. The app still computes the flag on current_date until the app PR.
 - Add ADR0036 (decided by Hark under delegation from CK 2026-10-21): a maintenance task's derived overdue flag turns over on the Asia/Manila calendar date of the read, `(now() AT TIME ZONE 'Asia/Manila')::date`, not the database session's current_date, so it agrees with the ADR0035 bill status at every hour; exactly one read changes (`GET /v1/maintenance-tasks`, MaintenanceTask.overdue) and the /maintenance and dashboard screens follow it with no web change; a done or cancelled task is still never overdue; needs contract 1.16.0 and no migration; current stays keep current_date (ruled out of scope because the room capacity guard in migrations 011/012 uses the same predicate) and stay an open item.
 
 ## [0.16.0] - 2026-10-21
