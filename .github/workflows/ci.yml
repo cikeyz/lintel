@@ -374,10 +374,11 @@ jobs:
           (cd app && nohup node_modules/.bin/tsx main.ts > "$RUNNER_TEMP/api.log" 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3480/v1/health && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/api.log"; exit 1
-      - name: Write the move-in and inspection fixtures through the API
+      - name: Write the move-in, inspection and transfer fixtures through the API
         run: |
           app/node_modules/.bin/tsx web/e2e/seed-move-in.ts
           app/node_modules/.bin/tsx web/e2e/seed-inspections.ts --reports-only
+          app/node_modules/.bin/tsx web/e2e/seed-transfer.ts
       - name: Build and serve the SPA with /v1 proxied to the API
         run: |
           npm --prefix web run build

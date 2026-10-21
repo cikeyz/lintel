@@ -3,7 +3,8 @@
 // to the real API on a seeded PostgreSQL 16 database). Fails (exit 1) on any
 // serious or critical violation; moderate and minor ones are listed only.
 // Fixtures, in order, on a DISPOSABLE database built from the four seeds:
-// seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only.
+// seed-accounts.ts, seed-move-in.ts, seed-inspections.ts --reports-only,
+// seed-transfer.ts (the ADR0037 transfer pair TEN-EXTRA-20 to TEN-EXTRA-20-T).
 // The run writes through the UI on that database (one condition record and
 // one inspection perform on INSP-OUT-TEN-1205-02) so the performed view and
 // the damage charge dialog are scanned too, completes TASK-EXTRA-01 so the
@@ -114,6 +115,17 @@ const SCANS = [
   ['receipt-a4', 'landlord', '/bills/BILL-TEN-1205-04/receipts/A11Y-PAY-0001?paper=a4', STAFF, 'A11Y-OR-0001'],
   ['print-statement-staff', 'landlord', '/bills/BILL-TEN-1205-04/print', STAFF, 'Billed to'],
   ['bill-final', 'landlord', '/bills/FINAL-CYC-2026-09-TEN-1205-01', STAFF, 'No credit refund'],
+  // Stays (ADR0037, contract 1.17.0): read-only list and stay page; the transfer links come from seed-transfer.ts.
+  ['stays', 'landlord', '/stays', [1280, 1024, 375], 'TEN-EXTRA-19'],
+  ['stays-ended', 'landlord', '/stays?status=ended', NARROW, 'TEN-EXTRA-20'],
+  ['stays-all', 'landlord', '/stays?status=all', NARROW, 'TEN-EXTRA-20-T'],
+  ['stays-property-admin', 'admin', '/stays?propertyCode=PROP-001', STAFF, 'TEN-EXTRA-19'],
+  ['stay-transferred-in', 'landlord', '/stays/TEN-EXTRA-20-T', [1280, 1024, 375], 'Transferred from'],
+  ['stay-transferred-out', 'landlord', '/stays/TEN-EXTRA-20', NARROW, 'Transferred to'],
+  ['stay-ended-bills', 'landlord', '/stays/TEN-1205-02', [1280, 1024, 375], 'FINAL-CYC-2026-09-TEN-1205-02'],
+  ['stay-not-found', 'landlord', '/stays/TEN-NOPE-01', NARROW, 'Stay not found'],
+  ['stays-tenant', 'tenant', '/stays', NARROW, 'Not available'],
+  ['deposit-under-stays', 'landlord', '/stays/TEN-1205-02/deposit', NARROW, 'Deposit entries'],
   ['inspections', 'landlord', '/inspections', NARROW, 'INSP-OUT-TEN-1205-02'],
   ['inspections-filtered', 'landlord', '/inspections?tenancyCode=TEN-1205-02', STAFF, 'match these filters'],
   ['inspections-empty', 'landlord', '/inspections?assetCode=ASSET-U-9999', STAFF, 'No inspections match'],

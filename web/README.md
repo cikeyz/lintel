@@ -38,8 +38,9 @@ npm --prefix web run brand:icons   # rewrite public/brand/ icons and manifest (n
 ```
 
 Accessibility scan, against the running SPA and API on a disposable database
-built from the four seeds, after web/e2e/seed-accounts.ts, seed-move-in.ts and
-seed-inspections.ts --reports-only (CI job `web-a11y` runs exactly this):
+built from the four seeds, after web/e2e/seed-accounts.ts, seed-move-in.ts,
+seed-inspections.ts --reports-only and seed-transfer.ts (CI job `web-a11y` runs
+exactly this):
 
 ```sh
 LINTEL_UI_PASSWORD=... npm --prefix web run a11y -- <out-dir>
@@ -87,6 +88,8 @@ Docker image builds it in its web stage.
 | /bills/:billNumber/receipts/:reference | admin, landlord (no shell; ?paper=a4, 80 mm roll by default) | GET /v1/bills/{id}, GET /v1/payments?billId |
 | /payments | tenant | GET /v1/payments (own bills only, every page; contract 1.14.0, ADR0034) |
 | /payments/:billNumber/receipts/:reference | tenant (no shell; A4 by default, ?paper=80mm) | GET /v1/statements/{id}, GET /v1/payments?billId (own bill only; another bill is 404) |
+| /stays | admin, landlord | GET /v1/properties, GET /v1/tenancies (published propertyCode and status filters only: Current sends status=active, Ended status=ended, All no status; every page in the route's order; ADR0037, contract 1.17.0) |
+| /stays/:tenancyCode | admin, landlord | GET /v1/tenancies/{id} (with propertyCode, tenantName and the transfer pair codes), GET /v1/bills?tenancyId, GET /v1/inspections?tenancyCode, GET /v1/properties; read-only |
 | /stays/:tenancyCode/deposit | admin, landlord | GET /v1/tenancies/{id}, GET /v1/tenancies/{id}/deposit-settlements, GET /v1/bills?tenancyId (final bill for an apply), POST /v1/tenancies/{id}/deposit-settlements |
 | /inspections | admin, landlord | GET /v1/inspections (CareQuery propertyCode, tenancyCode, assetCode) |
 | /inspections/:inspectionCode | admin, landlord | GET /v1/inspections/{inspectionCode}, GET /v1/condition-records and GET /v1/damage-reports by tenancyCode, GET /v1/inspections?tenancyCode (move-in baseline), GET and POST /v1/inspections/{inspectionCode}/verified-charge (move-out only) |
@@ -152,8 +155,8 @@ Docker image builds it in its web stage.
     maintenance screens below).
   - restrictedSpaces is a count only; with no clearance screen the dashboard
     names it in the sentence and links nowhere.
-  - No tenancy list or stay screen exists in web/, so the deposit page is
-    reached from a bill ("Deposit for this stay") or by address. The
+  - The deposit page is reached from its stay page (/stays/:tenancyCode,
+    ADR0037), from a bill ("Deposit for this stay") or by address. The
     still-held figure is the sum of the server's entries; no read returns the
     pool balance itself, and the server checks conservation again (422 rule
     FR-007). The 422 refusals carry only a detail string, so the page matches
