@@ -16,6 +16,7 @@ const page = (items: unknown[]) => ({ items, page: 1, limit: 100, total: items.l
 const STAY = {
   tenancyCode: 'TEN-1205-02', tenantCode: 'T-0002', rateCode: 'RATE-1', space: { kind: 'bed', spaceCode: 'U-1205-BR1-B2' }, moveIn: '2026-09-01', moveOut: '2026-09-30',
   expectedMoveOut: null, depositAmountCentavos: 400000, currency: 'PHP', status: 'ended', createdAt: T,
+  propertyCode: 'PROP-1205', tenantName: 'Synthetic Tenant Two', transferredFromTenancyCode: null, transferredToTenancyCode: null,
 };
 const entry = (kind: DepositSettlement['kind'], amountCentavos: number, billNumber: string | null = null): DepositSettlement => ({ tenancyCode: 'TEN-1205-02', billNumber, kind, amountCentavos, currency: 'PHP', status: kind === 'settlement' ? 'settled' : 'open', createdAt: T });
 const FINAL = {

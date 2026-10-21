@@ -1,0 +1,37 @@
+$ npm --prefix contracts test
+> lintel-contracts@1.17.0 test
+> vitest run
+ RUN  v3.2.4 /tmp/lintel/contracts
+ ✓ tests/contract.test.ts (52 tests) 20436ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-01 checks authored schemas/routes/headers/golden fixture  1412ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-02 detects an independently edited YAML schema  1568ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-03 detects missing route and CSRF/idempotency headers  2257ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-01 requires the property for a single-property dashboard  540ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-02 detects removal of session authentication  1092ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-03 detects changes to required authentication header definitions  1064ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-04 detects changed query and required path parameters  651ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-04 accepts DUPLICATE_RESOURCE as a 409 problem that names the clashing field  373ms
+   ✓ requirement-backed contract regression checks > TC-FR-008-CONTRACT-05 allows the rotated session cookie on authenticated responses and detects its removal  934ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-02 maintenance reads filter by property and asset only; care reads keep tenancyCode  565ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-01 Payment and Statement carry the credit figures as required nonnegative integers  417ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-07 keeps the ADR0022 credit refund rulings published in 1.4.0  424ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-01 CreditRefund, CreditRefundPayout and Statement.creditRefundOwedCentavos carry the ADR0022 refund  604ms
+   ✓ requirement-backed contract regression checks > TC-FR-007-CONTRACT-02 a tenant reads the credit refunds of its own stays only; the payout stays staff only  577ms
+   ✓ requirement-backed contract regression checks > TC-FR-018-CONTRACT-02 the verified-charge write bounds the amount to PHP 100,000 and keeps one or more report codes; staff only with replay, CSRF and Origin  656ms
+   ✓ requirement-backed contract regression checks > TC-FR-012-CONTRACT-03 the inspection perform write keeps its shape: conditionCodes only, 200 MutationResult, staff only with replay, CSRF and Origin; condition record create keeps its 409  576ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-02 the tenancy transfer keeps its shape: TransferTenancy fields, 200 replay and 201 MutationResult, staff only with replay, CSRF and Origin  506ms
+   ✓ requirement-backed contract regression checks > TC-FR-003-CONTRACT-02 a payment takes a required closed-list method and an optional OR number of 1 to 20 uppercase letters, digits and hyphens; reads return both, null when absent  772ms
+   ✓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-01 every Statement carries a nonempty propertyName and tenantName  595ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-13 keeps the ADR0030 dashboard billing rulings published in 1.10.0  478ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-15 keeps the ADR0027 billing run answers and the ADR0032 guards and reversal published in 1.12.0  543ms
+   ✓ requirement-backed contract regression checks > TC-FR-006-CONTRACT-01 POST /v1/billing/runs/{id}/reversal takes a nonempty reason and answers MutationResult; BillingCycle carries a nullable reversedAt  443ms
+   ✓ requirement-backed contract regression checks > TC-FR-005-CONTRACT-02 GET /v1/bills takes the optional ADR0030 pastDue (true only) and propertyCode filters beside status  412ms
+   ✓ requirement-backed contract regression checks > TC-FR-016-CONTRACT-02 the dashboard carries a required billing object: counts, nonnegative owed and overdue centavos in PHP, and the latest posted cycle or null  352ms
+   ✓ requirement-backed contract regression checks > TC-NFR-API-001-CONTRACT-14 keeps the ADR0031 task edit, cancel and reopen rulings published in 1.11.0  514ms
+   ✓ requirement-backed contract regression checks > TC-FR-014-CONTRACT-03 a task edit takes dueDate only; cancel and reopen take a required reason; a task reads status cancelled with cancelledAt and cancelReason  325ms
+   ✓ requirement-backed contract regression checks > TC-FR-002-CONTRACT-03 a Tenancy carries propertyCode, tenantName and the nullable transfer codes on both reads; TenancyQuery keeps its filters (ADR0037)  322ms
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  06:16:24
+   Duration  21.36s (transform 296ms, setup 0ms, collect 573ms, tests 20.44s, environment 0ms, prepare 93ms)
+exit 0

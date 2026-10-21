@@ -95,7 +95,9 @@ export const schemas: Record<string, z.ZodType> = {
   CreateTenant: O({ tenantCode: C, registrationPropertyCode: C, fullName: T, contactPhone: z.string().nullable().optional(), contactEmail: z.email().nullable().optional() }),
   Rate: O({ rateCode: C, propertyCode: C, space, monthlyRentCentavos: money, currency, isActive: z.boolean(), createdAt: DT }),
   CreateRate: O({ rateCode: C, propertyCode: C, space, monthlyRentCentavos: money, currency }), PatchRate: O({ isActive: z.boolean() }),
-  Tenancy: O({ tenancyCode: C, tenantCode: C, rateCode: C, space, moveIn: D, moveOut: D.nullable(), expectedMoveOut: D.nullable(), depositAmountCentavos: money, currency, status: z.enum(['active', 'ended', 'cancelled']), createdAt: DT }),
+  /** ADR0037 D3 to D5: propertyCode and tenantName are read at request time; the transfer codes are the ADR0025 D5 pair inside the stay's property, else null. */
+  Tenancy: O({ tenancyCode: C, tenantCode: C, rateCode: C, space, moveIn: D, moveOut: D.nullable(), expectedMoveOut: D.nullable(), depositAmountCentavos: money, currency, status: z.enum(['active', 'ended', 'cancelled']), createdAt: DT,
+    propertyCode: C, tenantName: T, transferredFromTenancyCode: C.nullable(), transferredToTenancyCode: C.nullable() }),
   CreateTenancy: O({ tenancyCode: C, tenantCode: C, rateCode: C, space, moveIn: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency }),
   TransferTenancy: O({ tenancyCode: C, rateCode: C, space, transferDate: D, expectedMoveOut: D.nullable().optional(), depositAmountCentavos: money, currency, billingCycleCode: C }),
   CloseTenancy: O({ moveOut: D, billingCycleCode: C }),

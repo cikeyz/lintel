@@ -8,7 +8,8 @@
 // moveIn/moveOut are the bounds of the half-open stay (BR-OCC-12: move-in
 // inclusive, move-out exclusive, unbounded upper = open-ended); expected
 // move-out is the separate planning column (SR-02). Money is converted from
-// NUMERIC(12,2) to integer centavos in SQL only.
+// NUMERIC(12,2) to integer centavos in SQL only. ADR0037 adds the property code,
+// the tenant's name and the derived ADR0025 D5 transfer pair to every Tenancy.
 import { sql, type SQL } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { pageHeaders } from '../core/admin-routes.ts';
@@ -22,6 +23,7 @@ type TenancyQuery = PageQuery & { propertyCode?: string; status?: 'active' | 'en
 type TenancyRow = {
   tenancy_code: string; tenant_code: string; rate_code: string; unit_leg: string | null; room_leg: string | null; bed_leg: string | null;
   move_in: string; move_out: string | null; expected_move_out: string | null; deposit_centavos: string; status: 'active' | 'ended' | 'cancelled'; created_at: string;
+  property_code: string; tenant_name: string; transferred_from: string | null; transferred_to: string | null;
 };
 
 /** Space ancestry of tenancy t: b (bed leg), r (room of the room or bed leg), u (unit), p (property). */
@@ -30,6 +32,15 @@ export const TENANCY_SPACE = sql`
   LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)
   JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)
   JOIN property p ON p.property_id = u.property_id`;
+
+/**
+ * ADR0037 D4/D5: the unit of the other stay o of a transfer (cb, cr, cu), so the
+ * pair is returned only inside the stay's own property (ADR0025 D9).
+ */
+const COUNTERPART_PROPERTY = sql`
+            LEFT JOIN bed_space cb ON cb.bed_space_id = o.bed_space_id
+            LEFT JOIN room cr ON cr.room_id = coalesce(o.room_id, cb.room_id)
+            JOIN rental_unit cu ON cu.unit_id = coalesce(o.unit_id, cr.unit_id)`;
 
 export const centavos = (expr: SQL) => sql`((${expr}) * 100)::bigint::text`;
 
@@ -41,7 +52,20 @@ const tenancySelect = sql`
          lower(t.stay)::text AS move_in,
          CASE WHEN upper_inf(t.stay) THEN NULL ELSE upper(t.stay)::text END AS move_out,
          t.expected_move_out::text AS expected_move_out,
-         ${centavos(sql`t.deposit_amount`)} AS deposit_centavos, t.status, ${iso(sql`t.created_at`)} AS created_at
+         ${centavos(sql`t.deposit_amount`)} AS deposit_centavos, t.status, ${iso(sql`t.created_at`)} AS created_at,
+         p.property_code, tn.full_name AS tenant_name,
+         (SELECT o.tenancy_code FROM occupancy_history hi
+            JOIN occupancy_history ho ON ho.event = 'transfer_out' AND ho.recorded_at = hi.recorded_at
+            JOIN tenancy o ON o.tenancy_id = ho.tenancy_id AND o.tenant_id = t.tenant_id AND upper(o.stay) = lower(t.stay)
+            ${COUNTERPART_PROPERTY}
+          WHERE hi.tenancy_id = t.tenancy_id AND hi.event = 'transfer_in' AND cu.property_id = p.property_id
+          ORDER BY ho.history_id LIMIT 1) AS transferred_from,
+         (SELECT o.tenancy_code FROM occupancy_history ho
+            JOIN occupancy_history hi ON hi.event = 'transfer_in' AND hi.recorded_at = ho.recorded_at
+            JOIN tenancy o ON o.tenancy_id = hi.tenancy_id AND o.tenant_id = t.tenant_id AND lower(o.stay) = upper(t.stay)
+            ${COUNTERPART_PROPERTY}
+          WHERE ho.tenancy_id = t.tenancy_id AND ho.event = 'transfer_out' AND cu.property_id = p.property_id
+          ORDER BY hi.history_id LIMIT 1) AS transferred_to
   FROM tenancy t
   JOIN tenant tn ON tn.tenant_id = t.tenant_id
   JOIN rental_rate rr ON rr.rate_id = t.rate_id
@@ -57,6 +81,8 @@ const tenancyDto = (r: TenancyRow) => ({
   tenancyCode: r.tenancy_code, tenantCode: r.tenant_code, rateCode: r.rate_code, space: space(r),
   moveIn: r.move_in, moveOut: r.move_out, expectedMoveOut: r.expected_move_out,
   depositAmountCentavos: Number(r.deposit_centavos), currency: 'PHP', status: r.status, createdAt: r.created_at,
+  // ADR0037 D3 to D5 (contract 1.17.0).
+  propertyCode: r.property_code, tenantName: r.tenant_name, transferredFromTenancyCode: r.transferred_from, transferredToTenancyCode: r.transferred_to,
 });
 
 /** Resolve a tenancy code under current staff scope; unknown and out-of-scope are the same 404. */

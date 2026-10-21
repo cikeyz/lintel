@@ -2129,6 +2129,10 @@ export interface components {
             /** @enum {string} */
             status: "active" | "ended" | "cancelled";
             createdAt: string;
+            propertyCode: string;
+            tenantName: string;
+            transferredFromTenancyCode: string | null;
+            transferredToTenancyCode: string | null;
         };
         CreateTenancy: {
             tenancyCode: string;
@@ -3280,6 +3284,10 @@ export interface components {
                 /** @enum {string} */
                 status: "active" | "ended" | "cancelled";
                 createdAt: string;
+                propertyCode: string;
+                tenantName: string;
+                transferredFromTenancyCode: string | null;
+                transferredToTenancyCode: string | null;
             }[];
             page: number;
             limit: number;

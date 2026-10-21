@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lintel internal HTTP API
-  version: 1.16.0
+  version: 1.17.0
   description: One application, one PostgreSQL schema, one UI. Initial authored review contract; G2 freeze and
     implementation remain pending. YAML is the review/frozen wire authority; matching Zod and route metadata may not
     drift.
@@ -12252,6 +12252,25 @@ components:
               pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
             - type: string
               pattern: T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+        propertyCode:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9-]*$
+        tenantName:
+          type: string
+          minLength: 1
+        transferredFromTenancyCode:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: ^[A-Z][A-Z0-9-]*$
+            - type: "null"
+        transferredToTenancyCode:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: ^[A-Z][A-Z0-9-]*$
+            - type: "null"
       required:
         - tenancyCode
         - tenantCode
@@ -12264,6 +12283,10 @@ components:
         - currency
         - status
         - createdAt
+        - propertyCode
+        - tenantName
+        - transferredFromTenancyCode
+        - transferredToTenancyCode
       additionalProperties: false
     CreateTenancy:
       type: object
@@ -16750,6 +16773,25 @@ components:
                     pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                   - type: string
                     pattern: T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$
+              propertyCode:
+                type: string
+                minLength: 1
+                pattern: ^[A-Z][A-Z0-9-]*$
+              tenantName:
+                type: string
+                minLength: 1
+              transferredFromTenancyCode:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    pattern: ^[A-Z][A-Z0-9-]*$
+                  - type: "null"
+              transferredToTenancyCode:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    pattern: ^[A-Z][A-Z0-9-]*$
+                  - type: "null"
             required:
               - tenancyCode
               - tenantCode
@@ -16762,6 +16804,10 @@ components:
               - currency
               - status
               - createdAt
+              - propertyCode
+              - tenantName
+              - transferredFromTenancyCode
+              - transferredToTenancyCode
             additionalProperties: false
         page:
           type: integer
