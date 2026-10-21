@@ -233,8 +233,9 @@ export function StayDetailPage() {
   return (
     <>
       <PageHeader title={t.tenancyCode} crumbs={crumbs} summary={summary} />
-      <div className="grid grid-cols-1 gap-24 lg:grid-cols-12">
-        <section aria-label="Stay details" className="lg:col-span-4">
+      {/* Side by side from xl only: at 1024 the bill table needs the full width. */}
+      <div className="grid grid-cols-1 gap-24 xl:grid-cols-12">
+        <section aria-label="Stay details" className="xl:col-span-4">
           <dl className="grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md">
             <Fact label="Tenant">
               {t.tenantName}
@@ -274,7 +275,7 @@ export function StayDetailPage() {
             </Link>
           </p>
         </section>
-        <div className="flex min-w-0 flex-col gap-24 lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-24 xl:col-span-8">
           <Panel title="Bills" flush>
             {bills.isPending ? <Loading label="Loading bills" /> : null}
             {bills.error ? (
