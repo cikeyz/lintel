@@ -1,0 +1,11 @@
+# focused web-a11y run at f27ecbe (before the h2 fix): LINTEL_ONLY on the four ADR0038 scans
+ok   payment-over-credit-1280 heading-order(moderatex1)
+ok   stay-unused-credit-1280 no violations
+ok   stay-unused-credit-1024 no violations
+ok   stay-unused-credit-375 no violations
+ok   bill-unused-credit-1280 heading-order(moderatex1)
+ok   bill-unused-credit-375 heading-order(moderatex1)
+ok   statement-unused-credit-1280 heading-order(moderatex1)
+ok   statement-unused-credit-1024 heading-order(moderatex1)
+ok   statement-unused-credit-375 heading-order(moderatex1)
+{"scans":9,"keyboard_checks":0,"failing":0,"rules_by_impact":{"moderate":6}}

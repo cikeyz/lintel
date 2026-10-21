@@ -1,0 +1,103 @@
+# job web at 2340564 (main 6be038c merged), PostgreSQL 16.15, Node v22.23.3, 2026-10-21 11:09-11:10 UTC
+
+added 200 packages, and audited 201 packages in 2s
+
+37 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> lintel-web@0.1.0 contract:check
+> node scripts/check-contract-types.mjs
+
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}
+
+> lintel-web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> lintel-web@0.1.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v5.0.5 /tmp/sc/repo/web
+
+ ✓ tests/payment-or.test.tsx (18 tests) 1811ms
+   ✓ TC-FR-003-WEB-05 record payment with a method and an OR number (4)
+     ✓ turns the OR number to capitals as typed and refuses a malformed one before sending 422ms
+     ✓ sends the method and the trimmed number, and no number at all when the field is empty 373ms
+ ✓ tests/maintenance.test.tsx (19 tests) 1399ms
+   ✓ TC-FR-014-WEB-04 task list and Complete (3)
+     ✓ lists pending tasks by default with the overdue word, completes one and confirms it 359ms
+ ✓ tests/inspection-perform.test.tsx (14 tests) 1188ms
+   ✓ TC-FR-012-WEB-03 checklist of a pending inspection (2)
+     ✓ lists the applicable assets with their state, keeps Mark inspection performed off until each is recorded, and records one through POST /v1/condition-records 318ms
+ ✓ tests/inspections.test.tsx (18 tests) 1374ms
+ ✓ tests/stays.test.tsx (14 tests) 1167ms
+ ✓ tests/maintenance-task-edit.test.tsx (12 tests) 1368ms
+ ✓ tests/deposit-adjustment.test.tsx (8 tests) 1464ms
+   ✓ TC-FR-007-WEB-05 deposit entry (4)
+     ✓ posts a refund with the kind, centavos and PHP, and refuses an outflow above the held deposit before sending 442ms
+ ✓ tests/dashboard.test.tsx (8 tests) 491ms
+ ✓ tests/tenant-receipt.test.tsx (8 tests) 469ms
+ ✓ tests/statement.test.tsx (11 tests) 295ms
+ ✓ tests/payment.test.tsx (3 tests) 1179ms
+   ✓ TC-FR-003-WEB-01 record payment (3)
+     ✓ maps DUPLICATE_RESOURCE to the reference field, keeps the values and retries with the same key 666ms
+     ✓ TC-FR-003-WEB-02 accepts an overpayment and shows the credit carried forward instead of a refusal 416ms
+ ✓ tests/a11y.test.tsx (6 tests) 372ms
+ ✓ tests/refund.test.tsx (2 tests) 465ms
+   ✓ TC-FR-007-WEB-02 record a credit refund payout (2)
+     ✓ lists the owed refund, maps a taken reference to the field, retries with the same key and shows the payout 369ms
+ ✓ tests/print.test.tsx (5 tests) 310ms
+ ✓ tests/password-change.test.tsx (4 tests) 340ms
+ ✓ tests/contrast.test.ts (8 tests) 8ms
+ ✓ tests/tenant-refund.test.tsx (4 tests) 392ms
+ ✓ tests/statement-address.test.tsx (5 tests) 365ms
+ ✓ tests/brand.test.tsx (10 tests) 121ms
+ ✓ tests/components.test.tsx (8 tests) 164ms
+ ✓ tests/nav.test.ts (8 tests) 6ms
+ ✓ tests/client.test.ts (4 tests) 42ms
+ ✓ tests/slop-lint.test.ts (6 tests) 11ms
+ ✓ tests/maintenance-guard.test.tsx (2 tests) 418ms
+   ✓ TC-FR-014-WEB-07 tenant route guard on maintenance (2)
+     ✓ shows a tenant "not available" on /maintenance and reads nothing from the maintenance routes 357ms
+ ✓ tests/inspection-guard.test.tsx (1 test) 348ms
+   ✓ TC-FR-018-WEB-05 tenant route guard (1)
+     ✓ shows a tenant "not available" on an inspection page and reads nothing from the inspection routes 346ms
+ ✓ tests/format.test.ts (6 tests) 6ms
+
+ Test Files  26 passed (26)
+      Tests  212 passed (212)
+   Start at  11:09:37
+   Duration  34.26s (tests 49%, environment 32%, import 16%, transform 2%, setup 1%)
+
+    Isolate  26 workers spawned · ~480ms startup each (spawn + environment, per file)
+             at least ~12.00s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> lintel-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 352 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.91 kB │ gzip:   0.45 kB
+dist/assets/work-sans-vietnamese-wght-normal-BKsN3ITN.woff2   11.80 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2     34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/index-C0b5rnM2.css                                33.16 kB │ gzip:   7.44 kB
+dist/assets/index-C48fGi3N.js                                739.96 kB │ gzip: 214.72 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 700 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 403ms
+exit 0
