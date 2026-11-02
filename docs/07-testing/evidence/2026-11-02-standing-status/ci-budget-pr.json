@@ -1,0 +1,1 @@
+{"mergeCommit":{"oid":"a1ad8abeb85bc5fd79adb4a7fc89270f03dba8f8"},"mergedAt":"2026-10-18T20:00:42Z","number":78,"title":"ci: run each job once per pull request and only when its files change","url":"https://github.com/cikeyz/lintel/pull/78"}

@@ -12,7 +12,8 @@ remain unconfirmed.
 | [risk-register.md](risk-register.md) | Scored risks, owners, triggers and contingencies | Current planning assessment |
 | [change-log.md](change-log.md) | Append-only scope/baseline/schedule record and parking lot | Current |
 | [continuation record](minutes/2026-10-13-continuation.md) | Facts and authority from the user instruction | Recorded; not presentation minutes |
-| [current status](status/2026-10-17.md) | Evidence and next actions by gate | Amber; G1/G2 not passed |
+| [current status](status/2026-11-02.md) | Evidence and next actions by gate | Amber; G1/G2 not passed |
+| [October 17 status](status/2026-10-17.md) | Previous application and database status | Historical for its date |
 | [prior status](status/2026-10-13.md) | Database foundation status | Historical for its date |
 | [stale branches](stale-branches.md) | Branches left after squash merges, with ahead and behind counts | Listed for CK to decide; nothing deleted |
 | [minutes template](templates/minutes-template.md) | Decisions, actions, risks and next | Present |

@@ -1,0 +1,118 @@
+{
+  "workflow_sha256": "8f2c7d5f133d7ebf4249f8c18fa93c009f49cf4215e15a76bf0815e7250b5a37",
+  "workflow_unchanged_from_basis": true,
+  "method": "Execute the existing workflow shell selection block; PR cases replace only the changed-file list with synthetic inputs.",
+  "cases": [
+    {
+      "case": "docs-only",
+      "paths": [
+        "README.md",
+        "docs/00-pm/status/2026-11-02.md"
+      ],
+      "observed_flags": {
+        "contracts": "false",
+        "database": "false",
+        "app": "false",
+        "web": "false",
+        "a11y": "false",
+        "docker": "false"
+      },
+      "expected_jobs": [],
+      "passed": true
+    },
+    {
+      "case": "contracts",
+      "paths": [
+        "contracts/openapi.yaml"
+      ],
+      "observed_flags": {
+        "contracts": "true",
+        "database": "false",
+        "app": "true",
+        "web": "true",
+        "a11y": "false",
+        "docker": "false"
+      },
+      "expected_jobs": [
+        "contracts",
+        "app",
+        "web"
+      ],
+      "passed": true
+    },
+    {
+      "case": "database",
+      "paths": [
+        "db/migrations/example.sql"
+      ],
+      "observed_flags": {
+        "contracts": "false",
+        "database": "true",
+        "app": "true",
+        "web": "false",
+        "a11y": "true",
+        "docker": "false"
+      },
+      "expected_jobs": [
+        "database",
+        "app",
+        "a11y"
+      ],
+      "passed": true
+    },
+    {
+      "case": "web",
+      "paths": [
+        "web/src/pages/BillDetail.tsx"
+      ],
+      "observed_flags": {
+        "contracts": "false",
+        "database": "false",
+        "app": "false",
+        "web": "true",
+        "a11y": "true",
+        "docker": "false"
+      },
+      "expected_jobs": [
+        "web",
+        "a11y"
+      ],
+      "passed": true
+    },
+    {
+      "case": "workflow",
+      "paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "observed_flags": {
+        "contracts": "true",
+        "database": "true",
+        "app": "true",
+        "web": "true",
+        "a11y": "true",
+        "docker": "true"
+      },
+      "expected_jobs": [
+        "contracts",
+        "database",
+        "app",
+        "web",
+        "a11y",
+        "docker"
+      ],
+      "passed": true
+    },
+    {
+      "case": "manual-full-run",
+      "observed_flags": {
+        "contracts": "true",
+        "database": "true",
+        "app": "true",
+        "web": "true",
+        "a11y": "true",
+        "docker": "true"
+      },
+      "passed": true
+    }
+  ]
+}
