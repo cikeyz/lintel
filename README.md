@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-00599C">
+  <img alt="Version 0.16.0" src="https://img.shields.io/badge/version-0.16.0-00599C">
   <img alt="Prototype" src="https://img.shields.io/badge/status-prototype-ca8a04">
   <img alt="Node 22" src="https://img.shields.io/badge/Node-22-339933?logo=nodedotjs&amp;logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&amp;logoColor=white">
@@ -41,24 +41,25 @@ the same way. The name was locked on 2026-10-02; the brand guide lives in
 
 ## Status
 
-Lintel is a developing prototype at version 0.9.0.
+Lintel is a developing prototype. The latest published release is v0.16.0;
+PRs #119-#131 remain Unreleased on the November 2 status basis, main `ffcf096`.
 
 | Area | Current implementation |
 |---|---|
 | Documents | PRD, use cases, RTM, data dictionary, constraint catalog, architecture, security, QA and runbook documents are authored |
-| API contract | `contracts/openapi.yaml` 1.1.0 with matching Zod schemas and drift checks; G2 freeze is not recorded |
-| Database | 14 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
+| API contract | `contracts/openapi.yaml` 1.18.0 with matching Zod schemas and drift checks; G2 freeze is not recorded |
+| Database | 22 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
-| Routes | Health, login/logout/me, admin user and grant administration, session cleanup worker, Ledger property list and detail |
+| Routes and UI | Ledger space, tenancy and billing flows; Upkeep reports, inspections and maintenance; staff and tenant UI including Stays, receipts and stay credit ([app inventory](app/README.md), [web inventory](web/README.md)) |
 | Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)) |
-| Not built | Remaining Ledger routes, Upkeep routes, user and grant creation, password change/reset, React UI beyond the web/ foundation screens, UAT |
+| Pending acceptance and gaps | Formal G1/G2 freezes, full UAT, defense rehearsals and submission; reminder worker and evidence upload/read remain unbuilt; other gaps stay listed in app/README.md |
 
 Formal G1/G2 sign-off is not recorded, and no independent approving review
 is recorded on PR3 through PR12. Grading compliance is not
 claimed while the rubric is unconfirmed. The October 10 presentation did not
 take place because of a schedule conflict; see the
 [continuation record](docs/00-pm/minutes/2026-10-13-continuation.md) and the
-[2026-10-17 status](docs/00-pm/status/2026-10-17.md).
+[2026-11-02 status](docs/00-pm/status/2026-11-02.md).
 
 ## Stack
 
@@ -70,7 +71,7 @@ take place because of a schedule conflict; see the
 | Schema and ORM | Ordered SQL migrations are authoritative; Drizzle ORM is a checked mirror |
 | Contract | OpenAPI YAML plus runtime Zod schemas |
 | Tests | Vitest contract and application suites; Python unittest database suites on real PostgreSQL 16 |
-| Frontend | React + Vite SPA with TanStack Query, Zustand and Tailwind in `web/` (foundation: shell, sign-in, Ledger space screens) |
+| Frontend | React + Vite SPA with TanStack Query, Zustand and Tailwind in `web/`; staff and tenant screens are listed in web/README.md |
 
 ## Quick Start
 
@@ -203,7 +204,11 @@ TEST_DATABASE_URL=postgresql://... npm --prefix app test
 
 The native database behavior suite runs in an isolated Docker container; see
 [db/README.md](db/README.md). The [CI workflow](.github/workflows/ci.yml) runs
-all of these on every push and pull request against PostgreSQL 16. Exit code 0
+document checks on every pull request and selects expensive jobs by changed
+paths. Superseded runs are cancelled; pushes do not trigger a duplicate run.
+A manual `workflow_dispatch` runs the full set against PostgreSQL 16. The
+[November 2 evidence](docs/07-testing/evidence/2026-11-02-standing-status/README.md)
+records the quota recovery and full run. Exit code 0
 alone is not evidence; dated output lives under
 [`docs/07-testing/evidence/`](docs/07-testing/evidence/README.md).
 
@@ -211,6 +216,7 @@ alone is not evidence; dated output lives under
 
 | Version | Milestone |
 |---|---|
+| 0.16.0 | Billing figures, guards and tenant receipts; latest published release |
 | 0.9.0 | Ledger property reads |
 | 0.8.0 | Account administration and session cleanup |
 | 0.7.1 | Database URL adapter fix |

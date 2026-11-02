@@ -1,0 +1,580 @@
+Source: gh run view 41388176225 --log
+Basis: ffcf096537348c6618026bc5e29afaf25b20cb1f
+Observed output excerpts; runner setup, environment values and install output are omitted.
+Full step conclusions and job URLs: actions-run.json
+
+
+Document and model consistency / Run the document validator tests
+Ran 10 tests in 0.019s
+OK
+
+Document and model consistency / Check document, model and requirement consistency
+{
+"check": "document-model consistency only",
+"metrics": {
+"tables": 37,
+"domain_tables": 32,
+"infra_tables": 5,
+"columns": 326,
+"foreign_keys": 81,
+"catalog_rows": 227,
+"functional_requirements": 25,
+"live_business_rules": 129,
+"linked_business_rules": 128,
+"functional_must_effort": 14.5,
+"functional_total_effort": 31.5,
+"must_percent": 46.03,
+"live_markdown_files": 182
+},
+"errors": [],
+"passed": true,
+"database_tests": "not executed",
+"G1": "review and sign-off not recorded"
+}
+
+Web accessibility scan (axe-core and keyboard) on the real API and PostgreSQL 16 / Scan every screen and role; fail on serious or critical violations
+{"scans":139,"keyboard_checks":10,"failing":0,"rules_by_impact":{}}
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Verify the core stage
+{
+"stage": "core",
+"checks": [
+{
+"probe": "A1: core electricity and AC total",
+"observed": 6300.0,
+"ok": true
+},
+{
+"probe": "A1: master/BR2/BR3 core shares",
+"observed": {
+"TEN-1205-01": 1100.0,
+"TEN-1205-05": 1400.0,
+"TEN-1205-06": 500.0
+},
+"ok": true
+},
+{
+"probe": "A2: original regular statement and stored lines",
+"observed": {
+"lines": 5,
+"billed": 5550.0
+},
+"ok": true
+},
+{
+"probe": "A6: all five charges total",
+"observed": 9000.0,
+"ok": true
+},
+{
+"probe": "ADR0022: refunds equal their parts, belong to ended settled tenancies and leave no credit unoffset or unrefunded",
+"observed": {
+"partMismatches": 0,
+"partsAcrossTenancies": 0,
+"refundsBeforeSettlement": 0,
+"openCreditOnSettledPools": 0,
+"openCreditBesideUnpaidBills": 0
+},
+"ok": true
+},
+{
+"probe": "broader demo counts: units/rooms/beds/tenants",
+"observed": [
+5,
+9,
+20,
+20
+],
+"ok": true
+},
+{
+"probe": "BR-PAY-06: credit consumption within each credit and each bill due (ADR0021, ADR0022 D2)",
+"observed": {
+"negativeBalances": 0,
+"overConsumedCredits": 0,
+"creditsOnEarlierBills": 0
+},
+"ok": true
+},
+{
+"probe": "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+"observed": {
+"tasks": 1,
+"overdue": 1
+},
+"ok": true
+},
+{
+"probe": "Q10: same asset/category recurring at 2026-09-30",
+"observed": [
+{
+"reports": 3,
+"asset_code": "ASSET-U-2101-BR1-B1",
+"category_code": "CAT-PLUMBING"
+}
+],
+"ok": true
+},
+{
+"probe": "Q1a: U-1205 room occupancy at 2026-09-15",
+"observed": [
+{
+"capacity": 4,
+"occupants": 4,
+"room_code": "U-1205-BR1"
+},
+{
+"capacity": 1,
+"occupants": 1,
+"room_code": "U-1205-BR2"
+},
+{
+"capacity": 1,
+"occupants": 1,
+"room_code": "U-1205-BR3"
+}
+],
+"ok": true
+},
+{
+"probe": "Q1b: no over-capacity room at the fixed instant",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q2: charge-level allocation mismatches including unallocated charges",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q3: duplicate bill/item/share/reminder groups",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q4b: same-tenant noncancelled stay overlaps",
+"observed": 0,
+"ok": true
+}
+],
+"mismatches": []
+}
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Report table counts
+{
+"allocation_rule": {
+"rows": 3,
+"fingerprint": "9a96dfb8fd7b7b8e94c8f8f070212d54"
+},
+"app_user": {
+"rows": 3,
+"fingerprint": "97e344637a0f644b044a3c3eda60de0b"
+},
+"audit_log": {
+"rows": 20,
+"fingerprint": "621889644af33343c21815b629fe1d3b"
+},
+"bed_space": {
+"rows": 20,
+"fingerprint": "2b3b5e8d88533fa567de926523db3a94"
+},
+"bill": {
+"rows": 6,
+"fingerprint": "114991bef9776d8a36393cb7a2275e2e"
+},
+"bill_item": {
+"rows": 29,
+"fingerprint": "4a75bfbbd1a2790f17221bab3fe1d301"
+},
+"billing_cycle": {
+"rows": 1,
+"fingerprint": "4d315fced34aeed7aa8c16431faf5e72"
+},
+"billing_run_reversal": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"condition_record": {
+"rows": 20,
+"fingerprint": "f62091fdad583041b3178ded5b29e9d7"
+},
+"credit_application": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"credit_refund": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"credit_refund_part": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"credit_refund_payout": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"damage_report": {
+"rows": 3,
+"fingerprint": "550616d2d07c7b5d7b07345cc884b8e9"
+},
+"deposit_settlement": {
+"rows": 20,
+"fingerprint": "bbe680a8cfaee92afc351a6237014fe4"
+},
+"inspection": {
+"rows": 20,
+"fingerprint": "43dbcbf61cf1bd4ac9793f583b62c866"
+},
+"issue_category": {
+"rows": 7,
+"fingerprint": "1f088dd835b2682104811d38ebb80fc9"
+},
+"maintenance_schedule": {
+"rows": 1,
+"fingerprint": "97cfc3b05c1dfe573f90d68e1bd7ac53"
+},
+"maintenance_task": {
+"rows": 1,
+"fingerprint": "8db40868567c4edc6602bedc89018935"
+},
+"occupancy_history": {
+"rows": 20,
+"fingerprint": "31ce7731278799d56ea73b0268c79264"
+},
+"outbox": {
+"rows": 6,
+"fingerprint": "a59606f2f8882eb4b1979a1ca0f82c0d"
+},
+"payment": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"payment_credit": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"property": {
+"rows": 1,
+"fingerprint": "d014a5e97497559ef3c7d7e98f63b6c3"
+},
+"property_asset": {
+"rows": 20,
+"fingerprint": "417e55b963130e946ae0302fc48cbe6e"
+},
+"rental_rate": {
+"rows": 20,
+"fingerprint": "a9e1268f1bfde36146f626eda14c09b4"
+},
+"rental_unit": {
+"rows": 5,
+"fingerprint": "f5a06770d96934ddc9e124c4a763d653"
+},
+"repair": {
+"rows": 1,
+"fingerprint": "7c547dbcdbc30639fa1948a236fd3013"
+},
+"room": {
+"rows": 9,
+"fingerprint": "d766b487b99c5750a44615efbcf28dec"
+},
+"sessions": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"tenancy": {
+"rows": 20,
+"fingerprint": "0cdc6c9211a3e1b72d1f58701adbd662"
+},
+"tenant": {
+"rows": 20,
+"fingerprint": "500b245e071fe49910a7df26ef9eeaea"
+},
+"user_property_access": {
+"rows": 1,
+"fingerprint": "bba2ee940a14e39ed68ff163f4c05ca9"
+},
+"utility_allocation": {
+"rows": 23,
+"fingerprint": "7c4ae9a4a073db1a3d53f3889238b28c"
+},
+"utility_charge": {
+"rows": 5,
+"fingerprint": "4ac96bbacbc64a4e26f5131aab3716c3"
+},
+"verified_charge": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+},
+"verified_charge_report": {
+"rows": 0,
+"fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+}
+}
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Verify the care stage
+{
+"stage": "care",
+"checks": [
+{
+"probe": "A1: core electricity and AC total",
+"observed": 6300.0,
+"ok": true
+},
+{
+"probe": "A1: master/BR2/BR3 core shares",
+"observed": {
+"TEN-1205-01": 1100.0,
+"TEN-1205-05": 1400.0,
+"TEN-1205-06": 500.0
+},
+"ok": true
+},
+{
+"probe": "A2: original regular statement and stored lines",
+"observed": {
+"lines": 5,
+"billed": 5550.0
+},
+"ok": true
+},
+{
+"probe": "A6: all five charges total",
+"observed": 9000.0,
+"ok": true
+},
+{
+"probe": "ADR0022: refunds equal their parts, belong to ended settled tenancies and leave no credit unoffset or unrefunded",
+"observed": {
+"partMismatches": 0,
+"partsAcrossTenancies": 0,
+"refundsBeforeSettlement": 0,
+"openCreditOnSettledPools": 0,
+"openCreditBesideUnpaidBills": 0
+},
+"ok": true
+},
+{
+"probe": "broader demo counts: units/rooms/beds/tenants",
+"observed": [
+5,
+9,
+20,
+20
+],
+"ok": true
+},
+{
+"probe": "BR-PAY-06: credit consumption within each credit and each bill due (ADR0021, ADR0022 D2)",
+"observed": {
+"negativeBalances": 0,
+"overConsumedCredits": 0,
+"creditsOnEarlierBills": 0
+},
+"ok": true
+},
+{
+"probe": "FR-014: one scheduled pending task, derived overdue at 2026-09-30",
+"observed": {
+"tasks": 1,
+"overdue": 1
+},
+"ok": true
+},
+{
+"probe": "Q10: same asset/category recurring at 2026-09-30",
+"observed": [
+{
+"reports": 3,
+"asset_code": "ASSET-U-2101-BR1-B1",
+"category_code": "CAT-PLUMBING"
+}
+],
+"ok": true
+},
+{
+"probe": "Q1a: U-1205 room occupancy at 2026-09-15",
+"observed": [
+{
+"capacity": 4,
+"occupants": 4,
+"room_code": "U-1205-BR1"
+},
+{
+"capacity": 1,
+"occupants": 1,
+"room_code": "U-1205-BR2"
+},
+{
+"capacity": 1,
+"occupants": 1,
+"room_code": "U-1205-BR3"
+}
+],
+"ok": true
+},
+{
+"probe": "Q1b: no over-capacity room at the fixed instant",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q2: charge-level allocation mismatches including unallocated charges",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q3: duplicate bill/item/share/reminder groups",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q4b: same-tenant noncancelled stay overlaps",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "A5: deposit conservation",
+"observed": {
+"held": 4000.0,
+"applied": 1500.0,
+"refunded": 2500.0
+},
+"ok": true
+},
+{
+"probe": "A5: final balance uses credit once, zero duplicate payments",
+"observed": {
+"paid": 0,
+"billed": 1500.0,
+"balance": 0.0,
+"deposit_applied": 1500.0
+},
+"ok": true
+},
+{
+"probe": "ADR0023: charged reports are linked from position 1, contiguous, verified tenant-caused reports of the inspection",
+"observed": {
+"links": 1,
+"foreignLinks": 0,
+"gappedPositions": 0,
+"unlinkedReports": 0
+},
+"ok": true
+},
+{
+"probe": "Q11: care FK orphans",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q4a: transferred T-0002 retains two stays, one open",
+"observed": {
+"open": 1,
+"stays": 2
+},
+"ok": true
+},
+{
+"probe": "Q6: one final damage item",
+"observed": {
+"items": 1,
+"amount": 1500.0
+},
+"ok": true
+},
+{
+"probe": "Q6: restriction audit order",
+"observed": "RESTRICT,CLEAR",
+"ok": true
+},
+{
+"probe": "Q7: verified care integrity mismatches",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q8: duplicate inspection charges or charge items",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "Q9: cleared room with retained restrict/clear history",
+"observed": {
+"state": "clear",
+"history": "restrict,clear"
+},
+"ok": true
+},
+{
+"probe": "Q9: restricted spaces without an open audited restriction",
+"observed": 0,
+"ok": true
+},
+{
+"probe": "run 2: current U-1205 occupants at 2026-10-01",
+"observed": 5,
+"ok": true
+}
+],
+"mismatches": []
+}
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Run the URL adapter tests
+Ran 6 tests in 0.120s
+OK
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Run the database contract tests over the URL
+Ran 2 tests in 0.192s
+OK
+
+PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror / Compare the Drizzle mirror with native PostgreSQL metadata
+{
+"tables": 37,
+"tableColumns": 326,
+"views": 4,
+"foreignKeys": 81,
+"checks": 67,
+"sqlOwnedExclusions": 3,
+"sqlOwnedConstraintTriggers": 1,
+"explicitIndexes": 38,
+"mismatches": [],
+"limits": "Compares types, nullability, default presence, identities, key columns/actions, and check/index inventory. Native PG16 tests exercise selected behavior; SQL expression equivalence and exhaustive trigger/index semantics are not checked."
+}
+
+Application typecheck and suite on PostgreSQL 16 / Run the application suite on a clone of the template
+ Test Files  45 passed (45)
+      Tests  282 passed (282)
+
+Native PostgreSQL 16 behavior suite in an isolated container / Run the native behavior suite
+Ran 51 tests in 46.272s
+OK (skipped=1)
+
+API contract checks and regressions / Check the contract for schema, route and golden drift
+{
+"errors": [],
+"passed": true,
+"metrics": {
+"schemas": 154,
+"authoredMethodPathPairs": 112,
+"sourceBaselinePairs": 50,
+"goldenCharges": 5,
+"goldenAllocations": 23,
+"storedStatementLines": 5
+},
+"limitation": "Authored interface/shape/drift only; no Hono routes or PostgreSQL behavior executed."
+}
+
+API contract checks and regressions / Run the contract regressions
+ Test Files  1 passed (1)
+      Tests  56 passed (56)
+
+Web SPA contract types, typecheck, tests and build / Check the generated contract types against contracts/openapi.yaml
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}
+
+Web SPA contract types, typecheck, tests and build / Run the web unit and source-guard tests
+ Test Files  26 passed (26)
+      Tests  213 passed (213)
+
+Docker image build and compose smoke test / Smoke-test health, the SPA, a client route and one signed-in API call
+SMOKE OK
