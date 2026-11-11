@@ -1,0 +1,58 @@
+[
+  {
+    "id": "TC-FR-003-AUDIT-01-fabricated-credit",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"paid\" : 1.00, \"credit\" : 999999.00, \"source_tenancy\" : 1, \"credit_tenancy\" : 2}",
+    "error": ""
+  },
+  {
+    "id": "TC-FR-003-AUDIT-02-overspent-cross-tenancy-credit",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"credit\" : 1.00, \"applied\" : 99999.00, \"remaining_credit\" : -99998.00, \"credit_tenancy\" : 1, \"target_tenancy\" : 2, \"target_balance\" : -94449.00}",
+    "error": ""
+  },
+  {
+    "id": "TC-FR-007-AUDIT-03-unfunded-refund-on-active-tenancy",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"tenancy_status\" : \"active\", \"refund\" : 99999.00, \"refund_status\" : \"paid\", \"funding_parts\" : 0}",
+    "error": ""
+  },
+  {
+    "id": "TC-FR-005-AUDIT-04-cross-property-bill",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"cycle_property\" : 2, \"tenancy_property\" : 1}",
+    "error": ""
+  },
+  {
+    "id": "TC-FR-006-AUDIT-05-reparent-retained-history",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"cycle_property\" : 1, \"current_space_property\" : 3, \"history_property\" : \"1\"}",
+    "error": ""
+  },
+  {
+    "id": "TC-FR-002-AUDIT-06-cancelled-stay-exclusion",
+    "accepted": false,
+    "exit_code": 3,
+    "observed_output": "",
+    "error": "ERROR:  23P01"
+  },
+  {
+    "id": "TC-FR-006-AUDIT-07-append-only-control",
+    "accepted": false,
+    "exit_code": 3,
+    "observed_output": "",
+    "error": "ERROR:  42501"
+  },
+  {
+    "id": "TC-FR-006-AUDIT-08-reversal-without-offset-lines",
+    "accepted": true,
+    "exit_code": 0,
+    "observed_output": "{\"reversal_rows\" : 1, \"remaining_balance\" : 33000.00}",
+    "error": ""
+  }
+]

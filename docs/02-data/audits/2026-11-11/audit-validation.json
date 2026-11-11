@@ -1,0 +1,193 @@
+{
+  "checks": [
+    {
+      "check": "all_native_tables_reviewed_exactly_once",
+      "ok": true
+    },
+    {
+      "check": "native_inventory_counts",
+      "ok": true
+    },
+    {
+      "check": "applied_migration_sources_unchanged",
+      "ok": true
+    },
+    {
+      "check": "local_links_docs/02-data/audits/2026-11-11/README.md",
+      "ok": true
+    },
+    {
+      "check": "local_links_docs/02-data/database-audit-2026-11-11.md",
+      "ok": true
+    },
+    {
+      "check": "local_links_docs/02-data/README.md",
+      "ok": true
+    },
+    {
+      "check": "local_links_docs/README.md",
+      "ok": true
+    },
+    {
+      "check": "authored_report_uses_ascii",
+      "ok": true
+    },
+    {
+      "check": "eight_distinct_integrity_probes",
+      "ok": true
+    },
+    {
+      "check": "six_problematic_states_accepted",
+      "ok": true
+    },
+    {
+      "check": "two_rejection_controls_observed",
+      "ok": true
+    },
+    {
+      "check": "rule_race_observed",
+      "ok": true
+    },
+    {
+      "check": "golden_fixture_assertions",
+      "ok": true
+    },
+    {
+      "check": "restore_fingerprints_and_assertions",
+      "ok": true
+    },
+    {
+      "check": "real_read_routes_succeed",
+      "ok": true
+    },
+    {
+      "check": "captured_sql_excludes_authentication",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_detail_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_detail_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_detail_lateral_scoped_candidate",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_detail_grouped_scoped_candidate",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_detail_grouped_scoped_no_jit",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_lateral_scoped_candidate",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_grouped_scoped_candidate",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_grouped_scoped_no_jit",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_count_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_bill_page_count_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_dashboard_money_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_dashboard_money_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_dashboard_latest_cycle_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_dashboard_latest_cycle_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_units_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_units_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_tenancies_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_tenancies_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_audit_actor_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_audit_actor_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_audit_actor_count_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_audit_actor_count_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_session_cleanup_due_baseline",
+      "ok": true
+    },
+    {
+      "check": "five_measurements_session_cleanup_due_with_candidate_indexes",
+      "ok": true
+    },
+    {
+      "check": "candidate_output_equivalence_bill_detail",
+      "ok": true
+    },
+    {
+      "check": "candidate_output_equivalence_bill_page",
+      "ok": true
+    },
+    {
+      "check": "native_suite_result",
+      "ok": true
+    },
+    {
+      "check": "application_suite_result",
+      "ok": true
+    },
+    {
+      "check": "mirror_result",
+      "ok": true
+    }
+  ],
+  "failures": 0
+}

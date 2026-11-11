@@ -1,0 +1,7007 @@
+{
+  "columns": [
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "rule_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "rule_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "rule_name",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "scope",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "method",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "utility_type",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "params",
+      "type": "jsonb",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "is_active",
+      "type": "boolean",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "allocation_rule",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "id",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "email",
+      "type": "citext",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "password_hash",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "role",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "tenant_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "failed_login_count",
+      "type": "integer",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "locked_until",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "last_login_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "reset_token_hash",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "reset_expires_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "app_user",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "actor_type",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "actor_id",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "actor_role",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "session_id",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "action",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "target_type",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "target_id",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "before_row",
+      "type": "jsonb",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "after_row",
+      "type": "jsonb",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "ip_hash",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "audit_log",
+      "kind": "r",
+      "column_name": "meta",
+      "type": "jsonb",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "bed_space_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "space_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "space_label",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "restriction_state",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "restricted_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "restriction_reason",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bed_space",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "bill_number",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "cycle_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "kind",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "issue_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "due_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "item_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "item_key",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "kind",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "description",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "allocation_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "verified_charge_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "bill_item",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "cycle_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "cycle_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "period_start",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "period_end",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "billing_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "due_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "run_idempotency_key",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "posted_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_cycle",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "kind": "r",
+      "column_name": "cycle_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "kind": "r",
+      "column_name": "reason",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "kind": "r",
+      "column_name": "reversed_by",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "kind": "r",
+      "column_name": "reversed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "condition_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "condition_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "inspection_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "condition_state",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "notes",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "attachment_refs",
+      "type": "text[]",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "recorded_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "condition_record",
+      "kind": "r",
+      "column_name": "recorded_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "credit_application",
+      "kind": "r",
+      "column_name": "application_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "credit_application",
+      "kind": "r",
+      "column_name": "payment_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_application",
+      "kind": "r",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_application",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_application",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "credit_refund",
+      "kind": "r",
+      "column_name": "refund_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "credit_refund",
+      "kind": "r",
+      "column_name": "refund_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "credit_refund_part",
+      "kind": "r",
+      "column_name": "refund_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_part",
+      "kind": "r",
+      "column_name": "payment_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_part",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "kind": "r",
+      "column_name": "refund_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "kind": "r",
+      "column_name": "transaction_reference",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "kind": "r",
+      "column_name": "recorded_by",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "kind": "r",
+      "column_name": "paid_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "report_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "report_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "bed_space_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "inspection_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "baseline_condition_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "attachment_refs",
+      "type": "text[]",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "issue_category_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "classification",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "description",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "reported_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "reported_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "verified_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "verified_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "resolution_note",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "resolved_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "resolved_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "damage_report",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "settlement_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "kind",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "deposit_settlement",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "inspection_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "inspection_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "kind",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "requested_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "performed_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "performed_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "inspection",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "issue_category",
+      "kind": "r",
+      "column_name": "issue_category_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "issue_category",
+      "kind": "r",
+      "column_name": "category_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "issue_category",
+      "kind": "r",
+      "column_name": "name",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "issue_category",
+      "kind": "r",
+      "column_name": "description",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "issue_category",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "schedule_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "schedule_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "interval_days",
+      "type": "integer",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "next_due_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "is_active",
+      "type": "boolean",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "task_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "task_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "schedule_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "due_date",
+      "type": "date",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "completed_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "cancelled_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "kind": "r",
+      "column_name": "cancel_reason",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "occupancy_history",
+      "kind": "r",
+      "column_name": "history_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "occupancy_history",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "occupancy_history",
+      "kind": "r",
+      "column_name": "event",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "occupancy_history",
+      "kind": "r",
+      "column_name": "space_snapshot",
+      "type": "jsonb",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "occupancy_history",
+      "kind": "r",
+      "column_name": "recorded_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "outbox_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "aggregate",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "topic",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "event_key",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "payload",
+      "type": "jsonb",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "attempts",
+      "type": "integer",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "next_attempt_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "outbox",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "payment_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "transaction_reference",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "paid_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "official_receipt_number",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment",
+      "kind": "r",
+      "column_name": "payment_method",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment_credit",
+      "kind": "r",
+      "column_name": "payment_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment_credit",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment_credit",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "payment_credit",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "property_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "property_name",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "address_line",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "city",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "property",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "asset_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "bed_space_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "retired_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "asset_type",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "description",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "installed_at",
+      "type": "date",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "property_asset",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "rate_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "rate_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "bed_space_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "monthly_rent",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "is_active",
+      "type": "boolean",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_rate",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_unit",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_unit",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_unit",
+      "kind": "r",
+      "column_name": "unit_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "rental_unit",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "rental_unit",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "repair_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "report_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "action",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "cost",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "repaired_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "recorded_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "repair",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "room_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "room_label",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "room_kind",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "capacity",
+      "type": "smallint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "has_ac",
+      "type": "boolean",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "restriction_state",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "restricted_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "restriction_reason",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "room",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "id",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "token_hash",
+      "type": "bytea",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "csrf_token_hash",
+      "type": "bytea",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "user_id",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "role",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "scope",
+      "type": "jsonb",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "last_seen_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "idle_expires_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "expires_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "rotated_from",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "revoked_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "revoke_reason",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "user_agent",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "sessions",
+      "kind": "r",
+      "column_name": "ip_hash",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "tenancy_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "tenant_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "rate_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "bed_space_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "stay",
+      "type": "daterange",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "status",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "deposit_amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "expected_move_out",
+      "type": "date",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "closed_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenancy",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "tenant_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "registration_property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "tenant_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "full_name",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "contact_phone",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "contact_email",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "tenant",
+      "kind": "r",
+      "column_name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "user_property_access",
+      "kind": "r",
+      "column_name": "user_id",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "user_property_access",
+      "kind": "r",
+      "column_name": "property_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "user_property_access",
+      "kind": "r",
+      "column_name": "granted_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "user_property_access",
+      "kind": "r",
+      "column_name": "granted_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "allocation_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "charge_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "allocation_rule_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "occupant_count",
+      "type": "integer",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "days_present",
+      "type": "integer",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "days_total",
+      "type": "integer",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "fixed_amount",
+      "type": "numeric(12,2)",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "fixed_pct",
+      "type": "numeric(5,2)",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "charge_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "charge_code",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "cycle_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "unit_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "room_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "scope",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "utility_type",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "description",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "created_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "utility_charge",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "bill_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "bill_number",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "cycle_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "kind",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "issue_date",
+      "type": "date",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "due_date",
+      "type": "date",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "billed",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "paid",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "deposit_applied",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "balance",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "status",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "credit_applied",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_bill_paid",
+      "kind": "v",
+      "column_name": "credit_forwarded",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "refund_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "refund_code",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "status",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "transaction_reference",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "paid_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_credit_refund",
+      "kind": "v",
+      "column_name": "recorded_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "repair_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "report_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "asset_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "asset_code",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "report_code",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "action",
+      "type": "text",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "cost",
+      "type": "numeric(12,2)",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "repaired_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "recorded_by",
+      "type": "uuid",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_repair_history",
+      "kind": "v",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "kind": "v",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "kind": "v",
+      "column_name": "billed",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "kind": "v",
+      "column_name": "paid",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "kind": "v",
+      "column_name": "deposit_applied",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "kind": "v",
+      "column_name": "balance",
+      "type": "numeric",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "verified_charge_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "d",
+      "has_default": true
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "inspection_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "report_id",
+      "type": "bigint",
+      "nullable": true,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "tenancy_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "amount",
+      "type": "numeric(12,2)",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "classification_snapshot",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "verified_by",
+      "type": "uuid",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "verified_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "state",
+      "type": "text",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "evidence_refs",
+      "type": "text[]",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "verified_charge",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    },
+    {
+      "table_name": "verified_charge_report",
+      "kind": "r",
+      "column_name": "verified_charge_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge_report",
+      "kind": "r",
+      "column_name": "report_id",
+      "type": "bigint",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge_report",
+      "kind": "r",
+      "column_name": "position",
+      "type": "integer",
+      "nullable": false,
+      "identity": "",
+      "has_default": false
+    },
+    {
+      "table_name": "verified_charge_report",
+      "kind": "r",
+      "column_name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "identity": "",
+      "has_default": true
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "occupancy_history",
+      "name": "check_transfer_pair",
+      "kind": "t",
+      "columns": [],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "ck_allocation_rule_method",
+      "kind": "c",
+      "columns": [
+        "method"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "ck_allocation_rule_room_based",
+      "kind": "c",
+      "columns": [
+        "method",
+        "scope"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "app_user",
+      "name": "ck_app_user_role",
+      "kind": "c",
+      "columns": [
+        "role"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "app_user",
+      "name": "ck_app_user_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "app_user",
+      "name": "ck_app_user_tenant_scope",
+      "kind": "c",
+      "columns": [
+        "tenant_id",
+        "role"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bed_space",
+      "name": "ck_bed_space_restriction_state",
+      "kind": "c",
+      "columns": [
+        "restriction_state"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bed_space",
+      "name": "ck_bed_space_restriction_triple",
+      "kind": "c",
+      "columns": [
+        "restriction_state",
+        "restricted_at",
+        "restriction_reason"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "ck_bill_item_allocation_kind",
+      "kind": "c",
+      "columns": [
+        "allocation_id",
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "ck_bill_item_amount",
+      "kind": "c",
+      "columns": [
+        "amount",
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "ck_bill_item_damage_source",
+      "kind": "c",
+      "columns": [
+        "kind",
+        "verified_charge_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "ck_bill_item_kind",
+      "kind": "c",
+      "columns": [
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill",
+      "name": "ck_bill_kind",
+      "kind": "c",
+      "columns": [
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "ck_billing_cycle_due",
+      "kind": "c",
+      "columns": [
+        "due_date",
+        "billing_date"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "ck_billing_cycle_period",
+      "kind": "c",
+      "columns": [
+        "period_start",
+        "period_end"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "ck_billing_cycle_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "ck_billing_run_reversal_reason",
+      "kind": "c",
+      "columns": [
+        "reason"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "condition_record",
+      "name": "ck_condition_record_inspection_tenancy",
+      "kind": "c",
+      "columns": [
+        "inspection_id",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_application",
+      "name": "ck_credit_application_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "ck_credit_refund_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "ck_credit_refund_part_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ck_damage_report_baseline",
+      "kind": "c",
+      "columns": [
+        "classification",
+        "baseline_condition_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ck_damage_report_classification",
+      "kind": "c",
+      "columns": [
+        "classification"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ck_damage_report_resolution",
+      "kind": "c",
+      "columns": [
+        "resolution_note",
+        "resolved_by",
+        "resolved_at"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ck_damage_report_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ck_damage_report_tenant_cause",
+      "kind": "c",
+      "columns": [
+        "classification",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ck_deposit_settlement_amount",
+      "kind": "c",
+      "columns": [
+        "amount",
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ck_deposit_settlement_kind",
+      "kind": "c",
+      "columns": [
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ck_deposit_settlement_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "ck_inspection_kind",
+      "kind": "c",
+      "columns": [
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "ck_inspection_performed",
+      "kind": "c",
+      "columns": [
+        "status",
+        "performed_at",
+        "performed_by"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "ck_inspection_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "ck_maintenance_schedule_interval",
+      "kind": "c",
+      "columns": [
+        "interval_days"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "ck_maintenance_task_cancel",
+      "kind": "c",
+      "columns": [
+        "status",
+        "cancelled_at",
+        "cancel_reason"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "ck_maintenance_task_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "ck_occupancy_history_event",
+      "kind": "c",
+      "columns": [
+        "event"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "ck_occupancy_history_tenancy_scope",
+      "kind": "c",
+      "columns": [
+        "event",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "outbox",
+      "name": "ck_outbox_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "outbox",
+      "name": "ck_outbox_topic",
+      "kind": "c",
+      "columns": [
+        "topic"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment",
+      "name": "ck_payment_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "ck_payment_credit_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment",
+      "name": "ck_payment_method",
+      "kind": "c",
+      "columns": [
+        "payment_method"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment",
+      "name": "ck_payment_official_receipt_number",
+      "kind": "c",
+      "columns": [
+        "official_receipt_number"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property_asset",
+      "name": "ck_property_asset_bed_scope",
+      "kind": "c",
+      "columns": [
+        "bed_space_id",
+        "room_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property_asset",
+      "name": "ck_property_asset_type",
+      "kind": "c",
+      "columns": [
+        "asset_type"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "ck_rental_rate_amount",
+      "kind": "c",
+      "columns": [
+        "monthly_rent"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "ck_rental_rate_one_level",
+      "kind": "c",
+      "columns": [
+        "unit_id",
+        "room_id",
+        "bed_space_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "repair",
+      "name": "ck_repair_cost",
+      "kind": "c",
+      "columns": [
+        "cost"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "ck_room_capacity",
+      "kind": "c",
+      "columns": [
+        "capacity"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "ck_room_kind",
+      "kind": "c",
+      "columns": [
+        "room_kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "ck_room_restriction_state",
+      "kind": "c",
+      "columns": [
+        "restriction_state"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "ck_room_restriction_triple",
+      "kind": "c",
+      "columns": [
+        "restriction_state",
+        "restricted_at",
+        "restriction_reason"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ck_tenancy_deposit",
+      "kind": "c",
+      "columns": [
+        "deposit_amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ck_tenancy_one_level",
+      "kind": "c",
+      "columns": [
+        "unit_id",
+        "room_id",
+        "bed_space_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ck_tenancy_status",
+      "kind": "c",
+      "columns": [
+        "status"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ck_tenancy_stay_bounds",
+      "kind": "c",
+      "columns": [
+        "stay"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "ck_utility_allocation_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "ck_utility_allocation_fixed_pct",
+      "kind": "c",
+      "columns": [
+        "fixed_pct"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "ck_utility_allocation_occupants",
+      "kind": "c",
+      "columns": [
+        "occupant_count"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ck_utility_charge_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ck_utility_charge_individual_target",
+      "kind": "c",
+      "columns": [
+        "scope",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ck_utility_charge_room_iff",
+      "kind": "c",
+      "columns": [
+        "room_id",
+        "scope"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ck_utility_charge_scope",
+      "kind": "c",
+      "columns": [
+        "scope"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ck_utility_charge_type",
+      "kind": "c",
+      "columns": [
+        "utility_type"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "ck_verified_charge_amount",
+      "kind": "c",
+      "columns": [
+        "amount"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "ck_verified_charge_classification",
+      "kind": "c",
+      "columns": [
+        "classification_snapshot"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "ck_verified_charge_report_position",
+      "kind": "c",
+      "columns": [
+        "position"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "ck_verified_charge_state",
+      "kind": "c",
+      "columns": [
+        "state"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_bed",
+      "kind": "x",
+      "columns": [
+        "bed_space_id",
+        "stay"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_room",
+      "kind": "x",
+      "columns": [
+        "room_id",
+        "stay"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_unit",
+      "kind": "x",
+      "columns": [
+        "unit_id",
+        "stay"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "fk_allocation_rule_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "fk_allocation_rule_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "app_user",
+      "name": "fk_app_user_tenant",
+      "kind": "f",
+      "columns": [
+        "tenant_id"
+      ],
+      "ref_table": "tenant",
+      "ref_columns": [
+        "tenant_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "audit_log",
+      "name": "fk_audit_log_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bed_space",
+      "name": "fk_bed_space_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bill",
+      "name": "fk_bill_cycle",
+      "kind": "f",
+      "columns": [
+        "cycle_id"
+      ],
+      "ref_table": "billing_cycle",
+      "ref_columns": [
+        "cycle_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bill_item",
+      "name": "fk_bill_item_allocation",
+      "kind": "f",
+      "columns": [
+        "allocation_id"
+      ],
+      "ref_table": "utility_allocation",
+      "ref_columns": [
+        "allocation_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bill_item",
+      "name": "fk_bill_item_bill",
+      "kind": "f",
+      "columns": [
+        "bill_id"
+      ],
+      "ref_table": "bill",
+      "ref_columns": [
+        "bill_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bill_item",
+      "name": "fk_bill_item_verified_charge",
+      "kind": "f",
+      "columns": [
+        "verified_charge_id"
+      ],
+      "ref_table": "verified_charge",
+      "ref_columns": [
+        "verified_charge_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "bill",
+      "name": "fk_bill_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "fk_billing_cycle_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "fk_billing_run_reversal_cycle",
+      "kind": "f",
+      "columns": [
+        "cycle_id"
+      ],
+      "ref_table": "billing_cycle",
+      "ref_columns": [
+        "cycle_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "fk_billing_run_reversal_reversed_by",
+      "kind": "f",
+      "columns": [
+        "reversed_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "condition_record",
+      "name": "fk_condition_record_asset",
+      "kind": "f",
+      "columns": [
+        "asset_id"
+      ],
+      "ref_table": "property_asset",
+      "ref_columns": [
+        "asset_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "condition_record",
+      "name": "fk_condition_record_inspection",
+      "kind": "f",
+      "columns": [
+        "inspection_id"
+      ],
+      "ref_table": "inspection",
+      "ref_columns": [
+        "inspection_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "condition_record",
+      "name": "fk_condition_record_recorded_by",
+      "kind": "f",
+      "columns": [
+        "recorded_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "condition_record",
+      "name": "fk_condition_record_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_application",
+      "name": "fk_credit_application_bill",
+      "kind": "f",
+      "columns": [
+        "bill_id"
+      ],
+      "ref_table": "bill",
+      "ref_columns": [
+        "bill_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_application",
+      "name": "fk_credit_application_credit",
+      "kind": "f",
+      "columns": [
+        "payment_id"
+      ],
+      "ref_table": "payment_credit",
+      "ref_columns": [
+        "payment_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "fk_credit_refund_part_credit",
+      "kind": "f",
+      "columns": [
+        "payment_id"
+      ],
+      "ref_table": "payment_credit",
+      "ref_columns": [
+        "payment_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "fk_credit_refund_part_refund",
+      "kind": "f",
+      "columns": [
+        "refund_id"
+      ],
+      "ref_table": "credit_refund",
+      "ref_columns": [
+        "refund_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "fk_credit_refund_payout_recorded_by",
+      "kind": "f",
+      "columns": [
+        "recorded_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "fk_credit_refund_payout_refund",
+      "kind": "f",
+      "columns": [
+        "refund_id"
+      ],
+      "ref_table": "credit_refund",
+      "ref_columns": [
+        "refund_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "fk_credit_refund_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_asset",
+      "kind": "f",
+      "columns": [
+        "asset_id"
+      ],
+      "ref_table": "property_asset",
+      "ref_columns": [
+        "asset_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_baseline_condition",
+      "kind": "f",
+      "columns": [
+        "baseline_condition_id"
+      ],
+      "ref_table": "condition_record",
+      "ref_columns": [
+        "condition_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_bed_space",
+      "kind": "f",
+      "columns": [
+        "bed_space_id"
+      ],
+      "ref_table": "bed_space",
+      "ref_columns": [
+        "bed_space_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_category",
+      "kind": "f",
+      "columns": [
+        "issue_category_id"
+      ],
+      "ref_table": "issue_category",
+      "ref_columns": [
+        "issue_category_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_inspection",
+      "kind": "f",
+      "columns": [
+        "inspection_id"
+      ],
+      "ref_table": "inspection",
+      "ref_columns": [
+        "inspection_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_reported_by",
+      "kind": "f",
+      "columns": [
+        "reported_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_resolved_by",
+      "kind": "f",
+      "columns": [
+        "resolved_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "fk_damage_report_verified_by",
+      "kind": "f",
+      "columns": [
+        "verified_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "fk_deposit_settlement_bill",
+      "kind": "f",
+      "columns": [
+        "bill_id"
+      ],
+      "ref_table": "bill",
+      "ref_columns": [
+        "bill_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "fk_deposit_settlement_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "inspection",
+      "name": "fk_inspection_performed_by",
+      "kind": "f",
+      "columns": [
+        "performed_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "inspection",
+      "name": "fk_inspection_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "fk_maintenance_schedule_asset",
+      "kind": "f",
+      "columns": [
+        "asset_id"
+      ],
+      "ref_table": "property_asset",
+      "ref_columns": [
+        "asset_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "fk_maintenance_task_asset",
+      "kind": "f",
+      "columns": [
+        "asset_id"
+      ],
+      "ref_table": "property_asset",
+      "ref_columns": [
+        "asset_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "fk_maintenance_task_schedule",
+      "kind": "f",
+      "columns": [
+        "schedule_id"
+      ],
+      "ref_table": "maintenance_schedule",
+      "ref_columns": [
+        "schedule_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "fk_occupancy_history_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "payment",
+      "name": "fk_payment_bill",
+      "kind": "f",
+      "columns": [
+        "bill_id"
+      ],
+      "ref_table": "bill",
+      "ref_columns": [
+        "bill_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "fk_payment_credit_payment",
+      "kind": "f",
+      "columns": [
+        "payment_id"
+      ],
+      "ref_table": "payment",
+      "ref_columns": [
+        "payment_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "fk_payment_credit_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "property_asset",
+      "name": "fk_property_asset_bed_space",
+      "kind": "f",
+      "columns": [
+        "bed_space_id"
+      ],
+      "ref_table": "bed_space",
+      "ref_columns": [
+        "bed_space_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "property_asset",
+      "name": "fk_property_asset_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "property_asset",
+      "name": "fk_property_asset_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "fk_rental_rate_bed_space",
+      "kind": "f",
+      "columns": [
+        "bed_space_id"
+      ],
+      "ref_table": "bed_space",
+      "ref_columns": [
+        "bed_space_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "fk_rental_rate_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "fk_rental_rate_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "fk_rental_rate_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "fk_rental_unit_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "repair",
+      "name": "fk_repair_recorded_by",
+      "kind": "f",
+      "columns": [
+        "recorded_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "repair",
+      "name": "fk_repair_report",
+      "kind": "f",
+      "columns": [
+        "report_id"
+      ],
+      "ref_table": "damage_report",
+      "ref_columns": [
+        "report_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "room",
+      "name": "fk_room_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "sessions",
+      "name": "fk_sessions_user",
+      "kind": "f",
+      "columns": [
+        "user_id"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "c",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "fk_tenancy_bed_space",
+      "kind": "f",
+      "columns": [
+        "bed_space_id"
+      ],
+      "ref_table": "bed_space",
+      "ref_columns": [
+        "bed_space_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "fk_tenancy_rate",
+      "kind": "f",
+      "columns": [
+        "rate_id"
+      ],
+      "ref_table": "rental_rate",
+      "ref_columns": [
+        "rate_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "fk_tenancy_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "fk_tenancy_tenant",
+      "kind": "f",
+      "columns": [
+        "tenant_id"
+      ],
+      "ref_table": "tenant",
+      "ref_columns": [
+        "tenant_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "fk_tenancy_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "tenant",
+      "name": "fk_tenant_registration_property",
+      "kind": "f",
+      "columns": [
+        "registration_property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "fk_user_property_access_granted_by",
+      "kind": "f",
+      "columns": [
+        "granted_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "fk_user_property_access_property",
+      "kind": "f",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": "property",
+      "ref_columns": [
+        "property_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "fk_user_property_access_user",
+      "kind": "f",
+      "columns": [
+        "user_id"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "fk_utility_allocation_charge",
+      "kind": "f",
+      "columns": [
+        "charge_id"
+      ],
+      "ref_table": "utility_charge",
+      "ref_columns": [
+        "charge_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "fk_utility_allocation_rule",
+      "kind": "f",
+      "columns": [
+        "allocation_rule_id"
+      ],
+      "ref_table": "allocation_rule",
+      "ref_columns": [
+        "rule_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "fk_utility_allocation_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "fk_utility_charge_created_by",
+      "kind": "f",
+      "columns": [
+        "created_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "fk_utility_charge_cycle",
+      "kind": "f",
+      "columns": [
+        "cycle_id"
+      ],
+      "ref_table": "billing_cycle",
+      "ref_columns": [
+        "cycle_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "fk_utility_charge_room",
+      "kind": "f",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": "room",
+      "ref_columns": [
+        "room_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "fk_utility_charge_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "fk_utility_charge_unit",
+      "kind": "f",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": "rental_unit",
+      "ref_columns": [
+        "unit_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "fk_verified_charge_inspection",
+      "kind": "f",
+      "columns": [
+        "inspection_id"
+      ],
+      "ref_table": "inspection",
+      "ref_columns": [
+        "inspection_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "fk_verified_charge_report",
+      "kind": "f",
+      "columns": [
+        "report_id"
+      ],
+      "ref_table": "damage_report",
+      "ref_columns": [
+        "report_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "fk_verified_charge_report_charge",
+      "kind": "f",
+      "columns": [
+        "verified_charge_id"
+      ],
+      "ref_table": "verified_charge",
+      "ref_columns": [
+        "verified_charge_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "fk_verified_charge_report_report",
+      "kind": "f",
+      "columns": [
+        "report_id"
+      ],
+      "ref_table": "damage_report",
+      "ref_columns": [
+        "report_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "fk_verified_charge_tenancy",
+      "kind": "f",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": "tenancy",
+      "ref_columns": [
+        "tenancy_id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "fk_verified_charge_verified_by",
+      "kind": "f",
+      "columns": [
+        "verified_by"
+      ],
+      "ref_table": "app_user",
+      "ref_columns": [
+        "id"
+      ],
+      "delete_action": "r",
+      "update_action": "c"
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "pk_allocation_rule",
+      "kind": "p",
+      "columns": [
+        "rule_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "app_user",
+      "name": "pk_app_user",
+      "kind": "p",
+      "columns": [
+        "id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "audit_log",
+      "name": "pk_audit_log",
+      "kind": "p",
+      "columns": [
+        "id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bed_space",
+      "name": "pk_bed_space",
+      "kind": "p",
+      "columns": [
+        "bed_space_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill",
+      "name": "pk_bill",
+      "kind": "p",
+      "columns": [
+        "bill_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "pk_bill_item",
+      "kind": "p",
+      "columns": [
+        "item_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "pk_billing_cycle",
+      "kind": "p",
+      "columns": [
+        "cycle_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "pk_billing_run_reversal",
+      "kind": "p",
+      "columns": [
+        "cycle_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "condition_record",
+      "name": "pk_condition_record",
+      "kind": "p",
+      "columns": [
+        "condition_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_application",
+      "name": "pk_credit_application",
+      "kind": "p",
+      "columns": [
+        "application_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "pk_credit_refund",
+      "kind": "p",
+      "columns": [
+        "refund_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "pk_credit_refund_part",
+      "kind": "p",
+      "columns": [
+        "refund_id",
+        "payment_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "pk_credit_refund_payout",
+      "kind": "p",
+      "columns": [
+        "refund_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "pk_damage_report",
+      "kind": "p",
+      "columns": [
+        "report_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "pk_deposit_settlement",
+      "kind": "p",
+      "columns": [
+        "settlement_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "pk_inspection",
+      "kind": "p",
+      "columns": [
+        "inspection_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "issue_category",
+      "name": "pk_issue_category",
+      "kind": "p",
+      "columns": [
+        "issue_category_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "pk_maintenance_schedule",
+      "kind": "p",
+      "columns": [
+        "schedule_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "pk_maintenance_task",
+      "kind": "p",
+      "columns": [
+        "task_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "pk_occupancy_history",
+      "kind": "p",
+      "columns": [
+        "history_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "outbox",
+      "name": "pk_outbox",
+      "kind": "p",
+      "columns": [
+        "outbox_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment",
+      "name": "pk_payment",
+      "kind": "p",
+      "columns": [
+        "payment_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "pk_payment_credit",
+      "kind": "p",
+      "columns": [
+        "payment_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property",
+      "name": "pk_property",
+      "kind": "p",
+      "columns": [
+        "property_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property_asset",
+      "name": "pk_property_asset",
+      "kind": "p",
+      "columns": [
+        "asset_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "pk_rental_rate",
+      "kind": "p",
+      "columns": [
+        "rate_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "pk_rental_unit",
+      "kind": "p",
+      "columns": [
+        "unit_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "repair",
+      "name": "pk_repair",
+      "kind": "p",
+      "columns": [
+        "repair_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "pk_room",
+      "kind": "p",
+      "columns": [
+        "room_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "sessions",
+      "name": "pk_sessions",
+      "kind": "p",
+      "columns": [
+        "id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "pk_tenancy",
+      "kind": "p",
+      "columns": [
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenant",
+      "name": "pk_tenant",
+      "kind": "p",
+      "columns": [
+        "tenant_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "pk_user_property_access",
+      "kind": "p",
+      "columns": [
+        "user_id",
+        "property_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "pk_utility_allocation",
+      "kind": "p",
+      "columns": [
+        "allocation_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "pk_utility_charge",
+      "kind": "p",
+      "columns": [
+        "charge_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "pk_verified_charge",
+      "kind": "p",
+      "columns": [
+        "verified_charge_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "pk_verified_charge_report",
+      "kind": "p",
+      "columns": [
+        "verified_charge_id",
+        "report_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "uq_allocation_rule_code",
+      "kind": "u",
+      "columns": [
+        "rule_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "app_user",
+      "name": "uq_app_user_email",
+      "kind": "u",
+      "columns": [
+        "email"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_code",
+      "kind": "u",
+      "columns": [
+        "space_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_room_label",
+      "kind": "u",
+      "columns": [
+        "room_id",
+        "space_label"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_cycle_tenancy_kind",
+      "kind": "u",
+      "columns": [
+        "cycle_id",
+        "tenancy_id",
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_allocation",
+      "kind": "u",
+      "columns": [
+        "allocation_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_key",
+      "kind": "u",
+      "columns": [
+        "bill_id",
+        "item_key"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_verified_charge",
+      "kind": "u",
+      "columns": [
+        "verified_charge_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_number",
+      "kind": "u",
+      "columns": [
+        "bill_number"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_code",
+      "kind": "u",
+      "columns": [
+        "cycle_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_property_period",
+      "kind": "u",
+      "columns": [
+        "property_id",
+        "period_start"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_run_key",
+      "kind": "u",
+      "columns": [
+        "run_idempotency_key"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "condition_record",
+      "name": "uq_condition_record_code",
+      "kind": "u",
+      "columns": [
+        "condition_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "uq_credit_refund_code",
+      "kind": "u",
+      "columns": [
+        "refund_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "uq_credit_refund_payout_reference",
+      "kind": "u",
+      "columns": [
+        "transaction_reference"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "damage_report",
+      "name": "uq_damage_report_code",
+      "kind": "u",
+      "columns": [
+        "report_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_code",
+      "kind": "u",
+      "columns": [
+        "inspection_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_tenancy_kind",
+      "kind": "u",
+      "columns": [
+        "tenancy_id",
+        "kind"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "issue_category",
+      "name": "uq_issue_category_code",
+      "kind": "u",
+      "columns": [
+        "category_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "uq_maintenance_schedule_code",
+      "kind": "u",
+      "columns": [
+        "schedule_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_code",
+      "kind": "u",
+      "columns": [
+        "task_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_schedule_due",
+      "kind": "u",
+      "columns": [
+        "schedule_id",
+        "due_date"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "outbox",
+      "name": "uq_outbox_event_key",
+      "kind": "u",
+      "columns": [
+        "event_key"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "payment",
+      "name": "uq_payment_transaction_reference",
+      "kind": "u",
+      "columns": [
+        "transaction_reference"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property_asset",
+      "name": "uq_property_asset_code",
+      "kind": "u",
+      "columns": [
+        "asset_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "property",
+      "name": "uq_property_code",
+      "kind": "u",
+      "columns": [
+        "property_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "uq_rental_rate_code",
+      "kind": "u",
+      "columns": [
+        "rate_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "uq_rental_unit_code",
+      "kind": "u",
+      "columns": [
+        "unit_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_code",
+      "kind": "u",
+      "columns": [
+        "room_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_unit_label",
+      "kind": "u",
+      "columns": [
+        "unit_id",
+        "room_label"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "sessions",
+      "name": "uq_sessions_token_hash",
+      "kind": "u",
+      "columns": [
+        "token_hash"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenancy",
+      "name": "uq_tenancy_code",
+      "kind": "u",
+      "columns": [
+        "tenancy_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "tenant",
+      "name": "uq_tenant_code",
+      "kind": "u",
+      "columns": [
+        "tenant_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "uq_utility_allocation_charge_tenancy",
+      "kind": "u",
+      "columns": [
+        "charge_id",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "uq_utility_charge_code",
+      "kind": "u",
+      "columns": [
+        "charge_code"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "uq_verified_charge_inspection_tenancy",
+      "kind": "u",
+      "columns": [
+        "inspection_id",
+        "tenancy_id"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "uq_verified_charge_report_position",
+      "kind": "u",
+      "columns": [
+        "verified_charge_id",
+        "position"
+      ],
+      "ref_table": null,
+      "ref_columns": [],
+      "delete_action": " ",
+      "update_action": " "
+    }
+  ],
+  "indexes": [
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_bed",
+      "unique": false,
+      "method": "gist",
+      "predicate": "(bed_space_id IS NOT NULL)"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_room",
+      "unique": false,
+      "method": "gist",
+      "predicate": "(room_id IS NOT NULL)"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_unit",
+      "unique": false,
+      "method": "gist",
+      "predicate": "(unit_id IS NOT NULL)"
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_actor_type_actor_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_created_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_property_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_target_type_target_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bed_space",
+      "name": "ix_bed_space_room_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill",
+      "name": "ix_bill_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "condition_record",
+      "name": "ix_condition_record_asset_id_recorded_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_application",
+      "name": "ix_credit_application_bill_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_application",
+      "name": "ix_credit_application_payment_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "ix_credit_refund_part_payment_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "ix_credit_refund_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_asset_id_issue_category_id_reported_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_baseline_condition_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": "(baseline_condition_id IS NOT NULL)"
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_inspection_id_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ix_deposit_settlement_bill_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": "(bill_id IS NOT NULL)"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ix_deposit_settlement_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "inspection",
+      "name": "ix_inspection_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "ix_maintenance_schedule_asset_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "ix_maintenance_task_due_date",
+      "unique": false,
+      "method": "btree",
+      "predicate": "(status = 'pending'::text)"
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "ix_occupancy_history_tenancy_id_recorded_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "outbox",
+      "name": "ix_outbox_status_next_attempt_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment",
+      "name": "ix_payment_bill_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "ix_payment_credit_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment",
+      "name": "ix_payment_official_receipt_number",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "property_asset",
+      "name": "ix_property_asset_unit_id_room_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "ix_rental_unit_property_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "repair",
+      "name": "ix_repair_report_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "room",
+      "name": "ix_room_unit_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "sessions",
+      "name": "ix_sessions_expires_at",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "sessions",
+      "name": "ix_sessions_user_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": "(revoked_at IS NULL)"
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_bed_space_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_room_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_tenant_id_status",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "ix_utility_allocation_tenancy_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ix_utility_charge_cycle_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "ix_verified_charge_report_report_id",
+      "unique": false,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "pk_allocation_rule",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "app_user",
+      "name": "pk_app_user",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "audit_log",
+      "name": "pk_audit_log",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bed_space",
+      "name": "pk_bed_space",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill",
+      "name": "pk_bill",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill_item",
+      "name": "pk_bill_item",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "pk_billing_cycle",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "pk_billing_run_reversal",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "condition_record",
+      "name": "pk_condition_record",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_application",
+      "name": "pk_credit_application",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "pk_credit_refund",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "pk_credit_refund_part",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "pk_credit_refund_payout",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "damage_report",
+      "name": "pk_damage_report",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "pk_deposit_settlement",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "inspection",
+      "name": "pk_inspection",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "issue_category",
+      "name": "pk_issue_category",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "pk_maintenance_schedule",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "pk_maintenance_task",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "pk_occupancy_history",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "outbox",
+      "name": "pk_outbox",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment",
+      "name": "pk_payment",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "pk_payment_credit",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "property",
+      "name": "pk_property",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "property_asset",
+      "name": "pk_property_asset",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "pk_rental_rate",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "pk_rental_unit",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "repair",
+      "name": "pk_repair",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "room",
+      "name": "pk_room",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "sessions",
+      "name": "pk_sessions",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenancy",
+      "name": "pk_tenancy",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenant",
+      "name": "pk_tenant",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "pk_user_property_access",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "pk_utility_allocation",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "pk_utility_charge",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "pk_verified_charge",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "pk_verified_charge_report",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "uq_allocation_rule_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "app_user",
+      "name": "uq_app_user_email",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "audit_log",
+      "name": "uq_audit_domain_idempotency",
+      "unique": true,
+      "method": "btree",
+      "predicate": "(meta ? 'idempotency'::text)"
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_room_label",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_cycle_tenancy_kind",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_allocation",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_key",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_verified_charge",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_number",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_property_period",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_run_key",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "condition_record",
+      "name": "uq_condition_record_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "uq_credit_refund_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "uq_credit_refund_payout_reference",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "damage_report",
+      "name": "uq_damage_report_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_tenancy_kind",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "issue_category",
+      "name": "uq_issue_category_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "uq_maintenance_schedule_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_schedule_due",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "outbox",
+      "name": "uq_outbox_event_key",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "payment",
+      "name": "uq_payment_transaction_reference",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "property_asset",
+      "name": "uq_property_asset_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "property",
+      "name": "uq_property_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "uq_rental_rate_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "uq_rental_unit_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_unit_label",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "sessions",
+      "name": "uq_sessions_token_hash",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenancy",
+      "name": "uq_tenancy_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenant",
+      "name": "uq_tenant_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "tenant",
+      "name": "uq_tenant_email",
+      "unique": true,
+      "method": "btree",
+      "predicate": "(contact_email IS NOT NULL)"
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "uq_utility_allocation_charge_tenancy",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "uq_utility_charge_code",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "uq_verified_charge_inspection_tenancy",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "uq_verified_charge_report_position",
+      "unique": true,
+      "method": "btree",
+      "predicate": null
+    }
+  ]
+}

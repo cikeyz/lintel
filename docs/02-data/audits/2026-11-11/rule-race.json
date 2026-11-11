@@ -1,0 +1,18 @@
+{
+  "id": "TC-FR-004-AUDIT-09-rule-plan-race",
+  "plan_barrier_observed": true,
+  "plan_transaction_exit": 0,
+  "patch_transaction_exit": 0,
+  "plan_read_output": "602\nequal",
+  "plan_error": "",
+  "patch_error": "",
+  "observed": {
+    "cycle_status": "posted",
+    "stored_rule_method": "occupancy_day",
+    "occupant_count": 1,
+    "days_present": null,
+    "days_total": null,
+    "allocation": 100.0,
+    "charge": 100.0
+  }
+}

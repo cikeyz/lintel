@@ -1,0 +1,16 @@
+
+> lintel-database@0.1.0 check
+> tsx scripts/check-schema.ts
+
+{
+  "tables": 37,
+  "tableColumns": 326,
+  "views": 4,
+  "foreignKeys": 81,
+  "checks": 67,
+  "sqlOwnedExclusions": 3,
+  "sqlOwnedConstraintTriggers": 1,
+  "explicitIndexes": 38,
+  "mismatches": [],
+  "limits": "Compares types, nullability, default presence, identities, key columns/actions, and check/index inventory. Native PG16 tests exercise selected behavior; SQL expression equivalence and exhaustive trigger/index semantics are not checked."
+}

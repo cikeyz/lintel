@@ -1,0 +1,13 @@
+{
+  "container": "lintel-audit-20261111",
+  "label": "g2-foundation",
+  "network_mode": "none",
+  "published_ports": "{}",
+  "postgres_image": "sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d",
+  "application_runtime_image": "sha256:5cb2b55ef70a4571657ba6343abb65563349b38cf368f1ba06acb18a8bfc2667",
+  "application_node": "v22.21.1",
+  "host_node": "v24.22.0",
+  "host_python": "3.12.3",
+  "source_commit": "d250ac91c0598cd9d972d227330c4632f676a8f1",
+  "scratch_container_stopped_and_removed": true
+}

@@ -1,0 +1,196 @@
+{
+  "node": "v22.21.1",
+  "requests": [
+    {
+      "id": "bill_detail",
+      "path": "/v1/bills/AUDIT-BILL-601-106",
+      "status": 200,
+      "elapsed_ms": 96.58862399999998,
+      "result_items": 3,
+      "queries": [
+        {
+          "sql": "\n  SELECT bl.bill_id::text AS bill_id, bl.bill_number, bc.cycle_code, t.tenancy_code, bl.kind, bl.issue_date::text AS issue_date, bl.due_date::text AS due_date,\n         ((v.billed) * 100)::bigint::text AS billed, ((v.paid) * 100)::bigint::text AS paid, ((v.deposit_applied) * 100)::bigint::text AS deposit_applied,\n         ((v.balance) * 100)::bigint::text AS balance, ((v.credit_applied) * 100)::bigint::text AS credit_applied, ((v.credit_forwarded) * 100)::bigint::text AS credit_forwarded,\n         ((coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id\n           AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)) * 100)::bigint::text AS previous,\n         ((coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)) * 100)::bigint::text AS refund_owed,\n         ((coalesce((SELECT sum(lintel_credit_open(pc.payment_id)) FROM payment_credit pc WHERE pc.tenancy_id = bl.tenancy_id), 0)) * 100)::bigint::text AS credit_balance,\n         v.status, p.property_name, tn.full_name AS tenant_name, p.address_line, p.city,\n         CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS stay_kind,\n         u.unit_code, r.room_code, r.room_label, b.space_code, b.space_label\n  FROM bill bl JOIN v_bill_paid v ON v.bill_id = bl.bill_id JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id\n  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id JOIN tenant tn ON tn.tenant_id = t.tenant_id WHERE bl.bill_number = $1 AND TRUE",
+          "values": [
+            "AUDIT-BILL-601-106"
+          ]
+        },
+        {
+          "sql": "\n    SELECT bi.bill_id::text AS bill_id, bi.item_key, bi.kind, bi.description, ((bi.amount) * 100)::bigint::text AS amount,\n           uc.charge_code, at.tenancy_code AS alloc_tenancy, ar.rule_code, ar.method, ((ua.amount) * 100)::bigint::text AS alloc_amount,\n           ua.occupant_count, ua.days_present, ua.days_total,\n           CASE WHEN ua.fixed_amount IS NULL THEN NULL ELSE ((ua.fixed_amount) * 100)::bigint::text END AS fixed_centavos,\n           CASE WHEN ua.fixed_pct IS NULL THEN NULL ELSE ((ua.fixed_pct) * 100)::bigint::text END AS fixed_bp,\n           ins.inspection_code, vc.evidence_refs\n    FROM bill_item bi\n    LEFT JOIN utility_allocation ua ON ua.allocation_id = bi.allocation_id\n    LEFT JOIN utility_charge uc ON uc.charge_id = ua.charge_id\n    LEFT JOIN tenancy at ON at.tenancy_id = ua.tenancy_id\n    LEFT JOIN allocation_rule ar ON ar.rule_id = ua.allocation_rule_id\n    LEFT JOIN verified_charge vc ON vc.verified_charge_id = bi.verified_charge_id\n    LEFT JOIN inspection ins ON ins.inspection_id = vc.inspection_id\n    WHERE bi.bill_id IN ($1::bigint)\n    ORDER BY bi.created_at, bi.item_id",
+          "values": [
+            "6006"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bill_page",
+      "path": "/v1/bills?propertyCode=AUDIT-P-1&page=1&limit=25",
+      "status": 200,
+      "elapsed_ms": 180.49759599999993,
+      "result_items": 25,
+      "queries": [
+        {
+          "sql": "\n  SELECT bl.bill_id::text AS bill_id, bl.bill_number, bc.cycle_code, t.tenancy_code, bl.kind, bl.issue_date::text AS issue_date, bl.due_date::text AS due_date,\n         ((v.billed) * 100)::bigint::text AS billed, ((v.paid) * 100)::bigint::text AS paid, ((v.deposit_applied) * 100)::bigint::text AS deposit_applied,\n         ((v.balance) * 100)::bigint::text AS balance, ((v.credit_applied) * 100)::bigint::text AS credit_applied, ((v.credit_forwarded) * 100)::bigint::text AS credit_forwarded,\n         ((coalesce((SELECT sum(pv.balance) FROM v_bill_paid pv WHERE pv.tenancy_id = bl.tenancy_id\n           AND (pv.issue_date, pv.bill_id) < (bl.issue_date, bl.bill_id)), 0)) * 100)::bigint::text AS previous,\n         ((coalesce((SELECT sum(cr.amount) FROM v_credit_refund cr WHERE cr.tenancy_id = bl.tenancy_id AND cr.status = 'owed'), 0)) * 100)::bigint::text AS refund_owed,\n         ((coalesce((SELECT sum(lintel_credit_open(pc.payment_id)) FROM payment_credit pc WHERE pc.tenancy_id = bl.tenancy_id), 0)) * 100)::bigint::text AS credit_balance,\n         v.status, p.property_name, tn.full_name AS tenant_name, p.address_line, p.city,\n         CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS stay_kind,\n         u.unit_code, r.room_code, r.room_label, b.space_code, b.space_label\n  FROM bill bl JOIN v_bill_paid v ON v.bill_id = bl.bill_id JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id\n  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id JOIN tenant tn ON tn.tenant_id = t.tenant_id WHERE TRUE AND p.property_code = $1 ORDER BY bl.created_at, bl.bill_id LIMIT $2 OFFSET $3",
+          "values": [
+            "AUDIT-P-1",
+            25,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT count(*)::int AS n FROM bill bl JOIN v_bill_paid v ON v.bill_id = bl.bill_id JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id\n  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id JOIN tenant tn ON tn.tenant_id = t.tenant_id WHERE TRUE AND p.property_code = $1",
+          "values": [
+            "AUDIT-P-1"
+          ]
+        },
+        {
+          "sql": "\n    SELECT bi.bill_id::text AS bill_id, bi.item_key, bi.kind, bi.description, ((bi.amount) * 100)::bigint::text AS amount,\n           uc.charge_code, at.tenancy_code AS alloc_tenancy, ar.rule_code, ar.method, ((ua.amount) * 100)::bigint::text AS alloc_amount,\n           ua.occupant_count, ua.days_present, ua.days_total,\n           CASE WHEN ua.fixed_amount IS NULL THEN NULL ELSE ((ua.fixed_amount) * 100)::bigint::text END AS fixed_centavos,\n           CASE WHEN ua.fixed_pct IS NULL THEN NULL ELSE ((ua.fixed_pct) * 100)::bigint::text END AS fixed_bp,\n           ins.inspection_code, vc.evidence_refs\n    FROM bill_item bi\n    LEFT JOIN utility_allocation ua ON ua.allocation_id = bi.allocation_id\n    LEFT JOIN utility_charge uc ON uc.charge_id = ua.charge_id\n    LEFT JOIN tenancy at ON at.tenancy_id = ua.tenancy_id\n    LEFT JOIN allocation_rule ar ON ar.rule_id = ua.allocation_rule_id\n    LEFT JOIN verified_charge vc ON vc.verified_charge_id = bi.verified_charge_id\n    LEFT JOIN inspection ins ON ins.inspection_id = vc.inspection_id\n    WHERE bi.bill_id IN ($1::bigint, $2::bigint, $3::bigint, $4::bigint, $5::bigint, $6::bigint, $7::bigint, $8::bigint, $9::bigint, $10::bigint, $11::bigint, $12::bigint, $13::bigint, $14::bigint, $15::bigint, $16::bigint, $17::bigint, $18::bigint, $19::bigint, $20::bigint, $21::bigint, $22::bigint, $23::bigint, $24::bigint, $25::bigint)\n    ORDER BY bi.created_at, bi.item_id",
+          "values": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "path": "/v1/dashboard/summary?propertyCode=AUDIT-P-1",
+      "status": 200,
+      "elapsed_ms": 87.54871799999978,
+      "result_items": null,
+      "queries": [
+        {
+          "sql": "\n      SELECT p.property_id::text AS property_id, p.property_code FROM property p\n      WHERE p.property_code = $1 AND TRUE",
+          "values": [
+            "AUDIT-P-1"
+          ]
+        },
+        {
+          "sql": "\n      SELECT u.unit_code,\n             coalesce((SELECT sum(rc.capacity) FROM room rc WHERE rc.unit_id = u.unit_id), 0)::int AS capacity,\n             (SELECT count(*)::int FROM tenancy t\n                LEFT JOIN room tr ON tr.room_id = t.room_id\n                LEFT JOIN bed_space tb ON tb.bed_space_id = t.bed_space_id\n                LEFT JOIN room tbr ON tbr.room_id = tb.room_id\n              WHERE coalesce(t.unit_id, tr.unit_id, tbr.unit_id) = u.unit_id\n                AND t.status = 'active' AND t.stay @> current_date) AS occupants\n      FROM rental_unit u WHERE u.property_id = $1 ORDER BY u.created_at, u.unit_id",
+          "values": [
+            "2"
+          ]
+        },
+        {
+          "sql": "\n      SELECT\n        (SELECT count(*)::int FROM inspection i JOIN tenancy t ON t.tenancy_id = i.tenancy_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id\n          WHERE p.property_id = $1 AND i.status = 'pending') AS inspections,\n        (SELECT count(*)::int FROM maintenance_task x JOIN property_asset a ON a.asset_id = x.asset_id\n          JOIN rental_unit u ON u.unit_id = a.unit_id WHERE u.property_id = $2 AND x.status = 'pending') AS tasks,\n        (SELECT count(*)::int FROM room r JOIN rental_unit u ON u.unit_id = r.unit_id\n          WHERE u.property_id = $3 AND r.restriction_state = 'restricted')\n        + (SELECT count(*)::int FROM bed_space b JOIN room r ON r.room_id = b.room_id JOIN rental_unit u ON u.unit_id = r.unit_id\n          WHERE u.property_id = $4 AND b.restriction_state = 'restricted') AS restricted",
+          "values": [
+            "2",
+            "2",
+            "2",
+            "2"
+          ]
+        },
+        {
+          "sql": "\n      SELECT count(*) FILTER (WHERE v.balance > 0)::int AS outstanding_bills,\n             ((coalesce(sum(v.balance) FILTER (WHERE v.balance > 0), 0)) * 100)::bigint::text AS outstanding,\n             count(*) FILTER (WHERE (v.balance > 0 AND v.due_date < ((now()) AT TIME ZONE 'Asia/Manila')::date))::int AS overdue_bills,\n             ((coalesce(sum(v.balance) FILTER (WHERE (v.balance > 0 AND v.due_date < ((now()) AT TIME ZONE 'Asia/Manila')::date)), 0)) * 100)::bigint::text AS overdue\n      FROM v_bill_paid v JOIN tenancy t ON t.tenancy_id = v.tenancy_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id\n      WHERE p.property_id = $1",
+          "values": [
+            "2"
+          ]
+        },
+        {
+          "sql": "\n      SELECT bc.cycle_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end, bc.due_date::text AS due_date,\n             (SELECT count(*)::int FROM bill bl WHERE bl.cycle_id = bc.cycle_id) AS bills,\n             ((coalesce((SELECT sum(v.billed) FROM v_bill_paid v WHERE v.cycle_id = bc.cycle_id), 0)) * 100)::bigint::text AS billed,\n             ((coalesce((SELECT sum(v.billed - v.balance) FROM v_bill_paid v WHERE v.cycle_id = bc.cycle_id), 0)) * 100)::bigint::text AS collected\n      FROM billing_cycle bc\n      WHERE bc.property_id = $1 AND bc.status = 'posted'\n      ORDER BY bc.period_start DESC LIMIT 1",
+          "values": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "units",
+      "path": "/v1/properties/AUDIT-P-1/units?page=1&limit=25",
+      "status": 200,
+      "elapsed_ms": 9.133186999999907,
+      "result_items": 10,
+      "queries": [
+        {
+          "sql": "\n      SELECT p.property_id::text AS property_id FROM property p\n      WHERE p.property_code = $1 AND TRUE",
+          "values": [
+            "AUDIT-P-1"
+          ]
+        },
+        {
+          "sql": "\n  SELECT u.unit_id::text AS unit_id, u.unit_code, p.property_code,\n         coalesce((SELECT sum(rc.capacity) FROM room rc WHERE rc.unit_id = u.unit_id), 0)::int AS capacity,\n         occ.n AS occupants,\n         CASE WHEN EXISTS (SELECT 1 FROM room rr WHERE rr.unit_id = u.unit_id AND rr.restriction_state = 'restricted')\n                OR EXISTS (SELECT 1 FROM bed_space br JOIN room rb ON rb.room_id = br.room_id\n                           WHERE rb.unit_id = u.unit_id AND br.restriction_state = 'restricted') THEN 'restricted'\n              WHEN occ.n > 0 THEN 'occupied' ELSE 'vacant' END AS availability,\n         to_char((u.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at\n  FROM rental_unit u JOIN property p ON p.property_id = u.property_id\n  CROSS JOIN LATERAL (\n    SELECT count(*)::int AS n FROM tenancy t\n    LEFT JOIN room tr ON tr.room_id = t.room_id\n    LEFT JOIN bed_space tb ON tb.bed_space_id = t.bed_space_id\n    LEFT JOIN room tbr ON tbr.room_id = tb.room_id\n    WHERE coalesce(t.unit_id, tr.unit_id, tbr.unit_id) = u.unit_id AND t.status = 'active' AND t.stay @> current_date) occ WHERE u.property_id = $1 ORDER BY u.created_at, u.unit_id LIMIT $2 OFFSET $3",
+          "values": [
+            "2",
+            25,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT count(*)::int AS n FROM rental_unit WHERE property_id = $1",
+          "values": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tenancies",
+      "path": "/v1/tenancies?propertyCode=AUDIT-P-1&page=1&limit=25",
+      "status": 200,
+      "elapsed_ms": 13.615259000000151,
+      "result_items": 10,
+      "queries": [
+        {
+          "sql": "\n  SELECT t.tenancy_code, tn.tenant_code, rr.rate_code,\n         CASE WHEN t.unit_id IS NOT NULL THEN u.unit_code END AS unit_leg,\n         CASE WHEN t.room_id IS NOT NULL THEN r.room_code END AS room_leg,\n         CASE WHEN t.bed_space_id IS NOT NULL THEN b.space_code END AS bed_leg,\n         lower(t.stay)::text AS move_in,\n         CASE WHEN upper_inf(t.stay) THEN NULL ELSE upper(t.stay)::text END AS move_out,\n         t.expected_move_out::text AS expected_move_out,\n         ((t.deposit_amount) * 100)::bigint::text AS deposit_centavos, t.status, to_char((t.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at,\n         p.property_code, tn.full_name AS tenant_name,\n         (SELECT o.tenancy_code FROM occupancy_history hi\n            JOIN occupancy_history ho ON ho.event = 'transfer_out' AND ho.recorded_at = hi.recorded_at\n            JOIN tenancy o ON o.tenancy_id = ho.tenancy_id AND o.tenant_id = t.tenant_id AND upper(o.stay) = lower(t.stay)\n            \n            LEFT JOIN bed_space cb ON cb.bed_space_id = o.bed_space_id\n            LEFT JOIN room cr ON cr.room_id = coalesce(o.room_id, cb.room_id)\n            JOIN rental_unit cu ON cu.unit_id = coalesce(o.unit_id, cr.unit_id)\n          WHERE hi.tenancy_id = t.tenancy_id AND hi.event = 'transfer_in' AND cu.property_id = p.property_id\n          ORDER BY ho.history_id LIMIT 1) AS transferred_from,\n         (SELECT o.tenancy_code FROM occupancy_history ho\n            JOIN occupancy_history hi ON hi.event = 'transfer_in' AND hi.recorded_at = ho.recorded_at\n            JOIN tenancy o ON o.tenancy_id = hi.tenancy_id AND o.tenant_id = t.tenant_id AND lower(o.stay) = upper(t.stay)\n            \n            LEFT JOIN bed_space cb ON cb.bed_space_id = o.bed_space_id\n            LEFT JOIN room cr ON cr.room_id = coalesce(o.room_id, cb.room_id)\n            JOIN rental_unit cu ON cu.unit_id = coalesce(o.unit_id, cr.unit_id)\n          WHERE ho.tenancy_id = t.tenancy_id AND ho.event = 'transfer_out' AND cu.property_id = p.property_id\n          ORDER BY hi.history_id LIMIT 1) AS transferred_to,\n         ((coalesce((SELECT sum(lintel_credit_open(pc.payment_id)) FROM payment_credit pc WHERE pc.tenancy_id = t.tenancy_id), 0)) * 100)::bigint::text AS credit_balance\n  FROM tenancy t\n  JOIN tenant tn ON tn.tenant_id = t.tenant_id\n  JOIN rental_rate rr ON rr.rate_id = t.rate_id\n  \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id WHERE TRUE AND p.property_code = $1 ORDER BY t.created_at, t.tenancy_id LIMIT $2 OFFSET $3",
+          "values": [
+            "AUDIT-P-1",
+            25,
+            0
+          ]
+        },
+        {
+          "sql": "\n      SELECT count(*)::int AS n FROM tenancy t JOIN tenant tn ON tn.tenant_id = t.tenant_id \n  LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id\n  LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)\n  JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)\n  JOIN property p ON p.property_id = u.property_id WHERE TRUE AND p.property_code = $1",
+          "values": [
+            "AUDIT-P-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "audit_actor",
+      "path": "/v1/audit-log?actorId=00000000-0000-4000-9000-000000000001&page=1&limit=25",
+      "status": 200,
+      "elapsed_ms": 9.400828000000274,
+      "result_items": 25,
+      "queries": [
+        {
+          "sql": "\n      SELECT a.action, a.actor_type, a.actor_id, p.property_code, a.target_type, a.target_id, a.before_row, a.after_row, a.meta,\n             to_char((a.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at\n      FROM audit_log a LEFT JOIN property p ON p.property_id = a.property_id WHERE TRUE AND a.actor_id = $1 ORDER BY a.created_at, a.id LIMIT $2 OFFSET $3",
+          "values": [
+            "00000000-0000-4000-9000-000000000001",
+            25,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT count(*)::int AS n FROM audit_log a LEFT JOIN property p ON p.property_id = a.property_id WHERE TRUE AND a.actor_id = $1",
+          "values": [
+            "00000000-0000-4000-9000-000000000001"
+          ]
+        }
+      ]
+    }
+  ]
+}
