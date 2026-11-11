@@ -389,6 +389,13 @@ jobs:
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm --prefix web run a11y -- "$RUNNER_TEMP/a11y"
+      - name: Drive payment, credit refresh and refusal focus after the scan
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          LINTEL_FLOW_ONLY: '1'
+          LINTEL_UI_STAFF: ui.admin@example.test
+          LINTEL_UI_TENANT: ui.tenant@example.test
+        run: node web/e2e/usability.mjs "$RUNNER_TEMP/usability" http://127.0.0.1:4173
       - name: Show the API log after a failure
         if: failure()
         run: cat "$RUNNER_TEMP/api.log" || true

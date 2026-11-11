@@ -331,3 +331,30 @@ preserving the complete identifier as text.
 
 [November 11 regression evidence](../docs/07-testing/evidence/2026-11-11-web-resilience/README.md)
 records the unit suite and its browser-fixture limitations.
+
+## Usability and page loading (2026-11-11)
+
+The [frontend usability rules](../docs/04-ui/usability-batch.md) cover all eight
+review areas. Bills prioritize outstanding balances and tenant names; inspections
+reuse scoped stay names and maintenance reads scoped asset descriptions.
+Record links use server codes and ancestry. Filters apply choices immediately
+and typed codes on Enter or blur, with URL synchronization and reset controls.
+Tenant statements emphasize due dates and issued months; technical references
+remain available. Carried-forward credit sits outside the totals arithmetic.
+
+Routes use React.lazy with a loading fallback inside their session and role
+guards. BillPayments, RefundPayoutDialog, MaintenanceTaskDialogs,
+MaintenanceScheduleDialogs and DashboardTables hold the extracted controls.
+Form and DialogActions share error focus and visible scrolling-dialog actions;
+QueryState shares basic query feedback. Table scroll areas are keyboard focus
+targets. `e2e/usability.mjs` drives payment and credit refresh on a disposable
+demo database and scans the changed screens at 375, 1024 and 1280.
+
+[Evidence](../docs/07-testing/evidence/2026-11-11-web-usability/README.md)
+records results and limitations. Printed statement content, existing validation
+and the known palette contrast exception remain separate.
+
+CI runs the payment/refusal flow at the end of web-a11y on its disposable
+four-seed database with `LINTEL_FLOW_ONLY=1`; this mode reuses the already
+running API/SPA and skips the separate layout grid. Staff/tenant test accounts
+can be selected through LINTEL_UI_STAFF and LINTEL_UI_TENANT.

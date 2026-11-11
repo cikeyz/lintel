@@ -1,0 +1,5 @@
+
+> lintel-web@0.1.0 contract:check
+> node scripts/check-contract-types.mjs
+
+{"check":"web contract types","source":"contracts/openapi.yaml","inSync":true}

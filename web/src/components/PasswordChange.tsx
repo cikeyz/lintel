@@ -1,3 +1,4 @@
+import { Form } from './ui/Form';
 // Password change for the signed-in user (FR-008; BR-AUTH-07/08/09; ADR0020 D10).
 // PATCH /v1/auth/me with currentPassword and newPassword. The server checks the
 // current password first (a wrong one counts toward the lockout), then the
@@ -94,7 +95,7 @@ export function PasswordChange() {
 
   return (
     <Panel title="Change password" className="max-w-[720px]">
-      <form onSubmit={submit} className="flex max-w-[400px] flex-col gap-16" noValidate>
+      <Form onSubmit={submit} className="flex max-w-[400px] flex-col gap-16" noValidate>
         <p className="text-md text-ink-2">
           Use {PASSWORD_MIN} to {PASSWORD_MAX} characters. It cannot be your email or a common password. Changing it signs out every other session of this account.
         </p>
@@ -148,7 +149,7 @@ export function PasswordChange() {
             Change password
           </Button>
         </div>
-      </form>
+      </Form>
     </Panel>
   );
 }

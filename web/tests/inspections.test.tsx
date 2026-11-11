@@ -116,7 +116,7 @@ async function openDialog() {
   fireEvent.click(await screen.findByRole('button', { name: 'Record damage charge' }));
   return screen.getByRole('dialog');
 }
-const submitIn = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Record damage charge' }));
+const submitIn = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: /^(Record damage charge|Post ₱.* to final bill)$/ }));
 const posts = () => calls.filter(c => c.method === 'POST');
 
 describe('TC-FR-012-WEB-01 staff inspection list', () => {
@@ -126,7 +126,7 @@ describe('TC-FR-012-WEB-01 staff inspection list', () => {
     expect(await screen.findByRole('link', { name: 'INSP-OUT-TEN-1205-02' })).toBeTruthy();
     expect(screen.getByText('2 inspections in your properties.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Stay code'), { target: { value: ' ten-1205-02 ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.blur(screen.getByLabelText('Asset code'));
     await waitFor(() => expect(router.state.location.search).toBe('?tenancyCode=TEN-1205-02'));
     await waitFor(() => expect(calls.some(c => c.url.startsWith('/v1/inspections?') && c.url.includes('tenancyCode=TEN-1205-02'))).toBe(true));
   });
@@ -141,7 +141,7 @@ describe('TC-FR-012-WEB-01 staff inspection list', () => {
     expect(await screen.findByText('No inspections match these filters')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Asset code'), { target: { value: 'asset u 1' } });
     const before = calls.length;
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.blur(screen.getByLabelText('Asset code'));
     expect(screen.getByText(/Enter the code as it is printed/)).toBeTruthy();
     expect(calls.length).toBe(before);
   });
@@ -213,6 +213,7 @@ describe('TC-FR-018-WEB-02 record damage charge', () => {
     expect(posts()).toHaveLength(0);
 
     fireEvent.change(within(dialog).getByLabelText('Amount in pesos'), { target: { value: '2,750.00' } });
+    expect(within(dialog).getByRole('button', { name: 'Post ₱2,750.00 to final bill' })).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText('Evidence references'), { target: { value: 'EV-5b0e8c8a-1d2f-4c3b-9a7e-2f6d1c0b9e41\n' } });
     submitIn(dialog);
     await waitFor(() => expect(screen.getByText('Damage charge recorded')).toBeTruthy());

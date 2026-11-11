@@ -18,7 +18,9 @@ export function RowList({ label, items }: { label: string; items: RowListItem[] 
         <li key={item.key} className="border-b border-concrete/70 px-16 py-12 last:border-b-0">
           <div className="text-md font-label text-ink">{item.title}</div>
           <dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-12 gap-y-2 text-sm">
-            {item.facts.map(([k, v]) => (
+            {item.facts.map(([k, v]) => k === '' ? (
+              <div key="actions" className="col-span-2"><dt className="sr-only">Actions</dt><dd>{v}</dd></div>
+            ) : (
               <div key={k} className="contents">
                 <dt className="text-ink-2">{k}</dt>
                 <dd className="min-w-0 text-ink">{v}</dd>

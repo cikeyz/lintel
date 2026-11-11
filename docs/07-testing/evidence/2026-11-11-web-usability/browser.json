@@ -1,0 +1,192 @@
+{
+  "mode": "flow-and-layout",
+  "scans": [
+    {
+      "name": "bills",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "stay",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "bill",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "maintenance",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "inspections",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "bills",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "stay",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "bill",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "maintenance",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "inspections",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "bills",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "dashboard",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "stay",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "bill",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "maintenance",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "inspections",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statements",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statement",
+      "width": 375,
+      "viewport": 375,
+      "document": 375,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statements",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statement",
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statements",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    },
+    {
+      "name": "statement",
+      "width": 1280,
+      "viewport": 1280,
+      "document": 1280,
+      "seriousOrCritical": 0
+    }
+  ],
+  "flow": {
+    "billNumber": "BILL-2026-07-TEN-DEMO-01",
+    "tenancyCode": "TEN-DEMO-01",
+    "reference": "UI-BATCH-1794379468301",
+    "amountCentavos": 10000,
+    "before": {
+      "balanceCentavos": 0,
+      "paidCentavos": 629286,
+      "creditBalanceCentavos": 10000
+    },
+    "after": {
+      "balanceCentavos": 0,
+      "paidCentavos": 639286,
+      "creditBalanceCentavos": 20000
+    }
+  },
+  "refusalPreservesValueAndFocus": true,
+  "tenantStaffGuard": true,
+  "tenantStaffModulesLoaded": 0
+}

@@ -1,0 +1,53 @@
+
+> lintel-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 366 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.91 kB │ gzip:   0.46 kB
+dist/assets/work-sans-vietnamese-wght-normal-BKsN3ITN.woff2   11.80 kB
+dist/assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2     34.46 kB
+dist/assets/work-sans-latin-ext-wght-normal-B5dZ8C4S.woff2    35.71 kB
+dist/assets/work-sans-latin-wght-normal-Bl-S9Xys.woff2        50.31 kB
+dist/assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2      86.24 kB
+dist/assets/archivo-latin-wdth-normal-DY7AcnAa.woff2          90.10 kB
+dist/assets/Print-CCMJW3NQ.css                                 0.75 kB │ gzip:   0.36 kB
+dist/assets/index-CRdCHjB-.css                                32.97 kB │ gzip:   7.36 kB
+dist/assets/tenancy-names-Cp5AYemT.js                          0.14 kB │ gzip:   0.14 kB
+dist/assets/CodeText-Bb-0mQOr.js                               0.19 kB │ gzip:   0.18 kB
+dist/assets/RecordLink-BaJN-tKQ.js                             0.22 kB │ gzip:   0.16 kB
+dist/assets/billing-Bca3qL_B.js                                0.23 kB │ gzip:   0.17 kB
+dist/assets/csrf-D-zqRrE0.js                                   0.24 kB │ gzip:   0.21 kB
+dist/assets/asset-names-BsZIQ6KN.js                            0.29 kB │ gzip:   0.24 kB
+dist/assets/Availability-Cx9BkMUv.js                           0.30 kB │ gzip:   0.21 kB
+dist/assets/BillStatus-pWhvJ3ck.js                             0.46 kB │ gzip:   0.24 kB
+dist/assets/care-Bjmv3Shc.js                                   1.08 kB │ gzip:   0.57 kB
+dist/assets/StayText-CW30jbuF.js                               1.37 kB │ gzip:   0.64 kB
+dist/assets/CapacityMeter-DZw-3Jw4.js                          1.57 kB │ gzip:   0.66 kB
+dist/assets/payment-DpBR-Khk.js                                1.84 kB │ gzip:   0.90 kB
+dist/assets/Properties-B3upOxG5.js                             1.97 kB │ gzip:   0.82 kB
+dist/assets/useMutation-CowrGOyO.js                            2.29 kB │ gzip:   0.94 kB
+dist/assets/SignIn-Dlr3EqA6.js                                 2.40 kB │ gzip:   1.21 kB
+dist/assets/PropertyDetail-Dn4b529z.js                         2.83 kB │ gzip:   1.15 kB
+dist/assets/Occupancy-CcrKMPll.js                              3.50 kB │ gzip:   1.36 kB
+dist/assets/UnitDetail-mNsPzD_p.js                             3.55 kB │ gzip:   1.40 kB
+dist/assets/Payments-KdHlmax5.js                               3.68 kB │ gzip:   1.23 kB
+dist/assets/Statements-IpUHcKdl.js                             3.80 kB │ gzip:   1.43 kB
+dist/assets/Bills-nX3IWTgp.js                                  4.86 kB │ gzip:   1.76 kB
+dist/assets/Account-COOvE1Ex.js                                5.13 kB │ gzip:   2.09 kB
+dist/assets/Inspections--T62jYH0.js                            5.35 kB │ gzip:   1.99 kB
+dist/assets/Deposit-C5NiufrR.js                                8.93 kB │ gzip:   3.37 kB
+dist/assets/StatementView-lFGwOIb7.js                         10.29 kB │ gzip:   2.76 kB
+dist/assets/Stays-DfZK_Gzh.js                                 10.95 kB │ gzip:   3.15 kB
+dist/assets/Print-CruU3zxZ.js                                 12.02 kB │ gzip:   3.64 kB
+dist/assets/Dashboard-n0qzjTxT.js                             12.55 kB │ gzip:   3.27 kB
+dist/assets/BillDetail-BVR_r565.js                            14.73 kB │ gzip:   4.50 kB
+dist/assets/queries-D1exM3En.js                               16.82 kB │ gzip:   5.36 kB
+dist/assets/InspectionDetail-DUvmoszP.js                      26.82 kB │ gzip:   7.38 kB
+dist/assets/Maintenance-BL_YmhNX.js                           35.97 kB │ gzip:   9.50 kB
+dist/assets/index-5BtfyXm0.js                                563.34 kB │ gzip: 174.48 kB
+
+✓ built in 646ms

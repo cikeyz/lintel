@@ -43,3 +43,8 @@ export function formatDayOf(isoDateTime: string): string {
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+/** A readable issue month, never an inferred billing period. */
+export function issuedMonth(date: string): string {
+  return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: TZ }).format(new Date(`${date}T04:00:00Z`));
+}

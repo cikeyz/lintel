@@ -341,7 +341,7 @@ describe('TC-FR-005-WEB-05 property on the tenant statement list', () => {
     signInAs('tenant');
     stubFetch(({ url }) => (url.startsWith('/v1/statements') ? json(200, page([regular])) : json(200, page([]))));
     renderRoute('/statements', '/statements', <StatementsPage />);
-    await screen.findByRole('link', { name: 'BILL-TEN-1205-03' });
+    await screen.findByText('BILL-TEN-1205-03');
     expect(screen.queryByText('Synthetic Lintel Property')).toBeNull();
   });
 
@@ -350,7 +350,7 @@ describe('TC-FR-005-WEB-05 property on the tenant statement list', () => {
     const other = { ...regular, billNumber: 'BILL-TEN-2001-01', tenancyCode: 'TEN-2001-01', issueDate: '2026-09-01', propertyName: 'Synthetic Second Property' };
     stubFetch(({ url }) => (url.startsWith('/v1/statements') ? json(200, page([regular, other])) : json(200, page([]))));
     renderRoute('/statements', '/statements', <StatementsPage />);
-    await screen.findByRole('link', { name: 'BILL-TEN-1205-03' });
+    await screen.findByText('BILL-TEN-1205-03');
     expect(screen.getByText('Synthetic Lintel Property')).toBeTruthy();
     expect(screen.getByText('Synthetic Second Property')).toBeTruthy();
   });

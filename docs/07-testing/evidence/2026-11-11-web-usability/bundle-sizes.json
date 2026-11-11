@@ -1,0 +1,80 @@
+{
+  "base": "877bcf7",
+  "previousRecordedEntryKB": 739.93,
+  "entry": {
+    "file": "index-5BtfyXm0.js",
+    "bytes": 563341,
+    "gzipBytes": 172180
+  },
+  "routeChunkCount": 17,
+  "routeChunks": [
+    {
+      "file": "Account-COOvE1Ex.js",
+      "bytes": 5134
+    },
+    {
+      "file": "BillDetail-BVR_r565.js",
+      "bytes": 14737
+    },
+    {
+      "file": "Bills-nX3IWTgp.js",
+      "bytes": 4861
+    },
+    {
+      "file": "Dashboard-n0qzjTxT.js",
+      "bytes": 12552
+    },
+    {
+      "file": "Deposit-C5NiufrR.js",
+      "bytes": 8937
+    },
+    {
+      "file": "InspectionDetail-DUvmoszP.js",
+      "bytes": 26827
+    },
+    {
+      "file": "Inspections--T62jYH0.js",
+      "bytes": 5353
+    },
+    {
+      "file": "Maintenance-BL_YmhNX.js",
+      "bytes": 35970
+    },
+    {
+      "file": "Occupancy-CcrKMPll.js",
+      "bytes": 3503
+    },
+    {
+      "file": "Payments-KdHlmax5.js",
+      "bytes": 3689
+    },
+    {
+      "file": "Print-CruU3zxZ.js",
+      "bytes": 12020
+    },
+    {
+      "file": "Properties-B3upOxG5.js",
+      "bytes": 1971
+    },
+    {
+      "file": "PropertyDetail-Dn4b529z.js",
+      "bytes": 2830
+    },
+    {
+      "file": "SignIn-Dlr3EqA6.js",
+      "bytes": 2408
+    },
+    {
+      "file": "Statements-IpUHcKdl.js",
+      "bytes": 3800
+    },
+    {
+      "file": "Stays-DfZK_Gzh.js",
+      "bytes": 10952
+    },
+    {
+      "file": "UnitDetail-mNsPzD_p.js",
+      "bytes": 3559
+    }
+  ]
+}

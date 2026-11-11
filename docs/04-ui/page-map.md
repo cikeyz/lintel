@@ -33,3 +33,8 @@ Date: 2026-10-13. Status: authored target; web/ builds the routes listed under B
 | /maintenance/schedules | Maintenance schedules: New schedule, Edit (interval, next due date, active), Generate task | Landlord scoped; admin | FR-014 |
 
 Read/write scope comes from the server, not visible navigation. The empty/blocked/error and offline states are part of each flow. Follow brand-guide.md for palette/type/voice; no UI screenshot or deployed behavior is claimed.
+
+Frontend presentation follows the [November 11 usability batch](usability-batch.md):
+names and direct record links, compact bill cards, filter resets, tenant issued-month
+headings, closed technical references and keyboard-accessible scroll areas.
+Existing roles, routes and printed documents retain their scope and content.

@@ -6,10 +6,11 @@ import { problemCopy } from '../../api/problems';
  * A screen that knows the route's refusals passes its own copy and fix.
  */
 export function ProblemNotice({ problem, action, copy, fix }: { problem: ApiProblem; action?: React.ReactNode; copy?: string; fix?: string }) {
+  const message = copy ?? problemCopy(problem);
   return (
     <div role="alert" className="rounded-panel border border-danger/50 bg-danger-tint px-16 py-12">
-      <p className="text-md font-strong text-danger">{copy ?? problemCopy(problem)}</p>
-      {problem.code !== 'NETWORK' && problem.code !== 'CONTRACT' ? <p className="mt-2 text-sm text-ink">Server reason: {problem.detail}</p> : null}
+      <p className="text-md font-strong text-danger">{message}</p>
+      {problem.code !== 'NETWORK' && problem.code !== 'CONTRACT' && problem.detail.trim() !== message.trim() ? <p className="mt-2 text-sm text-ink">Server reason: {problem.detail}</p> : null}
       {fix ? <p className="mt-6 text-sm text-ink">{fix}</p> : null}
       {action ? <div className="mt-8">{action}</div> : null}
     </div>
@@ -22,4 +23,9 @@ export function Loading({ label }: { label: string }) {
       {label}
     </p>
   );
+}
+
+/** Shared query feedback; callers retain their page-specific empty and not-found states. */
+export function QueryState({ query, label }: { query: { isPending: boolean; error: unknown }; label: string }) {
+  return <>{query.isPending ? <Loading label={label} /> : null}{query.error ? <ProblemNotice problem={query.error as ApiProblem} /> : null}</>;
 }
