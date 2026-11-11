@@ -1,6 +1,6 @@
 # Database
 
-The single PostgreSQL 16 foundation contains 37 tables, 324 columns, 81 foreign
+The single PostgreSQL 16 foundation contains 37 tables, 326 columns, 81 foreign
 keys and four SQL-owned views (migration 015 added payment_credit and
 credit_application for ADR0021 credit forward; migration 016 added
 credit_refund, credit_refund_part, credit_refund_payout and v_credit_refund for
@@ -11,6 +11,24 @@ transfer_out/transfer_in history instead of move_out/assign, for the ADR0025
 transfer, with no table change; migration 019 adds payment.official_receipt_number and payment.payment_method with their CHECKs and the guard_payment_receipt trigger, which refuses an OR number already recorded at the same property, for ADR0029; migration 020 adds maintenance_task.cancelled_at and cancel_reason, status cancelled, ck_maintenance_task_cancel and the replaced lintel_guard_task that lets a done or cancelled task return to pending, for ADR0031; migration 021 adds billing_run_reversal and the guard_billing_run_reversal trigger, which refuses the reversal of a cycle that is not posted or whose regular bills carry a payment, credit application or deposit settlement, for ADR0032; migration 022 replaces v_bill_paid so its derived status turns overdue on the Asia/Manila calendar date of the read, (now() AT TIME ZONE 'Asia/Manila')::date, instead of the session's current_date, with the same columns, money and grants, for ADR0035). Ordered SQL is authoritative; schema.ts is a
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
+
+## ADR0039 integrity protections (migrations 023-025)
+
+The dedicated schema change adds a private NOLOGIN ledger writer, a deferred
+reversal-offset check, immutable identity parent legs, bill property agreement
+and allocation configuration locks without changing table/column/FK counts.
+The new migrations refuse preexisting unsupported credit/refund lineage or
+conflicting ancestry instead of rewriting stored history. The native tests,
+clean/forward-upgrade and golden evidence live in
+[evidence/2026-11-11-integrity](evidence/2026-11-11-integrity/README.md).
+
+Only the existing credit-entry triggers can write internal credit/refund
+source/use rows. Application payment, close, statement and payout interfaces
+retain their behavior. Allocation-rule callers must adopt the configuration
+lock function from 025 before planning or taking rule row locks; that app change
+is a dependent PR. Apply 023-025 before deploying those new callers. The
+[simplification proposal](../docs/02-data/schema-simplification-proposal.md)
+is proposed separately; no table is folded or optional feature removed here.
 
 ## Commands
 
@@ -44,7 +62,7 @@ The four fixture scenarios are ordered. Core and extra provide the September
 snapshot; move-out and transfer provide the care/history snapshot. All four
 can rerun after transfer with unchanged table-row fingerprints. That proves
 seed replay, not billing-engine, HTTP-key or scheduler execution. Seed accounts
-use synthetic non-login PHC strings; authentication is not implemented.
+use synthetic non-login PHC strings; these SQL fixtures do not prove authentication.
 
 The verification files run read-only. Core reports 14 assertions (the 13th is the
 BR-PAY-06 credit-consumption check, the 14th the ADR0022 refund check); care
@@ -98,7 +116,7 @@ npm --prefix db run check
 Node 22.21.1 is the captured verification runtime. The mirror checker compares
 column types/nullability, default presence, identities, key columns/actions,
 and constraint/index inventory against native PostgreSQL metadata. It checks
-the three hand-SQL exclusions and the check_transfer_pair constraint trigger
+the three hand-SQL exclusions and the check_transfer_pair and check_reversal_offsets constraint triggers
 (migration 018) separately. It does not prove expression
 equivalence, every index predicate or trigger semantics. The native regressions
 exercise selected behavior. No drizzle-kit push/generate command is used to

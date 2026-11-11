@@ -4,6 +4,8 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Harden database integrity under ADR0039: private credit/refund writers, commit-time reversal offsets and bill locks, stable property/space identity, bill property agreement and allocation configuration coordination. Migrations 023-025 preserve the table/column/API shape and refuse inconsistent legacy lineage. The application adopts the rule-lock protocol in a dependent change.
+
 - Improve frontend usability across bills, stays, inspections, maintenance, tenant statements and forms: names before secondary codes, outstanding-first bills, direct record links, immediate filter choices and code-on-blur, first-error focus, visible dialog actions, phone maintenance menus, due-date emphasis and issued-month headings. Add lazy route bundles, extracted payment/maintenance/dashboard components, shared query feedback and a real-browser payment/credit regression. Record all eight review areas and limits in docs/04-ui/usability-batch.md.
 
 - Fix long damage-charge bill/report codes by wrapping after hyphens; refresh cached billing, stay credit, refund and dashboard data after money writes; show recovery actions for unexpected route errors while retaining signed-in navigation. FR-003, FR-018, NFR-USE-002; frontend only. Evidence: docs/07-testing/evidence/2026-11-11-web-resilience/.

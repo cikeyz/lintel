@@ -1,0 +1,16 @@
+test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table (test_integrity.IntegrityTests.test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table) ... FAIL
+
+======================================================================
+FAIL: test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table (test_integrity.IntegrityTests.test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 79, in test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table
+    self.rejected("SET LOCAL ROLE lintel_app; CREATE TEMP TABLE forged_ledger(dummy int); "
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.417s
+
+FAILED (failures=1)

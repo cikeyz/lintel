@@ -23,6 +23,9 @@
 // GROUP: domain (31 tables)
 
 // T01
+// ADR0039 migrations 023-025 preserve this structural model. Private ledger
+// writer permissions, stable parentage, bill ancestry, deferred reversal offsets
+// and property configuration locks are SQL-owned behavior in the catalog.
 Table property {
   property_id bigint [pk, increment]
   property_code text [unique, not null]

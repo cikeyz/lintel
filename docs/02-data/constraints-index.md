@@ -10,6 +10,14 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 
 001 installs btree_gist only. 004 creates all billing tables before adding the allocation FK and creates views last. 005 installs citext before app_user and adds fk_utility_charge_created_by after its UUID target exists. 009 adds the verified-charge link on bill_item. Down drops late FKs before their target tables. No applied migration is edited; the isolated build follows this live catalog rather than the frozen snapshot.
 
+## ADR0039 integrity and configuration protocol
+
+Migration 023 removes app INSERT on payment_credit, credit_application, credit_refund and credit_refund_part. A dedicated NOLOGIN lintel_ledger_writer owns the four fixed-search-path credit-entry trigger functions; only it may execute apply/refund/settle mutators. The four internal entry trigger functions reject noncanonical tables and cannot be attached by PUBLIC or lintel_app. Existing bill/credit/deposit locks and append-only protections remain. Deferred constraint trigger check_reversal_offsets on billing_run_reversal validates every nonzero run bill's canonical negating line at commit. This is a SQL-owned constraint trigger, not a row CHECK.
+
+Migration 024 adds guard_stable_ancestry on rental_unit, room, bed_space, property_asset and billing_cycle and guard_bill_property on bill. Identity parent legs are immutable, and bill cycle/tenancy properties must agree. No FK actions or column shapes change.
+
+Migration 025 adds a_lock_allocation_configuration BEFORE allocation_rule DML and lintel_lock_allocation_configuration(property_id,write). Shared billing and exclusive configuration transaction advisory locks serialize the whole matching set by property, before caller rule row locks. Multiple-property locks use ascending IDs. Existing guard_rule still refuses posted-version changes after waiting. These are normal triggers/functions; they add no dictionary column or row constraint.
+
 ## 2. Named catalog
 
 | Name | Type | Table | Mig | Columns | Ref target | ON DELETE / UPDATE | Inv / BR ref | Description |

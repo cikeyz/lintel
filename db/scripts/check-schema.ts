@@ -85,7 +85,7 @@ for (const [name, target] of exclusions) {
   if (!found || found.kind !== 'x' || found.table_name !== 'tenancy' || !same(found.columns, [target,'stay'])) errors.push(`SQL-owned exclusion: ${name}`);
 }
 // Constraint triggers are trigger behavior, not table constraints, so Drizzle cannot mirror them; each is listed by name.
-const sqlOwnedTriggers = new Map([['check_transfer_pair', 'occupancy_history']]);
+const sqlOwnedTriggers = new Map([['check_transfer_pair', 'occupancy_history'], ['check_reversal_offsets', 'billing_run_reversal']]);
 for (const [name, table] of sqlOwnedTriggers) {
   const found = constraints.get(name);
   if (!found || found.kind !== 't' || found.table_name !== table) errors.push(`SQL-owned constraint trigger: ${name}`);

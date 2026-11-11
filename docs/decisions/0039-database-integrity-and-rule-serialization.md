@@ -1,0 +1,23 @@
+# ADR0039 - Protect ledger writers, historical ancestry and rule snapshots
+
+Status: accepted for implementation under CK's 2026-11-11 instruction to proceed with the database audit fixes. Independent path-owner review and formal gate acceptance remain pending.
+
+Requirements: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008. Use cases: UC-01, UC-02, UC-03, UC-04, UC-08.
+
+The [database audit](../02-data/database-audit-2026-11-11.md) reproduces unsupported credit/refund writes, reversal markers without offsets, conflicting property ancestry and a rule-edit/billing race. These violate the existing source-money, history, scope and snapshot requirements. The corrections introduce no new public field, path, code, table, financial policy or workflow.
+
+## Decisions
+
+1. Migration 023 creates a NOLOGIN, non-superuser `lintel_ledger_writer` role with only the SELECT/INSERT/sequence rights needed by the existing credit engine. The four credit-entry trigger functions execute as this owner with a fixed `public,pg_temp` search path, reject noncanonical trigger tables, and are not executable by PUBLIC or lintel_app for attaching new triggers. The three mutation helpers are executable only by the internal writer, not PUBLIC or `lintel_app`. Application raw INSERT on payment_credit, credit_application, credit_refund and credit_refund_part is removed; SELECT remains. Payout INSERT remains an authorized staff action with its existing guard. This narrows the storage implementation of ADR0021 D2/D7 and ADR0022 D4 without changing their money order or outcomes. The internal role is not granted to the application login or role.
+2. The reversal insert guard locks its regular bills before checking money movement. A deferred constraint trigger on billing_run_reversal verifies the ADR0032 D6 negating line for each nonzero regular-bill run total at commit. It matches the existing reversal description, amount and transaction timestamp. Independent adjustments remain independent. Marker and offsets may be inserted in either order within one transaction. ADR0032's wire behavior and no-money-moved gate remain unchanged.
+3. Migration 024 makes the identity-defining parent legs of rental_unit, room, bed_space, property_asset and billing_cycle immutable. Public label/description/state patches remain available. Existing HTTP writes do not expose parent relocation. Retained domain identity is not repointed to a different property or space; a future relocation workflow requires an explicit decision. A bill insert verifies that its cycle and tenancy resolve to the same property. This makes the stable identity assumed by FR-006/008 explicit at the database boundary.
+4. Migration 025 supplies `lintel_lock_allocation_configuration(property_id, write)` and serializes all allocation-rule insert/update/delete attempts by property with transaction advisory locks. Billing acquires the shared configuration lock before reading/planning; rule create/PATCH acquires the exclusive lock before acquiring rule row locks or reading mutable rule terms. Rule DML also acquires that exclusive lock in a BEFORE trigger so new matching rows cannot appear while a billing plan is protected. Multiple-property locks use ascending property IDs; configuration locks precede rule row locks. The existing cycle/tenant/unit/room/bed/bill lock order remains. No external I/O runs under these locks.
+5. Database work and application lock adoption land in separate dependent PRs. Application writes require migration 025 before the new caller runs. The schema PR alone closes raw ledger/ancestry gaps; the rule-race fix requires both layers.
+
+## Consequences and verification
+
+The schema retains 37 tables, 326 columns and 81 FKs. New protections are roles, function ownership/permissions, triggers and transaction coordination. Applied migrations 001-022 are unchanged. Explicit DOWN headers are for owned scratch rehearsals only; the cluster-scoped internal NOLOGIN role remains after reversal, like lintel_app.
+
+New tests cover raw app credit/refund denial, helper execution denial, legitimate credit/close/refund flows, per-bill reversal offsets at commit, property ancestry and both rule-lock transaction orders. Clean migration, schema mirror, golden fixtures and the existing application suite remain required. An upgrade rehearsal applies only 023-025 to a previously migrated core fixture. No contract version bump is needed because public behavior remains the same for valid requests.
+
+The [simplification proposal](../02-data/schema-simplification-proposal.md) is a separate review artifact. No consolidation or optional-feature removal is approved by this ADR.

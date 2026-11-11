@@ -2,6 +2,9 @@ import { sql } from 'drizzle-orm';
 import { pgTable, pgView, bigint, bigserial, integer, smallint, boolean, text, uuid, date, timestamp, numeric, jsonb, customType, primaryKey, unique, foreignKey, check, uniqueIndex, index } from 'drizzle-orm/pg-core';
 
 // SQL migrations are authoritative. Exclusions, triggers and privileges remain hand SQL.
+// ADR0039 / 023-025 add the private ledger writer, stable ancestry and configuration
+// locks without changing the mirrored fields. Both SQL-owned constraint triggers
+// (transfer pairing and reversal offsets) are checked by scripts/check-schema.ts.
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
 const daterange = customType<{ data: string }>({ dataType: () => 'daterange' });
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });

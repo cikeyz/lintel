@@ -4,6 +4,8 @@ Status: audit and scratch experiments complete; recommendations await review and
 
 Basis: commit `d250ac9`, migrations 001-022, PostgreSQL 16.15, Node 22.21.1 for application execution. The user reports that the professor requests further database optimization. No numerical table limit is supplied.
 
+Implementation follow-up: [ADR0039](../decisions/0039-database-integrity-and-rule-serialization.md) records the first integrity corrections in migrations 023-025 with [native/upgrade evidence](../../db/evidence/2026-11-11-integrity/README.md). Application lock adoption is a dependent change. The findings and measurements below retain their original 001-022 baseline; consolidations and the remaining optimization work are separate proposals.
+
 **Assessment**
 
 The strongest improvements are stricter financial integrity, consistent historical property ownership, locking allocation-rule versions during billing, scoped balance queries, and reliable database upgrades. A large reduction in table count is not supported by the current requirements. Most tables represent different facts or different moments in a workflow.
