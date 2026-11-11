@@ -1,0 +1,394 @@
+{
+  "server": "16.15 (Debian 16.15-1.pgdg13+2)",
+  "counts": {
+    "tables": 37,
+    "domain": 32,
+    "infra": 5,
+    "views": 4,
+    "migrations": 26
+  },
+  "clean_applied": [
+    "001_extensions.sql",
+    "002_spaces.sql",
+    "003_tenancy.sql",
+    "004_billing.sql",
+    "005_identity.sql",
+    "006_audit.sql",
+    "007_assets.sql",
+    "008_inspections.sql",
+    "009_damage.sql",
+    "010_maintenance.sql",
+    "011_correctness_edges.sql",
+    "012_posted_charge_identity.sql",
+    "013_preserve_posted_source.sql",
+    "014_bill_lock_privilege.sql",
+    "015_credit_forward.sql",
+    "016_credit_refund.sql",
+    "017_verified_charge_report.sql",
+    "018_transfer_history.sql",
+    "019_payment_receipt.sql",
+    "020_task_cancel_reopen.sql",
+    "021_billing_run_reversal.sql",
+    "022_bill_status_manila_date.sql",
+    "023_ledger_write_boundary.sql",
+    "024_stable_property_ancestry.sql",
+    "025_allocation_configuration_lock.sql",
+    "026_rule_write_privileges.sql"
+  ],
+  "upgrade_applied": [
+    "023_ledger_write_boundary.sql",
+    "024_stable_property_ancestry.sql",
+    "025_allocation_configuration_lock.sql",
+    "026_rule_write_privileges.sql"
+  ],
+  "source_sha256": {
+    "001_extensions.sql": "aceead162f069ed6a8abb89cb93a67c775b696c41bcd1a557547e0a95202588e",
+    "002_spaces.sql": "99e99299780528ecfe4695abc59f2a305bbbed1cb77b212c261ed2d046bc94e1",
+    "003_tenancy.sql": "3a00e6064bbad7b22d14939ea67ed8f06a3de8a0b14a60669bec4f8f139e92b9",
+    "004_billing.sql": "d9afffda79a5fe4ff74e9a7694730fbef39a901495bc69e67a021698d81d67f6",
+    "005_identity.sql": "6aa83ff8b12599f55976efe77e983a861ad6833df0aa3d6b7c5f865eadb80a47",
+    "006_audit.sql": "d20ed17c59d131de79966c7388138172c0cbe9a308229106234e82aef8c03ee9",
+    "007_assets.sql": "856175192a24bdc155887b3146ac28ec984e5c495574c4dae8c61df4c324d133",
+    "008_inspections.sql": "6d09aa470f3afc6ba93cb5c3f61a8be9fd42ec4852c651d81f01f5dff3e0d4c8",
+    "009_damage.sql": "22a05c0028eb0fca1e31e02cea28c51d0bfdc530ac9c213117bf3d9a89a653d2",
+    "010_maintenance.sql": "c17ea95bae33dd8bcbec4aac8ff5e9eda1e29ac907e455a87e9f8245a6bfec24",
+    "011_correctness_edges.sql": "370adf7c19a3cd6080a7a8ddb37f9b687c64e12dadcd06e8676e5dcb0e4cb6ad",
+    "012_posted_charge_identity.sql": "e346792738d79d61cf2dc16408240d3ebd5af877249567914b0983479148c463",
+    "013_preserve_posted_source.sql": "2588001179bf837f35c9c977c48c50eadc84c9306c679956e1cbddefadd598a7",
+    "014_bill_lock_privilege.sql": "231b16d40b3566a9d6894901d12be3696e15316d99fd95981df55a489bb918b5",
+    "015_credit_forward.sql": "f707d3877d939d02944721c2cb357bf7ad834c0c6626693b923c0d857448dd7d",
+    "016_credit_refund.sql": "511cef7d1ef34e9421398f95e3e9371a8483ea06a610d467f923b3d65c5fb41d",
+    "017_verified_charge_report.sql": "1c42f75ed4feb151d8018d37c85489af8e93e56c1e39e243aa1dfe0cbb954701",
+    "018_transfer_history.sql": "e4b16e0906f771b2b9f656cbaf7c1a2bcd0fe15ff201637dee0c9373a23c9934",
+    "019_payment_receipt.sql": "e0aff2846171052b7bb547fdb141d9317177af23ce7838fb9526efb82b6f3401",
+    "020_task_cancel_reopen.sql": "63657b7a7ad6a0d81038fa7c95a5ed301b0f7fd21cdbfdab70bcf117952de445",
+    "021_billing_run_reversal.sql": "5ac96f66f1965bc53feacaccb104e18ae23f41e696006ea2b79736ab0d03b016",
+    "022_bill_status_manila_date.sql": "0687f4d7b43be90eee7a10c9f8cbd43a80842331e4dfaa89654f13966cf9876b",
+    "023_ledger_write_boundary.sql": "bd4fe5c177dd007eee98a9a76a03e1d41cf4cedd09a8f73c71e3e49cf86ea6ab",
+    "024_stable_property_ancestry.sql": "265302bdb18d9f9efcde632744a03cbb322e5b26f68012ec876f3331c19f7002",
+    "025_allocation_configuration_lock.sql": "b68eeb446911cdc208af054e9bb610e8dbf574b6a9145d13b21ab31f25e79b60",
+    "026_rule_write_privileges.sql": "decd18ac983494f156997fbc5235673bff37fcc08e4d40fe84934a11807c7425"
+  },
+  "before": {
+    "allocation_rule": {
+      "rows": 3,
+      "fingerprint": "ebc65b068f3ba44380f6a6ad4f990748"
+    },
+    "app_user": {
+      "rows": 3,
+      "fingerprint": "e490ade5261da301864651a7e608e5ce"
+    },
+    "audit_log": {
+      "rows": 6,
+      "fingerprint": "9d373357b655e0e71c385e6bba90b732"
+    },
+    "bed_space": {
+      "rows": 6,
+      "fingerprint": "eb7c16e14355a0ef7f4318ff291f7d65"
+    },
+    "bill": {
+      "rows": 6,
+      "fingerprint": "beae28f78b6e722baa083d971fc664e9"
+    },
+    "bill_item": {
+      "rows": 29,
+      "fingerprint": "2f5107b112707dd53a2cbb1e45161368"
+    },
+    "billing_cycle": {
+      "rows": 1,
+      "fingerprint": "4cf56b4bc0b33d31ad4650e775687fe1"
+    },
+    "billing_run_reversal": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "condition_record": {
+      "rows": 6,
+      "fingerprint": "0d1c89f25de6627248f09d665e2036dc"
+    },
+    "credit_application": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund_part": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund_payout": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "damage_report": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "deposit_settlement": {
+      "rows": 6,
+      "fingerprint": "5bdcc9e42e9e52c68ed817fba00fa697"
+    },
+    "inspection": {
+      "rows": 6,
+      "fingerprint": "4e733874b705104c500fbfbbbdea4544"
+    },
+    "issue_category": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "maintenance_schedule": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "maintenance_task": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "occupancy_history": {
+      "rows": 6,
+      "fingerprint": "0ec6b123bb1efdb3d7b8cd61e81929fc"
+    },
+    "outbox": {
+      "rows": 6,
+      "fingerprint": "d9853f3bf642388c11182b8c5a3839e2"
+    },
+    "payment": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "payment_credit": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "property": {
+      "rows": 1,
+      "fingerprint": "625c05e45b49783a05ccd3a6291608c1"
+    },
+    "property_asset": {
+      "rows": 6,
+      "fingerprint": "3fdec58a7865643fe09e46475e5be354"
+    },
+    "rental_rate": {
+      "rows": 6,
+      "fingerprint": "3b91137ed80bea5aa5e5a87a06f6f3d0"
+    },
+    "rental_unit": {
+      "rows": 1,
+      "fingerprint": "7d86992bb7e02598e93dbbf5acc51271"
+    },
+    "repair": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "room": {
+      "rows": 3,
+      "fingerprint": "a70c61f0d970271ca211ddf4da7ad370"
+    },
+    "sessions": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tenancy": {
+      "rows": 6,
+      "fingerprint": "d8d30ac9490c6da2d4e3fff8f8b36816"
+    },
+    "tenant": {
+      "rows": 6,
+      "fingerprint": "fb1ee93cda3c17a13cbd41fce575876d"
+    },
+    "user_property_access": {
+      "rows": 1,
+      "fingerprint": "09ae7319b2fac189bb3318320cad2dcb"
+    },
+    "utility_allocation": {
+      "rows": 23,
+      "fingerprint": "888ef366e7f1b91a450adb37aa7ed420"
+    },
+    "utility_charge": {
+      "rows": 5,
+      "fingerprint": "767443bb3b0bc442d4d7bf04368601a7"
+    },
+    "verified_charge": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "verified_charge_report": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+  },
+  "after": {
+    "allocation_rule": {
+      "rows": 3,
+      "fingerprint": "ebc65b068f3ba44380f6a6ad4f990748"
+    },
+    "app_user": {
+      "rows": 3,
+      "fingerprint": "e490ade5261da301864651a7e608e5ce"
+    },
+    "audit_log": {
+      "rows": 6,
+      "fingerprint": "9d373357b655e0e71c385e6bba90b732"
+    },
+    "bed_space": {
+      "rows": 6,
+      "fingerprint": "eb7c16e14355a0ef7f4318ff291f7d65"
+    },
+    "bill": {
+      "rows": 6,
+      "fingerprint": "beae28f78b6e722baa083d971fc664e9"
+    },
+    "bill_item": {
+      "rows": 29,
+      "fingerprint": "2f5107b112707dd53a2cbb1e45161368"
+    },
+    "billing_cycle": {
+      "rows": 1,
+      "fingerprint": "4cf56b4bc0b33d31ad4650e775687fe1"
+    },
+    "billing_run_reversal": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "condition_record": {
+      "rows": 6,
+      "fingerprint": "0d1c89f25de6627248f09d665e2036dc"
+    },
+    "credit_application": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund_part": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "credit_refund_payout": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "damage_report": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "deposit_settlement": {
+      "rows": 6,
+      "fingerprint": "5bdcc9e42e9e52c68ed817fba00fa697"
+    },
+    "inspection": {
+      "rows": 6,
+      "fingerprint": "4e733874b705104c500fbfbbbdea4544"
+    },
+    "issue_category": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "maintenance_schedule": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "maintenance_task": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "occupancy_history": {
+      "rows": 6,
+      "fingerprint": "0ec6b123bb1efdb3d7b8cd61e81929fc"
+    },
+    "outbox": {
+      "rows": 6,
+      "fingerprint": "d9853f3bf642388c11182b8c5a3839e2"
+    },
+    "payment": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "payment_credit": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "property": {
+      "rows": 1,
+      "fingerprint": "625c05e45b49783a05ccd3a6291608c1"
+    },
+    "property_asset": {
+      "rows": 6,
+      "fingerprint": "3fdec58a7865643fe09e46475e5be354"
+    },
+    "rental_rate": {
+      "rows": 6,
+      "fingerprint": "3b91137ed80bea5aa5e5a87a06f6f3d0"
+    },
+    "rental_unit": {
+      "rows": 1,
+      "fingerprint": "7d86992bb7e02598e93dbbf5acc51271"
+    },
+    "repair": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "room": {
+      "rows": 3,
+      "fingerprint": "a70c61f0d970271ca211ddf4da7ad370"
+    },
+    "sessions": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "tenancy": {
+      "rows": 6,
+      "fingerprint": "d8d30ac9490c6da2d4e3fff8f8b36816"
+    },
+    "tenant": {
+      "rows": 6,
+      "fingerprint": "fb1ee93cda3c17a13cbd41fce575876d"
+    },
+    "user_property_access": {
+      "rows": 1,
+      "fingerprint": "09ae7319b2fac189bb3318320cad2dcb"
+    },
+    "utility_allocation": {
+      "rows": 23,
+      "fingerprint": "888ef366e7f1b91a450adb37aa7ed420"
+    },
+    "utility_charge": {
+      "rows": 5,
+      "fingerprint": "767443bb3b0bc442d4d7bf04368601a7"
+    },
+    "verified_charge": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "verified_charge_report": {
+      "rows": 0,
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+  },
+  "all_table_fingerprints_unchanged": true,
+  "allocation_rule_app_privileges": {
+    "select": true,
+    "insert": true,
+    "update": false,
+    "delete": false,
+    "truncate": false,
+    "column_update": {
+      "rule_id": false,
+      "rule_code": false,
+      "rule_name": true,
+      "property_id": false,
+      "unit_id": false,
+      "scope": false,
+      "method": true,
+      "utility_type": false,
+      "params": true,
+      "is_active": true,
+      "created_at": false,
+      "updated_at": true
+    }
+  }
+}

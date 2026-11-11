@@ -1,0 +1,102 @@
+test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact (test_integrity.IntegrityTests.test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact) ... FAIL
+test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers (test_integrity.IntegrityTests.test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers) ... FAIL
+test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting (test_integrity.IntegrityTests.test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting) ... FAIL
+test_FR_005_PG16_04_bill_and_cycle_share_property (test_integrity.IntegrityTests.test_FR_005_PG16_04_bill_and_cycle_share_property) ... FAIL
+test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history (test_integrity.IntegrityTests.test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history) ... FAIL
+test_FR_006_PG16_06_open_cycle_property_is_stable (test_integrity.IntegrityTests.test_FR_006_PG16_06_open_cycle_property_is_stable) ... FAIL
+test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit (test_integrity.IntegrityTests.test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit) ... FAIL
+test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts (test_integrity.IntegrityTests.test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts) ... FAIL
+test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private (test_integrity.IntegrityTests.test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private) ... FAIL
+
+======================================================================
+FAIL: test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact (test_integrity.IntegrityTests.test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 20, in test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact
+    self.rejected("""SET LOCAL ROLE lintel_app;
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers (test_integrity.IntegrityTests.test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 28, in test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers
+    self.rejected("""SET LOCAL ROLE lintel_app;
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting (test_integrity.IntegrityTests.test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 116, in test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting
+    if first.poll() is not None:self.fail(first.stderr.read())
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ERROR:  42883
+
+
+======================================================================
+FAIL: test_FR_005_PG16_04_bill_and_cycle_share_property (test_integrity.IntegrityTests.test_FR_005_PG16_04_bill_and_cycle_share_property)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 53, in test_FR_005_PG16_04_bill_and_cycle_share_property
+    self.rejected("""SET LOCAL ROLE lintel_app;
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history (test_integrity.IntegrityTests.test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 68, in test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history
+    self.rejected('SET LOCAL ROLE lintel_app; '+statement, '55000')
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_006_PG16_06_open_cycle_property_is_stable (test_integrity.IntegrityTests.test_FR_006_PG16_06_open_cycle_property_is_stable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 75, in test_FR_006_PG16_06_open_cycle_property_is_stable
+    self.rejected("UPDATE billing_cycle SET property_id=(SELECT property_id FROM property WHERE property_code='PROP-INT') WHERE cycle_code='CYC-OPEN-INT';", '55000')
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit (test_integrity.IntegrityTests.test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 81, in test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit
+    self.assertNotEqual(result.returncode,0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts (test_integrity.IntegrityTests.test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 35, in test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts
+    self.rejected("""SET LOCAL ROLE lintel_app;
+  File "/home/ubuntu/lintel/db/tests/test_database.py", line 71, in rejected
+    self.assertNotEqual(result.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private (test_integrity.IntegrityTests.test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 41, in test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private
+    self.assertEqual(self.sql("SELECT rolcanlogin OR rolsuper OR rolcreaterole FROM pg_roles WHERE rolname='lintel_ledger_writer';"), 'f')
+AssertionError: '' != 'f'
++ f
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.684s
+
+FAILED (failures=9)

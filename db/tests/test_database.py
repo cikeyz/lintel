@@ -657,7 +657,13 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.rejected("""SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference)
           SELECT b.bill_id,1,'REV-PAID' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-03' AND b.kind='regular';
           """ + reverse('CYC-2026-09', admin), '23514')
-        self.sql(reverse('CYC-2026-09', landlord))
+        # ADR0039 also checks the marker's financial offsets at commit.
+        self.sql('BEGIN; '+reverse('CYC-2026-09', landlord)+"""
+          INSERT INTO bill_item(bill_id,item_key,kind,description,amount)
+          SELECT b.bill_id,'adj:1','adjustment','Billing run reversed: Synthetic wrong charge',-sum(i.amount)
+          FROM bill b JOIN bill_item i USING(bill_id) WHERE b.kind='regular'
+          AND (i.item_key='rent' OR i.item_key LIKE 'util:%')
+          GROUP BY b.bill_id HAVING sum(i.amount)<>0; COMMIT;""")
         self.assertEqual(self.sql("SELECT r.reason||'/'||(r.reversed_by='" + landlord + "') FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-2026-09';"), 'Synthetic wrong charge/true')
         self.rejected(reverse('CYC-2026-09', admin), '23505')
         self.rejected('UPDATE billing_run_reversal SET reason=reason;', '55000')

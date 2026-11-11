@@ -1,0 +1,22 @@
+{
+  "check": "document-model consistency only",
+  "metrics": {
+    "tables": 37,
+    "domain_tables": 32,
+    "infra_tables": 5,
+    "columns": 326,
+    "foreign_keys": 81,
+    "catalog_rows": 227,
+    "functional_requirements": 25,
+    "live_business_rules": 129,
+    "linked_business_rules": 128,
+    "functional_must_effort": 14.5,
+    "functional_total_effort": 31.5,
+    "must_percent": 46.03,
+    "live_markdown_files": 191
+  },
+  "errors": [],
+  "passed": true,
+  "database_tests": "not executed",
+  "G1": "review and sign-off not recorded"
+}

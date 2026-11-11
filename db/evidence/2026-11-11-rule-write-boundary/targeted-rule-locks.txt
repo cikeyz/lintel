@@ -1,0 +1,10 @@
+test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing) ... ok
+test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing) ... ok
+test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing) ... ok
+test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting (test_integrity.IntegrityTests.test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting) ... ok
+test_FR_004_PG16_07_billing_waits_for_configuration_then_reads_new_terms (test_integrity.IntegrityTests.test_FR_004_PG16_07_billing_waits_for_configuration_then_reads_new_terms) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 13.666s
+
+OK

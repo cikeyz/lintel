@@ -48,7 +48,7 @@ PRs #119-#131 remain Unreleased on the November 2 status basis, main `ffcf096`.
 |---|---|
 | Documents | PRD, use cases, RTM, data dictionary, constraint catalog, architecture, security, QA and runbook documents are authored |
 | API contract | `contracts/openapi.yaml` 1.18.0 with matching Zod schemas and drift checks; G2 freeze is not recorded |
-| Database | 22 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
+| Database | 26 ordered PostgreSQL 16 migrations, Drizzle mirror, four fixture scenarios, core and care verification ([db/README.md](db/README.md)) |
 | Application core | Single Hono app: session login, CSRF, scope, rate limits, problem documents, redacted audit, replay store ([app/README.md](app/README.md)) |
 | Routes and UI | Ledger space, tenancy and billing flows; Upkeep reports, inspections and maintenance; staff and tenant UI including Stays, receipts and stay credit ([app inventory](app/README.md), [web inventory](web/README.md)) |
 | Deployment | One Docker image serves the SPA and the API on one origin; docker-compose.yml runs PostgreSQL 16, migrations, a fictional demo seed and the app; CI builds and smoke-tests it ([ADR0026](docs/decisions/0026-production-serving-and-demo-stack.md)) |

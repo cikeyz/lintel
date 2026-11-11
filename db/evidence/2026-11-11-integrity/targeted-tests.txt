@@ -1,0 +1,18 @@
+test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact (test_integrity.IntegrityTests.test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact) ... ok
+test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers (test_integrity.IntegrityTests.test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers) ... ok
+test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting (test_integrity.IntegrityTests.test_FR_004_PG16_06_rule_configuration_lock_blocks_changes_until_posting) ... ok
+test_FR_004_PG16_07_billing_waits_for_configuration_then_reads_new_terms (test_integrity.IntegrityTests.test_FR_004_PG16_07_billing_waits_for_configuration_then_reads_new_terms) ... ok
+test_FR_005_PG16_04_bill_and_cycle_share_property (test_integrity.IntegrityTests.test_FR_005_PG16_04_bill_and_cycle_share_property) ... ok
+test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history (test_integrity.IntegrityTests.test_FR_006_PG16_05_space_and_asset_parentage_do_not_rewrite_history) ... ok
+test_FR_006_PG16_06_open_cycle_property_is_stable (test_integrity.IntegrityTests.test_FR_006_PG16_06_open_cycle_property_is_stable) ... ok
+test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit (test_integrity.IntegrityTests.test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit) ... ok
+test_FR_006_PG16_08_reversal_waits_for_inflight_payment_then_refuses (test_integrity.IntegrityTests.test_FR_006_PG16_08_reversal_waits_for_inflight_payment_then_refuses) ... ok
+test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts (test_integrity.IntegrityTests.test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts) ... ok
+test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private (test_integrity.IntegrityTests.test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private) ... ok
+test_NFR_MAIN_002_PG16_01_upgrade_refuses_unsupported_credit_without_rewriting_it (test_integrity.IntegrityTests.test_NFR_MAIN_002_PG16_01_upgrade_refuses_unsupported_credit_without_rewriting_it) ... ok
+test_NFR_MAIN_002_PG16_02_upgrade_refuses_conflicting_ancestry (test_integrity.IntegrityTests.test_NFR_MAIN_002_PG16_02_upgrade_refuses_conflicting_ancestry) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 54.590s
+
+OK

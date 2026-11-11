@@ -1,0 +1,9 @@
+test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table (test_integrity.IntegrityTests.test_FR_008_PG16_04_app_cannot_attach_internal_writers_to_another_table) ... ok
+test_FR_008_PG16_05_internal_writers_reject_foreign_trigger_context (test_integrity.IntegrityTests.test_FR_008_PG16_05_internal_writers_reject_foreign_trigger_context) ... ok
+test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit (test_database.DatabaseBehaviorTests.test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit) ... ok
+test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement (test_database.DatabaseBehaviorTests.test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.009s
+
+OK

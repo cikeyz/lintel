@@ -47,6 +47,14 @@ The migrate step applies the chain only to an empty public schema and otherwise 
 
 ## Backup, restore and rollback
 
+### ADR0039 database integrity deployment order
+
+For an established database at 022, apply the reviewed forward files 023_ledger_write_boundary.sql, 024_stable_property_ancestry.sql, 025_allocation_configuration_lock.sql and 026_rule_write_privileges.sql through the direct migration connection before deploying the application configuration-lock caller. The initial whole-chain migrate command still accepts empty schemas only; docker/migrate.sh skips nonempty public schemas and does not prove that this upgrade is installed. Never assume the application login owns migrations or the private ledger writer.
+
+Migrations 023/024 fail with SQLSTATE 55000 on unsupported existing credit/refund lineage or conflicting ancestry. Preserve those facts and investigate an explicit corrective plan; the migrations do not delete or silently rewrite them. The private writer must be isolated NOLOGIN infrastructure with no lintel_app membership. Its four fixed-search-path credit triggers retain the canonical transaction/lock behavior. Rehearse the 022-to-025 upgrade and verify the golden money before switching the app; [captured native/upgrade evidence](../../db/evidence/2026-11-11-integrity/README.md) records a scratch run. Automated applied-version tracking remains a separate audit follow-up.
+
+ADR0040 adds 026's rule-entry permission boundary. Confirm lintel_app has no allocation_rule DELETE/table-wide UPDATE and has column UPDATE only on rule_name, method, params, is_active and updated_at. This rejects forbidden deletion/key changes before locks; it does not replace the configuration-before-row order for explicit locking callers. Rehearse the full 022-to-026 upgrade using the [review-fix evidence](../../db/evidence/2026-11-11-rule-write-boundary/README.md). Keep 001-025 source files immutable.
+
 Before defense, capture a direct-connection PostgreSQL custom-format dump within one hour. Keep at most three synthetic demo backups in ignored storage. The G4 rehearsal restores to a disposable local PG16 target and reruns Q1a/Q2/Q3 with exact golden values and zero mismatches; inherited recovery target is under two minutes. Save timing and output, not credentials or dumps in git.
 
 Rollback levels: L1 stop/restart a verified process; L2 revert the reviewed application release; L3 restore a verified synthetic demo snapshot on a scratch/demo copy; L4 apply a corrective forward migration after review; L5 switch the demo to the identical local PG16 fallback and correct public UI base URL. Never down-migrate the graded local truth or Neon main to improvise recovery; no destructive command targets an existing database in this document.

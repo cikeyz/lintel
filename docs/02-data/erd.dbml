@@ -2,8 +2,8 @@
 // Status: v0.2 internal rulings authored 2026-10-13; formal G1/G2 sign-off pending; SQL applied on isolated PG16.
 // Source: docs/reference/planning-snapshot/consolidation/C01-fused-schema.md section 6.2,
 //   inherited base; live changes follow schema-rulings.md (SR-01..SR-34). The frozen snapshot stays untouched.
-// Entity count, scripted: 31 domain tables T01-T31 + 5 infra tables = 36 Table blocks, 4 derived views
-//   (T26-T27 from migration 015, ADR0021; T28-T30 from migration 016, ADR0022; T31 from migration 017, ADR0023).
+// Entity count, scripted: 32 domain tables + 5 infra tables = 37 Table blocks, 4 derived views
+//   (T26-T27 from migration 015, ADR0021; T28-T30 from migration 016, ADR0022; T31 from migration 017, ADR0023; T32 from migration 021, ADR0032).
 // Money remains numeric(12,2); migration 011 rejects NaN without changing columns.
 //   Count them with: Select-String -Path erd.dbml -Pattern '^Table ' | Measure-Object
 // Product: Lintel, one app, one PostgreSQL 16 database, one UI.
@@ -23,6 +23,9 @@
 // GROUP: domain (31 tables)
 
 // T01
+// ADR0039 migrations 023-025 preserve this structural model. Private ledger
+// writer permissions, stable parentage, bill ancestry, deferred reversal offsets
+// and property configuration locks are SQL-owned behavior in the catalog.
 Table property {
   property_id bigint [pk, increment]
   property_code text [unique, not null]

@@ -4,7 +4,17 @@ Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: reviewed internal design; a
 
 Authority: [PRD](../01-requirements/prd.md), [rulings](schema-rulings.md), [constraint catalog](constraints-index.md) and the live [DBML](erd.dbml). The frozen C01/C02 pack supplies provenance, not executable current DDL. Column inventory, type and nullability are checked by `python scripts/check_baseline.py`.
 
-The model contains 25 domain tables, 5 infra tables and 3 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
+The model contains 32 domain tables, 5 infra tables and 4 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
+
+## Integrity write protocol (ADR0039)
+
+Migrations 023-026 preserve every table and column below. payment_credit, credit_application, credit_refund and credit_refund_part are SELECT-only to lintel_app; their existing credit-entry triggers execute as the narrowly privileged NOLOGIN lintel_ledger_writer. The mutating apply/refund/settle helpers and the four internal trigger functions are not executable by PUBLIC or lintel_app; the trigger functions also reject foreign-table attachments. Canonical preexisting triggers continue to fire on PG16. Payment, bill-line, close and deposit-settlement entry points retain their existing transaction/credit-lock behavior. Payout remains a guarded staff insert.
+
+check_reversal_offsets is a deferred constraint trigger on billing_run_reversal: each nonzero regular-bill run total requires its matching negating adjustment at commit, using the existing description and transaction timestamp. Independent adjustments are retained. rental_unit.property_id, room.unit_id, bed_space.room_id, the property_asset unit/room/bed legs and billing_cycle.property_id are immutable identity anchors. Labels and supported non-parent patches remain editable. A bill's cycle property must agree with its tenancy's space property.
+
+Allocation-rule DML uses an exclusive property configuration advisory lock; billing holds the shared lock before reading/planning through commit. Rule create/PATCH takes that lock before rule row locks. The same lock protects matching-set inserts and version edits. See ADR0039 and the constraint catalog for exact triggers and function permissions.
+
+ADR0040/migration 026 removes table-wide UPDATE, DELETE and TRUNCATE on allocation_rule from PUBLIC/lintel_app. lintel_app retains SELECT/INSERT and column UPDATE only on rule_name, method, params, is_active and updated_at. Unsupported deletion and identity/scope rewrites fail before tuple locking; the retained posted-version guard still checks supported edits after configuration waits. Explicit row-locking callers and privileged migration owners follow the configuration-before-row protocol.
 
 ## T01 property - Property
 
