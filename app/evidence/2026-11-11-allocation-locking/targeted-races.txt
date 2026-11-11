@@ -1,0 +1,9 @@
+
+ RUN  v3.2.4 /srv/audit/app
+
+ ✓ tests/allocation-rule-race.test.ts (2 tests) 587ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:33:01
+   Duration  2.44s (transform 673ms, setup 0ms, collect 1.49s, tests 587ms, environment 0ms, prepare 85ms)

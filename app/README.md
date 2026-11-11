@@ -9,6 +9,8 @@ acceptance are not recorded.
 
 ## What the core provides
 
+ADR0039 coordinates allocation configuration with billing through migration 025's property transaction advisory lock. Billing takes the shared lock before planning; rule create/PATCH takes the exclusive lock before rule row locks, and PATCH re-reads after waiting. [HTTP-race and full application evidence](evidence/2026-11-11-allocation-locking/README.md) records 284 passing tests on the upgraded PG16 template. Deploy the database's 023-025 integrity changes first. Public contract 1.18.0 remains unchanged; formal acceptance and independent review remain separate.
+
 | Concern | File | Authority |
 |---|---|---|
 | Environment validation | core/config.ts | .env.example, SR-30 |

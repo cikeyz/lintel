@@ -214,6 +214,11 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
             { rule: 'FR-003', details: [{ path: 'cycleCode', message: `Billing date ${cycle.billing_date}` }] });
         }
 
+        // ADR0039: protect both selected rule versions and the matching set
+        // through posting. Configuration writers take the exclusive lock
+        // before locking a rule row, so inserts/patches cannot race this plan.
+        await tx.execute(sql`SELECT lintel_lock_allocation_configuration(${cycle.property_id}, false)`);
+
         const stays = (await tx.execute<StayRow>(sql`
           SELECT t.tenancy_id::text AS tenancy_id, t.tenancy_code, s.unit_id::text AS unit_id, s.room_id::text AS room_id,
                  CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS grain,

@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /srv/audit/app
+
+ ❯ tests/allocation-rule-race.test.ts (2 tests | 2 failed) 5549ms
+   × Allocation configuration concurrency > TC-FR-004-APP-26 billing waits for an edit and plans with the committed method 2561ms
+     → expected false to be true // Object.is equality
+   × Allocation configuration concurrency > TC-FR-004-APP-27 a rule PATCH waits for the protected billing plan then refuses the posted version 2575ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/allocation-rule-race.test.ts > Allocation configuration concurrency > TC-FR-004-APP-26 billing waits for an edit and plans with the committed method
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/allocation-rule-race.test.ts:59:69
+     57|       await writer.query("UPDATE allocation_rule SET method='occupancy…
+     58|       pending=send('POST','/v1/billing/runs',{cycleCode:f.cycle});
+     59|       expect(await waiting('lintel_lock_allocation_configuration')).to…
+       |                                                                     ^
+     60|       await writer.query('COMMIT');
+     61|       expect((await pending).status).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/allocation-rule-race.test.ts > Allocation configuration concurrency > TC-FR-004-APP-27 a rule PATCH waits for the protected billing plan then refuses the posted version
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ tests/allocation-rule-race.test.ts:84:69
+     82|       expect(await waiting('INSERT INTO utility_allocation')).toBe(tru…
+     83|       patch=send('PATCH',`/v1/allocation-rules/${f.rule}`,{method:'occ…
+     84|       expect(await waiting('lintel_lock_allocation_configuration')).to…
+       |                                                                     ^
+     85|       await latch.query('COMMIT');
+     86|       expect((await billing).status).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  13:29:54
+   Duration  7.57s (transform 723ms, setup 0ms, collect 1.54s, tests 5.55s, environment 0ms, prepare 124ms)

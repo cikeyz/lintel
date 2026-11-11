@@ -152,6 +152,8 @@ export function mountRateRuleRoutes(app: Hono<Env>, deps: Deps): void {
         }
         await checkFixedShares(tx, actor, body.params, propertyId, unitId);
         checkRoomBased(body.scope, body.method);
+        // ADR0039: serialize changes to the matching set with a billing plan.
+        await tx.execute(sql`SELECT lintel_lock_allocation_configuration(${propertyId}, true)`);
         const inserted = await tx.execute<{ rule_id: string }>(sql`
           INSERT INTO allocation_rule (rule_code, rule_name, property_id, unit_id, scope, method, utility_type, params)
           VALUES (${body.ruleCode}, ${body.ruleName}, ${propertyId}, ${unitId}, ${body.scope}, ${body.method}, ${body.utilityType ?? null},
@@ -178,6 +180,13 @@ export function mountRateRuleRoutes(app: Hono<Env>, deps: Deps): void {
     const out = await runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
+        // Resolve scope first, then take the configuration lock BEFORE any
+        // rule row lock. Read current terms again after a possible wait.
+        const scope = await tx.execute<{ property_id: string }>(sql`
+          SELECT ar.property_id::text AS property_id FROM allocation_rule ar
+          WHERE ar.rule_code = ${code} AND ${staffPropertyPredicate(actor, sql`ar.property_id`)}`);
+        if (!scope.rows[0]) throw problems.notFound();
+        await tx.execute(sql`SELECT lintel_lock_allocation_configuration(${scope.rows[0].property_id}, true)`);
         const found = await tx.execute<{ rule_id: string; property_id: string; unit_id: string | null; scope: string; rule_name: string; method: CreateRule['method']; params: RuleParams; is_active: boolean }>(sql`
           SELECT ar.rule_id::text AS rule_id, ar.property_id::text AS property_id, ar.unit_id::text AS unit_id, ar.scope,
                  ar.rule_name, ar.method, ar.params, ar.is_active

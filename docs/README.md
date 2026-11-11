@@ -10,7 +10,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 
 The [November 11 database audit](02-data/database-audit-2026-11-11.md) reviews the current schema, financial invariants, query plans and operations on isolated PG16. It records additional findings and experimental optimization results; it does not change the implementation or establish a formal gate outcome.
 
-The first [ADR0039 integrity corrections](decisions/0039-database-integrity-and-rule-serialization.md) use migrations 023-025 with unchanged table/column/FK counts. [Native and upgrade evidence](../db/evidence/2026-11-11-integrity/README.md) records execution separately from review/gate acceptance; allocation lock adoption is a dependent application change. [Schema simplification alternatives](02-data/schema-simplification-proposal.md) remain proposed.
+The first [ADR0039 integrity corrections](decisions/0039-database-integrity-and-rule-serialization.md) use migrations 023-025 with unchanged table/column/FK counts. [Native and upgrade evidence](../db/evidence/2026-11-11-integrity/README.md) records execution separately from review/gate acceptance; the dependent application lock adoption has [284-test and HTTP-race evidence](../app/evidence/2026-11-11-allocation-locking/README.md) on the upgraded PG16 template. [Schema simplification alternatives](02-data/schema-simplification-proposal.md) remain proposed.
 
 Counts and results below name their source run. Earlier feature evidence retains
 its own commit and totals; those totals are not cumulative acceptance results.

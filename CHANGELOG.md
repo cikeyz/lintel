@@ -4,6 +4,8 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Serialize billing rule snapshots with configuration writes under ADR0039: billing holds the shared property configuration lock through posting; rule create/PATCH takes the exclusive lock before rule row locks and PATCH re-reads after waiting. Two real-HTTP race regressions verify committed-method planning and posted-version refusal. Requires migration 025; API shape remains 1.18.0.
+
 - Harden database integrity under ADR0039: private credit/refund writers, commit-time reversal offsets and bill locks, stable property/space identity, bill property agreement and allocation configuration coordination. Migrations 023-025 preserve the table/column/API shape and refuse inconsistent legacy lineage. The application adopts the rule-lock protocol in a dependent change.
 
 - Improve frontend usability across bills, stays, inspections, maintenance, tenant statements and forms: names before secondary codes, outstanding-first bills, direct record links, immediate filter choices and code-on-blur, first-error focus, visible dialog actions, phone maintenance menus, due-date emphasis and issued-month headings. Add lazy route bundles, extracted payment/maintenance/dashboard components, shared query feedback and a real-browser payment/credit regression. Record all eight review areas and limits in docs/04-ui/usability-batch.md.
