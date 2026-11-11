@@ -29,11 +29,11 @@ export function DialogContent({ title, description, children }: { title: string;
           if (target && target.isConnected && !target.hasAttribute('disabled')) target.focus();
           else document.getElementById('main')?.focus();
         }}
-        className="lt-float-in fixed left-1/2 top-[12vh] z-50 max-h-[84vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 overflow-y-auto rounded-panel border border-concrete bg-surface p-24 shadow-float"
+        className="lt-float-in fixed left-1/2 top-[12vh] z-50 max-h-[84vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 flex flex-col overflow-hidden rounded-panel border border-concrete bg-surface p-24 shadow-float"
       >
         <RD.Title className="lt-display text-lg font-display text-ink">{title}</RD.Title>
         {description ? <RD.Description className="mt-6 text-md text-ink-2">{description}</RD.Description> : null}
-        <div className="mt-16">{children}</div>
+        <div className="mt-16 min-h-0 overflow-y-auto px-4 -mx-4">{children}</div>
       </RD.Content>
     </RD.Portal>
   );

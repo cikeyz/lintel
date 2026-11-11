@@ -6,11 +6,12 @@ import { refreshBilling } from '../api/billing';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { careKeys, useVerifiedCharge } from '../api/queries';
 import type { DamageReport, Inspection, MutationResult, PostVerifiedCharge, VerifiedCharge } from '../api/types';
-import { CodeText } from './CodeText';
 import { chargeableReports, EVIDENCE_REF, splitRefs } from '../lib/care';
 import { formatCentavos, formatDateTime, parsePesos, plural } from '../lib/format';
 import { useSession } from '../session/session';
+import { CodeText } from './CodeText';
 import { Button, Checkbox, Dialog, DialogClose, DialogContent, Loading, Panel, ProblemNotice, TextArea, TextField, useToasts } from './ui';
+import { DialogActions, Form } from './ui/Form';
 
 /**
  * The verified damage charge of a move-out inspection (FR-018, FR-021,
@@ -286,7 +287,7 @@ function ChargeDialog({ inspection, chargeable, others, onDone }: { inspection: 
         </>
       }
     >
-      <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
+      <Form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {notice}
         <fieldset aria-describedby="charge-reports-help">
           <legend className="text-sm font-label text-ink">Damage reports to charge</legend>
@@ -338,7 +339,7 @@ function ChargeDialog({ inspection, chargeable, others, onDone }: { inspection: 
           }}
         />
         {save.error && refusal?.field ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
-        <div className="flex items-center justify-end gap-8 pt-8">
+        <DialogActions>
           {duplicate ? (
             <DialogClose asChild>
               <Button variant="quiet">Close</Button>
@@ -349,12 +350,12 @@ function ChargeDialog({ inspection, chargeable, others, onDone }: { inspection: 
                 <Button variant="quiet">Cancel</Button>
               </DialogClose>
               <Button type="submit" variant="primary" loading={save.isPending} loadingLabel="Recording damage charge">
-                Record damage charge
+                {parsePesos(amount) ? `Post ${formatCentavos(parsePesos(amount)!)} to final bill` : 'Record damage charge'}
               </Button>
             </>
           )}
-        </div>
-      </form>
+        </DialogActions>
+      </Form>
     </DialogContent>
   );
 }

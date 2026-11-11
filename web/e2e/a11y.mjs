@@ -33,8 +33,14 @@ const NARROW = [1280, 375];
 const INSP = '/inspections/INSP-OUT-TEN-1205-02';
 
 const openDialog = name => async page => {
-  await page.getByRole('button', { name }).first().waitFor({ timeout: 15000 });
-  await page.getByRole('button', { name }).first().click();
+  const correction = /^(Edit due date of|Cancel) (TASK-.+)$/.exec(name);
+  if (correction && (page.viewportSize()?.width ?? 1280) < 768) {
+    await page.getByRole('button', { name: `More actions for ${correction[2]}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: correction[1] === 'Cancel' ? 'Cancel task' : 'Edit due date', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name }).first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name }).first().click();
+  }
   await page.getByRole('dialog').waitFor({ timeout: 15000 });
 };
 const submitEmpty = (open, name) => async page => {
@@ -432,9 +438,9 @@ await check('bill-tabs-by-keyboard', async () => {
   await page.keyboard.press('ArrowRight');
   // Radix moves roving focus in a setTimeout, so Enter pressed at once can land on
   // the old tab on a slow runner. Wait until the arrow key has moved focus.
-  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Past due', null, { timeout: 15000 });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Past due, any balance', null, { timeout: 15000 });
   await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Overdue', null, { timeout: 15000 });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent?.trim() === 'Past due, no payments', null, { timeout: 15000 });
   await page.keyboard.press('Enter');
   // A client-side navigation fires no load event; wait for the address instead.
   await page.waitForFunction(() => location.search === '?status=overdue', null, { timeout: 15000 });

@@ -642,3 +642,21 @@ quality floor. Observed output is in the
 
 [Observed evidence](evidence/2026-11-11-web-resilience/README.md). These
 regressions do not execute PostgreSQL or full UAT.
+
+## Frontend usability follow-ups (2026-11-11)
+
+| Case ID | Parent | Assertion | Execution |
+|---|---|---|---|
+| TC-FR-002-WEB-05 | FR-002 | A unit stay links by the public unit code | Vitest |
+| TC-FR-003-WEB-14 | FR-003 | Sign in, warm the stay cache, pay, verify bill totals and refreshed stay credit; duplicate refusal preserves input and focuses its field | Chromium against disposable demo API/PG16 |
+| TC-FR-005-WEB-09 | FR-005 | Outstanding-first ordering, tenant links, explicit past-due filters and compact phone bills | Vitest |
+| TC-FR-005-WEB-10 | FR-005 | Due date hierarchy, closed technical references, staff record links and credit outside arithmetic | Vitest |
+| TC-FR-012-WEB-07 | FR-012 | Code-on-blur, URL/back-forward synchronization without duplicate history entries, Clear filters and invalid drafts | Vitest |
+| TC-FR-014-WEB-13 | FR-014 | Asset name before code, overdue-first order, days late and phone More menu | Vitest |
+| TC-FR-016-WEB-04 | FR-016 | One zero-inspection message and latest-run net balance from server sums | Vitest |
+| TC-NFR-USE-001-WEB-05 | NFR-USE-001 | Named, focusable table scroll areas | Vitest and axe-core |
+| TC-NFR-USE-002-WEB-03 | NFR-USE-002 | First invalid field receives focus and an identical server refusal appears once | Vitest |
+
+Existing TC-FR-018-WEB-02 also asserts the amount-bearing charge button.
+[Evidence and observed verdicts](evidence/2026-11-11-web-usability/README.md)
+record commands and limits. Automated checks do not constitute formal UAT.

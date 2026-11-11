@@ -1,0 +1,265 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/usability.test.tsx -t focuses the first invalid field
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/usability.test.tsx (9 tests | 1 failed | 8 skipped) 1226ms
+   ❯ TC-NFR-USE-002-WEB-03 form focus and refusal deduplication (2)
+     × focuses the first invalid field after submitting sign-in 1223ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/usability.test.tsx > TC-NFR-USE-002-WEB-03 form focus and refusal deduplication > focuses the first invalid field after submitting sign-in
+AssertionError: expected <body><div>…(1)</div></body> to be <input id="_r_0_" …(7)></input> // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="min-h-screen"
+      >
+        <header
+          class="bg-beam"
+        >
+          <div
+            class="mx-auto flex h-48 max-w-[1248px] items-center px-16 lg:px-24"
+          >
+            <span
+              class="inline-flex items-center text-on-beam"
+            >
+              <span
+                class="lt-display text-[21px] leading-none font-heavy tracking-[-0.01em]"
+              >
+                lintel
+              </span>
+            </span>
+          </div>
+        </header>
+        <main
+          class="mx-auto grid max-w-[1248px] grid-cols-1 gap-32 px-16 pt-48 lg:grid-cols-12 lg:px-24 lg:pt-80"
+          id="main"
+        >
+          <div
+            class="lg:col-span-5 lg:col-start-2"
+          >
+            <h1
+              class="text-2xl leading-[36px]"
+            >
+              Sign in
+            </h1>
+            <p
+              class="mt-8 max-w-[44ch] text-md text-ink-2"
+            >
+              Landlords and administrators see the properties they hold. Tenants see their own statements.
+            </p>
+            <form
+              class="mt-32 flex max-w-[400px] flex-col gap-16"
+              novalidate=""
+            >
+              <div
+                class="flex flex-col gap-6"
+              >
+                <label
+                  class="text-sm font-label text-ink"
+                  for="_r_0_"
+                >
+                  Email
+                </label>
+                <input
+                  aria-describedby="_r_0_-error"
+                  aria-invalid="true"
+                  autocomplete="username"
+                  class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
+                  id="_r_0_"
+                  required=""
+                  type="email"
+                  value=""
+                />
+                <p
+                  class="text-xs font-label text-danger"
+                  id="_r_0_-error"
+                >
+                  Enter the email of your account.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-6"
+              >
+                <label
+                  class="text-sm font-label text-ink"
+                  for="_r_1_"
+                >
+                  Password
+                </label>
+                <input
+                  aria-describedby="_r_1_-error"
+                  aria-invalid="true"
+                  autocomplete="current-password"
+                  class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
+                  id="_r_1_"
+                  required=""
+                  type="password"
+                  value=""
+                />
+                <p
+                  class="text-xs font-label text-danger"
+                  id="_r_1_-error"
+                >
+                  Enter your password.
+                </p>
+              </div>
+              <div
+                class="pt-8"
+              >
+                <button
+                  class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-beam text-on-beam border border-beam hover:bg-beam-hover hover:border-beam-hover active:bg-ink disabled:bg-concrete disabled:border-concrete disabled:text-ink-2 h-36 px-16 text-md"
+                  type="submit"
+                >
+                  Sign in
+                </button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+- Expected
++ Received
+
++ <body>
++   <div>
++     <div
++       class="min-h-screen"
++     >
++       <header
++         class="bg-beam"
++       >
++         <div
++           class="mx-auto flex h-48 max-w-[1248px] items-center px-16 lg:px-24"
++         >
++           <span
++             class="inline-flex items-center text-on-beam"
++           >
++             <span
++               class="lt-display text-[21px] leading-none font-heavy tracking-[-0.01em]"
++             >
++               lintel
++             </span>
++           </span>
++         </div>
++       </header>
++       <main
++         class="mx-auto grid max-w-[1248px] grid-cols-1 gap-32 px-16 pt-48 lg:grid-cols-12 lg:px-24 lg:pt-80"
++         id="main"
++       >
++         <div
++           class="lg:col-span-5 lg:col-start-2"
++         >
++           <h1
++             class="text-2xl leading-[36px]"
++           >
++             Sign in
++           </h1>
++           <p
++             class="mt-8 max-w-[44ch] text-md text-ink-2"
++           >
++             Landlords and administrators see the properties they hold. Tenants see their own statements.
++           </p>
++           <form
++             class="mt-32 flex max-w-[400px] flex-col gap-16"
++             novalidate=""
++           >
++             <div
++               class="flex flex-col gap-6"
++             >
++               <label
++                 class="text-sm font-label text-ink"
++                 for="_r_0_"
++               >
++                 Email
++               </label>
+                <input
+                  aria-describedby="_r_0_-error"
+                  aria-invalid="true"
+                  autocomplete="username"
+                  class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
+                  id="_r_0_"
+                  required=""
+                  type="email"
++                 value=""
++               />
++               <p
++                 class="text-xs font-label text-danger"
++                 id="_r_0_-error"
++               >
++                 Enter the email of your account.
++               </p>
++             </div>
++             <div
++               class="flex flex-col gap-6"
++             >
++               <label
++                 class="text-sm font-label text-ink"
++                 for="_r_1_"
++               >
++                 Password
++               </label>
++               <input
++                 aria-describedby="_r_1_-error"
++                 aria-invalid="true"
++                 autocomplete="current-password"
++                 class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
++                 id="_r_1_"
++                 required=""
++                 type="password"
+                  value=""
+                />
++               <p
++                 class="text-xs font-label text-danger"
++                 id="_r_1_-error"
++               >
++                 Enter your password.
++               </p>
++             </div>
++             <div
++               class="pt-8"
++             >
++               <button
++                 class="inline-flex items-center justify-center whitespace-nowrap rounded-control font-label select-none transition-[background-color,border-color,color] duration-100 disabled:cursor-not-allowed bg-beam text-on-beam border border-beam hover:bg-beam-hover hover:border-beam-hover active:bg-ink disabled:bg-concrete disabled:border-concrete disabled:text-ink-2 h-36 px-16 text-md"
++                 type="submit"
++               >
++                 Sign in
++               </button>
++             </div>
++           </form>
++         </div>
++       </main>
++     </div>
++   </div>
++ </body>
+
+ ❯ tests/usability.test.tsx:77:56
+     75|     render(<QueryClientProvider client={new QueryClient()}><MemoryRout…
+     76|     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+     77|     await waitFor(() => expect(document.activeElement).toBe(screen.get…
+       |                                                        ^
+     78|   });
+     79|   it('shows an identical server reason once and preserves a distinct r…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  14:47:16
+   Duration  2.75s (tests 47%, environment 31%, import 16%, transform 5%)

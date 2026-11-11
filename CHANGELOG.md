@@ -4,6 +4,8 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Improve frontend usability across bills, stays, inspections, maintenance, tenant statements and forms: names before secondary codes, outstanding-first bills, direct record links, immediate filter choices and code-on-blur, first-error focus, visible dialog actions, phone maintenance menus, due-date emphasis and issued-month headings. Add lazy route bundles, extracted payment/maintenance/dashboard components, shared query feedback and a real-browser payment/credit regression. Record all eight review areas and limits in docs/04-ui/usability-batch.md.
+
 - Fix long damage-charge bill/report codes by wrapping after hyphens; refresh cached billing, stay credit, refund and dashboard data after money writes; show recovery actions for unexpected route errors while retaining signed-in navigation. FR-003, FR-018, NFR-USE-002; frontend only. Evidence: docs/07-testing/evidence/2026-11-11-web-resilience/.
 
 - Lay out the staff bill actions cleanly at 1024 (web/ only; no contract, schema, app or behaviour change): on `/bills/:billNumber` "Post adjustment" dropped to its own line under "Record payment" at 1024, with and without unused credit, because the facts column is a third of the page from lg; the two buttons now stack at the column's full width from lg to below xl and stay on one line from xl and below lg (375 keeps its one row). Only the bill page passes actions to the shared StatementView, so the tenant statement is unchanged. web/tests/slop-lint.test.ts adds a guard against `sm:` and `2xl:` classes, which the md/lg/xl tokens compile to nothing. Critique at 1280, 1024 and 375 in docs/07-testing/evidence/2026-10-21-bill-actions/.

@@ -185,3 +185,11 @@ Statements print on A4 (`@page` 16 x 14 mm margins); payment receipts print on a
 ## Critique loop
 
 Every screen is screenshot with headless Chromium (playwright-core) against the real API on a PostgreSQL 16 database built from the four seeds, at 1280 and 1024 wide, and 375 for tenant screens. Each screen is scored 100 minus (8 x Critical + 4 x High + 1.5 x Medium) against the banned list; a screen ships at 90 or more with zero Critical. Scores and screenshots live under docs/07-testing/evidence/ per slice.
+
+## Usability refinement (2026-11-11)
+
+The [usability batch](usability-batch.md) adds shared form feedback and scrolling
+dialog footers. Names precede secondary public codes; tenant statement technical
+references use a closed disclosure. A refusal identical to the friendly copy
+appears once, while every distinct server detail stays verbatim. Scrollable
+tables have a named, focusable containing region for keyboard access.

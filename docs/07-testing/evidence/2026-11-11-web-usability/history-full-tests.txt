@@ -1,0 +1,15 @@
+
+> lintel-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+
+ Test Files  30 passed (30)
+      Tests  236 passed (236)
+   Start at  15:35:27
+   Duration  62.20s (tests 47%, environment 34%, import 18%, transform 1%)
+
+    Isolate  30 workers spawned · ~786ms startup each (spawn + environment, per file)
+             at least ~22.79s faster with isolate: false — reuses workers across files instead of one per file

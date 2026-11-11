@@ -1,3 +1,7 @@
+import { useTenancyNames } from '../api/tenancy-names';
+import { useAssetNames } from '../api/asset-names';
+import { LatestRun, PendingInspections, PendingTasks } from '../components/DashboardTables';
+export { lastDayOf } from '../lib/dashboard';
 // Staff property dashboard (FR-016 basic dashboards; page-map.md "Reports").
 // One sentence about the property (places free, money still owed), then the
 // three figures that decide the next action (overdue bills: every bill past
@@ -15,11 +19,10 @@
 import { Link, useSearchParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
 import { useDashboard, useInspections, useMaintenanceTasks, useProperties } from '../api/queries';
-import type { Dashboard, Inspection, MaintenanceTask } from '../api/types';
+import type { Dashboard } from '../api/types';
 import { CapacityMeter } from '../components/CapacityMeter';
-import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Select, Table, Td, Th, Tr, buttonClass } from '../components/ui';
-import { INSPECTION_KIND } from '../lib/care';
-import { formatCentavos, formatDate, formatDayOf, plural } from '../lib/format';
+import { EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Select, Table, Td, Th, Tr, buttonClass } from '../components/ui';
+import { formatCentavos, plural } from '../lib/format';
 import { useNarrow } from '../lib/media';
 import { PageHeader } from '../shell/PageHeader';
 
@@ -47,12 +50,6 @@ export function billingSentence(b: Dashboard['billing']): string {
   return `${formatCentavos(b.outstandingCentavos)} is still owed on ${plural(b.outstandingBills, 'bill')}.`;
 }
 
-/** The day before an exclusive period end (BR-BILL-08: period_end is exclusive), for the period label only. */
-export function lastDayOf(periodEnd: string): string {
-  const [y, m, d] = periodEnd.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
-}
-
 export function DashboardPage() {
   const [params, setParams] = useSearchParams();
   const properties = useProperties();
@@ -61,6 +58,8 @@ export function DashboardPage() {
   const inspections = useInspections({ propertyCode: selected }, !!selected);
   const tasks = useMaintenanceTasks(selected);
   const narrow = useNarrow();
+  const assets = useAssetNames();
+  const names = useTenancyNames();
   const property = properties.data?.find(p => p.propertyCode === selected);
   const error = (properties.error ?? summary.error) as ApiProblem | null;
 
@@ -176,7 +175,7 @@ export function DashboardPage() {
               <EmptyState title="No billing cycle is posted yet" body="The billed and collected amounts appear here once a billing run posts a cycle for this property." />
             )}
           </Panel>
-          <Panel title="Inspections to perform" flush aside={<Link to={inspectionsLink} className="lt-link text-sm">All inspections</Link>}>
+          {(!inspections.data || pending.length > 0) ? <Panel title="Inspections to perform" flush aside={<Link to={inspectionsLink} className="lt-link text-sm">All inspections</Link>}>
             {inspections.isPending ? <Loading label="Loading inspections" /> : null}
             {inspections.error ? (
               <div className="p-16">
@@ -186,8 +185,8 @@ export function DashboardPage() {
             {inspections.data && pending.length === 0 ? (
               <EmptyState title="No inspection is waiting" body="A move-in or move-out inspection appears here when a stay starts or ends at this property." />
             ) : null}
-            {pending.length > 0 ? <PendingInspections rows={pending} narrow={narrow} /> : null}
-          </Panel>
+            {pending.length > 0 ? <PendingInspections rows={pending} narrow={narrow} names={names} /> : null}
+          </Panel> : null}
         </div>
       </div>
       <div className="mt-24">
@@ -201,7 +200,7 @@ export function DashboardPage() {
           {tasks.data && openTasks.length === 0 ? (
             <EmptyState title="No maintenance task is pending" body="Tasks appear here when a maintenance schedule generates them for this property's assets." />
           ) : null}
-          {openTasks.length > 0 ? <PendingTasks rows={openTasks} narrow={narrow} link={t => `${tasksLink}&assetCode=${enc(t.assetCode)}`} /> : null}
+          {openTasks.length > 0 ? <PendingTasks rows={openTasks} narrow={narrow} names={assets.data} link={t => `${tasksLink}&assetCode=${enc(t.assetCode)}`} /> : null}
         </Panel>
       </div>
       <div className="mt-24">
@@ -265,166 +264,5 @@ export function DashboardPage() {
         </Panel>
       </div>
     </>
-  );
-}
-
-type Cycle = NonNullable<Dashboard['billing']['latestCycle']>;
-
-/** ADR0030 D6: the latest posted cycle as one row; billed and collected are the server's sums. */
-function LatestRun({ cycle, narrow }: { cycle: Cycle; narrow: boolean }) {
-  const period = `${formatDate(cycle.periodStart)} to ${formatDate(lastDayOf(cycle.periodEnd))}`;
-  if (narrow) {
-    return (
-      <RowList
-        label="Latest billing run"
-        items={[
-          {
-            key: cycle.cycleCode,
-            title: <span className="break-all">{cycle.cycleCode}</span>,
-            facts: [
-              ['Period', period],
-              ['Due', <DateText date={cycle.dueDate} />],
-              ['Bills', String(cycle.bills)],
-              ['Billed', <Money centavos={cycle.billedCentavos} />],
-              ['Collected', <Money centavos={cycle.collectedCentavos} />],
-            ],
-          },
-        ]}
-      />
-    );
-  }
-  return (
-    <Table caption="Latest billing run">
-      <thead>
-        <tr>
-          <Th>Cycle</Th>
-          <Th className="w-[128px]">Due</Th>
-          <Th numeric className="w-[72px]">Bills</Th>
-          <Th numeric className="w-[136px]">Billed</Th>
-          <Th numeric className="w-[136px]">Collected</Th>
-        </tr>
-      </thead>
-      <tbody>
-        <Tr>
-          <Td>
-            <span className="block whitespace-nowrap">{cycle.cycleCode}</span>
-            <span className="block whitespace-nowrap text-xs text-ink-2">{period}</span>
-          </Td>
-          <Td>
-            <DateText date={cycle.dueDate} />
-          </Td>
-          <Td numeric>{cycle.bills}</Td>
-          <Td numeric>
-            <Money centavos={cycle.billedCentavos} />
-          </Td>
-          <Td numeric>
-            <Money centavos={cycle.collectedCentavos} />
-          </Td>
-        </Tr>
-      </tbody>
-    </Table>
-  );
-}
-
-function PendingInspections({ rows, narrow }: { rows: Inspection[]; narrow: boolean }) {
-  if (narrow) {
-    return (
-      <RowList
-        label="Inspections to perform"
-        items={rows.map(i => ({
-          key: i.inspectionCode,
-          title: (
-            <Link to={`/inspections/${enc(i.inspectionCode)}`} className="lt-link break-all">
-              {i.inspectionCode}
-            </Link>
-          ),
-          facts: [
-            ['Kind', INSPECTION_KIND[i.kind]],
-            ['Stay', i.tenancyCode],
-            ['Requested', formatDayOf(i.requestedAt)],
-          ],
-        }))}
-      />
-    );
-  }
-  return (
-    <Table caption="Inspections to perform">
-      <thead>
-        <tr>
-          <Th>Inspection</Th>
-          <Th className="w-[112px]">Kind</Th>
-          <Th className="w-[136px]">Stay</Th>
-          <Th className="w-[128px]">Requested</Th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(i => (
-          <Tr key={i.inspectionCode} interactive>
-            <Td>
-              <Link to={`/inspections/${enc(i.inspectionCode)}`} className="lt-link whitespace-nowrap">
-                {i.inspectionCode}
-              </Link>
-            </Td>
-            <Td>{INSPECTION_KIND[i.kind]}</Td>
-            <Td className="whitespace-nowrap">{i.tenancyCode}</Td>
-            <Td className="whitespace-nowrap tabular-nums">{formatDayOf(i.requestedAt)}</Td>
-          </Tr>
-        ))}
-      </tbody>
-    </Table>
-  );
-}
-
-function PendingTasks({ rows, narrow, link }: { rows: MaintenanceTask[]; narrow: boolean; link(task: MaintenanceTask): string }) {
-  // Due first: the server's derived overdue flag decides the colored word, never a badge column.
-  const sorted = [...rows].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.taskCode.localeCompare(b.taskCode));
-  const due = (t: MaintenanceTask) => (t.overdue ? <span className="font-label text-amber-ink">Overdue</span> : 'Pending');
-  if (narrow) {
-    return (
-      <RowList
-        label="Maintenance tasks"
-        items={sorted.map(t => ({
-          key: t.taskCode,
-          title: (
-            <Link to={link(t)} className="lt-link break-all">
-              {t.taskCode}
-            </Link>
-          ),
-          facts: [
-            ['Asset', <span className="break-all">{t.assetCode}</span>],
-            ['Due', <DateText date={t.dueDate} />],
-            ['Status', due(t)],
-          ],
-        }))}
-      />
-    );
-  }
-  return (
-    <Table caption="Pending maintenance tasks">
-      <thead>
-        <tr>
-          <Th className="w-[200px]">Task</Th>
-          <Th>Asset</Th>
-          <Th className="w-[128px]">Due</Th>
-          <Th className="w-[112px]">Status</Th>
-        </tr>
-      </thead>
-      <tbody>
-        {sorted.map(t => (
-          <Tr key={t.taskCode} interactive>
-            <Td className="whitespace-nowrap">
-              <Link to={link(t)} className="lt-link">
-                {t.taskCode}
-              </Link>
-            </Td>
-            <Td className="whitespace-nowrap">{t.assetCode}</Td>
-            <Td>
-              <DateText date={t.dueDate} />
-            </Td>
-            <Td>{due(t)}</Td>
-          </Tr>
-        ))}
-      </tbody>
-    </Table>
   );
 }

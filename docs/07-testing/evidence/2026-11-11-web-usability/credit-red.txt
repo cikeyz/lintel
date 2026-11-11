@@ -1,0 +1,692 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/usability.test.tsx -t deducts only the payment
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/usability.test.tsx (9 tests | 1 failed | 8 skipped) 360ms
+   ❯ TC-FR-005-WEB-10 tenant statement hierarchy (3)
+     × deducts only the payment applied to this bill while keeping the full payment visible 357ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/usability.test.tsx > TC-FR-005-WEB-10 tenant statement hierarchy > deducts only the payment applied to this bill while keeping the full payment visible
+TestingLibraryElementError: Unable to find an accessible element with the role "row" and name `/Paid toward this bill/`
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  <p
+    class="text-sm text-ink-2"
+  />
+
+  Name "":
+  <p
+    class="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink"
+  />
+
+  Name "":
+  <p
+    class="mt-6 text-md font-label"
+  />
+
+  Name "":
+  <p
+    class="mt-4 font-label"
+  />
+
+  Name "":
+  <p
+    class="mt-4 text-sm text-ink-2"
+  />
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  <time
+    class="whitespace-nowrap tabular-nums"
+    datetime="2026-10-05"
+  />
+
+  Name "":
+  <time
+    class="whitespace-nowrap tabular-nums"
+    datetime="2026-10-05"
+  />
+
+  Name "":
+  <time
+    class="whitespace-nowrap tabular-nums"
+    datetime="2026-10-01"
+  />
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt />
+
+  Name "":
+  <dt />
+
+  Name "":
+  <dt />
+
+  Name "":
+  <dt />
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd
+    class="break-all"
+  />
+
+  Name "":
+  <dd
+    class="break-all"
+  />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  <details
+    class="mt-16 text-sm text-ink-2"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Credit carried forward":
+  <section
+    aria-label="Credit carried forward"
+    class="mt-24 border-t border-concrete pt-16"
+  />
+
+  Name "Lines and totals":
+  <section
+    aria-label="Lines and totals"
+    class="rounded-panel border border-concrete bg-surface"
+  />
+
+  Name "Lines and totals of BILL-OLD scroll area":
+  <div
+    aria-label="Lines and totals of BILL-OLD scroll area"
+    class="w-full overflow-x-auto"
+    role="region"
+    tabindex="0"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Carried forward as credit":
+  <h2
+    class="text-md font-label"
+  />
+
+  Name "Lines and totals":
+  <h2
+    class="lt-display text-lg text-ink"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "Lines and totals of BILL-OLD":
+  <table
+    class="w-full border-collapse text-sm"
+  />
+
+  --------------------------------------------------
+  caption:
+
+  Name "Lines and totals of BILL-OLD":
+  <caption
+    class="sr-only"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead />
+
+  Name "":
+  <tbody />
+
+  Name "":
+  <tbody
+    class="border-t-2 border-concrete"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Line Amount":
+  <tr />
+
+  Name "Rent ₱100.00":
+  <tr />
+
+  Name "Billed ₱100.00":
+  <tr />
+
+  Name "Paid -₱110.00":
+  <tr />
+
+  Name "Balance of this bill ₱0.00":
+  <tr />
+
+  Name "Previous balanceUnpaid balance of earlier bills of this stay, shown for the total only ₱0.00":
+  <tr />
+
+  Name "Total due ₱0.00":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Line":
+  <th
+    class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2"
+    scope="col"
+  />
+
+  Name "Amount":
+  <th
+    class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2 text-right w-[136px]"
+    scope="col"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "Rent":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums align-top"
+  />
+
+  Name "Billed":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Paid":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "-₱110.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Balance of this bill":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong"
+  />
+
+  Name "₱0.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong"
+  />
+
+  Name "Previous balanceUnpaid balance of earlier bills of this stay, shown for the total only":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱0.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Total due":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong border-b-0"
+  />
+
+  Name "₱0.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong border-b-0"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="grid grid-cols-1 gap-24 lg:grid-cols-12"
+    >
+      <div
+        class="lg:col-span-4"
+      >
+        <p
+          class="text-sm text-ink-2"
+        >
+          Total due
+        </p>
+        <p
+          class="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink"
+        >
+          ₱0.00
+        </p>
+        <p
+          class="mt-6 text-md font-label"
+        >
+          Due by
+          <time
+            class="whitespace-nowrap tabular-nums"
+            datetime="2026-10-05"
+          >
+            5 Oct 2026
+          </time>
+        </p>
+        <div
+          class="mt-8"
+        >
+          <span
+            class="font-label text-sage-ink"
+          >
+            Paid
+          </span>
+        </div>
+        <dl
+          class="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md"
+        >
+          <dt
+            class="text-ink-2"
+          >
+            Property
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic property
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Address
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic address
+            <span
+              class="block"
+            >
+              Manila
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Space
+          </dt>
+          <dd
+            class="break-words"
+          >
+            <span>
+              Whole
+              <span
+                class="whitespace-nowrap"
+              >
+                unit U-ONE
+              </span>
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Due
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-05"
+            >
+              5 Oct 2026
+            </time>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Issued
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-01"
+            >
+              1 Oct 2026
+            </time>
+          </dd>
+        </dl>
+        <details
+          class="mt-16 text-sm text-ink-2"
+        >
+          <summary
+            class="cursor-pointer text-beam"
+          >
+            Statement reference
+          </summary>
+          <dl
+            class="mt-8 grid grid-cols-[max-content_1fr] gap-8"
+          >
+            <dt>
+              Bill
+            </dt>
+            <dd
+              class="break-all"
+            >
+              BILL-OLD
+            </dd>
+            <dt>
+              Billing cycle
+            </dt>
+            <dd
+              class="break-all"
+            >
+              CYC-09
+            </dd>
+            <dt>
+              Stay
+            </dt>
+            <dd>
+              TEN-ONE
+            </dd>
+            <dt>
+              Kind
+            </dt>
+            <dd>
+              Regular
+            </dd>
+          </dl>
+        </details>
+        <section
+          aria-label="Credit carried forward"
+          class="mt-24 border-t border-concrete pt-16"
+        >
+          <h2
+            class="text-md font-label"
+          >
+            Carried forward as credit
+          </h2>
+          <p
+            class="mt-4 font-label"
+          >
+            <span
+              class="tabular-nums whitespace-nowrap"
+            >
+              ₱10.00
+            </span>
+          </p>
+          <p
+            class="mt-4 text-sm text-ink-2"
+          >
+            Part of the payment above this bill's due, available for the next bill of this stay. This is not an additional charge.
+          </p>
+        </section>
+      </div>
+      <div
+        class="lg:col-span-8"
+      >
+        <section
+          aria-label="Lines and totals"
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <header
+            class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+          >
+            <h2
+              class="lt-display text-lg text-ink"
+            >
+              Lines and totals
+            </h2>
+          </header>
+          <div
+            class=""
+          >
+            <div
+              aria-label="Lines and totals of BILL-OLD scroll area"
+              class="w-full overflow-x-auto"
+              role="region"
+              tabindex="0"
+            >
+              <table
+                class="w-full border-collapse text-sm"
+              >
+                <caption
+                  class="sr-only"
+                >
+                  Lines and totals of BILL-OLD
+                </caption>
+                <thead>
+                  <tr>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2"
+                      scope="col"
+                    >
+                      Line
+                    </th>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2 text-right w-[136px]"
+                      scope="col"
+                    >
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Rent
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody
+                  class="border-t-2 border-concrete"
+                >
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Billed
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Paid
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        -₱110.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong"
+                    >
+                      Balance of this bill
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Previous balance
+                      <span
+                        class="mt-2 block text-sm font-regular text-ink-2"
+                      >
+                        Unpaid balance of earlier bills of this stay, shown for the total only
+                      </span>
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong border-b-0"
+                    >
+                      Total due
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong border-b-0"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/usability.test.tsx:57:25
+     55|   it('deducts only the payment applied to this bill while keeping the …
+     56|     render(<MemoryRouter><StatementView s={{ ...bill, paidCentavos: 11…
+     57|     const paid = screen.getByRole('row', { name: /Paid toward this bil…
+       |                         ^
+     58|     expect(within(paid).getByText('-₱100.00')).toBeTruthy();
+     59|     expect(paid.textContent).toContain('₱110.00 received');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  14:42:41
+   Duration  2.08s (environment 46%, import 26%, tests 19%, transform 9%, setup 1%)

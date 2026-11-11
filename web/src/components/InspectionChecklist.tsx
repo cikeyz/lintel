@@ -8,6 +8,7 @@ import { formatDayOf, plural } from '../lib/format';
 import { useNarrow } from '../lib/media';
 import { useSession } from '../session/session';
 import { Button, Dialog, DialogClose, DialogContent, Loading, Panel, ProblemNotice, RowList, Table, Td, TextArea, TextField, Th, useToasts } from './ui';
+import { DialogActions, Form } from './ui/Form';
 
 /** States the fixtures and earlier checklists use; condition_state is free text (data dictionary), so these are suggestions only. */
 const STATE_SUGGESTIONS = ['good', 'damaged'];
@@ -261,7 +262,7 @@ function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: In
         </>
       }
     >
-      <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
+      <Form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {save.error && !refusal?.field ? <ProblemNotice problem={save.error} copy={refusal?.copy} fix={refusal?.fix} /> : null}
         {row.baseline ? (
           <p className="text-sm text-ink-2">
@@ -289,7 +290,7 @@ function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: In
           ))}
         </datalist>
         <TextArea label="Notes" hint="Optional. What was seen, where." value={notes} onChange={e => setNotes(e.target.value)} />
-        <div className="flex items-center justify-end gap-8 pt-8">
+        <DialogActions>
           <DialogClose asChild>
             <Button variant="quiet">{final ? 'Close' : 'Cancel'}</Button>
           </DialogClose>
@@ -298,8 +299,8 @@ function RecordDialog({ inspection, row, onDone, onOvertaken }: { inspection: In
               Record condition
             </Button>
           )}
-        </div>
-      </form>
+        </DialogActions>
+      </Form>
     </DialogContent>
   );
 }
@@ -371,7 +372,7 @@ function PerformDialog({
             ? 'Once performed, verified tenant-caused damage reports of this inspection can be charged on the final bill.'
             : "Once performed, this checklist is the stay's move-in baseline for the move-out comparison."}
         </p>
-        <div className="flex items-center justify-end gap-8 pt-8">
+        <DialogActions>
           <DialogClose asChild>
             <Button variant="quiet">{final ? 'Close' : 'Cancel'}</Button>
           </DialogClose>
@@ -385,7 +386,7 @@ function PerformDialog({
               Mark performed
             </Button>
           )}
-        </div>
+        </DialogActions>
       </div>
     </DialogContent>
   );

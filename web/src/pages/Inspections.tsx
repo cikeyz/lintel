@@ -1,8 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useTenancyNames } from '../api/tenancy-names';
+import { QueryState } from '../components/ui/Notice';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import type { ApiProblem } from '../api/client';
+
 import { useInspections, useProperties, type InspectionFilters } from '../api/queries';
-import { Button, EmptyState, Loading, Panel, ProblemNotice, RowList, Select, Table, Td, TextField, Th, Tr } from '../components/ui';
+import { Button, EmptyState, Panel, RowList, Select, Table, Td, TextField, Th, Tr } from '../components/ui';
+import { Form } from '../components/ui/Form';
 import { INSPECTION_KIND, PUBLIC_CODE } from '../lib/care';
 import { formatDayOf, plural } from '../lib/format';
 import { useNarrow } from '../lib/media';
@@ -29,11 +32,13 @@ export function InspectionsPage() {
   const filters = filtersFrom(params);
   const filtered = !!(filters.propertyCode || filters.tenancyCode || filters.assetCode);
   const q = useInspections(filters);
+  const names = useTenancyNames();
   const properties = useProperties();
   const [tenancy, setTenancy] = useState(filters.tenancyCode ?? '');
   const [asset, setAsset] = useState(filters.assetCode ?? '');
   const [errors, setErrors] = useState<{ tenancy?: string; asset?: string }>({});
 
+  useEffect(() => { setTenancy(filters.tenancyCode ?? ''); setAsset(filters.assetCode ?? ''); setErrors({}); }, [filters.tenancyCode, filters.assetCode]);
   const list = q.data ?? [];
   const pending = list.filter(i => i.status === 'pending' && i.kind === 'move_out').length;
   const summary = q.data
@@ -41,13 +46,14 @@ export function InspectionsPage() {
     : undefined;
 
   function apply(next: InspectionFilters) {
+    if (next.propertyCode === filters.propertyCode && next.tenancyCode === filters.tenancyCode && next.assetCode === filters.assetCode) return;
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(next)) if (v) out[k] = v;
     setParams(out);
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
     const t = tenancy.trim().toUpperCase();
     const a = asset.trim().toUpperCase();
     const hint = 'Enter the code as it is printed, for example ';
@@ -74,7 +80,7 @@ export function InspectionsPage() {
   return (
     <>
       <PageHeader title="Inspections" summary={summary} />
-      <form onSubmit={submit} noValidate aria-label="Filter inspections" className="mb-16 flex flex-wrap items-start gap-12">
+      <Form onSubmit={submit} noValidate aria-label="Filter inspections" className="mb-16 flex flex-wrap items-start gap-12">
         <Select
           label="Property"
           value={filters.propertyCode ?? ALL}
@@ -83,22 +89,21 @@ export function InspectionsPage() {
           disabled={!properties.data}
         />
         <div className="w-full md:w-[200px]">
-          <TextField label="Stay code" value={tenancy} error={errors.tenancy} autoComplete="off" spellCheck={false} onChange={e => setTenancy(e.target.value)} />
+          <TextField label="Stay code" value={tenancy} error={errors.tenancy} autoComplete="off" spellCheck={false} onChange={e => setTenancy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} onBlur={e => { if (e.relatedTarget?.textContent !== 'Clear filters') submit(); }} />
         </div>
         <div className="w-full md:w-[240px]">
-          <TextField label="Asset code" value={asset} error={errors.asset} autoComplete="off" spellCheck={false} onChange={e => setAsset(e.target.value)} />
+          <TextField label="Asset code" value={asset} error={errors.asset} autoComplete="off" spellCheck={false} onChange={e => setAsset(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} onBlur={e => { if (e.relatedTarget?.textContent !== 'Clear filters') submit(); }} />
         </div>
         <div className="flex items-center gap-8 pt-24">
-          <Button type="submit">Apply filters</Button>
+          <span className="text-sm text-ink-2">Choices apply immediately. Press Enter or leave a code field to apply it.</span>
           {filtered ? (
             <Button variant="quiet" onClick={clear}>
               Clear filters
             </Button>
           ) : null}
         </div>
-      </form>
-      {q.isPending ? <Loading label="Loading inspections" /> : null}
-      {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+      </Form>
+      <QueryState query={q} label="Loading inspections" />
       {q.data ? (
         <Panel flush>
           {list.length === 0 ? (
@@ -129,7 +134,7 @@ export function InspectionsPage() {
                   </Link>
                 ),
                 facts: [
-                  ['Stay', i.tenancyCode],
+                  ['Tenant', <Link to={`/stays/${encodeURIComponent(i.tenancyCode)}`} className="lt-link">{names.get(i.tenancyCode) ?? i.tenancyCode}</Link>],
                   ['Kind', INSPECTION_KIND[i.kind]],
                   [
                     'Status',
@@ -147,7 +152,7 @@ export function InspectionsPage() {
               <thead>
                 <tr>
                   <Th>Inspection</Th>
-                  <Th>Stay</Th>
+                  <Th>Tenant</Th>
                   <Th>Kind</Th>
                   <Th>Status</Th>
                   <Th>Requested</Th>
@@ -162,7 +167,7 @@ export function InspectionsPage() {
                         {i.inspectionCode}
                       </Link>
                     </Td>
-                    <Td className="whitespace-nowrap">{i.tenancyCode}</Td>
+                    <Td><Link to={`/stays/${encodeURIComponent(i.tenancyCode)}`} className="lt-link">{names.get(i.tenancyCode) ?? i.tenancyCode}</Link><span className="block text-xs text-ink-2">{i.tenancyCode}</span></Td>
                     <Td>{INSPECTION_KIND[i.kind]}</Td>
                     <Td>{i.status === 'pending' ? <span className="font-label text-amber-ink">Pending</span> : 'Performed'}</Td>
                     <Td className="whitespace-nowrap tabular-nums">{formatDayOf(i.requestedAt)}</Td>

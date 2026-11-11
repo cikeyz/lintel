@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import type { CreditRefund, Statement } from '../api/types';
-import { allocationTrace } from '../lib/trace';
 import { formatCentavos, formatDayOf } from '../lib/format';
 import { stayCode } from '../lib/place';
-import { StayText } from './StayText';
+import { allocationTrace } from '../lib/trace';
 import { BillStatus } from './BillStatus';
+import { RecordLink } from './RecordLink';
 import { RefundList } from './RefundList';
+import { StayText } from './StayText';
 import { DateText, Money, Panel, Table, Td, Th } from './ui';
 import { cx } from './ui/cx';
 
@@ -65,6 +66,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
         ) : (
           <p className="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink">{formatCentavos(s.totalDueCentavos)}</p>
         )}
+        <p className="mt-6 text-md font-label">Due by <DateText date={s.dueDate} /></p>
         <div className="mt-8">
           <BillStatus value={s.status} />
         </div>
@@ -73,7 +75,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           {viewer === 'staff' ? (
             <>
               <dt className="text-ink-2">Tenant</dt>
-              <dd className="break-words">{s.tenantName}</dd>
+              <dd className="break-words"><RecordLink to={`/stays/${encodeURIComponent(s.tenancyCode)}`}>{s.tenantName}</RecordLink></dd>
             </>
           ) : null}
           <dt className="text-ink-2">Property</dt>
@@ -85,7 +87,7 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           </dd>
           <dt className="text-ink-2">Space</dt>
           <dd className="break-words">
-            <StayText stay={s.stay} />
+            {viewer === 'staff' ? <RecordLink to={`/units/${encodeURIComponent(s.stay.unitCode)}`}><StayText stay={s.stay} /></RecordLink> : <StayText stay={s.stay} />}
             {viewer === 'staff' ? <span className="mt-2 block whitespace-nowrap text-sm tabular-nums text-ink-2">{stayCode(s.stay)}</span> : null}
           </dd>
           <dt className="text-ink-2">Due</dt>
@@ -96,13 +98,33 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
           <dd>
             <DateText date={s.issueDate} />
           </dd>
+          {viewer === 'staff' ? <>
           <dt className="text-ink-2">Billing cycle</dt>
           <dd>{s.cycleCode}</dd>
           <dt className="text-ink-2">Stay</dt>
           <dd>{s.tenancyCode}</dd>
           <dt className="text-ink-2">Kind</dt>
           <dd>{KIND[s.kind]}</dd>
+          </> : null}
         </dl>
+        {viewer === 'tenant' ? (
+          <details className="mt-16 text-sm text-ink-2">
+            <summary className="cursor-pointer text-beam">Statement reference</summary>
+            <dl className="mt-8 grid grid-cols-[max-content_1fr] gap-8">
+              <dt>Bill</dt><dd className="break-all">{s.billNumber}</dd>
+              <dt>Billing cycle</dt><dd className="break-all">{s.cycleCode}</dd>
+              <dt>Stay</dt><dd>{s.tenancyCode}</dd>
+              <dt>Kind</dt><dd>{KIND[s.kind]}</dd>
+            </dl>
+          </details>
+        ) : null}
+        {s.creditForwardedCentavos > 0 ? (
+          <section aria-label="Credit carried forward" className="mt-24 border-t border-concrete pt-16">
+            <h2 className="text-md font-label">Carried forward as credit</h2>
+            <p className="mt-4 font-label"><Money centavos={s.creditForwardedCentavos} /></p>
+            <p className="mt-4 text-sm text-ink-2">This part of the payment goes to credit for this stay rather than this bill. It is not an additional charge.</p>
+          </section>
+        ) : null}
         <UnusedCredit s={s} viewer={viewer} />
         {viewer === 'tenant' ? <TenantRefunds s={s} refunds={refunds ?? []} /> : null}
       </div>
@@ -142,10 +164,11 @@ export function StatementView({ s, showCodes = false, viewer = 'tenant', action,
             </tbody>
             <tbody className="border-t-2 border-concrete">
               <TotalRow label="Billed" centavos={s.billedCentavos} />
-              <TotalRow label="Paid" centavos={-s.paidCentavos} />
-              {s.creditForwardedCentavos ? (
-                <TotalRow label="Carried forward as credit" centavos={s.creditForwardedCentavos} hint="Paid above this bill's due, for the next bill of this stay" />
-              ) : null}
+              <TotalRow
+                label={s.creditForwardedCentavos ? 'Paid toward this bill' : 'Paid'}
+                centavos={-(s.paidCentavos - s.creditForwardedCentavos)}
+                hint={s.creditForwardedCentavos ? `${formatCentavos(s.paidCentavos)} received; ${formatCentavos(s.creditForwardedCentavos)} reserved as credit below` : undefined}
+              />
               {s.depositAppliedCentavos ? <TotalRow label="Deposit applied" centavos={-s.depositAppliedCentavos} /> : null}
               {s.creditAppliedCentavos ? (
                 <TotalRow label="Credit applied" centavos={-s.creditAppliedCentavos} hint="From earlier payments of this stay" />

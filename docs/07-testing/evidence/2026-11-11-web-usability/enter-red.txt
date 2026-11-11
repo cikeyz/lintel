@@ -1,0 +1,204 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/filters-maintenance-usability.test.tsx -t applies a typed code on Enter
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/filters-maintenance-usability.test.tsx (4 tests | 1 failed | 3 skipped) 1600ms
+   ❯ TC-FR-012-WEB-07 immediate filters and URL synchronization (3)
+     × applies a typed code on Enter even with multiple text fields 1597ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/filters-maintenance-usability.test.tsx > TC-FR-012-WEB-07 immediate filters and URL synchronization > applies a typed code on Enter even with multiple text fields
+AssertionError: expected '' to be '?tenancyCode=TEN-ENTER' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="mb-24 flex flex-wrap items-end justify-between gap-16"
+      >
+        <div
+          class="min-w-0"
+        >
+          <h1
+            class="text-ink"
+          >
+            Inspections
+          </h1>
+          <p
+            class="mt-6 max-w-[72ch] text-md text-ink-2"
+          >
+            0 inspections in your properties.
+          </p>
+        </div>
+      </div>
+      <form
+        aria-label="Filter inspections"
+        class="mb-16 flex flex-wrap items-start gap-12"
+        novalidate=""
+      >
+        <div
+          class="flex flex-col gap-6"
+        >
+          <label
+            class="text-sm font-label text-ink"
+            for="_r_0_"
+          >
+            Property
+          </label>
+          <button
+            aria-autocomplete="none"
+            aria-expanded="false"
+            class="inline-flex min-h-36 min-w-0 max-w-full text-left items-center justify-between gap-12 rounded-control border border-line-strong bg-surface px-12 text-md text-ink hover:border-ink data-[placeholder]:text-ink-2 data-[disabled]:cursor-not-allowed data-[disabled]:bg-plaster data-[disabled]:text-ink-2 aria-[invalid=true]:border-danger"
+            data-state="closed"
+            dir="ltr"
+            id="_r_0_"
+            role="combobox"
+            type="button"
+          >
+            <span
+              class="min-w-0 break-words py-6"
+            >
+              <span
+                style="pointer-events: none;"
+              >
+                All properties
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="text-ink-2"
+            >
+              <svg
+                fill="none"
+                height="6"
+                viewBox="0 0 10 6"
+                width="10"
+              >
+                <path
+                  d="M1 1l4 4 4-4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+              </svg>
+            </span>
+          </button>
+          <select
+            aria-hidden="true"
+            style="position: absolute; border: 0px; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; word-wrap: normal;"
+            tabindex="-1"
+          >
+            <option
+              selected=""
+              value="all"
+            >
+              All properties
+            </option>
+          </select>
+        </div>
+        <div
+          class="w-full md:w-[200px]"
+        >
+          <div
+            class="flex flex-col gap-6"
+          >
+            <label
+              class="text-sm font-label text-ink"
+              for="_r_2_"
+            >
+              Stay code
+            </label>
+            <input
+              autocomplete="off"
+              class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
+              id="_r_2_"
+              spellcheck="false"
+              value="TEN-ENTER"
+            />
+          </div>
+        </div>
+        <div
+          class="w-full md:w-[240px]"
+        >
+          <div
+            class="flex flex-col gap-6"
+          >
+            <label
+              class="text-sm font-label text-ink"
+              for="_r_3_"
+            >
+              Asset code
+            </label>
+            <input
+              autocomplete="off"
+              class="h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40"
+              id="_r_3_"
+              spellcheck="false"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="flex items-center gap-8 pt-24"
+        >
+          <span
+            class="text-sm text-ink-2"
+          >
+            Choices apply immediately. Press Enter or leave a code field to apply it.
+          </span>
+        </div>
+      </form>
+      <section
+        class="rounded-panel border border-concrete bg-surface"
+      >
+        <div
+          class=""
+        >
+          <div
+            class="px-16 py-32"
+          >
+            <p
+              class="text-md font-strong text-ink"
+            >
+              No inspections yet
+            </p>
+            <p
+              class="mt-4 max-w-[60ch] text-md text-ink-2"
+            >
+              A move-in inspection is added when a stay is assigned and a move-out inspection when the stay is closed. Assign or close a stay to start one.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
+
+- Expected
++ Received
+
+- ?tenancyCode=TEN-ENTER
+
+ ❯ tests/filters-maintenance-usability.test.tsx:42:60
+     40|     fireEvent.change(screen.getByLabelText('Stay code'),{target:{value…
+     41|     fireEvent.keyDown(screen.getByLabelText('Stay code'),{key:'Enter'}…
+     42|     await waitFor(()=>expect(router.state.location.search).toBe('?tena…
+       |                                                            ^
+     43|   });
+     44|   it('retains a malformed draft without placing it in the URL', async …
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  14:30:22
+   Duration  6.88s (import 32%, environment 32%, tests 24%, transform 12%, setup 1%)

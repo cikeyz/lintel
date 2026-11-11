@@ -35,12 +35,12 @@ export function Select({ label, value, options, onChange, placeholder = 'Choose 
         aria-describedby={describedBy}
         className={cx(
           fullWidth && 'w-full',
-          'inline-flex h-36 min-w-160 items-center justify-between gap-12 rounded-control border border-line-strong bg-surface px-12 text-md text-ink',
+          'inline-flex min-h-36 min-w-0 max-w-full text-left items-center justify-between gap-12 rounded-control border border-line-strong bg-surface px-12 text-md text-ink',
           'hover:border-ink data-[placeholder]:text-ink-2 data-[disabled]:cursor-not-allowed data-[disabled]:bg-plaster data-[disabled]:text-ink-2',
           'aria-[invalid=true]:border-danger',
         )}
       >
-        <RS.Value placeholder={placeholder} />
+        <span className="min-w-0 break-words py-6"><RS.Value placeholder={placeholder} /></span>
         <RS.Icon aria-hidden className="text-ink-2">
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
             <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" />

@@ -1,30 +1,39 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, type RouteObject } from 'react-router';
-import { ApiProblem, api, setSessionInvalidHandler } from './api/client';
+import { api, ApiProblem, setSessionInvalidHandler } from './api/client';
 import type { Role } from './api/types';
 import { Loading, ToastHost, TooltipProvider } from './components/ui';
-import { AccountPage } from './pages/Account';
-import { BillDetailPage } from './pages/BillDetail';
-import { BillsPage } from './pages/Bills';
-import { DashboardPage } from './pages/Dashboard';
-import { StayDetailPage, StaysPage } from './pages/Stays';
-import { DepositPage } from './pages/Deposit';
-import { InspectionDetailPage } from './pages/InspectionDetail';
-import { InspectionsPage } from './pages/Inspections';
-import { MaintenanceSchedulesPage, MaintenanceTasksPage } from './pages/Maintenance';
 import { NotAllowedPage, NotFoundPage, RouteErrorPage } from './pages/Errors';
-import { OccupancyPage } from './pages/Occupancy';
-import { TenantPaymentsPage } from './pages/Payments';
-import { PropertiesPage } from './pages/Properties';
-import { ReceiptPrintPage, StatementPrintPage } from './pages/Print';
-import { PropertyDetailPage } from './pages/PropertyDetail';
-import { SignIn } from './pages/SignIn';
-import { StatementDetailPage, StatementsPage } from './pages/Statements';
-import { UnitDetailPage } from './pages/UnitDetail';
+import { useSession } from './session/session';
 import { AppShell } from './shell/AppShell';
 import { homeFor } from './shell/nav';
-import { useSession } from './session/session';
+
+const AccountPage = lazy(() => import('./pages/Account').then(m => ({ default: m.AccountPage })));
+const BillDetailPage = lazy(() => import('./pages/BillDetail').then(m => ({ default: m.BillDetailPage })));
+const BillsPage = lazy(() => import('./pages/Bills').then(m => ({ default: m.BillsPage })));
+const DashboardPage = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.DashboardPage })));
+const StayDetailPage = lazy(() => import('./pages/Stays').then(m => ({ default: m.StayDetailPage })));
+const StaysPage = lazy(() => import('./pages/Stays').then(m => ({ default: m.StaysPage })));
+const DepositPage = lazy(() => import('./pages/Deposit').then(m => ({ default: m.DepositPage })));
+const InspectionDetailPage = lazy(() => import('./pages/InspectionDetail').then(m => ({ default: m.InspectionDetailPage })));
+const InspectionsPage = lazy(() => import('./pages/Inspections').then(m => ({ default: m.InspectionsPage })));
+const MaintenanceSchedulesPage = lazy(() => import('./pages/Maintenance').then(m => ({ default: m.MaintenanceSchedulesPage })));
+const MaintenanceTasksPage = lazy(() => import('./pages/Maintenance').then(m => ({ default: m.MaintenanceTasksPage })));
+const OccupancyPage = lazy(() => import('./pages/Occupancy').then(m => ({ default: m.OccupancyPage })));
+const TenantPaymentsPage = lazy(() => import('./pages/Payments').then(m => ({ default: m.TenantPaymentsPage })));
+const PropertiesPage = lazy(() => import('./pages/Properties').then(m => ({ default: m.PropertiesPage })));
+const ReceiptPrintPage = lazy(() => import('./pages/Print').then(m => ({ default: m.ReceiptPrintPage })));
+const StatementPrintPage = lazy(() => import('./pages/Print').then(m => ({ default: m.StatementPrintPage })));
+const PropertyDetailPage = lazy(() => import('./pages/PropertyDetail').then(m => ({ default: m.PropertyDetailPage })));
+const SignIn = lazy(() => import('./pages/SignIn').then(m => ({ default: m.SignIn })));
+const StatementDetailPage = lazy(() => import('./pages/Statements').then(m => ({ default: m.StatementDetailPage })));
+const StatementsPage = lazy(() => import('./pages/Statements').then(m => ({ default: m.StatementsPage })));
+const UnitDetailPage = lazy(() => import('./pages/UnitDetail').then(m => ({ default: m.UnitDetailPage })));
+
+function page(element: ReactNode) {
+  return <Suspense fallback={<Loading label="Loading page" />}>{element}</Suspense>;
+}
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,7 +86,7 @@ function Home() {
 const STAFF: Role[] = ['admin', 'landlord'];
 
 export const appRoutes: RouteObject[] = [
-  { path: '/sign-in', element: <SignIn />, errorElement: <RouteErrorPage standalone /> },
+  { path: '/sign-in', element: page(<SignIn />), errorElement: <RouteErrorPage standalone /> },
   {
     element: <RequireSession bare />,
     errorElement: <RouteErrorPage standalone />,
@@ -85,15 +94,15 @@ export const appRoutes: RouteObject[] = [
       {
         element: <RequireRole roles={STAFF} />,
         children: [
-          { path: 'bills/:billNumber/print', element: <StatementPrintPage viewer="staff" /> },
-          { path: 'bills/:billNumber/receipts/:reference', element: <ReceiptPrintPage /> },
+          { path: 'bills/:billNumber/print', element: page(<StatementPrintPage viewer="staff" />) },
+          { path: 'bills/:billNumber/receipts/:reference', element: page(<ReceiptPrintPage />) },
         ],
       },
       {
         element: <RequireRole roles={['tenant']} />,
         children: [
-          { path: 'statements/:billNumber/print', element: <StatementPrintPage viewer="tenant" /> },
-          { path: 'payments/:billNumber/receipts/:reference', element: <ReceiptPrintPage viewer="tenant" /> },
+          { path: 'statements/:billNumber/print', element: page(<StatementPrintPage viewer="tenant" />) },
+          { path: 'payments/:billNumber/receipts/:reference', element: page(<ReceiptPrintPage viewer="tenant" />) },
         ],
       },
     ],
@@ -107,32 +116,32 @@ export const appRoutes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <Home /> },
-          { path: 'account', element: <AccountPage /> },
+          { path: 'account', element: page(<AccountPage />) },
           {
             element: <RequireRole roles={STAFF} />,
             children: [
-              { path: 'dashboard', element: <DashboardPage /> },
-              { path: 'properties', element: <PropertiesPage /> },
-              { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
-              { path: 'units/:unitCode', element: <UnitDetailPage /> },
-              { path: 'occupancy', element: <OccupancyPage /> },
-              { path: 'bills', element: <BillsPage /> },
-              { path: 'bills/:billNumber', element: <BillDetailPage /> },
-              { path: 'stays', element: <StaysPage /> },
-              { path: 'stays/:tenancyCode', element: <StayDetailPage /> },
-              { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
-              { path: 'inspections', element: <InspectionsPage /> },
-              { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
-              { path: 'maintenance', element: <MaintenanceTasksPage /> },
-              { path: 'maintenance/schedules', element: <MaintenanceSchedulesPage /> },
+              { path: 'dashboard', element: page(<DashboardPage />) },
+              { path: 'properties', element: page(<PropertiesPage />) },
+              { path: 'properties/:propertyCode', element: page(<PropertyDetailPage />) },
+              { path: 'units/:unitCode', element: page(<UnitDetailPage />) },
+              { path: 'occupancy', element: page(<OccupancyPage />) },
+              { path: 'bills', element: page(<BillsPage />) },
+              { path: 'bills/:billNumber', element: page(<BillDetailPage />) },
+              { path: 'stays', element: page(<StaysPage />) },
+              { path: 'stays/:tenancyCode', element: page(<StayDetailPage />) },
+              { path: 'stays/:tenancyCode/deposit', element: page(<DepositPage />) },
+              { path: 'inspections', element: page(<InspectionsPage />) },
+              { path: 'inspections/:inspectionCode', element: page(<InspectionDetailPage />) },
+              { path: 'maintenance', element: page(<MaintenanceTasksPage />) },
+              { path: 'maintenance/schedules', element: page(<MaintenanceSchedulesPage />) },
             ],
           },
           {
             element: <RequireRole roles={['tenant']} />,
             children: [
-              { path: 'statements', element: <StatementsPage /> },
-              { path: 'statements/:billNumber', element: <StatementDetailPage /> },
-              { path: 'payments', element: <TenantPaymentsPage /> },
+              { path: 'statements', element: page(<StatementsPage />) },
+              { path: 'statements/:billNumber', element: page(<StatementDetailPage />) },
+              { path: 'payments', element: page(<TenantPaymentsPage />) },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

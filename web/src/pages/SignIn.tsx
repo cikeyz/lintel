@@ -4,9 +4,10 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { api, type ApiProblem } from '../api/client';
 import { BrandMark } from '../components/BrandMark';
 import { Button, ProblemNotice, TextField } from '../components/ui';
-import { homeFor } from '../shell/nav';
-import { useSession } from '../session/session';
+import { Form } from '../components/ui/Form';
 import { formatDateTime } from '../lib/format';
+import { useSession } from '../session/session';
+import { homeFor } from '../shell/nav';
 
 export function SignIn() {
   const { status, me, signedIn } = useSession();
@@ -46,9 +47,9 @@ export function SignIn() {
       </header>
       <main id="main" className="mx-auto grid max-w-[1248px] grid-cols-1 gap-32 px-16 pt-48 lg:grid-cols-12 lg:px-24 lg:pt-80">
         <div className="lg:col-span-5 lg:col-start-2">
-          <h1 className="text-2xl leading-[36px]">Sign in</h1>
+          <h1 className="lt-display font-display text-2xl leading-[36px]">Sign in</h1>
           <p className="mt-8 max-w-[44ch] text-md text-ink-2">Landlords and administrators see the properties they hold. Tenants see their own statements.</p>
-          <form onSubmit={submit} className="mt-32 flex max-w-[400px] flex-col gap-16" noValidate>
+          <Form onSubmit={submit} className="mt-32 flex max-w-[400px] flex-col gap-16" noValidate>
             {problem ? <ProblemNotice problem={problem} /> : null}
             {lockedUntil ? <p className="text-sm text-ink">You can try again after {lockedUntil}.</p> : null}
             <TextField label="Email" type="email" autoComplete="username" required error={missing.email || undefined} value={email} onChange={e => setEmail(e.target.value)} />
@@ -58,7 +59,7 @@ export function SignIn() {
                 Sign in
               </Button>
             </div>
-          </form>
+          </Form>
         </div>
       </main>
     </div>

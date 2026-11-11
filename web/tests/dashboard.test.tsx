@@ -159,12 +159,12 @@ describe('TC-FR-005-WEB-06 past-due bills for one property', () => {
     renderRoute('/bills?pastDue=true&propertyCode=PROP-DEMO-SMP', '/bills', <BillsPage />);
     expect(await screen.findByText('2 bills past their due date at PROP-DEMO-SMP, ₱10,698.09 still owed on them.')).toBeTruthy();
     expect(calls[0].url).toBe('/v1/bills?page=1&limit=100&propertyCode=PROP-DEMO-SMP&pastDue=true');
-    expect(screen.getByRole('tab', { name: 'Past due' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Past due, any balance' }).getAttribute('aria-selected')).toBe('true');
     // The partly paid bill is listed and keeps its derived status.
     expect(within(screen.getByRole('table', { name: 'Bills' })).getByText('Partly paid')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Show every property' }).getAttribute('href')).toBe('/bills?pastDue=true');
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Overdue' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Past due, no payments' }));
     await waitFor(() => expect(calls.some(c => c.url === '/v1/bills?page=1&limit=100&propertyCode=PROP-DEMO-SMP&status=overdue')).toBe(true));
   });
 
@@ -173,5 +173,22 @@ describe('TC-FR-005-WEB-06 past-due bills for one property', () => {
     renderRoute('/bills?pastDue=true', '/bills', <BillsPage />);
     expect(await screen.findByText('No bill is past its due date with money still owed.')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Show every property' })).toBeNull();
+  });
+});
+
+describe('TC-FR-016-WEB-04 dashboard hierarchy and signed net balance', () => {
+  it('omits a repeated empty inspection panel and shows the latest run net balance', async () => {
+    stubFetch(({url}) => {
+      if (url.startsWith('/v1/properties')) return json(200, PROPS);
+      if (url.startsWith('/v1/dashboard/summary')) return json(200, {...SUMMARY, pendingInspections:0, billing:OWED});
+      return json(200, page([]));
+    });
+    renderRoute('/dashboard', '/dashboard', <DashboardPage/>);
+    await screen.findByRole('table', {name:'Latest billing run'});
+    await waitFor(() => expect(screen.queryByRole('region', {name:'Inspections to perform'})).toBeNull());
+    expect(screen.getByRole('region', {name:'Waiting on you'}).textContent?.replace(/\s+/g, '')).toContain('0inspectionstoperform');
+    const run = screen.getByRole('table', {name:'Latest billing run'});
+    expect(within(run).getByRole('columnheader', {name:'Net balance'})).toBeTruthy();
+    expect(within(run).getByText('₱10,698.09')).toBeTruthy();
   });
 });

@@ -1,3 +1,4 @@
+import { QueryState } from '../components/ui/Notice';
 // Staff bill list (GET /v1/bills). The tabs filter by derived status, plus
 // Past due (ADR0030 D12, contract 1.10.0): every bill past its due date with
 // money still owed, partly paid or not, on the Asia/Manila date; the staff
@@ -5,18 +6,19 @@
 // /bills?pastDue=true&propertyCode=... and the list keeps the property across
 // the tabs until the reader shows every property again.
 import { Link, useSearchParams } from 'react-router';
-import type { ApiProblem } from '../api/client';
+
 import { useBills, useProperty, type BillFilter as Status } from '../api/queries';
 import { BillStatus } from '../components/BillStatus';
-import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, TabBody, Table, TabList, Tabs, Td, Th, Tr } from '../components/ui';
-import { useNarrow } from '../lib/media';
+import { CodeText } from '../components/CodeText';
+import { DateText, EmptyState, Money, Panel, TabBody, Table, TabList, Tabs, Td, Th, Tr } from '../components/ui';
 import { formatCentavos, plural } from '../lib/format';
+import { useNarrow } from '../lib/media';
 import { PageHeader } from '../shell/PageHeader';
 
 const FILTERS: { value: Status; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'pastDue', label: 'Past due' },
-  { value: 'overdue', label: 'Overdue' },
+  { value: 'pastDue', label: 'Past due, any balance' },
+  { value: 'overdue', label: 'Past due, no payments' },
   { value: 'unpaid', label: 'Unpaid' },
   { value: 'partial', label: 'Partly paid' },
   { value: 'paid', label: 'Paid' },
@@ -31,7 +33,7 @@ export function BillsPage() {
   const property = useProperty(propertyCode ?? '');
   const where = property.data?.propertyName ?? propertyCode;
   const narrow = useNarrow();
-  const list = q.data ?? [];
+  const list = [...(q.data ?? [])].sort((a, b) => Number(b.balanceCentavos > 0) - Number(a.balanceCentavos > 0) || (a.balanceCentavos > 0 ? a.dueDate.localeCompare(b.dueDate) : b.issueDate.localeCompare(a.issueDate)) || b.issueDate.localeCompare(a.issueDate) || a.billNumber.localeCompare(b.billNumber));
   const balance = list.reduce((n, b) => n + b.balanceCentavos, 0);
   const which = status === 'all' ? '' : status === 'pastDue' ? ' past their due date' : ` ${FILTERS.find(f => f.value === status)?.label.toLowerCase()}`;
   const summary = q.data ? `${plural(list.length, 'bill')}${which}${where ? ` at ${where}` : ''}, ${formatCentavos(balance)} still owed on them.` : undefined;
@@ -50,12 +52,13 @@ export function BillsPage() {
         summary={summary}
         actions={propertyCode ? <Link to={status === 'all' ? '/bills' : status === 'pastDue' ? '/bills?pastDue=true' : `/bills?status=${status}`} className="lt-link">Show every property</Link> : null}
       />
+      {status !== 'all' || propertyCode ? <Link to="/bills" className="lt-link mb-12 inline-block">Clear filters</Link> : null}
+      <p className="mb-12 text-sm text-ink-2">Past due includes partly paid bills. Past due, no payments shows overdue bills with nothing paid or applied. Bills with a balance appear first, earliest due first.</p>
       <Tabs value={status} onValueChange={choose} activationMode="manual">
         <TabList label="Filter bills by status" tabs={FILTERS} />
         {/* One panel for the active filter, so each tab controls a real element. */}
         <TabBody value={status}>
-        {q.isPending ? <Loading label="Loading bills" /> : null}
-        {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+        <QueryState query={q} label="Loading bills" />
         {q.data ? (
           <Panel flush>
             {list.length === 0 ? (
@@ -64,31 +67,27 @@ export function BillsPage() {
                 body={status === 'all' ? 'Bills appear here after a billing cycle is posted.' : status === 'pastDue' ? 'No bill is past its due date with money still owed.' : 'Choose another status to see other bills.'}
               />
             ) : narrow ? (
-              <RowList
-                label="Bills"
-                items={list.map(b => ({
-                  key: b.billNumber,
-                  title: (
-                    <Link to={`/bills/${encodeURIComponent(b.billNumber)}`} className="lt-link">
-                      {b.billNumber}
-                    </Link>
-                  ),
-                  facts: [
-                    ['Stay', b.tenancyCode],
-                    ['Kind', b.kind === 'final' ? 'Final' : 'Regular'],
-                    ['Due', <DateText key="due" date={b.dueDate} />],
-                    ['Billed', <Money key="billed" centavos={b.billedCentavos} />],
-                    ['Balance', <Money key="balance" centavos={b.balanceCentavos} />],
-                    ['Status', <BillStatus key="status" value={b.status} plain />],
-                  ],
-                }))}
-              />
+              <ul aria-label="Bills">
+                {list.map(b => <li key={b.billNumber} className="border-b border-concrete px-16 py-12 last:border-b-0">
+                  <div className="flex items-start justify-between gap-12">
+                    <Link to={`/bills/${encodeURIComponent(b.billNumber)}`} className="lt-link font-label" aria-label={`Bill ${b.billNumber} for ${b.tenantName}`}>{b.tenantName}</Link>
+                    <span className="shrink-0 font-label"><span className="sr-only">Balance </span><Money centavos={b.balanceCentavos} /></span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap justify-between gap-8 text-sm text-ink-2">
+                    <span>Due <DateText date={b.dueDate} /></span><BillStatus value={b.status} plain />
+                  </div>
+                  <details className="mt-4 text-sm"><summary className="cursor-pointer text-beam">Bill reference and details</summary>
+                    <CodeText code={b.billNumber} />
+                    <p>Stay <Link to={`/stays/${encodeURIComponent(b.tenancyCode)}`} className="lt-link">{b.tenancyCode}</Link></p><p>{b.kind === 'final' ? 'Final' : 'Regular'} bill, <Money centavos={b.billedCentavos} /> billed</p>
+                  </details>
+                </li>)}
+              </ul>
             ) : (
               <Table caption="Bills">
                 <thead>
                   <tr>
                     <Th>Bill</Th>
-                    <Th>Stay</Th>
+                    <Th>Tenant</Th>
                     <Th>Kind</Th>
                     <Th>Due</Th>
                     <Th numeric>Billed</Th>
@@ -104,7 +103,7 @@ export function BillsPage() {
                           {b.billNumber}
                         </Link>
                       </Td>
-                      <Td className="whitespace-nowrap">{b.tenancyCode}</Td>
+                      <Td><Link to={`/stays/${encodeURIComponent(b.tenancyCode)}`} className="lt-link">{b.tenantName}</Link><span className="mt-2 block text-sm text-ink-2 whitespace-nowrap">{b.tenancyCode}</span></Td>
                       <Td>{b.kind === 'final' ? 'Final' : 'Regular'}</Td>
                       <Td>
                         <DateText date={b.dueDate} />

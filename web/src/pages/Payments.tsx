@@ -1,3 +1,4 @@
+import { QueryState } from '../components/ui/Notice';
 // A tenant's own payments (FR-003, FR-005; ADR0034, contract 1.14.0). GET
 // /v1/payments answers a tenant with the payments of its own bills only, so
 // every row here is the caller's: when it was received, on which bill, how it
@@ -6,10 +7,10 @@
 // payment is one block, with no sideways scroll.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { ApiProblem } from '../api/client';
+
 import { useMyPayments } from '../api/queries';
 import type { Payment } from '../api/types';
-import { EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Table, Td, Th } from '../components/ui';
+import { EmptyState, Money, Panel, RowList, Table, Td, Th } from '../components/ui';
 import { cx } from '../components/ui/cx';
 import { formatCentavos, formatDateTime, formatDayOf, plural } from '../lib/format';
 import { useNarrow } from '../lib/media';
@@ -37,8 +38,7 @@ export function TenantPaymentsPage() {
   return (
     <>
       <PageHeader title="Payments" summary={summary} />
-      {q.isPending ? <Loading label="Loading payments" /> : null}
-      {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+      <QueryState query={q} label="Loading payments" />
       {q.data ? (
         <Panel flush>
           {list.length === 0 ? (

@@ -64,7 +64,7 @@ describe('TC-FR-002-WEB-01 stay list and its status tabs', () => {
     expect(within(rows[0]).getByText('Second Synthetic Property')).toBeTruthy();
     expect(within(rows[0]).getByText('Room U-2104-BR1')).toBeTruthy();
     expect(rows[0].textContent).toContain('Expected 31 Mar 2027');
-    expect(within(rows[1]).getByText('Open')).toBeTruthy();
+    expect(within(rows[1]).getByText('No date yet')).toBeTruthy();
     // Status is the tab on Current, so no status column.
     expect(screen.queryByRole('columnheader', { name: 'Status' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Current' }).getAttribute('aria-selected')).toBe('true');

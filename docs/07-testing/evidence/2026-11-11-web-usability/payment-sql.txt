@@ -1,0 +1,5 @@
+SELECT b.bill_number,p.transaction_reference,p.amount,v.billed,v.paid,v.balance FROM payment p JOIN bill b USING(bill_id) JOIN v_bill_paid v USING(bill_id) WHERE p.transaction_reference='UI-BATCH-1794379468301';
+       bill_number        | transaction_reference  | amount | billed  |  paid   | balance
+--------------------------+------------------------+--------+---------+---------+---------
+ BILL-2026-07-TEN-DEMO-01 | UI-BATCH-1794379468301 | 100.00 | 6192.86 | 6392.86 |    0.00
+(1 row)

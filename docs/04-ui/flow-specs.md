@@ -25,3 +25,10 @@ Password: on the account page, Change password takes the current password, the n
 Statement place (ADR0033): a bill and a statement page list Address (the address line, the city under it) and Space (the bill's own stay in words: "B1 in BR1, unit U-1205", "BR1, unit U-1205" or "Whole unit U-1205") under Property; staff also see the code of the finest level under the words. A transferred stay's final bill names the old space, as the server returns it.
 
 Print: a bill or statement page links to Print statement; a payment row links to its Receipt. The print page shows only a back link, the paper choice (receipt only) and Print above the sheet; the paper carries the text wordmark, the codes, the property address and the space of the bill's own stay in words (ADR0033), Asia/Manila dates and PHP figures. A statement whose lines do not add up shows the mismatch and offers no Print.
+
+## Frontend usability refinements (2026-11-11)
+
+The [usability batch](usability-batch.md) specifies names and related-record
+links, bill display order, immediate choices and code-on-blur filters, focus
+after invalid submissions, phone actions and tenant statement hierarchy.
+Distinct server reasons remain visible; this does not alter domain validation.

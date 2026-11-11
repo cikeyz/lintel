@@ -343,17 +343,17 @@ for (const [name, role, path, widths, ready] of SHOTS) {
         await p.getByLabel('Evidence references').fill('EV-5b0e8c8a-1d2f-4c3b-9a7e-2f6d1c0b9e41');
       };
       await fill(page);
-      if (hash === 'charge-empty') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+      if (hash === 'charge-empty') await page.getByRole('dialog').getByRole('button', { name: /^(Record damage charge|Post ₱.* to final bill)$/ }).click();
       if (hash === 'charge-stale') {
         const other = await ctx.newPage();
         await other.setViewportSize({ width: 1280, height: 800 });
         await other.goto(`${base}${clean}`);
         await fill(other);
-        await other.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+        await other.getByRole('dialog').getByRole('button', { name: /^(Record damage charge|Post ₱.* to final bill)$/ }).click();
         await other.getByText('Damage charge recorded').first().waitFor({ timeout: WAIT });
         await other.close();
       }
-      if (hash === 'charge-submit' || hash === 'charge-stale') await page.getByRole('dialog').getByRole('button', { name: 'Record damage charge' }).click();
+      if (hash === 'charge-submit' || hash === 'charge-stale') await page.getByRole('dialog').getByRole('button', { name: /^(Record damage charge|Post ₱.* to final bill)$/ }).click();
       if (hash === 'charge-submit') await page.getByRole('dialog').waitFor({ state: 'detached', timeout: WAIT });
     }
     if (hash?.startsWith('cond') || hash?.startsWith('perform')) {

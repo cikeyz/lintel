@@ -177,7 +177,7 @@ describe('TC-FR-014-WEB-04 task list and Complete', () => {
     const calls = stubMaintenance([task(), task({ taskCode: 'TASK-DONE', status: 'done', overdue: false, completedAt: T })], [schedule()], () => json(200, { resultId: 'TASK-EXTRA-01', resource: 'maintenance_task', code: 'UPDATED' }));
     renderRoute('/maintenance?propertyCode=PROP-001', '/maintenance', <MaintenanceTasksPage />);
     const table = await screen.findByRole('table', { name: 'Maintenance tasks' });
-    expect(within(table).getByText('Overdue')).toBeTruthy();
+    expect(within(table).getByText(/^Overdue/)).toBeTruthy();
     expect(within(table).queryByText('TASK-DONE')).toBeNull();
     expect(calls.some(c => c.url.startsWith('/v1/maintenance-tasks?propertyCode=PROP-001'))).toBe(true);
     await user.click(within(table).getByRole('button', { name: 'Complete TASK-EXTRA-01' }));
@@ -308,7 +308,7 @@ describe('TC-FR-014-WEB-08 dashboard leads to the task list', () => {
     });
     renderRoute('/dashboard', '/dashboard', <DashboardPage />);
     const table = await screen.findByRole('table', { name: 'Pending maintenance tasks' });
-    expect(within(table).getByRole('link', { name: 'TASK-EXTRA-01' }).getAttribute('href')).toBe('/maintenance?propertyCode=PROP-001&assetCode=ASSET-U-2101-BR1-B1');
+    expect(within(table).getByRole('link', { name: /TASK-EXTRA-01$/ }).getAttribute('href')).toBe('/maintenance?propertyCode=PROP-001&assetCode=ASSET-U-2101-BR1-B1');
     expect(screen.getByRole('link', { name: 'Go to maintenance tasks' }).getAttribute('href')).toBe('/maintenance?propertyCode=PROP-001');
     // No Complete control on the dashboard: the write lives on the task list.
     expect(screen.queryByRole('button', { name: /Complete/ })).toBeNull();

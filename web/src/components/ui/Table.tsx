@@ -4,7 +4,7 @@ import { cx } from './cx';
 /** A data table. Square inside its panel; hairline rows; numbers right aligned. */
 export function Table({ caption, children, className }: { caption: string; children: ReactNode; className?: string }) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div role="region" aria-label={`${caption} scroll area`} tabIndex={0} className="w-full overflow-x-auto">
       <table className={cx('w-full border-collapse text-sm', className)}>
         <caption className="sr-only">{caption}</caption>
         {children}

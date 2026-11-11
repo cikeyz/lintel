@@ -43,9 +43,9 @@ describe('TC-NFR-USE-001-WEB-02 bills at phone width', () => {
     expect(screen.queryByRole('table')).toBeNull();
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(within(items[1]).getByRole('link', { name: 'FINAL-CYC-2026-09-TEN-1205-02' })).toBeTruthy();
+    expect(within(items[1]).getByRole('link', { name: /FINAL-CYC-2026-09-TEN-1205-02/ })).toBeTruthy();
     expect(within(items[1]).getByText('TEN-1205-02')).toBeTruthy();
-    expect(within(items[1]).getByText('Balance')).toBeTruthy();
+    expect(within(items[1]).getByText('Balance', { exact: false })).toBeTruthy();
   });
 
   it('keeps the table at desktop width with the bill and stay codes unbroken', async () => {

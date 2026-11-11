@@ -1,3 +1,4 @@
+import { QueryState } from '../components/ui/Notice';
 import { Link, useParams } from 'react-router';
 import type { ApiProblem } from '../api/client';
 import { useCreditRefunds, useStatement, useStatements, useStaysCreditRefunds } from '../api/queries';
@@ -5,7 +6,7 @@ import { BillStatus } from '../components/BillStatus';
 import { RefundTable } from '../components/RefundList';
 import { StatementView } from '../components/StatementView';
 import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, Table, Td, Th, Tr } from '../components/ui';
-import { formatCentavos, formatDate, plural } from '../lib/format';
+import { formatCentavos, formatDate, issuedMonth, plural } from '../lib/format';
 import { PageHeader } from '../shell/PageHeader';
 
 /** A tenant's own statements (GET /v1/statements answers a tenant with its own bills only). */
@@ -30,8 +31,7 @@ export function StatementsPage() {
   return (
     <>
       <PageHeader title="Statements" summary={summary} />
-      {q.isPending ? <Loading label="Loading statements" /> : null}
-      {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+      <QueryState query={q} label="Loading statements" />
       {q.data ? (
         <Panel flush>
           {list.length === 0 ? (
@@ -51,9 +51,10 @@ export function StatementsPage() {
                 {list.map(s => (
                   <Tr key={s.billNumber} interactive>
                     <Td>
-                      <Link to={`/statements/${encodeURIComponent(s.billNumber)}`} className="lt-link break-all">
-                        {s.billNumber}
+                      <Link to={`/statements/${encodeURIComponent(s.billNumber)}`} className="lt-link">
+                        {s.kind === 'final' ? 'Final statement' : 'Statement'} issued {issuedMonth(s.issueDate)}
                       </Link>
+                      <span className="mt-2 block break-all text-xs text-ink-2">{s.billNumber}</span>
                       {manyProperties ? <span className="mt-2 block text-sm text-ink-2">{s.propertyName}</span> : null}
                       <span className="mt-2 block md:hidden">
                         <BillStatus value={s.status} plain />
@@ -115,7 +116,7 @@ export function StatementDetailPage() {
   return (
     <>
       <PageHeader
-        title={q.data.billNumber}
+        title={`${q.data.kind === 'final' ? 'Final statement' : 'Statement'} issued ${issuedMonth(q.data.issueDate)}`}
         crumbs={crumbs}
         actions={
           <Link to={`/statements/${encodeURIComponent(q.data.billNumber)}/print`} className="lt-link text-sm">

@@ -1,0 +1,1424 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/usability.test.tsx
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/usability.test.tsx (6 tests | 6 failed) 543ms
+   ❯ TC-FR-005-WEB-09 staff bill discovery (2)
+     × puts outstanding bills first, then earliest due, and links the tenant name to the stay 245ms
+     × uses compact bill cards on phones and keeps the bill reference available 68ms
+   ❯ TC-FR-005-WEB-10 tenant statement hierarchy (2)
+     × puts the due date immediately after the total and collapses technical references 28ms
+     × keeps staff navigation direct and credit outside the totals arithmetic 167ms
+   ❯ TC-NFR-USE-002-WEB-03 form focus and refusal deduplication (2)
+     × focuses the first invalid field after submitting sign-in 17ms
+     × shows an identical server reason once and preserves a distinct reason 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/usability.test.tsx > TC-FR-005-WEB-09 staff bill discovery > puts outstanding bills first, then earliest due, and links the tenant name to the stay
+AssertionError: expected [ 'BILL-PAIDTEN', 'BILL-OLDTEN', …(1) ] to deeply equal [ 'BILL-OLD', 'BILL-NEW', 'BILL-PAID' ]
+
+- Expected
++ Received
+
+  [
+-   "BILL-OLD",
+-   "BILL-NEW",
+-   "BILL-PAID",
++   "BILL-PAIDTEN",
++   "BILL-OLDTEN",
++   "BILL-NEWTEN",
+  ]
+
+ ❯ tests/usability.test.tsx:31:78
+     29|     bills();
+     30|     const rows = within(screen.getByRole('table', { name: 'Bills' })).…
+     31|     expect(rows.slice(1).map(r => r.textContent?.match(/BILL-[A-Z]+/)?…
+       |                                                                              ^
+     32|     expect(screen.getAllByRole('link', { name: 'Synthetic Person' })[0…
+     33|     expect(screen.getByRole('tab', { name: 'Past due, any balance' }))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/usability.test.tsx > TC-FR-005-WEB-09 staff bill discovery > uses compact bill cards on phones and keeps the bill reference available
+TestingLibraryElementError: Found multiple elements with the text: Kind
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<dt
+  class="text-ink-2"
+>
+  Kind
+</dt>
+
+Ignored nodes: comments, script, style
+<dt
+  class="text-ink-2"
+>
+  Kind
+</dt>
+
+Ignored nodes: comments, script, style
+<dt
+  class="text-ink-2"
+>
+  Kind
+</dt>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+<ul
+  aria-label="Bills"
+>
+  <li
+    class="border-b border-concrete/70 px-16 py-12 last:border-b-0"
+  >
+    <div
+      class="text-md font-label text-ink"
+    >
+      <a
+        class="lt-link"
+        data-discover="true"
+        href="/bills/BILL-PAID"
+      >
+        BILL-PAID
+      </a>
+    </div>
+    <dl
+      class="mt-4 grid grid-cols-[max-content_1fr] gap-x-12 gap-y-2 text-sm"
+    >
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Stay
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          TEN-ONE
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Kind
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          Regular
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Due
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <time
+            class="whitespace-nowrap tabular-nums"
+            datetime="2026-10-05"
+          >
+            5 Oct 2026
+          </time>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Billed
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱100.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Balance
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱0.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Status
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="font-label text-sage-ink"
+          >
+            Paid
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </li>
+  <li
+    class="border-b border-concrete/70 px-16 py-12 last:border-b-0"
+  >
+    <div
+      class="text-md font-label text-ink"
+    >
+      <a
+        class="lt-link"
+        data-discover="true"
+        href="/bills/BILL-OLD"
+      >
+        BILL-OLD
+      </a>
+    </div>
+    <dl
+      class="mt-4 grid grid-cols-[max-content_1fr] gap-x-12 gap-y-2 text-sm"
+    >
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Stay
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          TEN-ONE
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Kind
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          Regular
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Due
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <time
+            class="whitespace-nowrap tabular-nums"
+            datetime="2026-10-05"
+          >
+            5 Oct 2026
+          </time>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Billed
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱100.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Balance
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱100.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Status
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="font-label text-amber-ink"
+          >
+            Overdue
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </li>
+  <li
+    class="border-b border-concrete/70 px-16 py-12 last:border-b-0"
+  >
+    <div
+      class="text-md font-label text-ink"
+    >
+      <a
+        class="lt-link"
+        data-discover="true"
+        href="/bills/BILL-NEW"
+      >
+        BILL-NEW
+      </a>
+    </div>
+    <dl
+      class="mt-4 grid grid-cols-[max-content_1fr] gap-x-12 gap-y-2 text-sm"
+    >
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Stay
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          TEN-ONE
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Kind
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          Regular
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Due
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <time
+            class="whitespace-nowrap tabular-nums"
+            datetime="2026-11-05"
+          >
+            5 Nov 2026
+          </time>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Billed
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱100.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Balance
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="tabular-nums whitespace-nowrap"
+          >
+            ₱100.00
+          </span>
+        </dd>
+      </div>
+      <div
+        class="contents"
+      >
+        <dt
+          class="text-ink-2"
+        >
+          Status
+        </dt>
+        <dd
+          class="min-w-0 text-ink"
+        >
+          <span
+            class="font-label text-amber-ink"
+          >
+            Overdue
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </li>
+</ul>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/usability.test.tsx:41:25
+     39|     const list = screen.getByRole('list', { name: 'Bills' });
+     40|     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+     41|     expect(within(list).queryByText('Kind')).toBeNull();
+       |                         ^
+     42|     expect(within(list).getByRole('link', { name: /BILL-OLD/ })).toBeT…
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/usability.test.tsx > TC-FR-005-WEB-10 tenant statement hierarchy > puts the due date immediately after the total and collapses technical references
+TestingLibraryElementError: Unable to find an element with the text: Due by 5 Oct 2026. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="grid grid-cols-1 gap-24 lg:grid-cols-12"
+    >
+      <div
+        class="lg:col-span-4"
+      >
+        <p
+          class="text-sm text-ink-2"
+        >
+          Total due
+        </p>
+        <p
+          class="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink"
+        >
+          ₱100.00
+        </p>
+        <div
+          class="mt-8"
+        >
+          <span
+            class="inline-flex h-22 items-center rounded-control bg-amber-tint px-6 text-sm font-label text-amber-ink"
+          >
+            Overdue
+          </span>
+        </div>
+        <dl
+          class="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md"
+        >
+          <dt
+            class="text-ink-2"
+          >
+            Property
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic property
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Address
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic address
+            <span
+              class="block"
+            >
+              Manila
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Space
+          </dt>
+          <dd
+            class="break-words"
+          >
+            <span>
+              Whole
+              <span
+                class="whitespace-nowrap"
+              >
+                unit U-ONE
+              </span>
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Due
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-05"
+            >
+              5 Oct 2026
+            </time>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Issued
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-01"
+            >
+              1 Oct 2026
+            </time>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Billing cycle
+          </dt>
+          <dd>
+            CYC-09
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Stay
+          </dt>
+          <dd>
+            TEN-ONE
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Kind
+          </dt>
+          <dd>
+            Regular
+          </dd>
+        </dl>
+      </div>
+      <div
+        class="lg:col-span-8"
+      >
+        <section
+          aria-label="Lines and totals"
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <header
+            class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+          >
+            <h2
+              class="lt-display text-lg text-ink"
+            >
+              Lines and totals
+            </h2>
+          </header>
+          <div
+            class=""
+          >
+            <div
+              class="w-full overflow-x-auto"
+            >
+              <table
+                class="w-full border-collapse text-sm"
+              >
+                <caption
+                  class="sr-only"
+                >
+                  Lines and totals of BILL-OLD
+                </caption>
+                <thead>
+                  <tr>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2"
+                      scope="col"
+                    >
+                      Line
+                    </th>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2 text-right w-[136px]"
+                      scope="col"
+                    >
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Rent
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody
+                  class="border-t-2 border-concrete"
+                >
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Billed
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Paid
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong"
+                    >
+                      Balance of this bill
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Previous balance
+                      <span
+                        class="mt-2 block text-sm font-regular text-ink-2"
+                      >
+                        Unpaid balance of earlier bills of this stay, shown for the total only
+                      </span>
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong border-b-0"
+                    >
+                      Total due
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong border-b-0"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/usability.test.tsx:48:19
+     46|   it('puts the due date immediately after the total and collapses tech…
+     47|     render(<MemoryRouter><StatementView s={bill} /></MemoryRouter>);
+     48|     expect(screen.getByText('Due by 5 Oct 2026')).toBeTruthy();
+       |                   ^
+     49|     const references = screen.getByText('Statement reference').closest…
+     50|     expect(references?.hasAttribute('open')).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/usability.test.tsx > TC-FR-005-WEB-10 tenant statement hierarchy > keeps staff navigation direct and credit outside the totals arithmetic
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Synthetic Person"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  <p
+    class="text-sm text-ink-2"
+  />
+
+  Name "":
+  <p
+    class="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink"
+  />
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  Name "":
+  <dt
+    class="text-ink-2"
+  />
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd
+    class="break-words"
+  />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  Name "":
+  <dd />
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  <time
+    class="whitespace-nowrap tabular-nums"
+    datetime="2026-10-05"
+  />
+
+  Name "":
+  <time
+    class="whitespace-nowrap tabular-nums"
+    datetime="2026-10-01"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "Lines and totals":
+  <section
+    aria-label="Lines and totals"
+    class="rounded-panel border border-concrete bg-surface"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Lines and totals":
+  <h2
+    class="lt-display text-lg text-ink"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "Lines and totals of BILL-OLD":
+  <table
+    class="w-full border-collapse text-sm"
+  />
+
+  --------------------------------------------------
+  caption:
+
+  Name "Lines and totals of BILL-OLD":
+  <caption
+    class="sr-only"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead />
+
+  Name "":
+  <tbody />
+
+  Name "":
+  <tbody
+    class="border-t-2 border-concrete"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Line Amount":
+  <tr />
+
+  Name "Rent ₱100.00":
+  <tr />
+
+  Name "Billed ₱100.00":
+  <tr />
+
+  Name "Paid ₱0.00":
+  <tr />
+
+  Name "Carried forward as creditPaid above this bill's due, for the next bill of this stay ₱10.00":
+  <tr />
+
+  Name "Balance of this bill ₱100.00":
+  <tr />
+
+  Name "Previous balanceUnpaid balance of earlier bills of this stay, shown for the total only ₱0.00":
+  <tr />
+
+  Name "Total due ₱100.00":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Line":
+  <th
+    class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2"
+    scope="col"
+  />
+
+  Name "Amount":
+  <th
+    class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2 text-right w-[136px]"
+    scope="col"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "Rent":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums align-top"
+  />
+
+  Name "Billed":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Paid":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱0.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Carried forward as creditPaid above this bill's due, for the next bill of this stay":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱10.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Balance of this bill":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong"
+  />
+
+  Name "Previous balanceUnpaid balance of earlier bills of this stay, shown for the total only":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+  />
+
+  Name "₱0.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+  />
+
+  Name "Total due":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong border-b-0"
+  />
+
+  Name "₱100.00":
+  <td
+    class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong border-b-0"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="grid grid-cols-1 gap-24 lg:grid-cols-12"
+    >
+      <div
+        class="lg:col-span-4"
+      >
+        <p
+          class="text-sm text-ink-2"
+        >
+          Total due
+        </p>
+        <p
+          class="lt-display mt-2 text-2xl font-heavy tabular-nums text-ink"
+        >
+          ₱100.00
+        </p>
+        <div
+          class="mt-8"
+        >
+          <span
+            class="inline-flex h-22 items-center rounded-control bg-amber-tint px-6 text-sm font-label text-amber-ink"
+          >
+            Overdue
+          </span>
+        </div>
+        <dl
+          class="mt-24 grid grid-cols-[max-content_1fr] gap-x-24 gap-y-6 text-md"
+        >
+          <dt
+            class="text-ink-2"
+          >
+            Tenant
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic Person
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Property
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic property
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Address
+          </dt>
+          <dd
+            class="break-words"
+          >
+            Synthetic address
+            <span
+              class="block"
+            >
+              Manila
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Space
+          </dt>
+          <dd
+            class="break-words"
+          >
+            <span>
+              Whole
+              <span
+                class="whitespace-nowrap"
+              >
+                unit U-ONE
+              </span>
+            </span>
+            <span
+              class="mt-2 block whitespace-nowrap text-sm tabular-nums text-ink-2"
+            >
+              U-ONE
+            </span>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Due
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-05"
+            >
+              5 Oct 2026
+            </time>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Issued
+          </dt>
+          <dd>
+            <time
+              class="whitespace-nowrap tabular-nums"
+              datetime="2026-10-01"
+            >
+              1 Oct 2026
+            </time>
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Billing cycle
+          </dt>
+          <dd>
+            CYC-09
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Stay
+          </dt>
+          <dd>
+            TEN-ONE
+          </dd>
+          <dt
+            class="text-ink-2"
+          >
+            Kind
+          </dt>
+          <dd>
+            Regular
+          </dd>
+        </dl>
+      </div>
+      <div
+        class="lg:col-span-8"
+      >
+        <section
+          aria-label="Lines and totals"
+          class="rounded-panel border border-concrete bg-surface"
+        >
+          <header
+            class="flex min-h-48 items-center justify-between gap-16 border-b border-concrete px-16"
+          >
+            <h2
+              class="lt-display text-lg text-ink"
+            >
+              Lines and totals
+            </h2>
+          </header>
+          <div
+            class=""
+          >
+            <div
+              class="w-full overflow-x-auto"
+            >
+              <table
+                class="w-full border-collapse text-sm"
+              >
+                <caption
+                  class="sr-only"
+                >
+                  Lines and totals of BILL-OLD
+                </caption>
+                <thead>
+                  <tr>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2"
+                      scope="col"
+                    >
+                      Line
+                    </th>
+                    <th
+                      class="h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2 text-right w-[136px]"
+                      scope="col"
+                    >
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Rent
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody
+                  class="border-t-2 border-concrete"
+                >
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Billed
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Paid
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Carried forward as credit
+                      <span
+                        class="mt-2 block text-sm font-regular text-ink-2"
+                      >
+                        Paid above this bill's due, for the next bill of this stay
+                      </span>
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱10.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong"
+                    >
+                      Balance of this bill
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md"
+                    >
+                      Previous balance
+                      <span
+                        class="mt-2 block text-sm font-regular text-ink-2"
+                      >
+                        Unpaid balance of earlier bills of this stay, shown for the total only
+                      </span>
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱0.00
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md font-strong border-b-0"
+                    >
+                      Total due
+                    </td>
+                    <td
+                      class="border-b border-concrete/70 px-12 py-8 align-middle text-ink text-md text-right tabular-nums w-[136px] align-top font-strong border-b-0"
+                    >
+                      <span
+                        class="tabular-nums whitespace-nowrap"
+                      >
+                        ₱100.00
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/usability.test.tsx:56:19
+     54|   it('keeps staff navigation direct and credit outside the totals arit…
+     55|     render(<MemoryRouter><StatementView s={{ ...bill, creditForwardedC…
+     56|     expect(screen.getByRole('link', { name: 'Synthetic Person' }).getA…
+       |                   ^
+     57|     expect(screen.getByRole('link', { name: /Whole unit U-ONE/ }).getA…
+     58|     const credit = screen.getByText('Carried forward as credit');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/usability.test.tsx > TC-NFR-USE-002-WEB-03 form focus and refusal deduplication > focuses the first invalid field after submitting sign-in
+Error: No QueryClient set, use QueryClientProvider to set one
+ ❯ useQueryClient node_modules/@tanstack/react-query/src/QueryClientProvider.tsx:29:11
+ ❯ useMutation node_modules/@tanstack/react-query/src/useMutation.ts:196:18
+ ❯ SignIn src/pages/SignIn.tsx:18:17
+     16|   const [params] = useSearchParams();
+     17|   const navigate = useNavigate();
+     18|   const login = useMutation<Awaited<ReturnType<typeof api.post<'LoginR…
+       |                 ^
+     19|     mutationFn: () => api.post('/v1/auth/login', 'LoginResult', { emai…
+     20|     onSuccess: result => {
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/usability.test.tsx > TC-NFR-USE-002-WEB-03 form focus and refusal deduplication > shows an identical server reason once and preserves a distinct reason
+AssertionError: expected 'Already recorded.Server reason: Alrea…' to be 'Already recorded.' // Object.is equality
+
+Expected: "Already recorded."
+Received: "Already recorded.Server reason: Already recorded."
+
+ ❯ tests/usability.test.tsx:73:51
+     71|     const problem = new ApiProblem(409, 'DUPLICATE_RESOURCE', 'Already…
+     72|     const { rerender } = render(<ProblemNotice problem={problem} copy=…
+     73|     expect(screen.getByRole('alert').textContent).toBe('Already record…
+       |                                                   ^
+     74|     rerender(<ProblemNotice problem={problem} copy="Choose a different…
+     75|     expect(screen.getByRole('alert').textContent).toContain('Already r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  14:08:52
+   Duration  2.25s (environment 40%, tests 27%, import 22%, transform 9%, setup 1%, worker 1%)

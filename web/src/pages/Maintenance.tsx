@@ -1,3 +1,5 @@
+import { QueryState } from '../components/ui/Notice';
+import { Form } from '../components/ui/Form';
 // Staff maintenance screens (FR-014, ADR0028; page-map.md "Restrictions /
 // maintenance"). Tasks: GET /v1/maintenance-tasks with the MaintenanceQuery
 // filters in the address, pending first by default (MaintenanceQuery has no
@@ -8,15 +10,16 @@
 // Admin and landlord only (the route guard in App.tsx); a tenant gets no link,
 // no route and no control (role-visibility.md). The server scopes every read
 // and write; its answer wins.
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import type { ApiProblem } from '../api/client';
+import { useAssetNames } from '../api/asset-names';
+
 import { useMaintenanceSchedules, useMaintenanceTaskList, type MaintenanceFilters } from '../api/maintenance';
 import { useProperties } from '../api/queries';
 import type { MaintenanceSchedule, MaintenanceTask } from '../api/types';
-import { CancelTaskDialog, CompleteTaskDialog, EditScheduleDialog, EditTaskDueDialog, GenerateTaskDialog, NewScheduleDialog, ReopenTaskDialog } from '../components/MaintenanceDialogs';
-import { Button, DateText, Dialog, EmptyState, Loading, Panel, ProblemNotice, RowList, Select, Table, Td, TextField, Th, Tr, buttonClass, cx } from '../components/ui';
 import { CodeText } from '../components/CodeText';
+import { CancelTaskDialog, CompleteTaskDialog, EditScheduleDialog, EditTaskDueDialog, GenerateTaskDialog, NewScheduleDialog, ReopenTaskDialog } from '../components/MaintenanceDialogs';
+import { Button, DateText, Dialog, EmptyState, Menu, MenuContent, MenuItem, MenuTrigger, Panel, RowList, Select, Table, Td, TextField, Th, Tr, buttonClass, cx } from '../components/ui';
 import { PUBLIC_CODE } from '../lib/care';
 import { formatDayOf, plural } from '../lib/format';
 import { filterTasks, intervalText, taskOnNextDue, taskStatusText, type TaskView } from '../lib/maintenance';
@@ -72,14 +75,15 @@ function MaintenanceViews({ current, filters }: { current: 'tasks' | 'schedules'
 }
 
 /** Property (applied at once) and asset code (applied with the button), kept in the address. */
-function Filters({ filters, label, onApply, children }: { filters: MaintenanceFilters; label: string; onApply(next: MaintenanceFilters): void; children?: ReactNode }) {
+function Filters({ filters, label, onApply, onClear, children }: { filters: MaintenanceFilters; label: string; onApply(next: MaintenanceFilters): void; onClear?(): void; children?: ReactNode }) {
   const properties = useProperties();
   const [asset, setAsset] = useState(filters.assetCode ?? '');
   const [error, setError] = useState<string>();
+  useEffect(() => { setAsset(filters.assetCode ?? ''); setError(undefined); }, [filters.assetCode]);
   const options = [{ value: ALL, label: 'All properties' }, ...(properties.data ?? []).map(p => ({ value: p.propertyCode, label: p.propertyName }))];
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
     const a = asset.trim().toUpperCase();
     const bad = a && !PUBLIC_CODE.test(a);
     setError(bad ? 'Enter the code as it is printed, for example ASSET-U-2101-BR1-B1.' : undefined);
@@ -89,7 +93,7 @@ function Filters({ filters, label, onApply, children }: { filters: MaintenanceFi
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label={label} className="mb-16 flex flex-wrap items-start gap-12">
+    <Form onSubmit={submit} noValidate aria-label={label} className="mb-16 flex flex-wrap items-start gap-12">
       <Select
         label="Property"
         value={filters.propertyCode ?? ALL}
@@ -99,30 +103,32 @@ function Filters({ filters, label, onApply, children }: { filters: MaintenanceFi
       />
       {children}
       <div className="w-full md:w-[240px]">
-        <TextField label="Asset code" value={asset} error={error} autoComplete="off" spellCheck={false} onChange={e => setAsset(e.target.value)} />
+        <TextField label="Asset code" value={asset} error={error} autoComplete="off" spellCheck={false} onChange={e => setAsset(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} onBlur={e => { if (e.relatedTarget?.textContent !== 'Clear filters') submit(); }} />
       </div>
       <div className="flex items-center gap-8 md:pt-24">
-        <Button type="submit">Apply filters</Button>
-        {filters.assetCode || filters.propertyCode ? (
+        <span className="text-sm text-ink-2">Choices apply immediately. Press Enter or leave the code field to apply it.</span>
+        {filters.assetCode || filters.propertyCode || onClear ? (
           <Button
             variant="quiet"
             onClick={() => {
               setAsset('');
               setError(undefined);
-              onApply({});
+              if (onClear) onClear(); else onApply({});
             }}
           >
             Clear filters
           </Button>
         ) : null}
       </div>
-    </form>
+    </Form>
   );
 }
 
 function statusCell(t: MaintenanceTask): ReactNode {
   const text = taskStatusText(t, formatDayOf);
-  return t.status === 'pending' && t.overdue ? <span className="font-label text-amber-ink">{text}</span> : <span className="whitespace-nowrap tabular-nums">{text}</span>;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const days = Math.floor((Date.parse(today) - Date.parse(t.dueDate)) / 86400000);
+  return t.status === 'pending' && t.overdue ? <span className="font-label text-amber-ink">{text}{days > 0 ? `, ${days} ${days === 1 ? 'day' : 'days'} late` : ''}</span> : <span className="whitespace-nowrap tabular-nums">{text}</span>;
 }
 
 /** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
@@ -159,23 +165,28 @@ export function MaintenanceTasksPage() {
   // The schedules give the dialog the exact date a completion moves to (ADR0028 D8).
   const schedules = useMaintenanceSchedules(filters);
   const [open, setOpen] = useState<TaskDialog | null>(null);
-  const rows = filterTasks(q.data ?? [], view);
+  const names = useAssetNames();
+  const assetName = (code: string) => names.data?.get(code) ?? code;
+  const rows = [...filterTasks(q.data ?? [], view)].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.dueDate.localeCompare(b.dueDate) || a.taskCode.localeCompare(b.taskCode));
   const scheduleOf = (t: MaintenanceTask) => schedules.data?.find(s => s.scheduleCode === t.scheduleCode);
 
-  const apply = (next: MaintenanceFilters, show: TaskView = view) => setParams(new URLSearchParams(query(next, show === 'pending' ? {} : { show }).slice(1)));
+  const apply = (next: MaintenanceFilters, show: TaskView = view) => {
+    if (next.propertyCode === filters.propertyCode && next.assetCode === filters.assetCode && show === view) return;
+    setParams(new URLSearchParams(query(next, show === 'pending' ? {} : { show }).slice(1)));
+  };
   // ADR0031 D15: Complete stays the row's one outlined action; the corrections are quiet text buttons.
   const actions = (t: MaintenanceTask) =>
     t.status === 'pending' ? (
-      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start' : 'justify-end whitespace-nowrap')}>
-        <Button size="sm" onClick={() => setOpen({ kind: 'complete', task: t })} aria-label={`Complete ${t.taskCode}`}>
+      <div className={cx('flex items-center gap-4', narrow ? 'flex-wrap justify-start w-full' : 'justify-end whitespace-nowrap')}>
+        <Button size="sm" className={narrow ? 'w-full' : undefined} onClick={() => setOpen({ kind: 'complete', task: t })} aria-label={`Complete ${t.taskCode}`}>
           Complete
         </Button>
-        <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'edit', task: t })} aria-label={`Edit due date of ${t.taskCode}`}>
+        {narrow ? <Menu><MenuTrigger className={buttonClass('secondary', 'sm')} aria-label={`More actions for ${t.taskCode}`}>More</MenuTrigger><MenuContent label={`Actions for ${t.taskCode}`}><MenuItem onSelect={() => setOpen({ kind: 'edit', task: t })}>Edit due date</MenuItem><MenuItem onSelect={() => setOpen({ kind: 'cancel', task: t })}>Cancel task</MenuItem></MenuContent></Menu> : <>        <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'edit', task: t })} aria-label={`Edit due date of ${t.taskCode}`}>
           Edit due date
         </Button>
         <Button size="sm" variant="quiet" onClick={() => setOpen({ kind: 'cancel', task: t })} aria-label={`Cancel ${t.taskCode}`}>
           Cancel task
-        </Button>
+        </Button></>}
       </div>
     ) : (
       <div className={cx('flex items-center', narrow ? 'justify-start' : 'justify-end')}>
@@ -189,11 +200,10 @@ export function MaintenanceTasksPage() {
     <>
       <PageHeader title="Maintenance" summary={q.data ? tasksSentence(q.data, filtered) : undefined} />
       <MaintenanceViews current="tasks" filters={filters} />
-      <Filters filters={filters} label="Filter maintenance tasks" onApply={next => apply(next)}>
+      <Filters filters={filters} label="Filter maintenance tasks" onApply={next => apply(next)} onClear={view !== 'pending' ? () => apply({}, 'pending') : undefined}>
         <Select label="Show" value={view} options={VIEWS} onChange={v => apply(filters, v as TaskView)} />
       </Filters>
-      {q.isPending ? <Loading label="Loading maintenance tasks" /> : null}
-      {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+      <QueryState query={q} label="Loading maintenance tasks" />
       {q.data ? (
         <Panel flush>
           {rows.length === 0 ? (
@@ -229,7 +239,7 @@ export function MaintenanceTasksPage() {
               label="Maintenance tasks"
               items={rows.map(t => ({
                 key: t.taskCode,
-                title: <span className="break-all">{t.taskCode}</span>,
+                title: <><span>{assetName(t.assetCode)}</span><span className="mt-2 block text-xs font-regular text-ink-2"><CodeText code={t.taskCode} /></span></>,
                 facts: [
                   ['Asset', <span className="break-all">{t.assetCode}</span>],
                   ['Schedule', t.scheduleCode ? <span className="break-all">{t.scheduleCode}</span> : adHoc],
@@ -258,7 +268,7 @@ export function MaintenanceTasksPage() {
                 {rows.map(t => (
                   <Tr key={t.taskCode} interactive>
                     <Td>
-                      <span className="block"><CodeText code={t.taskCode} /></span>
+                      <span className="block font-label">{assetName(t.assetCode)}</span><span className="block text-xs text-ink-2"><CodeText code={t.taskCode} /></span>
                       {/* Below 1280 the schedule rides under the task code, on one line, so the row keeps its three actions on one line. */}
                       <span className="block whitespace-nowrap text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
                       {cancelNote(t)}
@@ -297,6 +307,8 @@ export function schedulesSentence(schedules: MaintenanceSchedule[], filtered: bo
 export function MaintenanceSchedulesPage() {
   const [params, setParams] = useSearchParams();
   const narrow = useNarrow();
+  const names = useAssetNames();
+  const assetName = (code: string) => names.data?.get(code) ?? code;
   const filters = filtersFrom(params);
   const filtered = !!(filters.propertyCode || filters.assetCode);
   const q = useMaintenanceSchedules(filters);
@@ -307,7 +319,10 @@ export function MaintenanceSchedulesPage() {
   const [editing, setEditing] = useState<MaintenanceSchedule | null>(null);
   const [generating, setGenerating] = useState<MaintenanceSchedule | null>(null);
   const list = q.data ?? [];
-  const apply = (next: MaintenanceFilters) => setParams(new URLSearchParams(query(next).slice(1)));
+  const apply = (next: MaintenanceFilters) => {
+    if (next.propertyCode === filters.propertyCode && next.assetCode === filters.assetCode) return;
+    setParams(new URLSearchParams(query(next).slice(1)));
+  };
 
   const actions = (s: MaintenanceSchedule) => {
     const made = tasks.data ? taskOnNextDue(s, tasks.data) : undefined;
@@ -347,8 +362,7 @@ export function MaintenanceSchedulesPage() {
       />
       <MaintenanceViews current="schedules" filters={filters} />
       <Filters filters={filters} label="Filter maintenance schedules" onApply={apply} />
-      {q.isPending ? <Loading label="Loading maintenance schedules" /> : null}
-      {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+      <QueryState query={q} label="Loading maintenance schedules" />
       {q.data ? (
         <Panel flush>
           {list.length === 0 ? (
@@ -362,7 +376,7 @@ export function MaintenanceSchedulesPage() {
               label="Maintenance schedules"
               items={list.map(s => ({
                 key: s.scheduleCode,
-                title: <span className="break-all">{s.scheduleCode}</span>,
+                title: <>{assetName(s.assetCode)}<span className="block text-xs font-regular text-ink-2"><CodeText code={s.scheduleCode} /></span></>,
                 facts: [
                   ['Asset', <span className="break-all">{s.assetCode}</span>],
                   ['Repeats', intervalText(s.intervalDays)],
@@ -390,7 +404,7 @@ export function MaintenanceSchedulesPage() {
                 {list.map(s => (
                   <Tr key={s.scheduleCode} interactive>
                     <Td className="break-all">{s.scheduleCode}</Td>
-                    <Td className="whitespace-nowrap">{s.assetCode}</Td>
+                    <Td>{assetName(s.assetCode)}<span className="block text-xs text-ink-2"><CodeText code={s.assetCode} /></span></Td>
                     <Td className="whitespace-nowrap tabular-nums">{intervalText(s.intervalDays)}</Td>
                     <Td>
                       <DateText date={s.nextDueDate} />

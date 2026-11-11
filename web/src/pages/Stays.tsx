@@ -1,3 +1,4 @@
+import { QueryState } from '../components/ui/Notice';
 // Staff Stays list and stay page (ADR0037, contract 1.17.0; FR-002).
 // /stays reads GET /v1/tenancies with the published filters only (D2): the
 // property choice sends propertyCode, Current sends status=active, Ended
@@ -17,6 +18,7 @@ import type { ApiProblem } from '../api/client';
 import { useInspections, useProperties, useStayBills, useTenancies, useTenancy, type StayFilter } from '../api/queries';
 import type { Tenancy } from '../api/types';
 import { BillStatus } from '../components/BillStatus';
+import { SpaceLink } from '../components/SpaceLink';
 import { DateText, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Select, TabBody, Table, TabList, Tabs, Td, Th, Tr } from '../components/ui';
 import { INSPECTION_KIND } from '../lib/care';
 import { formatDate, formatDayOf, plural } from '../lib/format';
@@ -50,7 +52,7 @@ function MoveOut({ t }: { t: Tenancy }) {
       </span>
     );
   }
-  return <span className="text-ink-2">Open</span>;
+  return <span className="text-ink-2">No date yet</span>;
 }
 
 const stayLink = (code: string) => `/stays/${encodeURIComponent(code)}`;
@@ -97,11 +99,11 @@ export function StaysPage() {
           disabled={!properties.data}
         />
       </div>
+      {propertyCode || filter !== 'current' ? <Link to="/stays" className="lt-link mb-12 inline-block">Clear filters</Link> : null}
       <Tabs value={filter} onValueChange={v => go({ status: v as StayFilter, propertyCode })} activationMode="manual">
         <TabList label="Filter stays by status" tabs={TABS} />
         <TabBody value={filter}>
-          {q.isPending ? <Loading label="Loading stays" /> : null}
-          {q.error ? <ProblemNotice problem={q.error as ApiProblem} /> : null}
+          <QueryState query={q} label="Loading stays" />
           {q.data ? (
             <Panel flush>
               {list.length === 0 ? (
@@ -156,7 +158,7 @@ export function StaysPage() {
                         </Td>
                         <Td>{t.tenantName}</Td>
                         {showProperty ? <Td>{names.get(t.propertyCode) ?? t.propertyCode}</Td> : null}
-                        <Td className="whitespace-nowrap">{spaceText(t.space)}</Td>
+                        <Td className="whitespace-nowrap"><SpaceLink space={t.space}>{spaceText(t.space)}</SpaceLink></Td>
                         <Td>
                           <DateText date={t.moveIn} />
                         </Td>
@@ -246,7 +248,7 @@ export function StayDetailPage() {
               <span className="block text-sm text-ink-2">{t.tenantCode}</span>
             </Fact>
             <Fact label="Property">{property}</Fact>
-            <Fact label="Space">{space}</Fact>
+            <Fact label="Space"><SpaceLink space={t.space}>{space}</SpaceLink></Fact>
             <Fact label="Rate">{t.rateCode}</Fact>
             <Fact label="Move-in">
               <DateText date={t.moveIn} />

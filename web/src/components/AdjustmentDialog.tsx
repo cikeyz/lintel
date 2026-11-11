@@ -1,3 +1,4 @@
+import { DialogActions, Form } from './ui/Form';
 // Bill adjustment entry (FR-006 append-only history; BR-BILL-07/10/11;
 // wire-rules.md "Add corrections as audited nonzero adjustments, not edits to
 // posted history"). POST /v1/bills/{id}/adjustments with a signed nonzero
@@ -59,7 +60,7 @@ export function AdjustmentDialog({ bill, onDone }: { bill: Statement; onDone(): 
       title="Post adjustment"
       description={`Bill ${bill.billNumber}. The adjustment becomes a new line on the bill. Posted lines are never edited; to correct an adjustment, post another one.`}
     >
-      <form onSubmit={submit} className="flex flex-col gap-16" noValidate>
+      <Form onSubmit={submit} className="flex flex-col gap-16" noValidate>
         {save.error && !fieldProblem ? <ProblemNotice problem={save.error} /> : null}
         <Select
           label="Adjustment"
@@ -96,15 +97,15 @@ export function AdjustmentDialog({ bill, onDone }: { bill: Statement; onDone(): 
           }}
         />
         {fieldProblem && save.error ? <p className="text-sm text-ink-2">Server reason: {save.error.detail}</p> : null}
-        <div className="flex items-center justify-end gap-8 pt-8">
+        <DialogActions>
           <DialogClose asChild>
             <Button variant="quiet">Cancel</Button>
           </DialogClose>
           <Button type="submit" variant="primary" loading={save.isPending} loadingLabel="Posting adjustment">
             Post adjustment
           </Button>
-        </div>
-      </form>
+        </DialogActions>
+      </Form>
     </DialogContent>
   );
 }
