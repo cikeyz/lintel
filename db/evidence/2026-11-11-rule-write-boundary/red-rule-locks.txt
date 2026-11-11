@@ -1,0 +1,38 @@
+test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing) ... FAIL
+test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing) ... FAIL
+test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing) ... FAIL
+
+======================================================================
+FAIL: test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 248, in test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing
+    self.competing_rule_write("DELETE FROM allocation_rule WHERE rule_code='RULE-ENTRY';")
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 237, in competing_rule_write
+    self.assertIn('42501',writer.stderr)
+AssertionError: '42501' not found in 'ERROR:  40P01\n'
+
+======================================================================
+FAIL: test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 251, in test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing
+    self.competing_rule_write("UPDATE allocation_rule SET rule_id=rule_id+10000 WHERE rule_code='RULE-ENTRY';")
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 237, in competing_rule_write
+    self.assertIn('42501',writer.stderr)
+AssertionError: '42501' not found in 'ERROR:  40P01\n'
+
+======================================================================
+FAIL: test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing (test_integrity.IntegrityTests.test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 254, in test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing
+    self.competing_rule_write("UPDATE allocation_rule SET rule_code='RULE-RENAMED' WHERE rule_code='RULE-ENTRY';")
+  File "/home/ubuntu/lintel/db/tests/test_integrity.py", line 237, in competing_rule_write
+    self.assertIn('42501',writer.stderr)
+AssertionError: '42501' not found in 'ERROR:  40P01\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 11.621s
+
+FAILED (failures=3)

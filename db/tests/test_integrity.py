@@ -202,6 +202,57 @@ class IntegrityTests(unittest.TestCase):
             if first.poll() is None:first.terminate();first.wait(timeout=5)
             first.stdout.close();first.stderr.close()
 
+    def competing_rule_write(self, statement):
+        self.sql(fixtures.DatabaseBehaviorTests.SECOND_PROPERTY)
+        self.sql("""INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date)
+          SELECT property_id,'CYC-RULE-ENTRY','2026-10-01','2026-11-01','2026-10-01','2026-10-15' FROM property WHERE property_code='PROP-OR2';
+          INSERT INTO allocation_rule(rule_code,rule_name,property_id,unit_id,scope,method,utility_type)
+          SELECT 'RULE-ENTRY','Entry rule',property_id,unit_id,'unit','equal','other' FROM rental_unit WHERE unit_code='U-OR2';
+          INSERT INTO utility_charge(charge_code,cycle_id,unit_id,scope,utility_type,description,amount)
+          SELECT 'CHARGE-ENTRY',c.cycle_id,u.unit_id,'unit','other','Entry charge',100 FROM billing_cycle c,rental_unit u
+          WHERE c.cycle_code='CYC-RULE-ENTRY' AND u.unit_code='U-OR2';""")
+        args,env=pg.command(self.database,'lintel-integrity-rule-entry')
+        billing=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=env)
+        try:
+            billing.stdin.write("""BEGIN; SET LOCAL deadlock_timeout='10s'; SET LOCAL statement_timeout='15s'; SET LOCAL ROLE lintel_app;
+              SELECT lintel_lock_allocation_configuration((SELECT property_id FROM property WHERE property_code='PROP-OR2'),false);
+              SELECT method FROM allocation_rule WHERE rule_code='RULE-ENTRY'; SELECT pg_sleep(2);
+              INSERT INTO utility_allocation(charge_id,tenancy_id,allocation_rule_id,amount,occupant_count)
+              SELECT c.charge_id,t.tenancy_id,r.rule_id,100,1 FROM utility_charge c,tenancy t,allocation_rule r
+              WHERE c.charge_code='CHARGE-ENTRY' AND t.tenancy_code='TEN-OR2' AND r.rule_code='RULE-ENTRY';
+              UPDATE billing_cycle SET status='posted',posted_at=now() WHERE cycle_code='CYC-RULE-ENTRY'; COMMIT;""")
+            billing.stdin.close()
+            deadline=time.monotonic()+5
+            while time.monotonic()<deadline:
+                if self.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='lintel-integrity-rule-entry' AND wait_event='PgSleep';")=='1':break
+                if billing.poll() is not None:self.fail(billing.stderr.read())
+                time.sleep(.05)
+            else:self.fail('The billing configuration lock barrier was not observed')
+            # No caller lock: a forbidden DELETE/key UPDATE must fail before it
+            # can lock the referenced rule and wait for billing's configuration lock.
+            writer=pg.execute("BEGIN; SET LOCAL deadlock_timeout='3s'; SET LOCAL statement_timeout='10s'; SET LOCAL ROLE lintel_app; "+statement+" COMMIT;",self.database)
+            billing.wait(timeout=20)
+            self.assertEqual(billing.returncode,0,billing.stderr.read())
+            self.assertNotEqual(writer.returncode,0)
+            self.assertIn('42501',writer.stderr)
+            self.assertNotIn('40P01',writer.stderr)
+            self.assertEqual(self.sql("SELECT rule_code||':'||method FROM allocation_rule WHERE rule_code='RULE-ENTRY';"),'RULE-ENTRY:equal')
+            self.assertEqual(self.sql("""SELECT b.status||':'||r.method||':'||a.amount::text FROM utility_allocation a
+              JOIN allocation_rule r ON r.rule_id=a.allocation_rule_id JOIN utility_charge c USING(charge_id)
+              JOIN billing_cycle b ON b.cycle_id=c.cycle_id WHERE c.charge_code='CHARGE-ENTRY';"""),'posted:equal:100.00')
+        finally:
+            if billing.poll() is None:billing.terminate();billing.wait(timeout=5)
+            billing.stdout.close();billing.stderr.close()
+
+    def test_FR_004_PG16_08_direct_rule_delete_cannot_deadlock_billing(self):
+        self.competing_rule_write("DELETE FROM allocation_rule WHERE rule_code='RULE-ENTRY';")
+
+    def test_FR_004_PG16_09_direct_rule_id_update_cannot_deadlock_billing(self):
+        self.competing_rule_write("UPDATE allocation_rule SET rule_id=rule_id+10000 WHERE rule_code='RULE-ENTRY';")
+
+    def test_FR_004_PG16_10_direct_rule_code_update_cannot_deadlock_billing(self):
+        self.competing_rule_write("UPDATE allocation_rule SET rule_code='RULE-RENAMED' WHERE rule_code='RULE-ENTRY';")
+
     def test_FR_004_PG16_07_billing_waits_for_configuration_then_reads_new_terms(self):
         self.sql(fixtures.DatabaseBehaviorTests.SECOND_PROPERTY)
         self.sql("""INSERT INTO allocation_rule(rule_code,rule_name,property_id,scope,method,utility_type)

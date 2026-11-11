@@ -12,7 +12,7 @@ transfer, with no table change; migration 019 adds payment.official_receipt_numb
 checked Drizzle mirror. The [execution record](../docs/07-testing/evidence/2026-10-13-pg16-foundation/README.md)
 records the scratch build. Formal G1/G2 sign-off and application flows remain pending.
 
-## ADR0039 integrity protections (migrations 023-025)
+## ADR0039/0040 integrity protections (migrations 023-026)
 
 The dedicated schema change adds a private NOLOGIN ledger writer, a deferred
 reversal-offset check, immutable identity parent legs, bill property agreement
@@ -26,7 +26,12 @@ Only the existing credit-entry triggers can write internal credit/refund
 source/use rows. Application payment, close, statement and payout interfaces
 retain their behavior. Allocation-rule callers must adopt the configuration
 lock function from 025 before planning or taking rule row locks; that app change
-is a dependent PR. Apply 023-025 before deploying those new callers. The
+is a dependent PR. Migration 026 rejects rule DELETE and identity/scope UPDATE
+at the app privilege boundary before row locking. The app can update only
+rule_name, method, params, is_active and updated_at; explicit rule row locks
+still require the configuration lock first. See [ADR0040](../docs/decisions/0040-allocation-rule-write-entry.md)
+and its [deadlock regression evidence](evidence/2026-11-11-rule-write-boundary/README.md).
+Apply 023-026 before deploying those new callers. The
 [simplification proposal](../docs/02-data/schema-simplification-proposal.md)
 is proposed separately; no table is folded or optional feature removed here.
 

@@ -31,6 +31,8 @@ Unsafe session requests require exact Origin and X-CSRF-Token; login has exact O
 
 Audit app privileges are INSERT/SELECT only, with UPDATE/DELETE trigger and TRUNCATE revoked. Redact passwords, credential hashes, raw session/CSRF tokens, cookies and full personal-data bodies. Domain replay facts contain route/key/request fingerprints and original minimal result IDs only; auth/session/password bodies do not use that store. Its unique index conflict rolls back all business writes. Replays run current authorization first, and failed auth/validation is not a successful cached mutation.
 
+ADR0040/migration 026 narrows allocation_rule writes to SELECT/INSERT and UPDATE of rule_name, method, params, is_active and updated_at. DELETE and identity/scope UPDATE fail at privilege checking before a row lock can conflict with billing's configuration lock and allocation foreign key. Rule row-locking callers still acquire the configuration lock first. The migration owner is privileged and follows the same protocol for controlled corrections.
+
 ## Threat and verification map
 
 | Threat / OWASP area | Control | Required evidence |
