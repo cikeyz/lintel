@@ -47,7 +47,7 @@ bytes. PR #133's recorded 739.93 kB entry is the comparison basis, not a
 cold-load timing benchmark. The main bundle remains substantial; route splitting
 does not establish NFR timing acceptance.
 
-Observed local results: 30 unit files and 233 tests pass; typecheck emits no
+Initial batch local results (before the review correction): 30 unit files and 233 tests pass; typecheck emits no
 diagnostics; the production build succeeds with 17 route chunks; contract types
 report inSync=true; document/model checks report no errors; all 10 validator
 tests pass. The full browser run reports 24 scans, zero serious/critical
@@ -137,3 +137,18 @@ an active stay with no other positive-balance bill, checking final bills too.
 It retains the exact PHP 100 credit increase and cache-refresh assertions; the
 domain allocation behavior is unchanged. Three [Node regressions](fixture-tests.txt) cover this
 fixture selection and run in CI before the flow.
+
+## Terra review correction
+
+The requested GPT-6.1 Terra high review of `da2d071` identifies one P2 finding:
+unchanged code-field blur pushes a duplicate history entry on Inspections and
+both Maintenance pages. Each filter apply now compares normalized filter values
+(and the task Show choice) before navigating. [Red](history-red.txt) reproduces
+all three pages; the [green regression](history-green.txt) verifies unchanged blur, Enter followed
+by blur, a single Back returning to the prior URL, and Forward restoring the
+draft. Existing TC-FR-012-WEB-07 and TC-FR-014-WEB-13 cover the fix.
+
+After the review correction, [236 tests in 30 files pass](history-full-tests.txt),
+[typecheck](history-typecheck.txt) emits no diagnostics, and the
+[production build](history-build.txt) succeeds. No contract, schema or backend
+change is needed for the history fix.

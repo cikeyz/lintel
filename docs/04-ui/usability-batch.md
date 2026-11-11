@@ -29,7 +29,7 @@ scope, data model, business rule or dependency changes.
 4. Selects and tabs apply immediately. A typed code applies on Enter or blur,
    after existing PUBLIC_CODE validation, so unfinished text does not generate
    requests per keystroke. The URL remains authoritative on back/forward
-   navigation. Clear filters resets the URL and drafts; Bills and Stays have
+   navigation. Reapplying the same normalized filters does not navigate or push a browser-history entry, including Enter followed by blur. Clear filters resets the URL and drafts; Bills and Stays have
    the same reset affordance. A stay reset returns to its default Current tab.
 5. Forms share first-invalid-control focus after a local validation failure or
    an asynchronous field refusal. Values and validators stay intact. A server

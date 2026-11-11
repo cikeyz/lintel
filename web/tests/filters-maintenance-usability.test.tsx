@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InspectionsPage } from '../src/pages/Inspections';
-import { MaintenanceTasksPage } from '../src/pages/Maintenance';
+import { MaintenanceSchedulesPage, MaintenanceTasksPage } from '../src/pages/Maintenance';
 import { polyfillRadix } from './helpers-ui';
 
 vi.mock('../src/api/queries', async original => ({ ...await original<typeof import('../src/api/queries')>(), useProperties: () => ({data:[]}), useInspections: () => ({data:[]}) }));
@@ -70,5 +70,34 @@ describe('TC-FR-014-WEB-13 phone maintenance actions and names', () => {
     expect(screen.getByRole('menuitem',{name:'Edit due date'})).toBeTruthy();
     await user.click(screen.getByRole('menuitem',{name:'Cancel task'}));
     expect(await screen.findByRole('dialog',{name:'Cancel task'})).toBeTruthy();
+  });
+});
+
+
+describe('TC-FR-012-WEB-07 and TC-FR-014-WEB-13 unchanged filters preserve history', () => {
+  it.each([
+    ['/inspections', <InspectionsPage/>],
+    ['/maintenance?show=all', <MaintenanceTasksPage/>],
+    ['/maintenance/schedules', <MaintenanceSchedulesPage/>],
+  ])('does not navigate on unchanged blur or Enter followed by blur on %s', async (path, element) => {
+    const router = open(path, element);
+    const original = router.state.location;
+    const input = screen.getByLabelText('Asset code');
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+    expect(router.state.location.key).toBe(original.key);
+    fireEvent.change(input, {target:{value:' asset-one '}});
+    fireEvent.keyDown(input, {key:'Enter'});
+    await waitFor(() => expect(router.state.location.search).toContain('assetCode=ASSET-ONE'));
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe('ASSET-ONE'));
+    const applied = router.state.location;
+    fireEvent.blur(input);
+    expect(router.state.location.key).toBe(applied.key);
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.search).toBe(original.search));
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe(''));
+    await router.navigate(1);
+    await waitFor(() => expect(router.state.location.search).toBe(applied.search));
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe('ASSET-ONE'));
   });
 });

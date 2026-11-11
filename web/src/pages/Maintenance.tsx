@@ -170,7 +170,10 @@ export function MaintenanceTasksPage() {
   const rows = [...filterTasks(q.data ?? [], view)].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.dueDate.localeCompare(b.dueDate) || a.taskCode.localeCompare(b.taskCode));
   const scheduleOf = (t: MaintenanceTask) => schedules.data?.find(s => s.scheduleCode === t.scheduleCode);
 
-  const apply = (next: MaintenanceFilters, show: TaskView = view) => setParams(new URLSearchParams(query(next, show === 'pending' ? {} : { show }).slice(1)));
+  const apply = (next: MaintenanceFilters, show: TaskView = view) => {
+    if (next.propertyCode === filters.propertyCode && next.assetCode === filters.assetCode && show === view) return;
+    setParams(new URLSearchParams(query(next, show === 'pending' ? {} : { show }).slice(1)));
+  };
   // ADR0031 D15: Complete stays the row's one outlined action; the corrections are quiet text buttons.
   const actions = (t: MaintenanceTask) =>
     t.status === 'pending' ? (
@@ -316,7 +319,10 @@ export function MaintenanceSchedulesPage() {
   const [editing, setEditing] = useState<MaintenanceSchedule | null>(null);
   const [generating, setGenerating] = useState<MaintenanceSchedule | null>(null);
   const list = q.data ?? [];
-  const apply = (next: MaintenanceFilters) => setParams(new URLSearchParams(query(next).slice(1)));
+  const apply = (next: MaintenanceFilters) => {
+    if (next.propertyCode === filters.propertyCode && next.assetCode === filters.assetCode) return;
+    setParams(new URLSearchParams(query(next).slice(1)));
+  };
 
   const actions = (s: MaintenanceSchedule) => {
     const made = tasks.data ? taskOnNextDue(s, tasks.data) : undefined;

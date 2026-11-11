@@ -651,7 +651,7 @@ regressions do not execute PostgreSQL or full UAT.
 | TC-FR-003-WEB-14 | FR-003 | Sign in, warm the stay cache, pay, verify bill totals and refreshed stay credit; duplicate refusal preserves input and focuses its field | Chromium against disposable demo API/PG16 |
 | TC-FR-005-WEB-09 | FR-005 | Outstanding-first ordering, tenant links, explicit past-due filters and compact phone bills | Vitest |
 | TC-FR-005-WEB-10 | FR-005 | Due date hierarchy, closed technical references, staff record links and credit outside arithmetic | Vitest |
-| TC-FR-012-WEB-07 | FR-012 | Code-on-blur, URL/back-forward synchronization, Clear filters and invalid drafts | Vitest |
+| TC-FR-012-WEB-07 | FR-012 | Code-on-blur, URL/back-forward synchronization without duplicate history entries, Clear filters and invalid drafts | Vitest |
 | TC-FR-014-WEB-13 | FR-014 | Asset name before code, overdue-first order, days late and phone More menu | Vitest |
 | TC-FR-016-WEB-04 | FR-016 | One zero-inspection message and latest-run net balance from server sums | Vitest |
 | TC-NFR-USE-001-WEB-05 | NFR-USE-001 | Named, focusable table scroll areas | Vitest and axe-core |

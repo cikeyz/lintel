@@ -1,0 +1,12 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/filters-maintenance-usability.test.tsx
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:34:31
+   Duration  2.80s (tests 44%, environment 30%, import 19%, transform 6%)

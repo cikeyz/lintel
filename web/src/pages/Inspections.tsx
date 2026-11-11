@@ -46,6 +46,7 @@ export function InspectionsPage() {
     : undefined;
 
   function apply(next: InspectionFilters) {
+    if (next.propertyCode === filters.propertyCode && next.tenancyCode === filters.tenancyCode && next.assetCode === filters.assetCode) return;
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(next)) if (v) out[k] = v;
     setParams(out);
