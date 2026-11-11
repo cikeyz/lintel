@@ -17,7 +17,7 @@ Status: reviewed baseline, 2026-10-13; isolated PG16 foundation execution is cap
 - [database-audit-2026-11-11.md](database-audit-2026-11-11.md): baseline schema, integrity, query and operations audit with scratch PG16 evidence; formal gate sign-off remains separate.
 - [schema-simplification-proposal.md](schema-simplification-proposal.md): computed alternatives for adviser review; consolidations and scope deferrals are not applied.
 
-ADR0039 migrations 023-025 implement the first integrity corrections with unchanged table/column/FK counts. [Native and upgrade evidence](../../db/evidence/2026-11-11-integrity/README.md) is separate from formal gate approval. The allocation configuration protocol needs the dependent application caller change. ADR0040/migration 026 rejects unsupported rule deletion and identity/scope rewrites before row locking; [review-fix evidence](../../db/evidence/2026-11-11-rule-write-boundary/README.md) accompanies the correction.
+ADR0039 migrations 023-025 implement the first integrity corrections with unchanged table/column/FK counts. [Native and upgrade evidence](../../db/evidence/2026-11-11-integrity/README.md) is separate from formal gate approval. The dependent application change adopts the configuration lock before planning and before rule row locks; deploy it after 026. ADR0040/migration 026 rejects unsupported rule deletion and identity/scope rewrites before row locking; [review-fix evidence](../../db/evidence/2026-11-11-rule-write-boundary/README.md) accompanies the correction.
 - [exports/erd-chen.svg](exports/erd-chen.svg)
 - [exports/erd-logical.svg](exports/erd-logical.svg)
 

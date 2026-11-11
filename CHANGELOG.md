@@ -4,6 +4,7 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Serialize billing rule snapshots with configuration writes under ADR0039: billing holds the shared property configuration lock through posting; rule create/PATCH takes the exclusive lock before rule row locks and PATCH re-reads after waiting. Two real-HTTP race regressions verify committed-method planning and posted-version refusal. Requires migrations 025-026; API shape remains 1.18.0.
 - Reject unsupported allocation-rule DELETE and identity/scope UPDATE before row locking (ADR0040, migration 026). Keep column UPDATE at the existing rule PATCH fields plus updated_at. Three two-session PG16 regressions reproduce the former DELETE/key-UPDATE deadlock and verify posting and retained provenance after permission denial. No public contract, field or table changes.
 
 - Harden database integrity under ADR0039: private credit/refund writers, commit-time reversal offsets and bill locks, stable property/space identity, bill property agreement and allocation configuration coordination. Migrations 023-025 preserve the table/column/API shape and refuse inconsistent legacy lineage. The application adopts the rule-lock protocol in a dependent change.
