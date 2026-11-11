@@ -1,0 +1,2759 @@
+{
+  "server": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "database": "lintel_test_core",
+  "settings": {
+    "autovacuum": "on",
+    "default_transaction_isolation": "read committed",
+    "jit": "on",
+    "lock_timeout": "0",
+    "max_connections": "100",
+    "shared_buffers": "16384",
+    "shared_preload_libraries": "",
+    "statement_timeout": "0",
+    "TimeZone": "Etc/UTC",
+    "track_io_timing": "off",
+    "work_mem": "4096"
+  },
+  "indexes": [
+    {
+      "table_name": "allocation_rule",
+      "name": "pk_allocation_rule",
+      "definition": "CREATE UNIQUE INDEX pk_allocation_rule ON public.allocation_rule USING btree (rule_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "allocation_rule",
+      "name": "uq_allocation_rule_code",
+      "definition": "CREATE UNIQUE INDEX uq_allocation_rule_code ON public.allocation_rule USING btree (rule_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "app_user",
+      "name": "pk_app_user",
+      "definition": "CREATE UNIQUE INDEX pk_app_user ON public.app_user USING btree (id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "app_user",
+      "name": "uq_app_user_email",
+      "definition": "CREATE UNIQUE INDEX uq_app_user_email ON public.app_user USING btree (email)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_actor_type_actor_id",
+      "definition": "CREATE INDEX ix_audit_log_actor_type_actor_id ON public.audit_log USING btree (actor_type, actor_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_created_at",
+      "definition": "CREATE INDEX ix_audit_log_created_at ON public.audit_log USING btree (created_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_property_id",
+      "definition": "CREATE INDEX ix_audit_log_property_id ON public.audit_log USING btree (property_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "ix_audit_log_target_type_target_id",
+      "definition": "CREATE INDEX ix_audit_log_target_type_target_id ON public.audit_log USING btree (target_type, target_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "pk_audit_log",
+      "definition": "CREATE UNIQUE INDEX pk_audit_log ON public.audit_log USING btree (id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "audit_log",
+      "name": "uq_audit_domain_idempotency",
+      "definition": "CREATE UNIQUE INDEX uq_audit_domain_idempotency ON public.audit_log USING btree (actor_id, (((meta -> 'idempotency'::text) ->> 'route'::text)), (((meta -> 'idempotency'::text) ->> 'key_hash'::text))) WHERE (meta ? 'idempotency'::text)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(meta ? 'idempotency'::text)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "bed_space",
+      "name": "ix_bed_space_room_id",
+      "definition": "CREATE INDEX ix_bed_space_room_id ON public.bed_space USING btree (room_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bed_space",
+      "name": "pk_bed_space",
+      "definition": "CREATE UNIQUE INDEX pk_bed_space ON public.bed_space USING btree (bed_space_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_code",
+      "definition": "CREATE UNIQUE INDEX uq_bed_space_code ON public.bed_space USING btree (space_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bed_space",
+      "name": "uq_bed_space_room_label",
+      "definition": "CREATE UNIQUE INDEX uq_bed_space_room_label ON public.bed_space USING btree (room_id, space_label)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill",
+      "name": "ix_bill_tenancy_id",
+      "definition": "CREATE INDEX ix_bill_tenancy_id ON public.bill USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill",
+      "name": "pk_bill",
+      "definition": "CREATE UNIQUE INDEX pk_bill ON public.bill USING btree (bill_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_cycle_tenancy_kind",
+      "definition": "CREATE UNIQUE INDEX uq_bill_cycle_tenancy_kind ON public.bill USING btree (cycle_id, tenancy_id, kind)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill",
+      "name": "uq_bill_number",
+      "definition": "CREATE UNIQUE INDEX uq_bill_number ON public.bill USING btree (bill_number)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill_item",
+      "name": "pk_bill_item",
+      "definition": "CREATE UNIQUE INDEX pk_bill_item ON public.bill_item USING btree (item_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_allocation",
+      "definition": "CREATE UNIQUE INDEX uq_bill_item_allocation ON public.bill_item USING btree (allocation_id)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_key",
+      "definition": "CREATE UNIQUE INDEX uq_bill_item_key ON public.bill_item USING btree (bill_id, item_key)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "bill_item",
+      "name": "uq_bill_item_verified_charge",
+      "definition": "CREATE UNIQUE INDEX uq_bill_item_verified_charge ON public.bill_item USING btree (verified_charge_id)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "pk_billing_cycle",
+      "definition": "CREATE UNIQUE INDEX pk_billing_cycle ON public.billing_cycle USING btree (cycle_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_code",
+      "definition": "CREATE UNIQUE INDEX uq_billing_cycle_code ON public.billing_cycle USING btree (cycle_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_property_period",
+      "definition": "CREATE UNIQUE INDEX uq_billing_cycle_property_period ON public.billing_cycle USING btree (property_id, period_start)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "billing_cycle",
+      "name": "uq_billing_cycle_run_key",
+      "definition": "CREATE UNIQUE INDEX uq_billing_cycle_run_key ON public.billing_cycle USING btree (run_idempotency_key)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "name": "pk_billing_run_reversal",
+      "definition": "CREATE UNIQUE INDEX pk_billing_run_reversal ON public.billing_run_reversal USING btree (cycle_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "condition_record",
+      "name": "ix_condition_record_asset_id_recorded_at",
+      "definition": "CREATE INDEX ix_condition_record_asset_id_recorded_at ON public.condition_record USING btree (asset_id, recorded_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "condition_record",
+      "name": "pk_condition_record",
+      "definition": "CREATE UNIQUE INDEX pk_condition_record ON public.condition_record USING btree (condition_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "condition_record",
+      "name": "uq_condition_record_code",
+      "definition": "CREATE UNIQUE INDEX uq_condition_record_code ON public.condition_record USING btree (condition_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "credit_application",
+      "name": "ix_credit_application_bill_id",
+      "definition": "CREATE INDEX ix_credit_application_bill_id ON public.credit_application USING btree (bill_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_application",
+      "name": "ix_credit_application_payment_id",
+      "definition": "CREATE INDEX ix_credit_application_payment_id ON public.credit_application USING btree (payment_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_application",
+      "name": "pk_credit_application",
+      "definition": "CREATE UNIQUE INDEX pk_credit_application ON public.credit_application USING btree (application_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "ix_credit_refund_tenancy_id",
+      "definition": "CREATE INDEX ix_credit_refund_tenancy_id ON public.credit_refund USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "pk_credit_refund",
+      "definition": "CREATE UNIQUE INDEX pk_credit_refund ON public.credit_refund USING btree (refund_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund",
+      "name": "uq_credit_refund_code",
+      "definition": "CREATE UNIQUE INDEX uq_credit_refund_code ON public.credit_refund USING btree (refund_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "ix_credit_refund_part_payment_id",
+      "definition": "CREATE INDEX ix_credit_refund_part_payment_id ON public.credit_refund_part USING btree (payment_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund_part",
+      "name": "pk_credit_refund_part",
+      "definition": "CREATE UNIQUE INDEX pk_credit_refund_part ON public.credit_refund_part USING btree (refund_id, payment_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "pk_credit_refund_payout",
+      "definition": "CREATE UNIQUE INDEX pk_credit_refund_payout ON public.credit_refund_payout USING btree (refund_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "name": "uq_credit_refund_payout_reference",
+      "definition": "CREATE UNIQUE INDEX uq_credit_refund_payout_reference ON public.credit_refund_payout USING btree (transaction_reference)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_asset_id_issue_category_id_reported_at",
+      "definition": "CREATE INDEX ix_damage_report_asset_id_issue_category_id_reported_at ON public.damage_report USING btree (asset_id, issue_category_id, reported_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_baseline_condition_id",
+      "definition": "CREATE INDEX ix_damage_report_baseline_condition_id ON public.damage_report USING btree (baseline_condition_id) WHERE (baseline_condition_id IS NOT NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(baseline_condition_id IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "damage_report",
+      "name": "ix_damage_report_inspection_id_tenancy_id",
+      "definition": "CREATE INDEX ix_damage_report_inspection_id_tenancy_id ON public.damage_report USING btree (inspection_id, tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "damage_report",
+      "name": "pk_damage_report",
+      "definition": "CREATE UNIQUE INDEX pk_damage_report ON public.damage_report USING btree (report_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "damage_report",
+      "name": "uq_damage_report_code",
+      "definition": "CREATE UNIQUE INDEX uq_damage_report_code ON public.damage_report USING btree (report_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ix_deposit_settlement_bill_id",
+      "definition": "CREATE INDEX ix_deposit_settlement_bill_id ON public.deposit_settlement USING btree (bill_id) WHERE (bill_id IS NOT NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(bill_id IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "ix_deposit_settlement_tenancy_id",
+      "definition": "CREATE INDEX ix_deposit_settlement_tenancy_id ON public.deposit_settlement USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "deposit_settlement",
+      "name": "pk_deposit_settlement",
+      "definition": "CREATE UNIQUE INDEX pk_deposit_settlement ON public.deposit_settlement USING btree (settlement_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "inspection",
+      "name": "ix_inspection_tenancy_id",
+      "definition": "CREATE INDEX ix_inspection_tenancy_id ON public.inspection USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "inspection",
+      "name": "pk_inspection",
+      "definition": "CREATE UNIQUE INDEX pk_inspection ON public.inspection USING btree (inspection_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_code",
+      "definition": "CREATE UNIQUE INDEX uq_inspection_code ON public.inspection USING btree (inspection_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "inspection",
+      "name": "uq_inspection_tenancy_kind",
+      "definition": "CREATE UNIQUE INDEX uq_inspection_tenancy_kind ON public.inspection USING btree (tenancy_id, kind)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "issue_category",
+      "name": "pk_issue_category",
+      "definition": "CREATE UNIQUE INDEX pk_issue_category ON public.issue_category USING btree (issue_category_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "issue_category",
+      "name": "uq_issue_category_code",
+      "definition": "CREATE UNIQUE INDEX uq_issue_category_code ON public.issue_category USING btree (category_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "ix_maintenance_schedule_asset_id",
+      "definition": "CREATE INDEX ix_maintenance_schedule_asset_id ON public.maintenance_schedule USING btree (asset_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "pk_maintenance_schedule",
+      "definition": "CREATE UNIQUE INDEX pk_maintenance_schedule ON public.maintenance_schedule USING btree (schedule_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "name": "uq_maintenance_schedule_code",
+      "definition": "CREATE UNIQUE INDEX uq_maintenance_schedule_code ON public.maintenance_schedule USING btree (schedule_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "ix_maintenance_task_due_date",
+      "definition": "CREATE INDEX ix_maintenance_task_due_date ON public.maintenance_task USING btree (due_date) WHERE (status = 'pending'::text)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(status = 'pending'::text)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "pk_maintenance_task",
+      "definition": "CREATE UNIQUE INDEX pk_maintenance_task ON public.maintenance_task USING btree (task_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_code",
+      "definition": "CREATE UNIQUE INDEX uq_maintenance_task_code ON public.maintenance_task USING btree (task_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "maintenance_task",
+      "name": "uq_maintenance_task_schedule_due",
+      "definition": "CREATE UNIQUE INDEX uq_maintenance_task_schedule_due ON public.maintenance_task USING btree (schedule_id, due_date)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "ix_occupancy_history_tenancy_id_recorded_at",
+      "definition": "CREATE INDEX ix_occupancy_history_tenancy_id_recorded_at ON public.occupancy_history USING btree (tenancy_id, recorded_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "occupancy_history",
+      "name": "pk_occupancy_history",
+      "definition": "CREATE UNIQUE INDEX pk_occupancy_history ON public.occupancy_history USING btree (history_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "outbox",
+      "name": "ix_outbox_status_next_attempt_at",
+      "definition": "CREATE INDEX ix_outbox_status_next_attempt_at ON public.outbox USING btree (status, next_attempt_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "outbox",
+      "name": "pk_outbox",
+      "definition": "CREATE UNIQUE INDEX pk_outbox ON public.outbox USING btree (outbox_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "outbox",
+      "name": "uq_outbox_event_key",
+      "definition": "CREATE UNIQUE INDEX uq_outbox_event_key ON public.outbox USING btree (event_key)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "payment",
+      "name": "ix_payment_bill_id",
+      "definition": "CREATE INDEX ix_payment_bill_id ON public.payment USING btree (bill_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "payment",
+      "name": "ix_payment_official_receipt_number",
+      "definition": "CREATE INDEX ix_payment_official_receipt_number ON public.payment USING btree (official_receipt_number)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "payment",
+      "name": "pk_payment",
+      "definition": "CREATE UNIQUE INDEX pk_payment ON public.payment USING btree (payment_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "payment",
+      "name": "uq_payment_transaction_reference",
+      "definition": "CREATE UNIQUE INDEX uq_payment_transaction_reference ON public.payment USING btree (transaction_reference)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "ix_payment_credit_tenancy_id",
+      "definition": "CREATE INDEX ix_payment_credit_tenancy_id ON public.payment_credit USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "payment_credit",
+      "name": "pk_payment_credit",
+      "definition": "CREATE UNIQUE INDEX pk_payment_credit ON public.payment_credit USING btree (payment_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "property",
+      "name": "pk_property",
+      "definition": "CREATE UNIQUE INDEX pk_property ON public.property USING btree (property_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "property",
+      "name": "uq_property_code",
+      "definition": "CREATE UNIQUE INDEX uq_property_code ON public.property USING btree (property_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "property_asset",
+      "name": "ix_property_asset_unit_id_room_id",
+      "definition": "CREATE INDEX ix_property_asset_unit_id_room_id ON public.property_asset USING btree (unit_id, room_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "property_asset",
+      "name": "pk_property_asset",
+      "definition": "CREATE UNIQUE INDEX pk_property_asset ON public.property_asset USING btree (asset_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "property_asset",
+      "name": "uq_property_asset_code",
+      "definition": "CREATE UNIQUE INDEX uq_property_asset_code ON public.property_asset USING btree (asset_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "pk_rental_rate",
+      "definition": "CREATE UNIQUE INDEX pk_rental_rate ON public.rental_rate USING btree (rate_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "rental_rate",
+      "name": "uq_rental_rate_code",
+      "definition": "CREATE UNIQUE INDEX uq_rental_rate_code ON public.rental_rate USING btree (rate_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "ix_rental_unit_property_id",
+      "definition": "CREATE INDEX ix_rental_unit_property_id ON public.rental_unit USING btree (property_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "pk_rental_unit",
+      "definition": "CREATE UNIQUE INDEX pk_rental_unit ON public.rental_unit USING btree (unit_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "rental_unit",
+      "name": "uq_rental_unit_code",
+      "definition": "CREATE UNIQUE INDEX uq_rental_unit_code ON public.rental_unit USING btree (unit_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "repair",
+      "name": "ix_repair_report_id",
+      "definition": "CREATE INDEX ix_repair_report_id ON public.repair USING btree (report_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "repair",
+      "name": "pk_repair",
+      "definition": "CREATE UNIQUE INDEX pk_repair ON public.repair USING btree (repair_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "room",
+      "name": "ix_room_unit_id",
+      "definition": "CREATE INDEX ix_room_unit_id ON public.room USING btree (unit_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "room",
+      "name": "pk_room",
+      "definition": "CREATE UNIQUE INDEX pk_room ON public.room USING btree (room_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_code",
+      "definition": "CREATE UNIQUE INDEX uq_room_code ON public.room USING btree (room_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "room",
+      "name": "uq_room_unit_label",
+      "definition": "CREATE UNIQUE INDEX uq_room_unit_label ON public.room USING btree (unit_id, room_label)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "sessions",
+      "name": "ix_sessions_expires_at",
+      "definition": "CREATE INDEX ix_sessions_expires_at ON public.sessions USING btree (expires_at)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "sessions",
+      "name": "ix_sessions_user_id",
+      "definition": "CREATE INDEX ix_sessions_user_id ON public.sessions USING btree (user_id) WHERE (revoked_at IS NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(revoked_at IS NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "sessions",
+      "name": "pk_sessions",
+      "definition": "CREATE UNIQUE INDEX pk_sessions ON public.sessions USING btree (id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "sessions",
+      "name": "uq_sessions_token_hash",
+      "definition": "CREATE UNIQUE INDEX uq_sessions_token_hash ON public.sessions USING btree (token_hash)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_bed",
+      "definition": "CREATE INDEX ex_no_overlap_bed ON public.tenancy USING gist (bed_space_id, stay) WHERE (bed_space_id IS NOT NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(bed_space_id IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_room",
+      "definition": "CREATE INDEX ex_no_overlap_room ON public.tenancy USING gist (room_id, stay) WHERE (room_id IS NOT NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(room_id IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ex_no_overlap_unit",
+      "definition": "CREATE INDEX ex_no_overlap_unit ON public.tenancy USING gist (unit_id, stay) WHERE (unit_id IS NOT NULL)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(unit_id IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_bed_space_id",
+      "definition": "CREATE INDEX ix_tenancy_bed_space_id ON public.tenancy USING btree (bed_space_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_room_id",
+      "definition": "CREATE INDEX ix_tenancy_room_id ON public.tenancy USING btree (room_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenancy",
+      "name": "ix_tenancy_tenant_id_status",
+      "definition": "CREATE INDEX ix_tenancy_tenant_id_status ON public.tenancy USING btree (tenant_id, status)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenancy",
+      "name": "pk_tenancy",
+      "definition": "CREATE UNIQUE INDEX pk_tenancy ON public.tenancy USING btree (tenancy_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenancy",
+      "name": "uq_tenancy_code",
+      "definition": "CREATE UNIQUE INDEX uq_tenancy_code ON public.tenancy USING btree (tenancy_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenant",
+      "name": "pk_tenant",
+      "definition": "CREATE UNIQUE INDEX pk_tenant ON public.tenant USING btree (tenant_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenant",
+      "name": "uq_tenant_code",
+      "definition": "CREATE UNIQUE INDEX uq_tenant_code ON public.tenant USING btree (tenant_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "tenant",
+      "name": "uq_tenant_email",
+      "definition": "CREATE UNIQUE INDEX uq_tenant_email ON public.tenant USING btree (contact_email) WHERE (contact_email IS NOT NULL)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": "(contact_email IS NOT NULL)",
+      "bytes": 8192
+    },
+    {
+      "table_name": "user_property_access",
+      "name": "pk_user_property_access",
+      "definition": "CREATE UNIQUE INDEX pk_user_property_access ON public.user_property_access USING btree (user_id, property_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "ix_utility_allocation_tenancy_id",
+      "definition": "CREATE INDEX ix_utility_allocation_tenancy_id ON public.utility_allocation USING btree (tenancy_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "pk_utility_allocation",
+      "definition": "CREATE UNIQUE INDEX pk_utility_allocation ON public.utility_allocation USING btree (allocation_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_allocation",
+      "name": "uq_utility_allocation_charge_tenancy",
+      "definition": "CREATE UNIQUE INDEX uq_utility_allocation_charge_tenancy ON public.utility_allocation USING btree (charge_id, tenancy_id)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "ix_utility_charge_cycle_id",
+      "definition": "CREATE INDEX ix_utility_charge_cycle_id ON public.utility_charge USING btree (cycle_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "pk_utility_charge",
+      "definition": "CREATE UNIQUE INDEX pk_utility_charge ON public.utility_charge USING btree (charge_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "utility_charge",
+      "name": "uq_utility_charge_code",
+      "definition": "CREATE UNIQUE INDEX uq_utility_charge_code ON public.utility_charge USING btree (charge_code)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 16384
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "pk_verified_charge",
+      "definition": "CREATE UNIQUE INDEX pk_verified_charge ON public.verified_charge USING btree (verified_charge_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "verified_charge",
+      "name": "uq_verified_charge_inspection_tenancy",
+      "definition": "CREATE UNIQUE INDEX uq_verified_charge_inspection_tenancy ON public.verified_charge USING btree (inspection_id, tenancy_id)",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "ix_verified_charge_report_report_id",
+      "definition": "CREATE INDEX ix_verified_charge_report_report_id ON public.verified_charge_report USING btree (report_id)",
+      "indisunique": false,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "pk_verified_charge_report",
+      "definition": "CREATE UNIQUE INDEX pk_verified_charge_report ON public.verified_charge_report USING btree (verified_charge_id, report_id)",
+      "indisunique": true,
+      "indisprimary": true,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    },
+    {
+      "table_name": "verified_charge_report",
+      "name": "uq_verified_charge_report_position",
+      "definition": "CREATE UNIQUE INDEX uq_verified_charge_report_position ON public.verified_charge_report USING btree (verified_charge_id, \"position\")",
+      "indisunique": true,
+      "indisprimary": false,
+      "indisvalid": true,
+      "predicate": null,
+      "bytes": 8192
+    }
+  ],
+  "foreign_key_index_candidates": [
+    {
+      "table_name": "allocation_rule",
+      "conname": "fk_allocation_rule_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "allocation_rule",
+      "conname": "fk_allocation_rule_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "app_user",
+      "conname": "fk_app_user_tenant",
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES tenant(tenant_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "audit_log",
+      "conname": "fk_audit_log_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "bed_space",
+      "conname": "fk_bed_space_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "bill",
+      "conname": "fk_bill_cycle",
+      "definition": "FOREIGN KEY (cycle_id) REFERENCES billing_cycle(cycle_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "bill",
+      "conname": "fk_bill_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "billing_cycle",
+      "conname": "fk_billing_cycle_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "conname": "fk_billing_run_reversal_cycle",
+      "definition": "FOREIGN KEY (cycle_id) REFERENCES billing_cycle(cycle_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "conname": "fk_billing_run_reversal_reversed_by",
+      "definition": "FOREIGN KEY (reversed_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "bill_item",
+      "conname": "fk_bill_item_allocation",
+      "definition": "FOREIGN KEY (allocation_id) REFERENCES utility_allocation(allocation_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "bill_item",
+      "conname": "fk_bill_item_bill",
+      "definition": "FOREIGN KEY (bill_id) REFERENCES bill(bill_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "bill_item",
+      "conname": "fk_bill_item_verified_charge",
+      "definition": "FOREIGN KEY (verified_charge_id) REFERENCES verified_charge(verified_charge_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "condition_record",
+      "conname": "fk_condition_record_asset",
+      "definition": "FOREIGN KEY (asset_id) REFERENCES property_asset(asset_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "condition_record",
+      "conname": "fk_condition_record_inspection",
+      "definition": "FOREIGN KEY (inspection_id) REFERENCES inspection(inspection_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "condition_record",
+      "conname": "fk_condition_record_recorded_by",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "condition_record",
+      "conname": "fk_condition_record_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "credit_application",
+      "conname": "fk_credit_application_bill",
+      "definition": "FOREIGN KEY (bill_id) REFERENCES bill(bill_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "credit_application",
+      "conname": "fk_credit_application_credit",
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payment_credit(payment_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "credit_refund",
+      "conname": "fk_credit_refund_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "credit_refund_part",
+      "conname": "fk_credit_refund_part_credit",
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payment_credit(payment_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "credit_refund_part",
+      "conname": "fk_credit_refund_part_refund",
+      "definition": "FOREIGN KEY (refund_id) REFERENCES credit_refund(refund_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "conname": "fk_credit_refund_payout_recorded_by",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "conname": "fk_credit_refund_payout_refund",
+      "definition": "FOREIGN KEY (refund_id) REFERENCES credit_refund(refund_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_asset",
+      "definition": "FOREIGN KEY (asset_id) REFERENCES property_asset(asset_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_baseline_condition",
+      "definition": "FOREIGN KEY (baseline_condition_id) REFERENCES condition_record(condition_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_bed_space",
+      "definition": "FOREIGN KEY (bed_space_id) REFERENCES bed_space(bed_space_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_category",
+      "definition": "FOREIGN KEY (issue_category_id) REFERENCES issue_category(issue_category_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_inspection",
+      "definition": "FOREIGN KEY (inspection_id) REFERENCES inspection(inspection_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_reported_by",
+      "definition": "FOREIGN KEY (reported_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_resolved_by",
+      "definition": "FOREIGN KEY (resolved_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "damage_report",
+      "conname": "fk_damage_report_verified_by",
+      "definition": "FOREIGN KEY (verified_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "conname": "fk_deposit_settlement_bill",
+      "definition": "FOREIGN KEY (bill_id) REFERENCES bill(bill_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "deposit_settlement",
+      "conname": "fk_deposit_settlement_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "inspection",
+      "conname": "fk_inspection_performed_by",
+      "definition": "FOREIGN KEY (performed_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "inspection",
+      "conname": "fk_inspection_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "conname": "fk_maintenance_schedule_asset",
+      "definition": "FOREIGN KEY (asset_id) REFERENCES property_asset(asset_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "maintenance_task",
+      "conname": "fk_maintenance_task_asset",
+      "definition": "FOREIGN KEY (asset_id) REFERENCES property_asset(asset_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "maintenance_task",
+      "conname": "fk_maintenance_task_schedule",
+      "definition": "FOREIGN KEY (schedule_id) REFERENCES maintenance_schedule(schedule_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "occupancy_history",
+      "conname": "fk_occupancy_history_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "payment",
+      "conname": "fk_payment_bill",
+      "definition": "FOREIGN KEY (bill_id) REFERENCES bill(bill_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "payment_credit",
+      "conname": "fk_payment_credit_payment",
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payment(payment_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "payment_credit",
+      "conname": "fk_payment_credit_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "property_asset",
+      "conname": "fk_property_asset_bed_space",
+      "definition": "FOREIGN KEY (bed_space_id) REFERENCES bed_space(bed_space_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "property_asset",
+      "conname": "fk_property_asset_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "property_asset",
+      "conname": "fk_property_asset_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "rental_rate",
+      "conname": "fk_rental_rate_bed_space",
+      "definition": "FOREIGN KEY (bed_space_id) REFERENCES bed_space(bed_space_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "rental_rate",
+      "conname": "fk_rental_rate_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "rental_rate",
+      "conname": "fk_rental_rate_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "rental_rate",
+      "conname": "fk_rental_rate_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "rental_unit",
+      "conname": "fk_rental_unit_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "repair",
+      "conname": "fk_repair_recorded_by",
+      "definition": "FOREIGN KEY (recorded_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "repair",
+      "conname": "fk_repair_report",
+      "definition": "FOREIGN KEY (report_id) REFERENCES damage_report(report_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "room",
+      "conname": "fk_room_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "sessions",
+      "conname": "fk_sessions_user",
+      "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE CASCADE",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "tenancy",
+      "conname": "fk_tenancy_bed_space",
+      "definition": "FOREIGN KEY (bed_space_id) REFERENCES bed_space(bed_space_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "tenancy",
+      "conname": "fk_tenancy_rate",
+      "definition": "FOREIGN KEY (rate_id) REFERENCES rental_rate(rate_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "tenancy",
+      "conname": "fk_tenancy_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "tenancy",
+      "conname": "fk_tenancy_tenant",
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES tenant(tenant_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "tenancy",
+      "conname": "fk_tenancy_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "tenant",
+      "conname": "fk_tenant_registration_property",
+      "definition": "FOREIGN KEY (registration_property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "user_property_access",
+      "conname": "fk_user_property_access_granted_by",
+      "definition": "FOREIGN KEY (granted_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "user_property_access",
+      "conname": "fk_user_property_access_property",
+      "definition": "FOREIGN KEY (property_id) REFERENCES property(property_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "user_property_access",
+      "conname": "fk_user_property_access_user",
+      "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "utility_allocation",
+      "conname": "fk_utility_allocation_charge",
+      "definition": "FOREIGN KEY (charge_id) REFERENCES utility_charge(charge_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "utility_allocation",
+      "conname": "fk_utility_allocation_rule",
+      "definition": "FOREIGN KEY (allocation_rule_id) REFERENCES allocation_rule(rule_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "utility_allocation",
+      "conname": "fk_utility_allocation_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "utility_charge",
+      "conname": "fk_utility_charge_created_by",
+      "definition": "FOREIGN KEY (created_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "utility_charge",
+      "conname": "fk_utility_charge_cycle",
+      "definition": "FOREIGN KEY (cycle_id) REFERENCES billing_cycle(cycle_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "utility_charge",
+      "conname": "fk_utility_charge_room",
+      "definition": "FOREIGN KEY (room_id) REFERENCES room(room_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "utility_charge",
+      "conname": "fk_utility_charge_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "utility_charge",
+      "conname": "fk_utility_charge_unit",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES rental_unit(unit_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "verified_charge",
+      "conname": "fk_verified_charge_inspection",
+      "definition": "FOREIGN KEY (inspection_id) REFERENCES inspection(inspection_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "verified_charge",
+      "conname": "fk_verified_charge_report",
+      "definition": "FOREIGN KEY (report_id) REFERENCES damage_report(report_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "verified_charge",
+      "conname": "fk_verified_charge_tenancy",
+      "definition": "FOREIGN KEY (tenancy_id) REFERENCES tenancy(tenancy_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "verified_charge",
+      "conname": "fk_verified_charge_verified_by",
+      "definition": "FOREIGN KEY (verified_by) REFERENCES app_user(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": false
+    },
+    {
+      "table_name": "verified_charge_report",
+      "conname": "fk_verified_charge_report_charge",
+      "definition": "FOREIGN KEY (verified_charge_id) REFERENCES verified_charge(verified_charge_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    },
+    {
+      "table_name": "verified_charge_report",
+      "conname": "fk_verified_charge_report_report",
+      "definition": "FOREIGN KEY (report_id) REFERENCES damage_report(report_id) ON UPDATE CASCADE ON DELETE RESTRICT",
+      "unfiltered_leading_index": true
+    }
+  ],
+  "triggers": [
+    {
+      "table_name": "allocation_rule",
+      "tgname": "guard_rule",
+      "definition": "CREATE TRIGGER guard_rule BEFORE DELETE OR UPDATE ON public.allocation_rule FOR EACH ROW EXECUTE FUNCTION lintel_guard_rule()"
+    },
+    {
+      "table_name": "audit_log",
+      "tgname": "append_audit",
+      "definition": "CREATE TRIGGER append_audit BEFORE DELETE OR UPDATE OR TRUNCATE ON public.audit_log FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "bed_space",
+      "tgname": "care_state_bed",
+      "definition": "CREATE TRIGGER care_state_bed BEFORE INSERT OR UPDATE ON public.bed_space FOR EACH ROW EXECUTE FUNCTION lintel_care_state()"
+    },
+    {
+      "table_name": "bed_space",
+      "tgname": "guard_bed",
+      "definition": "CREATE TRIGGER guard_bed BEFORE INSERT OR UPDATE ON public.bed_space FOR EACH ROW EXECUTE FUNCTION lintel_guard_bed()"
+    },
+    {
+      "table_name": "bill",
+      "tgname": "append_bill",
+      "definition": "CREATE TRIGGER append_bill BEFORE DELETE OR UPDATE OR TRUNCATE ON public.bill FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "billing_cycle",
+      "tgname": "guard_cycle",
+      "definition": "CREATE TRIGGER guard_cycle BEFORE UPDATE ON public.billing_cycle FOR EACH ROW EXECUTE FUNCTION lintel_guard_cycle()"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "tgname": "append_billing_run_reversals",
+      "definition": "CREATE TRIGGER append_billing_run_reversals BEFORE DELETE OR UPDATE OR TRUNCATE ON public.billing_run_reversal FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "tgname": "guard_billing_run_reversal",
+      "definition": "CREATE TRIGGER guard_billing_run_reversal BEFORE INSERT ON public.billing_run_reversal FOR EACH ROW EXECUTE FUNCTION lintel_guard_billing_run_reversal()"
+    },
+    {
+      "table_name": "bill_item",
+      "tgname": "append_items",
+      "definition": "CREATE TRIGGER append_items BEFORE DELETE OR UPDATE OR TRUNCATE ON public.bill_item FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "bill_item",
+      "tgname": "credit_item",
+      "definition": "CREATE TRIGGER credit_item AFTER INSERT ON public.bill_item FOR EACH ROW EXECUTE FUNCTION lintel_credit_item()"
+    },
+    {
+      "table_name": "bill_item",
+      "tgname": "guard_line",
+      "definition": "CREATE TRIGGER guard_line BEFORE INSERT ON public.bill_item FOR EACH ROW EXECUTE FUNCTION lintel_guard_line()"
+    },
+    {
+      "table_name": "condition_record",
+      "tgname": "append_conditions",
+      "definition": "CREATE TRIGGER append_conditions BEFORE DELETE OR UPDATE OR TRUNCATE ON public.condition_record FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "condition_record",
+      "tgname": "guard_condition",
+      "definition": "CREATE TRIGGER guard_condition BEFORE INSERT ON public.condition_record FOR EACH ROW EXECUTE FUNCTION lintel_guard_condition()"
+    },
+    {
+      "table_name": "credit_application",
+      "tgname": "append_credit_applications",
+      "definition": "CREATE TRIGGER append_credit_applications BEFORE DELETE OR UPDATE OR TRUNCATE ON public.credit_application FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "credit_refund",
+      "tgname": "append_credit_refunds",
+      "definition": "CREATE TRIGGER append_credit_refunds BEFORE DELETE OR UPDATE OR TRUNCATE ON public.credit_refund FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "credit_refund_part",
+      "tgname": "append_credit_refund_parts",
+      "definition": "CREATE TRIGGER append_credit_refund_parts BEFORE DELETE OR UPDATE OR TRUNCATE ON public.credit_refund_part FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "tgname": "append_credit_refund_payouts",
+      "definition": "CREATE TRIGGER append_credit_refund_payouts BEFORE DELETE OR UPDATE OR TRUNCATE ON public.credit_refund_payout FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "tgname": "guard_credit_refund_payout",
+      "definition": "CREATE TRIGGER guard_credit_refund_payout BEFORE INSERT ON public.credit_refund_payout FOR EACH ROW EXECUTE FUNCTION lintel_guard_credit_refund_payout()"
+    },
+    {
+      "table_name": "damage_report",
+      "tgname": "guard_report",
+      "definition": "CREATE TRIGGER guard_report BEFORE INSERT OR UPDATE ON public.damage_report FOR EACH ROW EXECUTE FUNCTION lintel_guard_report()"
+    },
+    {
+      "table_name": "damage_report",
+      "tgname": "retain_reports",
+      "definition": "CREATE TRIGGER retain_reports BEFORE DELETE OR TRUNCATE ON public.damage_report FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "tgname": "append_deposits",
+      "definition": "CREATE TRIGGER append_deposits BEFORE DELETE OR UPDATE OR TRUNCATE ON public.deposit_settlement FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "tgname": "credit_settlement",
+      "definition": "CREATE TRIGGER credit_settlement AFTER INSERT ON public.deposit_settlement FOR EACH ROW WHEN ((new.kind = 'settlement'::text)) EXECUTE FUNCTION lintel_credit_settlement()"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "tgname": "guard_deposit",
+      "definition": "CREATE TRIGGER guard_deposit BEFORE INSERT ON public.deposit_settlement FOR EACH ROW EXECUTE FUNCTION lintel_guard_deposit()"
+    },
+    {
+      "table_name": "inspection",
+      "tgname": "guard_inspection",
+      "definition": "CREATE TRIGGER guard_inspection BEFORE INSERT OR UPDATE ON public.inspection FOR EACH ROW EXECUTE FUNCTION lintel_guard_inspection()"
+    },
+    {
+      "table_name": "maintenance_task",
+      "tgname": "guard_task",
+      "definition": "CREATE TRIGGER guard_task BEFORE INSERT OR UPDATE ON public.maintenance_task FOR EACH ROW EXECUTE FUNCTION lintel_guard_task()"
+    },
+    {
+      "table_name": "maintenance_task",
+      "tgname": "retain_tasks",
+      "definition": "CREATE TRIGGER retain_tasks BEFORE DELETE OR TRUNCATE ON public.maintenance_task FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "occupancy_history",
+      "tgname": "append_occupancy",
+      "definition": "CREATE TRIGGER append_occupancy BEFORE DELETE OR UPDATE OR TRUNCATE ON public.occupancy_history FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "occupancy_history",
+      "tgname": "check_transfer_pair",
+      "definition": "CREATE CONSTRAINT TRIGGER check_transfer_pair AFTER INSERT ON public.occupancy_history DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.event = ANY (ARRAY['transfer_out'::text, 'transfer_in'::text]))) EXECUTE FUNCTION lintel_check_transfer_pair()"
+    },
+    {
+      "table_name": "payment",
+      "tgname": "append_payments",
+      "definition": "CREATE TRIGGER append_payments BEFORE DELETE OR UPDATE OR TRUNCATE ON public.payment FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "payment",
+      "tgname": "credit_payment",
+      "definition": "CREATE TRIGGER credit_payment AFTER INSERT ON public.payment FOR EACH ROW EXECUTE FUNCTION lintel_credit_payment()"
+    },
+    {
+      "table_name": "payment",
+      "tgname": "guard_payment",
+      "definition": "CREATE TRIGGER guard_payment BEFORE INSERT ON public.payment FOR EACH ROW EXECUTE FUNCTION lintel_guard_payment()"
+    },
+    {
+      "table_name": "payment",
+      "tgname": "guard_payment_receipt",
+      "definition": "CREATE TRIGGER guard_payment_receipt BEFORE INSERT ON public.payment FOR EACH ROW EXECUTE FUNCTION lintel_guard_payment_receipt()"
+    },
+    {
+      "table_name": "payment_credit",
+      "tgname": "append_payment_credits",
+      "definition": "CREATE TRIGGER append_payment_credits BEFORE DELETE OR UPDATE OR TRUNCATE ON public.payment_credit FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "property_asset",
+      "tgname": "guard_asset",
+      "definition": "CREATE TRIGGER guard_asset BEFORE INSERT OR UPDATE ON public.property_asset FOR EACH ROW EXECUTE FUNCTION lintel_guard_asset()"
+    },
+    {
+      "table_name": "rental_rate",
+      "tgname": "guard_rate",
+      "definition": "CREATE TRIGGER guard_rate BEFORE INSERT OR UPDATE ON public.rental_rate FOR EACH ROW EXECUTE FUNCTION lintel_guard_rate()"
+    },
+    {
+      "table_name": "repair",
+      "tgname": "append_repairs",
+      "definition": "CREATE TRIGGER append_repairs BEFORE DELETE OR UPDATE OR TRUNCATE ON public.repair FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "room",
+      "tgname": "care_state_room",
+      "definition": "CREATE TRIGGER care_state_room BEFORE INSERT OR UPDATE ON public.room FOR EACH ROW EXECUTE FUNCTION lintel_care_state()"
+    },
+    {
+      "table_name": "room",
+      "tgname": "guard_room",
+      "definition": "CREATE TRIGGER guard_room BEFORE INSERT OR UPDATE ON public.room FOR EACH ROW EXECUTE FUNCTION lintel_guard_room()"
+    },
+    {
+      "table_name": "tenancy",
+      "tgname": "credit_close",
+      "definition": "CREATE TRIGGER credit_close AFTER UPDATE OF status ON public.tenancy FOR EACH ROW WHEN (((old.status = 'active'::text) AND (new.status = 'ended'::text))) EXECUTE FUNCTION lintel_credit_close()"
+    },
+    {
+      "table_name": "tenancy",
+      "tgname": "guard_tenancy",
+      "definition": "CREATE TRIGGER guard_tenancy BEFORE INSERT OR DELETE OR UPDATE ON public.tenancy FOR EACH ROW EXECUTE FUNCTION lintel_guard_tenancy()"
+    },
+    {
+      "table_name": "tenancy",
+      "tgname": "tenancy_effects",
+      "definition": "CREATE TRIGGER tenancy_effects AFTER INSERT OR UPDATE ON public.tenancy FOR EACH ROW EXECUTE FUNCTION lintel_tenancy_effects()"
+    },
+    {
+      "table_name": "utility_allocation",
+      "tgname": "append_allocations",
+      "definition": "CREATE TRIGGER append_allocations BEFORE DELETE OR UPDATE OR TRUNCATE ON public.utility_allocation FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "utility_allocation",
+      "tgname": "guard_allocation",
+      "definition": "CREATE TRIGGER guard_allocation BEFORE INSERT ON public.utility_allocation FOR EACH ROW EXECUTE FUNCTION lintel_guard_allocation()"
+    },
+    {
+      "table_name": "utility_charge",
+      "tgname": "guard_charge",
+      "definition": "CREATE TRIGGER guard_charge BEFORE INSERT OR DELETE OR UPDATE ON public.utility_charge FOR EACH ROW EXECUTE FUNCTION lintel_guard_charge()"
+    },
+    {
+      "table_name": "verified_charge",
+      "tgname": "guard_verified",
+      "definition": "CREATE TRIGGER guard_verified BEFORE INSERT OR UPDATE ON public.verified_charge FOR EACH ROW EXECUTE FUNCTION lintel_guard_verified_charge()"
+    },
+    {
+      "table_name": "verified_charge",
+      "tgname": "link_verified_report",
+      "definition": "CREATE TRIGGER link_verified_report AFTER INSERT ON public.verified_charge FOR EACH ROW WHEN ((new.report_id IS NOT NULL)) EXECUTE FUNCTION lintel_link_verified_report()"
+    },
+    {
+      "table_name": "verified_charge",
+      "tgname": "post_verified",
+      "definition": "CREATE TRIGGER post_verified AFTER INSERT ON public.verified_charge FOR EACH ROW EXECUTE FUNCTION lintel_post_verified_charge()"
+    },
+    {
+      "table_name": "verified_charge",
+      "tgname": "retain_verified",
+      "definition": "CREATE TRIGGER retain_verified BEFORE DELETE OR TRUNCATE ON public.verified_charge FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "tgname": "append_verified_report",
+      "definition": "CREATE TRIGGER append_verified_report BEFORE DELETE OR UPDATE OR TRUNCATE ON public.verified_charge_report FOR EACH STATEMENT EXECUTE FUNCTION lintel_append_only()"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "tgname": "guard_verified_report",
+      "definition": "CREATE TRIGGER guard_verified_report BEFORE INSERT ON public.verified_charge_report FOR EACH ROW EXECUTE FUNCTION lintel_guard_verified_charge_report()"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "lintel_append_only",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": null,
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_apply_credit",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_care_state",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_check_transfer_pair",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_close",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_item",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_lock",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_open",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_payment",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_credit_settlement",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_allocation",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_asset",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_bed",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_billing_run_reversal",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_charge",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_condition",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_credit_refund_payout",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_cycle",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_deposit",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_inspection",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_line",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_payment",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_payment_receipt",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_rate",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_report",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_room",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_rule",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_task",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_tenancy",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_verified_charge",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_guard_verified_charge_report",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_link_verified_report",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_post_verified_charge",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_refund_credit",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_require_staff",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_settle_credit",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_space_context",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_space_snapshot",
+      "provolatile": "s",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    },
+    {
+      "proname": "lintel_tenancy_effects",
+      "provolatile": "v",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "app_execute": true
+    }
+  ],
+  "table_privileges": [
+    {
+      "table_name": "allocation_rule",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "allocation_rule",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "allocation_rule",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "allocation_rule",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "app_user",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "app_user",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "app_user",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "app_user",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "audit_log",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "audit_log",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "bed_space",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "bed_space",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "bed_space",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "bed_space",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "bill",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "bill",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "bill_item",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "bill_item",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "billing_cycle",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "billing_cycle",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "billing_cycle",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "billing_cycle",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "billing_run_reversal",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "condition_record",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "condition_record",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "credit_application",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "credit_application",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "credit_refund",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "credit_refund",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "credit_refund_part",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "credit_refund_part",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "credit_refund_payout",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "damage_report",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "damage_report",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "damage_report",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "deposit_settlement",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "inspection",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "inspection",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "inspection",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "issue_category",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "issue_category",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "issue_category",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "maintenance_schedule",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "maintenance_task",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "maintenance_task",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "maintenance_task",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "occupancy_history",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "occupancy_history",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "outbox",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "outbox",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "outbox",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "outbox",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "payment",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "payment",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "payment_credit",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "payment_credit",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "property",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "property",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "property",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "property",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "property_asset",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "property_asset",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "property_asset",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "rental_rate",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "rental_rate",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "rental_rate",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "rental_rate",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "rental_unit",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "rental_unit",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "rental_unit",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "rental_unit",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "repair",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "repair",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "room",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "room",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "room",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "room",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "sessions",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "sessions",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "sessions",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "sessions",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "tenancy",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "tenancy",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "tenancy",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "tenant",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "tenant",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "tenant",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "tenant",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "user_property_access",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "user_property_access",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "user_property_access",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "user_property_access",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "utility_allocation",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "utility_allocation",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "utility_charge",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "utility_charge",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "utility_charge",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "utility_charge",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "v_bill_paid",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "v_bill_paid",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "v_bill_paid",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "v_bill_paid",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "v_credit_refund",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "v_repair_history",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "v_tenant_balance",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "verified_charge",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "verified_charge",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "verified_charge",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "verified_charge_report",
+      "privilege_type": "SELECT"
+    }
+  ],
+  "commit": "d250ac91c0598cd9d972d227330c4632f676a8f1",
+  "migration_sha256": {
+    "001_extensions.sql": "aceead162f069ed6a8abb89cb93a67c775b696c41bcd1a557547e0a95202588e",
+    "002_spaces.sql": "99e99299780528ecfe4695abc59f2a305bbbed1cb77b212c261ed2d046bc94e1",
+    "003_tenancy.sql": "3a00e6064bbad7b22d14939ea67ed8f06a3de8a0b14a60669bec4f8f139e92b9",
+    "004_billing.sql": "d9afffda79a5fe4ff74e9a7694730fbef39a901495bc69e67a021698d81d67f6",
+    "005_identity.sql": "6aa83ff8b12599f55976efe77e983a861ad6833df0aa3d6b7c5f865eadb80a47",
+    "006_audit.sql": "d20ed17c59d131de79966c7388138172c0cbe9a308229106234e82aef8c03ee9",
+    "007_assets.sql": "856175192a24bdc155887b3146ac28ec984e5c495574c4dae8c61df4c324d133",
+    "008_inspections.sql": "6d09aa470f3afc6ba93cb5c3f61a8be9fd42ec4852c651d81f01f5dff3e0d4c8",
+    "009_damage.sql": "22a05c0028eb0fca1e31e02cea28c51d0bfdc530ac9c213117bf3d9a89a653d2",
+    "010_maintenance.sql": "c17ea95bae33dd8bcbec4aac8ff5e9eda1e29ac907e455a87e9f8245a6bfec24",
+    "011_correctness_edges.sql": "370adf7c19a3cd6080a7a8ddb37f9b687c64e12dadcd06e8676e5dcb0e4cb6ad",
+    "012_posted_charge_identity.sql": "e346792738d79d61cf2dc16408240d3ebd5af877249567914b0983479148c463",
+    "013_preserve_posted_source.sql": "2588001179bf837f35c9c977c48c50eadc84c9306c679956e1cbddefadd598a7",
+    "014_bill_lock_privilege.sql": "231b16d40b3566a9d6894901d12be3696e15316d99fd95981df55a489bb918b5",
+    "015_credit_forward.sql": "f707d3877d939d02944721c2cb357bf7ad834c0c6626693b923c0d857448dd7d",
+    "016_credit_refund.sql": "511cef7d1ef34e9421398f95e3e9371a8483ea06a610d467f923b3d65c5fb41d",
+    "017_verified_charge_report.sql": "1c42f75ed4feb151d8018d37c85489af8e93e56c1e39e243aa1dfe0cbb954701",
+    "018_transfer_history.sql": "e4b16e0906f771b2b9f656cbaf7c1a2bcd0fe15ff201637dee0c9373a23c9934",
+    "019_payment_receipt.sql": "e0aff2846171052b7bb547fdb141d9317177af23ce7838fb9526efb82b6f3401",
+    "020_task_cancel_reopen.sql": "63657b7a7ad6a0d81038fa7c95a5ed301b0f7fd21cdbfdab70bcf117952de445",
+    "021_billing_run_reversal.sql": "5ac96f66f1965bc53feacaccb104e18ae23f41e696006ea2b79736ab0d03b016",
+    "022_bill_status_manila_date.sql": "0687f4d7b43be90eee7a10c9f8cbd43a80842331e4dfaa89654f13966cf9876b"
+  }
+}

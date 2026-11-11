@@ -14,6 +14,7 @@ Status: reviewed baseline, 2026-10-13; isolated PG16 foundation execution is cap
 - [seed-catalog.md](seed-catalog.md)
 - [damage-flow-draft.md](damage-flow-draft.md)
 - [distributed-mapping.md](distributed-mapping.md)
+- [database-audit-2026-11-11.md](database-audit-2026-11-11.md): schema, integrity, query and operations audit with scratch PG16 evidence; recommendations are not implemented or gate sign-off.
 - [exports/erd-chen.svg](exports/erd-chen.svg)
 - [exports/erd-logical.svg](exports/erd-logical.svg)
 

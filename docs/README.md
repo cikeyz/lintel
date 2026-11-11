@@ -8,6 +8,8 @@ unconfirmed. Nothing is marked verified without observed evidence.
 
 ## Current implementation and gate index
 
+The [November 11 database audit](02-data/database-audit-2026-11-11.md) reviews the current schema, financial invariants, query plans and operations on isolated PG16. It records additional findings and experimental optimization results; it does not change the implementation or establish a formal gate outcome.
+
 Counts and results below name their source run. Earlier feature evidence retains
 its own commit and totals; those totals are not cumulative acceptance results.
 
