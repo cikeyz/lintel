@@ -11,9 +11,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
+import { refreshBilling } from '../api/billing';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { fieldErrors } from '../api/problems';
-import { billingKeys, ledgerKeys, useDepositSettlements, useStayBills, useTenancy } from '../api/queries';
+import { useDepositSettlements, useStayBills, useTenancy } from '../api/queries';
 import type { DepositSettlement, MutationResult, Statement } from '../api/types';
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, Loading, Money, Panel, ProblemNotice, RowList, Select, Table, Td, TextField, Th, useToasts } from '../components/ui';
 import { formatCentavos, formatDateTime, parsePesos } from '../lib/format';
@@ -199,14 +200,7 @@ function DepositDialog({ tenancyCode, stayEnded, agreed, left, hasEntries, onDon
   const save = useMutation<MutationResult, ApiProblem, { kind: Kind; amountCentavos: number; billNumber?: string }>({
     mutationFn: body => api.post(`/v1/tenancies/${encodeURIComponent(tenancyCode)}/deposit-settlements`, 'MutationResult', { ...body, currency: 'PHP' }, key),
     onSuccess: async (_r, body) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ledgerKeys.deposits(tenancyCode) }),
-        queryClient.invalidateQueries({ queryKey: ledgerKeys.stayBills(tenancyCode) }),
-        queryClient.invalidateQueries({ queryKey: ['bills'] }),
-        queryClient.invalidateQueries({ queryKey: ['bill'] }),
-        queryClient.invalidateQueries({ queryKey: ['statement'] }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
-      ]);
+      await refreshBilling(queryClient);
       push(
         'Deposit entry posted',
         body.kind === 'settlement'

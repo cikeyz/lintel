@@ -6,9 +6,9 @@
 // refused attempt writes nothing, so the corrected retry reuses it.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
+import { refreshBilling } from '../api/billing';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { fieldErrors } from '../api/problems';
-import { billingKeys } from '../api/queries';
 import type { MutationResult, Statement } from '../api/types';
 import { formatCentavos, parsePesos } from '../lib/format';
 import { Button, DialogClose, DialogContent, ProblemNotice, Select, TextArea, TextField, useToasts } from './ui';
@@ -26,12 +26,7 @@ export function AdjustmentDialog({ bill, onDone }: { bill: Statement; onDone(): 
   const save = useMutation<MutationResult, ApiProblem, { amountCentavos: number; reason: string }>({
     mutationFn: body => api.post(`/v1/bills/${encodeURIComponent(bill.billNumber)}/adjustments`, 'MutationResult', { ...body, currency: 'PHP' }, key),
     onSuccess: async (_r, body) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: billingKeys.bill(bill.billNumber) }),
-        queryClient.invalidateQueries({ queryKey: ['bills'] }),
-        queryClient.invalidateQueries({ queryKey: ['statement'] }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
-      ]);
+      await refreshBilling(queryClient);
       push(
         'Adjustment posted',
         body.amountCentavos > 0

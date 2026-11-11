@@ -631,3 +631,14 @@ quality floor. Observed output is in the
 | TC-NFR-USE-001-WEB-02 | NFR-USE-001 | below 768px the bills page lists each bill as a block with its code whole and no table; at desktop width the table keeps bill and stay codes unbroken; the active status tab controls a real tab panel | Executed in web/ (Vitest); passes |
 | TC-NFR-USE-001-WEB-03 | NFR-USE-001 | a dialog takes focus on open and returns it to the button that opened it; when that button is gone after the write, focus goes to the page content (#main) | Executed in web/ (Vitest); passes |
 | TC-NFR-USE-001-WEB-04 | NFR-USE-001 | the open account menu leaves the page in the accessibility tree (no aria-hidden on the root) and stays inside its trigger's landmark | Executed in web/ (Vitest); passes |
+
+## Frontend resilience regression (2026-11-11)
+
+| Case ID | Parent | Assertion | State |
+|---|---|---|---|
+| TC-FR-003-WEB-13 | FR-003 | A successful payment invalidates cached stay credit, stay bills, filtered Stays, dashboard, refunds and tenant payments | Executed in web/ (Vitest); passes |
+| TC-FR-018-WEB-06 | FR-018 | Long final bill and report codes preserve their full text and allow breaks after each hyphen | Executed in web/ (Vitest); passes |
+| TC-NFR-USE-002-WEB-02 | NFR-USE-002 | A page render exception hides raw details, keeps staff navigation and permits navigation to Account; sign-in and print failures each retain one main landmark | Executed in web/ (Vitest); passes |
+
+[Observed evidence](evidence/2026-11-11-web-resilience/README.md). These
+regressions do not execute PostgreSQL or full UAT.

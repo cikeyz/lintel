@@ -2,9 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { VERIFIED_CHARGE_MAX } from '../../../contracts/zod/index.ts';
+import { refreshBilling } from '../api/billing';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
-import { billingKeys, careKeys, useVerifiedCharge } from '../api/queries';
+import { careKeys, useVerifiedCharge } from '../api/queries';
 import type { DamageReport, Inspection, MutationResult, PostVerifiedCharge, VerifiedCharge } from '../api/types';
+import { CodeText } from './CodeText';
 import { chargeableReports, EVIDENCE_REF, splitRefs } from '../lib/care';
 import { formatCentavos, formatDateTime, parsePesos, plural } from '../lib/format';
 import { useSession } from '../session/session';
@@ -50,20 +52,20 @@ function ChargeSummary({ charge }: { charge: VerifiedCharge }) {
         <dt className="text-ink-2">Final bill</dt>
         <dd className="min-w-0">
           {charge.billNumber ? (
-            <Link to={`/bills/${encodeURIComponent(charge.billNumber)}`} className="lt-link whitespace-nowrap">
-              {charge.billNumber}
+            <Link to={`/bills/${encodeURIComponent(charge.billNumber)}`} className="lt-link">
+              <CodeText code={charge.billNumber} />
             </Link>
           ) : (
             'Not posted yet'
           )}
         </dd>
         <dt className="text-ink-2">{charge.reportCodes.length === 1 ? 'Report' : 'Reports'}</dt>
-        <dd>
+        <dd className="min-w-0">
           {charge.reportCodes.length ? (
             <ul>
               {charge.reportCodes.map(code => (
-                <li key={code} className="whitespace-nowrap">
-                  {code}
+                <li key={code}>
+                  <CodeText code={code} />
                 </li>
               ))}
             </ul>
@@ -203,10 +205,7 @@ function ChargeDialog({ inspection, chargeable, others, onDone }: { inspection: 
     onSuccess: async (_result, body) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: careKeys.verifiedCharge(code) }),
-        queryClient.invalidateQueries({ queryKey: ['bills'] }),
-        queryClient.invalidateQueries({ queryKey: ['bill'] }),
-        queryClient.invalidateQueries({ queryKey: ['statement'] }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
+        refreshBilling(queryClient),
       ]);
       const saved = queryClient.getQueryData<VerifiedCharge | null>(careKeys.verifiedCharge(code));
       push(

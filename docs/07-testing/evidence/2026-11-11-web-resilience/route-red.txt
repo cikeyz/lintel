@@ -1,0 +1,377 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/route-error.test.tsx
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/route-error.test.tsx (3 tests | 3 failed) 3137ms
+   ❯ TC-NFR-USE-002-WEB-02 unexpected route errors (3)
+     × keeps navigation, hides technical details and recovers by following the start link 1102ms
+     × contains a failure on the bare route /sign-in in one main landmark 1018ms
+     × contains a failure on the bare route /bills/BILL-1/print in one main landmark 1014ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/route-error.test.tsx > TC-NFR-USE-002-WEB-02 unexpected route errors > keeps navigation, hides technical details and recovers by following the start link
+TestingLibraryElementError: Unable to find role="heading" and name "This page could not be displayed"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private SQL stack detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private SQL stack detail
+    at DashboardPage (/home/ubuntu/lintel/web/tests/route-error.test.tsx:9:73)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private SQL stack detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private SQL stack detail
+    at DashboardPage (/home/ubuntu/lintel/web/tests/route-error.test.tsx:9:73)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+ ❯ DashboardPage tests/route-error.test.tsx:9:73
+      7| import { signInAs } from './helpers-ui';
+      8|
+      9| vi.mock('../src/pages/Dashboard', () => ({ DashboardPage: () => { thro…
+       |                                                                         ^
+     10| vi.mock('../src/pages/Print', () => ({ StatementPrintPage: () => { thr…
+     11| vi.mock('../src/pages/SignIn', () => ({ SignIn: () => { throw new Erro…
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/route-error.test.tsx:25:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/route-error.test.tsx > TC-NFR-USE-002-WEB-02 unexpected route errors > contains a failure on the bare route /sign-in in one main landmark
+TestingLibraryElementError: Unable to find role="heading" and name "This page could not be displayed"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private sign-in detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private sign-in detail
+    at SignIn (/home/ubuntu/lintel/web/tests/route-error.test.tsx:11:63)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private sign-in detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private sign-in detail
+    at SignIn (/home/ubuntu/lintel/web/tests/route-error.test.tsx:11:63)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+ ❯ SignIn tests/route-error.test.tsx:11:63
+      9| vi.mock('../src/pages/Dashboard', () => ({ DashboardPage: () => { thro…
+     10| vi.mock('../src/pages/Print', () => ({ StatementPrintPage: () => { thr…
+     11| vi.mock('../src/pages/SignIn', () => ({ SignIn: () => { throw new Erro…
+       |                                                               ^
+     12| afterEach(() => vi.restoreAllMocks());
+     13|
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/route-error.test.tsx:39:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/route-error.test.tsx > TC-NFR-USE-002-WEB-02 unexpected route errors > contains a failure on the bare route /bills/BILL-1/print in one main landmark
+TestingLibraryElementError: Unable to find role="heading" and name "This page could not be displayed"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private print detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private print detail
+    at StatementPrintPage (/home/ubuntu/lintel/web/tests/route-error.test.tsx:10:74)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h2>
+      Unexpected Application Error!
+    </h2>
+    <h3
+      style="font-style: italic;"
+    >
+      private print detail
+    </h3>
+    <pre
+      style="padding: 0.5rem; background-color: rgba(200, 200, 200, 0.5);"
+    >
+      Error: private print detail
+    at StatementPrintPage (/home/ubuntu/lintel/web/tests/route-error.test.tsx:10:74)
+    at Object.react_stack_bottom_frame (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+    at renderWithHooks (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+    at updateFunctionComponent (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+    at beginWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+    at runWithFiberInDEV (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+    at performUnitOfWork (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+    at workLoopSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+    at renderRootSync (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+    at performWorkOnRoot (/home/ubuntu/lintel/web/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+    </pre>
+    <p>
+      💿 Hey developer 👋
+    </p>
+    <p>
+      You can provide a way better UX than this when your app throws errors by providing your own
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        ErrorBoundary
+      </code>
+       or
+
+      <code
+        style="padding: 2px 4px; background-color: rgba(200, 200, 200, 0.5);"
+      >
+        errorElement
+      </code>
+       prop on your route.
+    </p>
+  </div>
+</body>
+ ❯ StatementPrintPage tests/route-error.test.tsx:10:74
+      8|
+      9| vi.mock('../src/pages/Dashboard', () => ({ DashboardPage: () => { thro…
+     10| vi.mock('../src/pages/Print', () => ({ StatementPrintPage: () => { thr…
+       |                                                                          ^
+     11| vi.mock('../src/pages/SignIn', () => ({ SignIn: () => { throw new Erro…
+     12| afterEach(() => vi.restoreAllMocks());
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/route-error.test.tsx:39:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  13:42:21
+   Duration  4.86s (tests 68%, environment 17%, import 10%, transform 4%)
