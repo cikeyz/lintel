@@ -10,7 +10,7 @@ unconfirmed. Nothing is marked verified without observed evidence.
 
 The [November 11 database audit](02-data/database-audit-2026-11-11.md) reviews the current schema, financial invariants, query plans and operations on isolated PG16. It records additional findings and experimental optimization results; it does not change the implementation or establish a formal gate outcome.
 
-The first [ADR0039 integrity corrections](decisions/0039-database-integrity-and-rule-serialization.md) use migrations 023-025 with unchanged table/column/FK counts. [Native and upgrade evidence](../db/evidence/2026-11-11-integrity/README.md) records execution separately from review/gate acceptance; allocation lock adoption is a dependent application change. [Schema simplification alternatives](02-data/schema-simplification-proposal.md) remain proposed.
+The first [ADR0039 integrity corrections](decisions/0039-database-integrity-and-rule-serialization.md) use migrations 023-025 with unchanged table/column/FK counts. [Native and upgrade evidence](../db/evidence/2026-11-11-integrity/README.md) records execution separately from review/gate acceptance; allocation lock adoption is a dependent application change. [Schema simplification alternatives](02-data/schema-simplification-proposal.md) remain proposed. [ADR0040](decisions/0040-allocation-rule-write-entry.md) adds migration 026 to reject unsupported rule writes before tuple locking; its [review-fix evidence](../db/evidence/2026-11-11-rule-write-boundary/README.md) records the reproduced deadlocks and corrected checks.
 
 Counts and results below name their source run. Earlier feature evidence retains
 its own commit and totals; those totals are not cumulative acceptance results.
@@ -18,9 +18,9 @@ its own commit and totals; those totals are not cumulative acceptance results.
 | Artifact group | State | Evidence / next gate |
 |---|---|---|
 | PM and requirements | Authored baseline with technical review; G1 freeze unrecorded | [November 2 status and review packet](00-pm/status/2026-11-02.md); rubric and deadline unconfirmed |
-| Schema/dictionary/catalog | Migrations 001-025; 37 tables, 326 columns, 81 FKs | [Scripted baseline and full CI manifest](07-testing/evidence/2026-11-02-standing-status/README.md); formal freeze pending |
+| Schema/dictionary/catalog | Migrations 001-026; 37 tables, 326 columns, 81 FKs | [Scripted baseline and full CI manifest](07-testing/evidence/2026-11-02-standing-status/README.md); formal freeze pending |
 | ERD/use-case/C4/damage exports | Rendered documentation exists | Live ERD model includes billing_run_reversal; rendered exports need refresh and inspection before G1 |
-| ADRs | Decisions recorded through ADR0039 | [Decision index](decisions/README.md); independent module acceptance remains separate |
+| ADRs | Decisions recorded through ADR0040 | [Decision index](decisions/README.md); independent module acceptance remains separate |
 | API YAML/Zod and prose | Contract 1.18.0; 154 schemas, 56 regressions, 112 route pairs | [Stay-credit evidence](07-testing/evidence/2026-10-21-stay-credit/README.md), [current CI manifest](07-testing/evidence/2026-11-02-standing-status/README.md); G2 freeze and second review pending |
 | Shared core and administration | Sessions, CSRF, scope, replay, users/grants, password routes and cleanup worker | [App inventory](../app/README.md); latest October full local suite is 282 tests on PG16 |
 | Ledger | Space/tenancy/billing reads and writes, billing runs and reversal, payments, settlements, refunds and statements | [App inventory](../app/README.md); unresolved rulings remain explicit there; full UAT pending |

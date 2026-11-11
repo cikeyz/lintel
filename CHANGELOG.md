@@ -4,6 +4,8 @@ Versions follow the release catalog in [docs/releases.md](docs/releases.md). Dat
 
 ## Unreleased
 
+- Reject unsupported allocation-rule DELETE and identity/scope UPDATE before row locking (ADR0040, migration 026). Keep column UPDATE at the existing rule PATCH fields plus updated_at. Three two-session PG16 regressions reproduce the former DELETE/key-UPDATE deadlock and verify posting and retained provenance after permission denial. No public contract, field or table changes.
+
 - Harden database integrity under ADR0039: private credit/refund writers, commit-time reversal offsets and bill locks, stable property/space identity, bill property agreement and allocation configuration coordination. Migrations 023-025 preserve the table/column/API shape and refuse inconsistent legacy lineage. The application adopts the rule-lock protocol in a dependent change.
 
 - Improve frontend usability across bills, stays, inspections, maintenance, tenant statements and forms: names before secondary codes, outstanding-first bills, direct record links, immediate filter choices and code-on-blur, first-error focus, visible dialog actions, phone maintenance menus, due-date emphasis and issued-month headings. Add lazy route bundles, extracted payment/maintenance/dashboard components, shared query feedback and a real-browser payment/credit regression. Record all eight review areas and limits in docs/04-ui/usability-batch.md.

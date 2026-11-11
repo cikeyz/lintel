@@ -5,6 +5,7 @@ import { pgTable, pgView, bigint, bigserial, integer, smallint, boolean, text, u
 // ADR0039 / 023-025 add the private ledger writer, stable ancestry and configuration
 // locks without changing the mirrored fields. Both SQL-owned constraint triggers
 // (transfer pairing and reversal offsets) are checked by scripts/check-schema.ts.
+// ADR0040 / 026 limits rule UPDATE to PATCH columns and refuses DELETE before locks.
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
 const daterange = customType<{ data: string }>({ dataType: () => 'daterange' });
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });

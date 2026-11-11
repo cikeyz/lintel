@@ -18,6 +18,8 @@ Migration 024 adds guard_stable_ancestry on rental_unit, room, bed_space, proper
 
 Migration 025 adds a_lock_allocation_configuration BEFORE allocation_rule DML and lintel_lock_allocation_configuration(property_id,write). Shared billing and exclusive configuration transaction advisory locks serialize the whole matching set by property, before caller rule row locks. Multiple-property locks use ascending IDs. Existing guard_rule still refuses posted-version changes after waiting. These are normal triggers/functions; they add no dictionary column or row constraint.
 
+Migration 026 / ADR0040 removes table-wide UPDATE, DELETE and TRUNCATE on allocation_rule from PUBLIC/lintel_app and grants lintel_app UPDATE only on rule_name, method, params, is_active and updated_at. DELETE and identity/scope changes fail with 42501 before acquiring a tuple lock. This closes the DELETE/key-UPDATE versus billing/FK deadlock that a row BEFORE trigger cannot prevent. SELECT/INSERT and posted-version immutability remain. Explicit FOR UPDATE callers still acquire the configuration lock first; migration owners follow that protocol too. These are privileges, not added row constraints.
+
 ## 2. Named catalog
 
 | Name | Type | Table | Mig | Columns | Ref target | ON DELETE / UPDATE | Inv / BR ref | Description |
