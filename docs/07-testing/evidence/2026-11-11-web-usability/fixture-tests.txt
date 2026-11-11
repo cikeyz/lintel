@@ -1,0 +1,11 @@
+✔ TC-FR-003-WEB-14 selects the only outstanding bill, leaving existing credit consumption covered by the domain suite (1.244329ms)
+✔ TC-FR-003-WEB-14 checks final bills too and excludes ended stays (0.231642ms)
+✔ TC-FR-003-WEB-14 permits a paid bill on an active stay under ADR0021 and prefers a positive balance (0.232961ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.740193

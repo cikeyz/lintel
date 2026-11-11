@@ -125,3 +125,15 @@ scan, on that job's isolated four-seed database and synthetic UI accounts.
 `LINTEL_FLOW_ONLY=1` skips the additional 24 layout scans; staff and tenant
 emails are supplied with LINTEL_UI_STAFF and LINTEL_UI_TENANT. This adds no
 new CI job or database service. The local full layout run uses the demo accounts.
+
+## Hosted CI fixture correction
+
+[Run 42975347957](https://github.com/cikeyz/lintel/actions/runs/42975347957)
+passes the other eight jobs plus 139 accessibility scans and 10 keyboard checks with zero failing, but its appended payment
+flow fails the unused-credit assertion. ADR0021 allows existing later bills of
+the same stay to consume new credit immediately, so picking any regular bill
+does not guarantee an additional PHP 100 remains unused. The runner now selects
+an active stay with no other positive-balance bill, checking final bills too.
+It retains the exact PHP 100 credit increase and cache-refresh assertions; the
+domain allocation behavior is unchanged. Three [Node regressions](fixture-tests.txt) cover this
+fixture selection and run in CI before the flow.

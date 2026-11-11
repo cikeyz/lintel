@@ -395,7 +395,9 @@ jobs:
           LINTEL_FLOW_ONLY: '1'
           LINTEL_UI_STAFF: ui.admin@example.test
           LINTEL_UI_TENANT: ui.tenant@example.test
-        run: node web/e2e/usability.mjs "$RUNNER_TEMP/usability" http://127.0.0.1:4173
+        run: |
+          node --test web/e2e/payment-fixture.test.mjs
+          node web/e2e/usability.mjs "$RUNNER_TEMP/usability" http://127.0.0.1:4173
       - name: Show the API log after a failure
         if: failure()
         run: cat "$RUNNER_TEMP/api.log" || true
