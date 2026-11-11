@@ -1,7 +1,7 @@
 -- Scratch experiment only; preserve all scope checks when implementing.
 WITH relevant_tenancies AS MATERIALIZED (
       SELECT DISTINCT bl.tenancy_id FROM bill bl JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id
-  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id 
+  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id
   LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id
   LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)
   JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)
@@ -26,7 +26,7 @@ WITH relevant_tenancies AS MATERIALIZED (
              WHEN paid-credit_forwarded+deposit_applied+credit_applied>0 THEN 'partial'
              WHEN (now() AT TIME ZONE 'Asia/Manila')::date>due_date THEN 'overdue'
              ELSE 'unpaid' END status FROM amounts)
-    
+
   SELECT bl.bill_id::text AS bill_id, bl.bill_number, bc.cycle_code, t.tenancy_code, bl.kind, bl.issue_date::text AS issue_date, bl.due_date::text AS due_date,
          ((v.billed) * 100)::bigint::text AS billed, ((v.paid) * 100)::bigint::text AS paid, ((v.deposit_applied) * 100)::bigint::text AS deposit_applied,
          ((v.balance) * 100)::bigint::text AS balance, ((v.credit_applied) * 100)::bigint::text AS credit_applied, ((v.credit_forwarded) * 100)::bigint::text AS credit_forwarded,
@@ -38,7 +38,7 @@ WITH relevant_tenancies AS MATERIALIZED (
          CASE WHEN t.bed_space_id IS NOT NULL THEN 'bed' WHEN t.room_id IS NOT NULL THEN 'room' ELSE 'unit' END AS stay_kind,
          u.unit_code, r.room_code, r.room_label, b.space_code, b.space_label
   FROM bill bl JOIN scoped_money v ON v.bill_id = bl.bill_id JOIN billing_cycle bc ON bc.cycle_id = bl.cycle_id
-  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id 
+  JOIN tenancy t ON t.tenancy_id = bl.tenancy_id
   LEFT JOIN bed_space b ON b.bed_space_id = t.bed_space_id
   LEFT JOIN room r ON r.room_id = coalesce(t.room_id, b.room_id)
   JOIN rental_unit u ON u.unit_id = coalesce(t.unit_id, r.unit_id)
