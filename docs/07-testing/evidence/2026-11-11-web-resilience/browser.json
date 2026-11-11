@@ -1,0 +1,47 @@
+{
+  "fixture": "Synthetic API responses, no database",
+  "results": [
+    {
+      "viewport": 375,
+      "document": 375,
+      "bill": {
+        "left": 114.28125,
+        "right": 312.1875,
+        "breaks": 7
+      },
+      "report": {
+        "left": 114.28125,
+        "right": 342,
+        "breaks": 7
+      }
+    },
+    {
+      "viewport": 1024,
+      "document": 1024,
+      "bill": {
+        "left": 122.28125,
+        "right": 358,
+        "breaks": 7
+      },
+      "report": {
+        "left": 122.28125,
+        "right": 399.65625,
+        "breaks": 7
+      }
+    },
+    {
+      "viewport": 1280,
+      "document": 1280,
+      "bill": {
+        "left": 138.28125,
+        "right": 374,
+        "breaks": 7
+      },
+      "report": {
+        "left": 138.28125,
+        "right": 407,
+        "breaks": 7
+      }
+    }
+  ]
+}

@@ -26,3 +26,16 @@ export function NotAllowedPage() {
     </>
   );
 }
+
+/** Route exceptions never render their message or stack into the page. */
+export function RouteErrorPage({ standalone = false }: { standalone?: boolean }) {
+  const role = useSession(s => s.me?.user.role);
+  const content = <>
+    <PageHeader title="This page could not be displayed" summary="Reload the page to try again, or go to your start page." />
+    <div className="flex flex-wrap items-center gap-16">
+      <button type="button" className="lt-link" onClick={() => window.location.reload()}>Reload page</button>
+      <Link to={role ? homeFor(role) : '/sign-in'} className="lt-link">Go to your start page</Link>
+    </div>
+  </>;
+  return standalone ? <main id="main" className="mx-auto max-w-[1248px] px-16 py-32 lg:px-24">{content}</main> : content;
+}

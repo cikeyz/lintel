@@ -16,6 +16,7 @@ import { useProperties } from '../api/queries';
 import type { MaintenanceSchedule, MaintenanceTask } from '../api/types';
 import { CancelTaskDialog, CompleteTaskDialog, EditScheduleDialog, EditTaskDueDialog, GenerateTaskDialog, NewScheduleDialog, ReopenTaskDialog } from '../components/MaintenanceDialogs';
 import { Button, DateText, Dialog, EmptyState, Loading, Panel, ProblemNotice, RowList, Select, Table, Td, TextField, Th, Tr, buttonClass, cx } from '../components/ui';
+import { CodeText } from '../components/CodeText';
 import { PUBLIC_CODE } from '../lib/care';
 import { formatDayOf, plural } from '../lib/format';
 import { filterTasks, intervalText, taskOnNextDue, taskStatusText, type TaskView } from '../lib/maintenance';
@@ -122,12 +123,6 @@ function Filters({ filters, label, onApply, children }: { filters: MaintenanceFi
 function statusCell(t: MaintenanceTask): ReactNode {
   const text = taskStatusText(t, formatDayOf);
   return t.status === 'pending' && t.overdue ? <span className="font-label text-amber-ink">{text}</span> : <span className="whitespace-nowrap tabular-nums">{text}</span>;
-}
-
-/** A long public code breaks only after its hyphens, never inside a word (a generated task code is the schedule code plus its date). */
-function codeText(code: string): ReactNode {
-  // Text nodes and <wbr> only, so the cell's own text stays the whole code.
-  return code.split('-').flatMap((part, i) => (i === 0 ? [part] : ['-', <wbr key={i} />, part]));
 }
 
 /** The recorded reason under a cancelled task's code (ADR0031 D5, D9). */
@@ -263,7 +258,7 @@ export function MaintenanceTasksPage() {
                 {rows.map(t => (
                   <Tr key={t.taskCode} interactive>
                     <Td>
-                      <span className="block">{codeText(t.taskCode)}</span>
+                      <span className="block"><CodeText code={t.taskCode} /></span>
                       {/* Below 1280 the schedule rides under the task code, on one line, so the row keeps its three actions on one line. */}
                       <span className="block whitespace-nowrap text-sm text-ink-2 xl:hidden">{t.scheduleCode ? `Schedule ${t.scheduleCode}` : 'Ad hoc'}</span>
                       {cancelNote(t)}

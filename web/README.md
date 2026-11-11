@@ -313,3 +313,21 @@ Docker image builds it in its web stage.
   - "All bills" opens the whole bill list.
   - The inspection keeps the one filled action; the past-due bills link is a
     secondary button, because the payment write lives on each bill.
+
+## Page resilience and money refresh
+
+Unexpected route exceptions show a plain recovery page with Reload page and
+Go to your start page actions. Signed-in page failures keep the beam and
+navigation; sign-in, print and shell failures use a standalone main landmark.
+Exception messages and stacks stay out of the rendered page.
+
+Payments, adjustments, deposit entries, refund payouts and verified charges
+share `src/api/billing.ts` refreshBilling. Successful writes invalidate all
+billing, statement, payment, refund, stay, deposit and dashboard query families;
+active readers refetch and inactive readers refresh on return. This includes
+later bills affected by carried credit. Damage-charge bill/report codes and
+maintenance task codes share CodeText, which allows breaks after hyphens while
+preserving the complete identifier as text.
+
+[November 11 regression evidence](../docs/07-testing/evidence/2026-11-11-web-resilience/README.md)
+records the unit suite and its browser-fixture limitations.

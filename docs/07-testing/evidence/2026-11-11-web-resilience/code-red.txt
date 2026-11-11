@@ -1,0 +1,34 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/code-text.test.tsx
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+ ❯ tests/code-text.test.tsx (1 test | 1 failed) 292ms
+   ❯ TC-FR-018-WEB-06 long codes in the damage charge wrap after their hyphens (1)
+     × breaks the final bill link and each report code after hyphens and keeps the whole code as text 290ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/code-text.test.tsx > TC-FR-018-WEB-06 long codes in the damage charge wrap after their hyphens > breaks the final bill link and each report code after hyphens and keeps the whole code as text
+AssertionError: expected 'lt-link whitespace-nowrap' not to contain 'whitespace-nowrap'
+
+Expected: "whitespace-nowrap"
+Received: "lt-link whitespace-nowrap"
+
+ ❯ tests/code-text.test.tsx:38:32
+     36|     const link = await screen.findByRole('link', { name: BILL });
+     37|     expect(link.textContent).toBe(BILL);
+     38|     expect(link.className).not.toContain('whitespace-nowrap');
+       |                                ^
+     39|     expect(link.querySelectorAll('wbr').length).toBe(BILL.split('-').l…
+     40|     expect(link.querySelector('wbr')?.previousSibling?.textContent).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:46:53
+   Duration  1.75s (environment 51%, import 25%, tests 18%, transform 4%, setup 1%)

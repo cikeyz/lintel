@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
+import { refreshBilling } from '../api/billing';
 import { api, newIdempotencyKey, type ApiProblem } from '../api/client';
 import { withCsrfRetry } from '../api/csrf';
 import { billingKeys, useBill, useCreditRefunds, usePayments } from '../api/queries';
@@ -105,7 +106,7 @@ export function BillDetailPage() {
               ) : null}
             </Panel>
             <Dialog open={paying !== null} onOpenChange={next => (next ? null : setPaying(null))}>
-              {paying ? <PayoutDialog refund={paying} billNumber={b.billNumber} onDone={() => setPaying(null)} /> : null}
+              {paying ? <PayoutDialog refund={paying} onDone={() => setPaying(null)} /> : null}
             </Dialog>
     </div>
   ) : null;
@@ -262,7 +263,7 @@ function PaymentList({ billNumber, payments }: { billNumber: string; payments: P
  * corrected retry reuses it. A reference already used for a refund payout is
  * DUPLICATE_RESOURCE on the field; ALREADY_PAID means another user recorded it.
  */
-function PayoutDialog({ refund, billNumber, onDone }: { refund: CreditRefund; billNumber: string; onDone(): void }) {
+function PayoutDialog({ refund, onDone }: { refund: CreditRefund; onDone(): void }) {
   const [reference, setReference] = useState('');
   const [local, setLocal] = useState<string | undefined>();
   const [key] = useState(newIdempotencyKey);
@@ -271,13 +272,7 @@ function PayoutDialog({ refund, billNumber, onDone }: { refund: CreditRefund; bi
   const save = useMutation<MutationResult, ApiProblem, string>({
     mutationFn: ref => api.post(`/v1/credit-refunds/${encodeURIComponent(refund.refundCode)}/payout`, 'MutationResult', { transactionReference: ref }, key),
     onSuccess: async (_result, ref) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: billingKeys.creditRefunds(refund.tenancyCode) }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.bill(billNumber) }),
-        queryClient.invalidateQueries({ queryKey: ['bills'] }),
-        queryClient.invalidateQueries({ queryKey: ['statement'] }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
-      ]);
+      await refreshBilling(queryClient);
       push('Refund payout recorded', `${formatCentavos(refund.amountCentavos)} paid back for ${refund.tenancyCode}, reference ${ref}.`);
       onDone();
     },
@@ -363,13 +358,7 @@ function PaymentDialog({ bill, onDone }: { bill: Statement; onDone(): void }) {
     mutationFn: body => withCsrfRetry(() => api.post('/v1/payments', 'MutationResult', body, key)),
     onMutate: () => setCleared({}),
     onSuccess: async (_result, body) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: billingKeys.bill(bill.billNumber) }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.payments(bill.billNumber) }),
-        queryClient.invalidateQueries({ queryKey: ['bills'] }),
-        queryClient.invalidateQueries({ queryKey: ['statement'] }),
-        queryClient.invalidateQueries({ queryKey: billingKeys.statements }),
-      ]);
+      await refreshBilling(queryClient);
       const ref = body.transactionReference;
       const saved = queryClient.getQueryData<Payment[]>(billingKeys.payments(bill.billNumber))?.find(p => p.transactionReference === ref);
       const credit = saved?.creditForwardedCentavos ?? 0;

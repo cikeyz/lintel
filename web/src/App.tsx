@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, type RouteObject } from 'react-router';
 import { ApiProblem, api, setSessionInvalidHandler } from './api/client';
 import type { Role } from './api/types';
 import { Loading, ToastHost, TooltipProvider } from './components/ui';
@@ -13,7 +13,7 @@ import { DepositPage } from './pages/Deposit';
 import { InspectionDetailPage } from './pages/InspectionDetail';
 import { InspectionsPage } from './pages/Inspections';
 import { MaintenanceSchedulesPage, MaintenanceTasksPage } from './pages/Maintenance';
-import { NotAllowedPage, NotFoundPage } from './pages/Errors';
+import { NotAllowedPage, NotFoundPage, RouteErrorPage } from './pages/Errors';
 import { OccupancyPage } from './pages/Occupancy';
 import { TenantPaymentsPage } from './pages/Payments';
 import { PropertiesPage } from './pages/Properties';
@@ -76,10 +76,11 @@ function Home() {
 
 const STAFF: Role[] = ['admin', 'landlord'];
 
-const router = createBrowserRouter([
-  { path: '/sign-in', element: <SignIn /> },
+export const appRoutes: RouteObject[] = [
+  { path: '/sign-in', element: <SignIn />, errorElement: <RouteErrorPage standalone /> },
   {
     element: <RequireSession bare />,
+    errorElement: <RouteErrorPage standalone />,
     children: [
       {
         element: <RequireRole roles={STAFF} />,
@@ -99,40 +100,49 @@ const router = createBrowserRouter([
   },
   {
     element: <RequireSession />,
+    errorElement: <RouteErrorPage standalone />,
     children: [
-      { index: true, element: <Home /> },
-      { path: 'account', element: <AccountPage /> },
       {
-        element: <RequireRole roles={STAFF} />,
+        element: <Outlet />,
+        errorElement: <RouteErrorPage />,
         children: [
-          { path: 'dashboard', element: <DashboardPage /> },
-          { path: 'properties', element: <PropertiesPage /> },
-          { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
-          { path: 'units/:unitCode', element: <UnitDetailPage /> },
-          { path: 'occupancy', element: <OccupancyPage /> },
-          { path: 'bills', element: <BillsPage /> },
-          { path: 'bills/:billNumber', element: <BillDetailPage /> },
-          { path: 'stays', element: <StaysPage /> },
-          { path: 'stays/:tenancyCode', element: <StayDetailPage /> },
-          { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
-          { path: 'inspections', element: <InspectionsPage /> },
-          { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
-          { path: 'maintenance', element: <MaintenanceTasksPage /> },
-          { path: 'maintenance/schedules', element: <MaintenanceSchedulesPage /> },
+          { index: true, element: <Home /> },
+          { path: 'account', element: <AccountPage /> },
+          {
+            element: <RequireRole roles={STAFF} />,
+            children: [
+              { path: 'dashboard', element: <DashboardPage /> },
+              { path: 'properties', element: <PropertiesPage /> },
+              { path: 'properties/:propertyCode', element: <PropertyDetailPage /> },
+              { path: 'units/:unitCode', element: <UnitDetailPage /> },
+              { path: 'occupancy', element: <OccupancyPage /> },
+              { path: 'bills', element: <BillsPage /> },
+              { path: 'bills/:billNumber', element: <BillDetailPage /> },
+              { path: 'stays', element: <StaysPage /> },
+              { path: 'stays/:tenancyCode', element: <StayDetailPage /> },
+              { path: 'stays/:tenancyCode/deposit', element: <DepositPage /> },
+              { path: 'inspections', element: <InspectionsPage /> },
+              { path: 'inspections/:inspectionCode', element: <InspectionDetailPage /> },
+              { path: 'maintenance', element: <MaintenanceTasksPage /> },
+              { path: 'maintenance/schedules', element: <MaintenanceSchedulesPage /> },
+            ],
+          },
+          {
+            element: <RequireRole roles={['tenant']} />,
+            children: [
+              { path: 'statements', element: <StatementsPage /> },
+              { path: 'statements/:billNumber', element: <StatementDetailPage /> },
+              { path: 'payments', element: <TenantPaymentsPage /> },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
-      {
-        element: <RequireRole roles={['tenant']} />,
-        children: [
-          { path: 'statements', element: <StatementsPage /> },
-          { path: 'statements/:billNumber', element: <StatementDetailPage /> },
-          { path: 'payments', element: <TenantPaymentsPage /> },
-        ],
-      },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+const router = createBrowserRouter(appRoutes);
 
 export function App() {
   return (

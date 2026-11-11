@@ -30,10 +30,10 @@ async function chooseMethod(label: string) {
   await user.click(await screen.findByRole('option', { name: label }));
 }
 
-function renderBill() {
+function renderBill(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const router = createMemoryRouter([{ path: '/bills/:billNumber', element: <BillDetailPage /> }], { initialEntries: ['/bills/BILL-TEN-1205-04'] });
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={client}>
       <ToastHost>
         <RouterProvider router={router} />
       </ToastHost>
@@ -117,5 +117,34 @@ describe('TC-FR-003-WEB-01 record payment', () => {
     expect(screen.getByText('Enter an amount in pesos, for example 2,550.00.')).toBeTruthy();
     expect(screen.getByText('Choose how the tenant paid.')).toBeTruthy();
     expect((fetchMock.mock.calls as unknown as [string, RequestInit | undefined][]).some(c => c[1]?.method === "POST")).toBe(false);
+  });
+});
+
+describe('TC-FR-003-WEB-13 a payment refreshes every cached money figure', () => {
+  it('marks the stay, its bills, the Stays list, the dashboard, the refunds and the tenant payments stale', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (init.method === 'POST') return json(201, { resultId: 'OR-13', resource: 'payment', code: 'CREATED' });
+      if (url.startsWith('/v1/payments')) return json(200, { items: [], page: 1, limit: 100, total: 0 });
+      return json(200, bill);
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const cached = [
+      ['tenancy', 'TEN-1205-04'],
+      ['stay-bills', 'TEN-1205-04'],
+      ['tenancies', 'current', 'all'],
+      ['dashboard', 'PROP-001'],
+      ['credit-refunds', 'TEN-1205-04'],
+      ['payments', 'mine'],
+    ];
+    for (const key of cached) client.setQueryData(key, key[0] === 'credit-refunds' || key[0] === 'payments' ? [] : { cached: true });
+    renderBill(client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Record payment' }));
+    fireEvent.change(screen.getByLabelText('Transaction reference'), { target: { value: 'OR-13' } });
+    fireEvent.change(screen.getByLabelText('Amount in pesos'), { target: { value: '5,550.00' } });
+    await chooseMethod('Cash');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Record payment' }).at(-1) as HTMLElement);
+    await waitFor(() => {
+      for (const key of cached) expect({ key, invalidated: client.getQueryState(key)?.isInvalidated }).toEqual({ key, invalidated: true });
+    });
   });
 });

@@ -1,0 +1,15 @@
+
+> lintel-web@0.1.0 test
+> vitest run tests/code-text.test.tsx tests/payment.test.tsx tests/route-error.test.tsx
+
+
+ RUN  v5.0.5 /home/ubuntu/lintel/web
+
+
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Start at  13:46:55
+   Duration  6.68s (environment 38%, tests 37%, import 22%, transform 3%, worker 1%)
+
+    Isolate  3 workers spawned · ~911ms startup each (spawn + environment, per file)
+             at least ~1.82s faster with isolate: false — reuses workers across files instead of one per file
