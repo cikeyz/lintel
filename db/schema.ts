@@ -548,7 +548,7 @@ export const upkeep_task = pgTable('upkeep_task', {
   action_description: text('action_description').notNull(),
   cost: numeric('cost', { precision: 12, scale: 2 }).notNull().default(sql.raw("0.00")),
   due_date: date('due_date', { mode: 'string' }),
-  status: text('status').notNull(),
+  status: text('status').notNull().default('pending'),
   completed_at: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
   recorded_by: uuid('recorded_by'),
   cancelled_at: timestamp('cancelled_at', { withTimezone: true, mode: 'string' }),
