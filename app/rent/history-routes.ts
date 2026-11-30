@@ -48,9 +48,19 @@ type CycleRow = { cycle_code: string; property_code: string; period_start: strin
 const cycleSelect = sql`
   SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
          bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at,
-         ${iso(sql`(SELECT rv.reversed_at FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id)`)} AS reversed_at
+         ${iso(sql`bc.reversed_at`)} AS reversed_at
   FROM billing_cycle bc JOIN property p ON p.property_id = bc.property_id`;
-const cycleDto = (r: CycleRow) => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at, reversedAt: r.reversed_at });
+const cycleDto = (r: CycleRow) => ({
+  cycleCode: r.cycle_code,
+  propertyCode: r.property_code,
+  periodStart: r.period_start,
+  periodEnd: r.period_end,
+  billingDate: r.billing_date,
+  dueDate: r.due_date,
+  status: r.status === 'reversed' ? 'posted' : r.status,
+  createdAt: r.created_at,
+  reversedAt: r.reversed_at,
+});
 
 type HistoryRow = { tenancy_code: string | null; event: string; snapshot: Record<string, string | null>; restricted_at: string | null; recorded_at: string };
 
@@ -60,7 +70,7 @@ export function mountHistoryRoutes(app: Hono<Env>, deps: Deps): void {
 
   mount(app, deps, 'GET', '/v1/billing/runs', async c => {
     const q = readQuery<CycleQuery>(c);
-    const parts = [staffPropertyPredicate(c.get('actor'), sql`bc.property_id`), sql`bc.status = 'posted'`];
+    const parts = [staffPropertyPredicate(c.get('actor'), sql`bc.property_id`), sql`bc.status IN ('posted', 'reversed')`];
     if (q.propertyCode !== undefined) parts.push(sql`p.property_code = ${q.propertyCode}`);
     if (q.status !== undefined) parts.push(sql`bc.status = ${q.status}`);
     const where = sql.join(parts, sql` AND `);
@@ -73,7 +83,7 @@ export function mountHistoryRoutes(app: Hono<Env>, deps: Deps): void {
   mount(app, deps, 'GET', '/v1/billing/runs/{id}', async c => {
     const code = pathCode(c, 'id');
     const rows = await db.execute<CycleRow>(sql`${cycleSelect}
-      WHERE bc.cycle_code = ${code} AND bc.status = 'posted' AND ${staffPropertyPredicate(c.get('actor'), sql`bc.property_id`)}`);
+      WHERE bc.cycle_code = ${code} AND bc.status IN ('posted', 'reversed') AND ${staffPropertyPredicate(c.get('actor'), sql`bc.property_id`)}`);
     if (!rows.rows[0]) throw problems.notFound();
     return respond(c, cycleDto(rows.rows[0]));
   });
@@ -102,11 +112,11 @@ export function mountHistoryRoutes(app: Hono<Env>, deps: Deps): void {
 
   mount(app, deps, 'GET', '/v1/history/payments', async c => {
     const q = readQuery<HistoryQuery>(c);
-    const from = sql`FROM payment py LEFT JOIN payment_credit pc ON pc.payment_id = py.payment_id JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
+    const from = sql`FROM payment py JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
     const where = sql.join([staffPropertyPredicate(c.get('actor'), sql`p.property_id`),
       ...await historyFilters(c, deps, q, manilaDate(sql`py.paid_at`), sql`bl.tenancy_id`, sql`p.property_code`)], sql` AND `);
     const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; credit_centavos: string; paid_at: string; created_at: string; official_receipt_number: string | null; payment_method: string | null }>(sql`
-      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`coalesce(pc.amount, 0)`)} AS credit_centavos, py.official_receipt_number, py.payment_method,
+      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`py.credit_forwarded_amount`)} AS credit_centavos, py.official_receipt_number, py.payment_method,
              ${iso(sql`py.paid_at`)} AS paid_at, ${iso(sql`py.created_at`)} AS created_at
       ${from} WHERE ${where} ORDER BY py.created_at, py.payment_id ${pageSql(q)}`);
     const n = await total(from, where);

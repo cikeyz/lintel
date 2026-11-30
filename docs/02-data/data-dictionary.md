@@ -4,7 +4,7 @@ Version: 0.2. Date: 2026-10-13. Owner: Carl. Status: reviewed internal design; a
 
 Authority: [PRD](../01-requirements/prd.md), [rulings](schema-rulings.md), [constraint catalog](constraints-index.md) and the live [DBML](erd.dbml). The frozen C01/C02 pack supplies provenance, not executable current DDL. Column inventory, type and nullability are checked by `python scripts/check_baseline.py`.
 
-The model contains 32 domain tables, 5 infra tables and 4 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
+The model contains 27 domain tables, 5 infra tables and 4 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
 
 ## Integrity write protocol (ADR0039)
 
@@ -172,10 +172,13 @@ Granularity: one row per property per period.
 | period_end | date | NO | - | CHECK start < end; end exclusive | Period exclusive end. Demo: 2026-10-01. Fused CHECK is strict < [INF]. |
 | billing_date | date | NO | - | - | Billing run date. |
 | due_date | date | NO | - | CK due >= billing | Payment due date. |
-| status | text | NO | 'open' | CHECK open/posted | Run status. No `locked` state (OQ7 ruled, C01:739). |
+| status | text | NO | 'open' | CHECK open/posted/reversed | Run status. |
 | run_idempotency_key | text | YES | - | UNIQUE | Dedup key set by the billing run at post time. |
 | posted_at | timestamptz | YES | - | - | Post time; set by the billing run at post time. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
+| reversal_reason | text | YES | - | - | Reversal reason provided by staff when reversing a posted cycle. |
+| reversed_by | uuid | YES | - | FK -> app_user.id | Staff actor who authorized and recorded the reversal. |
+| reversed_at | timestamptz | YES | - | - | Timestamp when the billing run reversal occurred. |
 
 Relationships: property_id -> property.property_id
 
@@ -302,6 +305,7 @@ Granularity: one row per payment event.
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 | official_receipt_number | text | YES | - | CHECK pattern; unique per property (trigger) | The official receipt (OR) number the landlord issued for this payment, as entered: 1 to 20 uppercase letters, digits and hyphens, starting with a letter or digit; NULL when none was recorded and for every payment recorded before migration 019 (ADR0029 D3 to D5, D8). Index (official_receipt_number). |
 | payment_method | text | YES | - | CHECK IN list | How the payment was made: cash, gcash, maya, bank_transfer, check or other. The payment route always writes it; NULL only for payments recorded before migration 019 or inserted by the fixture seeds (ADR0029 D7, D8). |
+| credit_forwarded_amount | numeric(12,2) | NO | 0 | CHECK >= 0 | Amount paid exceeding the bill's remaining due, carried forward as open credit. |
 
 Relationships: bill_id -> bill.bill_id
 
@@ -452,23 +456,35 @@ Granularity: one row per report.
 
 Relationships: unit_id -> rental_unit.unit_id; room_id -> room.room_id; bed_space_id -> bed_space.bed_space_id; tenancy_id -> tenancy.tenancy_id; inspection_id -> inspection.inspection_id; baseline_condition_id -> condition_record.condition_id; asset_id -> property_asset.asset_id; issue_category_id -> issue_category.issue_category_id; reported_by -> app_user.id; verified_by -> app_user.id; resolved_by -> app_user.id
 
-## T22 repair - Repair
+## T22 upkeep_task - Upkeep Task
 
-Purpose: repair action and cost per report. Append-only.
+Purpose: consolidated work orders covering both routine maintenance tasks and damage repairs on physical assets and spaces. Unified under ADR0042.
 
-Granularity: one row per repair action.
+Granularity: one row per upkeep task or damage repair.
 
 | field | type | nullable | default | constraints | description |
 |---|---|---|---|---|---|
-| repair_id | bigint | NO | identity | PK | Surrogate key. |
-| report_id | bigint | NO | - | FK -> damage_report.report_id | Parent report. |
-| action | text | NO | - | - | Repair action taken. |
-| cost | numeric(12,2) | NO | - | CHECK >= 0 | Repair cost; feeds verified_charge.amount for tenant-caused rows. |
-| repaired_at | timestamptz | YES | - | - | Repair completion time. |
-| recorded_by | uuid | YES | - | FK -> app_user.id | Recorder. |
+| task_id | bigint | NO | identity | PK | Surrogate key. |
+| task_type | text | NO | - | CHECK routine_maintenance/damage_repair | Task classification discriminator. |
+| task_code | text | NO | - | UNIQUE | Public business identifier (MTASK-xxxx or REP-xxxx). |
+| unit_id | bigint | NO | - | FK -> rental_unit.unit_id | Unit spatial scope. |
+| room_id | bigint | YES | - | FK -> room.room_id | Optional room spatial scope. |
+| bed_space_id | bigint | YES | - | FK -> bed_space.bed_space_id | Optional bed space spatial scope. |
+| asset_id | bigint | YES | - | FK -> property_asset.asset_id | Linked asset; mandatory for routine maintenance, authentic for damage repairs. |
+| report_id | bigint | YES | - | FK -> damage_report.report_id | Linked damage report; set for damage repairs, NULL for routine maintenance. |
+| schedule_id | bigint | YES | - | FK -> maintenance_schedule.schedule_id | Originating schedule; set for scheduled routine maintenance, NULL for ad-hoc and repairs. |
+| action_description | text | NO | - | CHECK nonblank | Description of maintenance or repair action taken. |
+| cost | numeric(12,2) | NO | 0 | CHECK >= 0 | Repair or upkeep cost. |
+| due_date | date | YES | - | - | Due date for routine maintenance; NULL for damage repairs. |
+| status | text | NO | 'pending' | CHECK pending/done/cancelled | Task execution status. |
+| completed_at | timestamptz | YES | - | - | Timestamp when upkeep or repair completed. |
+| recorded_by | uuid | YES | - | FK -> app_user.id | Staff user who recorded the task or repair. |
+| cancelled_at | timestamptz | YES | - | - | Timestamp when task was cancelled. |
+| cancel_reason | text | YES | - | - | Non-blank cancellation reason. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
+| updated_at | timestamptz | NO | now() | - | Last update timestamp. |
 
-Relationships: report_id -> damage_report.report_id; recorded_by -> app_user.id
+Relationships: unit_id -> rental_unit.unit_id; room_id -> room.room_id; bed_space_id -> bed_space.bed_space_id; asset_id -> property_asset.asset_id; report_id -> damage_report.report_id; schedule_id -> maintenance_schedule.schedule_id; recorded_by -> app_user.id
 
 ## T23 verified_charge - Verified Charge
 
@@ -511,104 +527,45 @@ Granularity: one row per schedule per asset.
 
 Relationships: asset_id -> property_asset.asset_id
 
-## T25 maintenance_task - Maintenance Task
+## T25 credit_use - Credit Use
 
-Purpose: auto-generated tasks with due dates, overdue marking, and completed records with next-due dates. Since migration 020 a pending task can be cancelled with a reason, and a done or cancelled task can be reopened to pending (ADR0031); rows are never deleted, and the earlier state stays in the audit log.
+Purpose: consolidated credit consumption ledger tracking credit applications against later bills and credit conversions into move-out refunds. Unified under ADR0041.
 
-Granularity: one row per task.
-
-| field | type | nullable | default | constraints | description |
-|---|---|---|---|---|---|
-| task_id | bigint | NO | identity | PK | Surrogate key. |
-| task_code | text | NO | - | UNIQUE | Public label, for example MTASK-0001; scoped lookups resolve the internal FK. |
-| schedule_id | bigint | YES | - | FK -> maintenance_schedule.schedule_id | Source schedule; NULL for ad-hoc tasks [INF]. |
-| asset_id | bigint | NO | - | FK -> property_asset.asset_id | Task asset; always set even for ad-hoc tasks. |
-| due_date | date | NO | - | - | Due date. |
-| status | text | NO | 'pending' | CHECK pending/done/cancelled; overdue derived | Task status. Overdue is never stored. cancelled since migration 020 (ADR0031 D5). |
-| completed_at | timestamptz | YES | - | - | Completion time; NULL unless done (cleared by a reopen, ADR0031 D7). |
-| created_at | timestamptz | NO | now() | - | Row creation time. |
-| cancelled_at | timestamptz | YES | - | CHECK ck_maintenance_task_cancel | Cancellation time; set if and only if status is cancelled (migration 020, ADR0031 D5). |
-| cancel_reason | text | YES | - | CHECK ck_maintenance_task_cancel (non-blank) | Why the task was cancelled, as entered; set if and only if status is cancelled (migration 020, ADR0031 D5). |
-
-Relationships: schedule_id -> maintenance_schedule.schedule_id; asset_id -> property_asset.asset_id
-
-## T26 payment_credit - Payment Credit
-
-Purpose: the credit forward of an overpayment (BR-PAY-06, ADR0021): the part of one payment above its bill's remaining due at insert time. Migration 015; written only by the payment trigger.
-
-Granularity: one row per overpaying payment.
+Granularity: one row per credit consumption event.
 
 | field | type | nullable | default | constraints | description |
 |---|---|---|---|---|---|
-| payment_id | bigint | NO | - | PK; FK -> payment.payment_id | The overpaying payment; the payment row keeps the full amount received. |
-| tenancy_id | bigint | NO | - | FK -> tenancy.tenancy_id | Tenancy of the overpaid bill; only its later bills consume the credit. |
-| amount | numeric(12,2) | NO | - | CHECK > 0 | Credit amount; finite money. |
-| created_at | timestamptz | NO | now() | - | Row creation time; oldest credit is consumed first. |
-
-Relationships: payment_id -> payment.payment_id; tenancy_id -> tenancy.tenancy_id
-
-## T27 credit_application - Credit Application
-
-Purpose: one consumption of a payment credit by a later bill of the same tenancy (ADR0021 D3). Append-only; a credit may be consumed in parts and by several bills.
-
-Granularity: one row per consumption step.
-
-| field | type | nullable | default | constraints | description |
-|---|---|---|---|---|---|
-| application_id | bigint | NO | identity | PK | Surrogate key. |
-| payment_id | bigint | NO | - | FK -> payment_credit.payment_id | Consumed credit; index (payment_id). |
-| bill_id | bigint | NO | - | FK -> bill.bill_id | Consuming bill, issued after the overpaid bill in statement order; once the tenancy has ended, any bill of it with a remaining due (ADR0022 D2); index (bill_id). |
-| amount | numeric(12,2) | NO | - | CHECK > 0 | Consumed amount, at most the bill's remaining due at that time. |
+| use_id | bigint | NO | identity | PK | Surrogate key. |
+| payment_id | bigint | NO | - | FK -> payment.payment_id | Overpayment credit source. |
+| use_kind | text | NO | - | CHECK bill_apply/refund_part | Credit usage discriminator. |
+| bill_id | bigint | YES | - | FK -> bill.bill_id | Target bill for bill application (use_kind = 'bill_apply'). |
+| refund_id | bigint | YES | - | FK -> credit_refund.refund_id | Target refund for refund conversion (use_kind = 'refund_part'). |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | Credit amount consumed. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
-Relationships: payment_id -> payment_credit.payment_id; bill_id -> bill.bill_id
+Relationships: payment_id -> payment.payment_id; bill_id -> bill.bill_id; refund_id -> credit_refund.refund_id
 
-## T28 credit_refund - Credit Refund
+## T26 credit_refund - Credit Refund
 
-Purpose: a refund owed to the tenant (ADR0022 D4): the open credit of an ended tenancy left after the close-time offset (ADR0022 D2), recorded when the tenancy's deposit pool carries its settlement marker. Migration 016; written only by the credit functions. Status owed or paid is derived in v_credit_refund, never stored.
+Purpose: refund payable to a tenant after tenancy closure and deposit settlement. Holds payout reference and lifecycle status directly. Consolidated under ADR0041.
 
 Granularity: one row per refund event of a tenancy.
 
 | field | type | nullable | default | constraints | description |
 |---|---|---|---|---|---|
 | refund_id | bigint | NO | identity | PK | Surrogate key. |
-| refund_code | text | NO | - | UNIQUE | Public code REFUND-<tenancyCode>-<n>; n counts the tenancy's refunds from 1. |
+| refund_code | text | NO | - | UNIQUE | Public code REFUND-<tenancyCode>-<n>. |
 | tenancy_id | bigint | NO | - | FK -> tenancy.tenancy_id | The ended tenancy the credit belonged to; index (tenancy_id). |
-| amount | numeric(12,2) | NO | - | CHECK > 0 | Refund amount; equals the sum of its credit_refund_part rows. |
+| amount | numeric(12,2) | NO | - | CHECK > 0 | Refund amount. |
 | created_at | timestamptz | NO | now() | - | Row creation time. |
+| status | text | NO | 'owed' | CHECK owed/paid | Refund lifecycle status. |
+| transaction_reference | text | YES | - | UNIQUE | Payout transaction reference once paid. |
+| paid_at | timestamptz | YES | - | - | Timestamp when payout was executed. |
+| payout_recorded_by | uuid | YES | - | FK -> app_user.id | Staff user who recorded the payout. |
 
-Relationships: tenancy_id -> tenancy.tenancy_id
+Relationships: tenancy_id -> tenancy.tenancy_id; payout_recorded_by -> app_user.id
 
-## T29 credit_refund_part - Credit Refund Part
-
-Purpose: the part of one payment credit that a refund takes, so the open credit of a payment_credit stays derived (amount minus credit_application minus credit_refund_part). Append-only.
-
-Granularity: one row per (refund, payment credit).
-
-| field | type | nullable | default | constraints | description |
-|---|---|---|---|---|---|
-| refund_id | bigint | NO | - | PK part; FK -> credit_refund.refund_id | The refund. |
-| payment_id | bigint | NO | - | PK part; FK -> payment_credit.payment_id | The credit it draws on, of the same tenancy; index (payment_id). |
-| amount | numeric(12,2) | NO | - | CHECK > 0 | The credit's open amount at refund time. |
-
-Relationships: refund_id -> credit_refund.refund_id; payment_id -> payment_credit.payment_id
-
-## T30 credit_refund_payout - Credit Refund Payout
-
-Purpose: the payout of a whole refund, recorded by staff with a transaction reference (ADR0022 D5). Its existence makes the refund paid. Append-only; the recorder must hold a current staff grant on the tenancy's property (guard_credit_refund_payout, lintel_require_staff).
-
-Granularity: at most one row per refund.
-
-| field | type | nullable | default | constraints | description |
-|---|---|---|---|---|---|
-| refund_id | bigint | NO | - | PK; FK -> credit_refund.refund_id | The refund paid out. |
-| transaction_reference | text | NO | - | UNIQUE | Reference of the payout transfer; a reference is used once. |
-| recorded_by | uuid | NO | - | FK -> app_user.id | Staff user who recorded the payout. |
-| paid_at | timestamptz | NO | now() | - | Database time of the record. |
-
-Relationships: refund_id -> credit_refund.refund_id; recorded_by -> app_user.id
-
-## T31 verified_charge_report - Verified Charge Report
+## T27 verified_charge_report - Verified Charge Report
 
 Purpose: the damage reports one verified charge charges, in the order staff sent them (ADR0023 D1). Position 1 is verified_charge.report_id, linked by the link_verified_report trigger for every new charge and backfilled by migration 017 for existing ones; every linked report must be a verified (verified_by set) tenant-caused report of the charge's inspection and tenancy (guard_verified_report). Append-only.
 
@@ -622,21 +579,6 @@ Granularity: one row per (verified charge, report).
 | created_at | timestamptz | NO | now() | - | Row creation time. |
 
 Relationships: verified_charge_id -> verified_charge.verified_charge_id; report_id -> damage_report.report_id
-
-## T32 billing_run_reversal - Billing Run Reversal
-
-Purpose: records that a posted billing run was reversed, why, by whom and when (ADR0032 D6, D8). The reversal itself is one negating adjustment line (adj:<n>) on each regular bill of the cycle; bills, run lines, allocations and outbox rows are kept and the cycle stays posted. Append-only; guard_billing_run_reversal locks the cycle, refuses a cycle that is not posted or whose regular bills carry a payment, credit application or deposit settlement, and requires a current staff grant on the cycle's property (lintel_require_staff).
-
-Granularity: at most one row per billing cycle.
-
-| field | type | nullable | default | constraints | description |
-|---|---|---|---|---|---|
-| cycle_id | bigint | NO | - | PK; FK -> billing_cycle.cycle_id | The reversed cycle. |
-| reason | text | NO | - | CHECK nonblank | Why the run was reversed; also the negating lines' description. |
-| reversed_by | uuid | NO | - | FK -> app_user.id | Staff user who reversed the run. |
-| reversed_at | timestamptz | NO | now() | - | Database time of the reversal; BillingCycle.reversedAt. |
-
-Relationships: cycle_id -> billing_cycle.cycle_id; reversed_by -> app_user.id
 
 ## Infra tables (excluded from the conceptual ERD)
 

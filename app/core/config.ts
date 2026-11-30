@@ -1,5 +1,6 @@
 // Runtime configuration from the environment template (.env.example, SR-30).
 // Values are validated once at start; secrets are never logged or echoed.
+import { isAbsolute } from 'node:path';
 
 export interface AppConfig {
   databaseUrl: string;
@@ -42,7 +43,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   if (!/^[A-Za-z0-9.:-]+$/.test(host)) throw new ConfigError('APP_HOST must be a host name or IP address');
   // ADR0026 D1: the built SPA directory, absolute so the working directory never changes what is served.
   const webRoot = env.APP_WEB_ROOT || null;
-  if (webRoot !== null && !webRoot.startsWith('/')) throw new ConfigError('APP_WEB_ROOT must be an absolute path');
+  if (webRoot !== null && !(webRoot.startsWith('/') || isAbsolute(webRoot))) throw new ConfigError('APP_WEB_ROOT must be an absolute path');
   return {
     databaseUrl: env.DATABASE_URL as string,
     sessionSecret: Buffer.from(secret, 'hex'),

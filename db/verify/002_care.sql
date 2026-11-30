@@ -21,7 +21,7 @@ WITH care_errors AS (
  UNION ALL SELECT count(*) FROM inspection i LEFT JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_id IS NULL
  UNION ALL SELECT count(*) FROM damage_report d LEFT JOIN property_asset a USING(asset_id) LEFT JOIN rental_unit u ON u.unit_id=d.unit_id
    WHERE a.asset_id IS NULL OR u.unit_id IS NULL
- UNION ALL SELECT count(*) FROM repair r LEFT JOIN damage_report d USING(report_id) WHERE d.report_id IS NULL
+ UNION ALL SELECT count(*) FROM upkeep_task r LEFT JOIN damage_report d USING(report_id) WHERE r.task_type = 'damage_repair' AND d.report_id IS NULL
  UNION ALL SELECT count(*) FROM verified_charge v LEFT JOIN inspection i USING(inspection_id) LEFT JOIN tenancy t ON t.tenancy_id=v.tenancy_id
    WHERE i.inspection_id IS NULL OR t.tenancy_id IS NULL
  UNION ALL SELECT count(*) FROM bill_item b LEFT JOIN verified_charge v USING(verified_charge_id) WHERE b.verified_charge_id IS NOT NULL AND v.verified_charge_id IS NULL

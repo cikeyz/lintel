@@ -121,7 +121,7 @@ describe('ADR0022 leftover credit at move-out', () => {
     expect(audit.after_row).toMatchObject({ amountCentavos: 100000, status: 'paid', transactionReference: 'RF-CRF-1' });
     const replay = await payout(landlord, 'REFUND-TEN-CRF-1-1', 'RF-CRF-1', k);
     expect(replay.status).toBe(200);
-    expect(await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund_payout p JOIN credit_refund r USING(refund_id) JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-CRF-1'")).toBe(1);
+    expect(await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund WHERE status='paid' AND tenancy_id=(SELECT tenancy_id FROM tenancy WHERE tenancy_code='TEN-CRF-1')")).toBe(1);
     await expectProblem(await payout(landlord, 'REFUND-TEN-CRF-1-1', 'RF-CRF-OTHER', k), 422, 'KEY_REUSE');
     await expectProblem(await payout(landlord, 'REFUND-TEN-CRF-1-1', 'RF-CRF-AGAIN'), 409, 'ALREADY_PAID');
     expect((await statement('FINAL-CYC-CRF-A3-TEN-CRF-1')).creditRefundOwedCentavos).toBe(0);
@@ -133,7 +133,7 @@ describe('ADR0022 leftover credit at move-out', () => {
     const dup = await expectProblem(await payout(landlord, 'REFUND-TEN-CRF-1-2', 'RF-CRF-1'), 409, 'DUPLICATE_RESOURCE');
     expect(dup.details).toEqual([{ path: 'transactionReference', message: 'Already exists' }]);
     await expectProblem(await payout(landlord, 'REFUND-TEN-CRF-1-1', 'RF-CRF-1'), 409, 'DUPLICATE_RESOURCE');
-    expect(await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund_payout p JOIN credit_refund r USING(refund_id) JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-CRF-1'")).toBe(1);
+    expect(await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund WHERE status='paid' AND tenancy_id=(SELECT tenancy_id FROM tenancy WHERE tenancy_code='TEN-CRF-1')")).toBe(1);
     expect((await payout(admin, 'REFUND-TEN-CRF-1-2', 'RF-CRF-2')).status).toBe(201);
     expect((await refunds('TEN-CRF-1', admin)).map(r => r.status)).toEqual(['paid', 'paid']);
     expect((await statement('FINAL-CYC-CRF-A3-TEN-CRF-1')).creditRefundOwedCentavos).toBe(0);
@@ -193,9 +193,9 @@ describe('contract 1.5.0 tenant credit refund read', () => {
     // Staff scope is unchanged: the out-of-scope landlord still gets 404.
     await expectProblem(await get(h, '/v1/tenancies/TEN-CRF-1/credit-refunds', { Cookie: outsider.cookie }), 404, 'NOT_FOUND');
     // The payout stays staff only, for the tenant's own owed refund too, with no write.
-    const before = await count(h.fixtures, 'SELECT count(*) AS n FROM credit_refund_payout');
+    const before = await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund WHERE status='paid'");
     await expectProblem(await payout(tenant, 'REFUND-TEN-CRF-1-3', 'RF-CRF-T3'), 403, 'FORBIDDEN_ROLE');
-    expect(await count(h.fixtures, 'SELECT count(*) AS n FROM credit_refund_payout')).toBe(before);
+    expect(await count(h.fixtures, "SELECT count(*) AS n FROM credit_refund WHERE status='paid'")).toBe(before);
     expect((await refunds('TEN-CRF-1', tenant)).map(r => r.status)).toEqual(['paid', 'paid', 'owed']);
   });
 });

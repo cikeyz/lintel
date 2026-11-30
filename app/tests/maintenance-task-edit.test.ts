@@ -47,7 +47,7 @@ const reopen = (s: Session, taskCode: string, body: unknown, key = randomUUID(),
 
 /** Every row the task writes touch; a refusal leaves all of them unchanged. */
 async function footprint(): Promise<string> {
-  const [r] = await q(`SELECT (SELECT string_agg(task_code||'='||status||':'||due_date||':'||(completed_at IS NOT NULL)||':'||coalesce(cancel_reason,'-'), ',' ORDER BY task_id) FROM maintenance_task)||'/'||
+  const [r] = await q(`SELECT (SELECT string_agg(task_code||'='||status||':'||due_date||':'||(completed_at IS NOT NULL)||':'||coalesce(cancel_reason,'-'), ',' ORDER BY task_id) FROM upkeep_task WHERE task_type='routine_maintenance')||'/'||
     (SELECT string_agg(schedule_code||'='||next_due_date, ',' ORDER BY schedule_id) FROM maintenance_schedule)||'/'||
     (SELECT count(*) FROM audit_log WHERE action LIKE 'TASK_%')||'/'||(SELECT count(*) FROM audit_log WHERE meta ? 'idempotency') AS f`);
   return r.f as string;
@@ -191,7 +191,7 @@ describe('FR-014 maintenance task cancel (ADR0031 D5, D6)', () => {
     expect(completeCancelled).toMatchObject({ rule: 'FR-014', detail: 'The task is cancelled.' });
     // The dashboard's pending count leaves the cancelled task out.
     const dash = await get(h, '/v1/dashboard/summary?propertyCode=PROP-MTE-A', { Cookie: landlord.cookie });
-    const [{ n }] = await q(`SELECT count(*)::int AS n FROM maintenance_task x JOIN property_asset a USING(asset_id) JOIN rental_unit u ON u.unit_id=a.unit_id JOIN property p ON p.property_id=u.property_id WHERE p.property_code='PROP-MTE-A' AND x.status='pending'`);
+    const [{ n }] = await q(`SELECT count(*)::int AS n FROM upkeep_task x JOIN property_asset a USING(asset_id) JOIN rental_unit u ON u.unit_id=a.unit_id JOIN property p ON p.property_id=u.property_id WHERE p.property_code='PROP-MTE-A' AND x.status='pending' AND x.task_type='routine_maintenance'`);
     expect((await dash.json()).pendingMaintenanceTasks).toBe(n);
   });
 
@@ -263,7 +263,7 @@ describe('FR-014 task state changes under concurrency and failure (ADR0031 D11)'
     let results: Response[];
     try {
       await holder.query('BEGIN');
-      await holder.query(`SELECT 1 FROM maintenance_task WHERE task_code='TASK-MTE-RACE' FOR UPDATE`);
+      await holder.query(`SELECT 1 FROM upkeep_task WHERE task_code='TASK-MTE-RACE' FOR UPDATE`);
       const pending = Promise.all([cancel(landlord, 'TASK-MTE-RACE', { reason: 'Called off' }), complete(admin, 'TASK-MTE-RACE')]);
       await new Promise(resolve => setTimeout(resolve, 400));
       await holder.query('COMMIT');
@@ -279,13 +279,13 @@ describe('FR-014 task state changes under concurrency and failure (ADR0031 D11)'
   it('TC-FR-014-APP-44 a failure after the task update rolls back every row (500, task unchanged, no audit or replay fact); once the cause is gone the same key cancels', async () => {
     await q(`CREATE FUNCTION mte_fail_cancel() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
       IF NEW.task_code='TASK-MTE-1-B' AND NEW.status='cancelled' THEN RAISE EXCEPTION 'synthetic failure'; END IF; RETURN NEW; END $$;
-      CREATE TRIGGER mte_fail_cancel AFTER UPDATE ON maintenance_task FOR EACH ROW EXECUTE FUNCTION mte_fail_cancel();`);
+      CREATE TRIGGER mte_fail_cancel AFTER UPDATE ON upkeep_task FOR EACH ROW EXECUTE FUNCTION mte_fail_cancel();`);
     const key = randomUUID();
     const before = await footprint();
     try {
       await refused(await cancel(admin, 'TASK-MTE-1-B', { reason: 'Asset retired' }, key), 500, 'INTERNAL', before);
     } finally {
-      await q(`DROP TRIGGER mte_fail_cancel ON maintenance_task; DROP FUNCTION mte_fail_cancel();`);
+      await q(`DROP TRIGGER mte_fail_cancel ON upkeep_task; DROP FUNCTION mte_fail_cancel();`);
     }
     const res = await cancel(admin, 'TASK-MTE-1-B', { reason: 'Asset retired' }, key);
     expect(res.status).toBe(200);

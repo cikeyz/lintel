@@ -259,7 +259,9 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
       execute: async tx => {
         const r = await lockReport(tx, actor, code);
         if (!(TRANSITIONS[r.status] ?? []).includes(body.status)) throw guardProblem('FR-010', `A ${r.status} report cannot move to ${body.status}.`);
-        const repaired = Number((await tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM repair WHERE report_id = ${r.report_id} AND repaired_at IS NOT NULL`)).rows[0].n) > 0;
+        const repaired = Number((await tx.execute<{ n: number }>(sql`
+          SELECT count(*)::int AS n FROM upkeep_task
+          WHERE report_id = ${r.report_id} AND task_type = 'damage_repair' AND completed_at IS NOT NULL`)).rows[0].n) > 0;
         if (body.status === 'REPAIRED' && !repaired) throw guardProblem('FR-010', 'REPAIRED needs a completed repair (a repair with repairedAt).');
         if (body.status === 'CLOSED' && !repaired && body.resolutionNote === undefined) {
           throw guardProblem('FR-010', 'Closing without a completed repair needs an authorized resolution note.');
@@ -293,9 +295,26 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
         const r = await lockReport(tx, actor, code);
+        const [cnt] = (await tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM upkeep_task WHERE report_id = ${r.report_id} AND task_type = 'damage_repair'`)).rows;
+        const taskCode = `REP-${code}-${(cnt?.n ?? 0) + 1}`;
         await tx.execute(sql`
-          INSERT INTO repair (report_id, action, cost, repaired_at, recorded_by)
-          VALUES (${r.report_id}, ${body.action}, (${body.costCentavos}::bigint)::numeric / 100, ${body.repairedAt ?? null}::timestamptz, ${actor.userId})`);
+          INSERT INTO upkeep_task (
+            task_type, task_code, unit_id, room_id, bed_space_id, asset_id, report_id,
+            action_description, cost, status, completed_at, recorded_by
+          ) VALUES (
+            'damage_repair',
+            ${taskCode},
+            ${r.unit_id},
+            ${r.room_id},
+            ${r.bed_space_id},
+            ${r.asset_id},
+            ${r.report_id},
+            ${body.action},
+            (${body.costCentavos}::bigint)::numeric / 100,
+            ${body.repairedAt ? 'done' : 'pending'},
+            ${body.repairedAt ?? null}::timestamptz,
+            ${actor.userId}
+          )`);
         return {
           result: { resultId: code, resource: 'repair', code: 'CREATED' },
           status: 201,

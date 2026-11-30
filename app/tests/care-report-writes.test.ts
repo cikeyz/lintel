@@ -221,7 +221,7 @@ describe('FR-010 transitions and FR-015 repairs', () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ resultId: 'REPORT-DW-V1', resource: 'repair', code: 'CREATED' });
     expect((await post('/v1/damage-reports/REPORT-DW-V1/repairs', landlord, body, k)).status).toBe(200);
-    expect(await q(`SELECT rp.action, rp.cost::text AS cost, rp.recorded_by::text AS by FROM repair rp JOIN damage_report d USING(report_id) WHERE d.report_code='REPORT-DW-V1'`))
+    expect(await q(`SELECT rp.action_description AS action, rp.cost::text AS cost, rp.recorded_by::text AS by FROM upkeep_task rp JOIN damage_report d USING(report_id) WHERE d.report_code='REPORT-DW-V1'`))
       .toEqual([{ action: 'Synthetic slat replaced', cost: '1250.50', by: landlordUser.id }]);
     const listed = await (await get('/v1/damage-reports/REPORT-DW-V1/repairs', landlord)).json() as { items: Record<string, unknown>[] };
     expect(listed.items).toEqual([{ reportCode: 'REPORT-DW-V1', action: 'Synthetic slat replaced', costCentavos: 125050, currency: 'PHP', repairedAt: '2026-10-16T01:00:00.000Z', recordedBy: landlordUser.id, createdAt: expect.any(String) }]);
@@ -229,7 +229,7 @@ describe('FR-010 transitions and FR-015 repairs', () => {
     await expectProblem(await post('/v1/damage-reports/REPORT-DW-V1/repairs', landlord, { ...body, costCentavos: -1 }), 400, 'INVALID_INPUT');
     await expectProblem(await post('/v1/damage-reports/REPORT-DW-V1/repairs', landlord, { ...body, costCentavos: 1.5 }), 400, 'INVALID_INPUT');
     await expectProblem(await post('/v1/damage-reports/REPORT-DW-B1/repairs', landlord, body), 404, 'NOT_FOUND');
-    expect(await count(h.fixtures, `SELECT count(*) AS n FROM repair rp JOIN damage_report d USING(report_id) WHERE d.report_code IN ('REPORT-DW-V1','REPORT-DW-B1')`)).toBe(1);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM upkeep_task rp JOIN damage_report d USING(report_id) WHERE d.report_code IN ('REPORT-DW-V1','REPORT-DW-B1')`)).toBe(1);
     expect(await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action='REPAIR_CREATE' AND target_id='REPORT-DW-V1'`)).toBe(1);
   });
 

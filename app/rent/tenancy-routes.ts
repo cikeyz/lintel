@@ -53,7 +53,7 @@ export const centavos = (expr: SQL) => sql`((${expr}) * 100)::bigint::text`;
  * Derived on read, never stored; a written refund has already left it.
  */
 export const creditBalance = (tenancyId: SQL) =>
-  centavos(sql`coalesce((SELECT sum(lintel_credit_open(pc.payment_id)) FROM payment_credit pc WHERE pc.tenancy_id = ${tenancyId}), 0)`);
+  centavos(sql`coalesce((SELECT sum(lintel_credit_open(p.payment_id)) FROM payment p JOIN bill b USING(bill_id) WHERE b.tenancy_id = ${tenancyId} AND p.credit_forwarded_amount > 0), 0)`);
 
 const tenancySelect = sql`
   SELECT t.tenancy_code, tn.tenant_code, rr.rate_code,

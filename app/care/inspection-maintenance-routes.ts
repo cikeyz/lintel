@@ -58,7 +58,7 @@ const assetScopeFrom = sql`JOIN property_asset a ON a.asset_id = x.asset_id JOIN
 type ScheduleRow = { schedule_code: string; asset_code: string; interval_days: number; next_due_date: string; is_active: boolean; created_at: string };
 const scheduleFrom = sql`FROM maintenance_schedule x ${assetScopeFrom}`;
 type TaskRow = { task_code: string; schedule_code: string | null; asset_code: string; due_date: string; status: 'pending' | 'done' | 'cancelled'; completed_at: string | null; cancelled_at: string | null; cancel_reason: string | null; overdue: boolean; created_at: string };
-const taskFrom = sql`FROM maintenance_task x ${assetScopeFrom} LEFT JOIN maintenance_schedule s ON s.schedule_id = x.schedule_id`;
+const taskFrom = sql`FROM upkeep_task x ${assetScopeFrom} LEFT JOIN maintenance_schedule s ON s.schedule_id = x.schedule_id`;
 
 export function mountInspectionMaintenanceRoutes(app: Hono<Env>, deps: Deps): void {
   const { db } = deps.database;
@@ -124,7 +124,7 @@ export function mountInspectionMaintenanceRoutes(app: Hono<Env>, deps: Deps): vo
 
   mount(app, deps, 'GET', '/v1/maintenance-tasks', async c => {
     const q = readQuery<MaintenanceQuery>(c);
-    const where = maintenanceWhere(q, c.get('actor'));
+    const where = and([maintenanceWhere(q, c.get('actor')), sql`x.task_type = 'routine_maintenance'`]);
     const rows = await db.execute<TaskRow>(sql`
       SELECT x.task_code, s.schedule_code, a.asset_code, x.due_date::text AS due_date, x.status, ${iso(sql`x.completed_at`)} AS completed_at,
              ${iso(sql`x.cancelled_at`)} AS cancelled_at, x.cancel_reason,

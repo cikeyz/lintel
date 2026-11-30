@@ -50,13 +50,14 @@ JOIN property_asset a ON a.asset_code='ASSET-U-2101-BR1-B1' JOIN tenancy t ON t.
 CROSS JOIN issue_category c WHERE c.category_code='CAT-PLUMBING' AND NOT EXISTS(SELECT 1 FROM damage_report WHERE report_code='REPORT-RECUR-'||x.n);
 UPDATE damage_report SET status='VERIFIED',classification='normal_wear',verified_by='00000000-0000-4000-8000-000000000002',verified_at=now()
 WHERE report_code='REPORT-RECUR-1' AND status='REPORTED';
-INSERT INTO repair(report_id,action,cost,repaired_at,recorded_by)
-SELECT report_id,'Synthetic plumbing adjustment',250,'2026-09-06T12:00:00Z','00000000-0000-4000-8000-000000000002'
-FROM damage_report d WHERE report_code='REPORT-RECUR-1' AND NOT EXISTS(SELECT 1 FROM repair WHERE report_id=d.report_id);
+INSERT INTO upkeep_task(task_type,task_code,unit_id,room_id,bed_space_id,asset_id,report_id,action_description,cost,status,completed_at,recorded_by)
+SELECT 'damage_repair','REP-'||report_code,d.unit_id,d.room_id,d.bed_space_id,d.asset_id,d.report_id,'Synthetic plumbing adjustment',250,'done','2026-09-06T12:00:00Z','00000000-0000-4000-8000-000000000002'
+FROM damage_report d WHERE report_code='REPORT-RECUR-1' AND NOT EXISTS(SELECT 1 FROM upkeep_task WHERE report_id=d.report_id);
 INSERT INTO maintenance_schedule(schedule_code,asset_id,interval_days,next_due_date)
 SELECT 'SCHED-EXTRA-01',asset_id,30,'2026-09-29' FROM property_asset WHERE asset_code='ASSET-U-2101-BR1-B1'
 AND NOT EXISTS(SELECT 1 FROM maintenance_schedule WHERE schedule_code='SCHED-EXTRA-01');
-INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date)
-SELECT 'TASK-EXTRA-01',schedule_id,asset_id,next_due_date FROM maintenance_schedule s WHERE schedule_code='SCHED-EXTRA-01'
-AND NOT EXISTS(SELECT 1 FROM maintenance_task WHERE schedule_id=s.schedule_id AND due_date=s.next_due_date);
+INSERT INTO upkeep_task(task_type,task_code,schedule_id,asset_id,unit_id,room_id,bed_space_id,due_date,action_description,status)
+SELECT 'routine_maintenance','TASK-EXTRA-01',s.schedule_id,s.asset_id,a.unit_id,a.room_id,a.bed_space_id,s.next_due_date,'Routine Maintenance: '||a.asset_code,'pending'
+FROM maintenance_schedule s JOIN property_asset a USING(asset_id) WHERE s.schedule_code='SCHED-EXTRA-01'
+AND NOT EXISTS(SELECT 1 FROM upkeep_task WHERE schedule_id=s.schedule_id AND due_date=s.next_due_date);
 COMMIT;

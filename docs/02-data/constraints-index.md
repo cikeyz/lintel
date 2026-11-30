@@ -154,10 +154,38 @@ Migration 026 / ADR0040 removes table-wide UPDATE, DELETE and TRUNCATE on alloca
 | fk_damage_report_verified_by | FK | damage_report | 009 | verified_by | app_user.id | D | INV-DMG-002 | Nullable until the verification step records it (V2-09:243). |
 | ck_damage_report_classification | CHECK | damage_report | 009 | classification | - | - | INV-DMG-001, INV-DMG-002 | IN (normal_wear, existing_damage, tenant_caused, undetermined); the 4-value set is a CHECK, not a lookup (C01 V3-16, FLAG-14). |
 | ck_damage_report_status | CHECK | damage_report | 009 | status | - | - | INV-DMG-002 | IN (REPORTED, VERIFIED, FOR_REPAIR, REPAIRED, CLOSED); REPORTED wording wins (JOINT:139). |
-| pk_repair | PK | repair | 009 | repair_id | - | - | - | bigint identity key (C01 T22). |
-| fk_repair_report | FK | repair | 009 | report_id | damage_report.report_id | D | INV-HIST-003 | Child total participation (C01 6.1 rel 26). |
-| fk_repair_recorded_by | FK | repair | 009 | recorded_by | app_user.id | D | - | Nullable actor. |
-| ck_repair_cost | CHECK | repair | 009 | cost | - | - | INV-MONEY-001 | cost >= 0, NUMERIC(12,2) (C02:269). Finite money: NaN rejected by 011; same name/columns. |
+| ck_payment_credit_forwarded | CHECK | payment | 027 | credit_forwarded_amount | - | - | INV-MONEY-001 | credit_forwarded_amount >= 0, finite NUMERIC(12,2). |
+| fk_billing_cycle_reversed_by | FK | billing_cycle | 027 | reversed_by | app_user.id | D | FR-006 | Staff who reversed the billing run. |
+| ck_billing_cycle_reversal_state | CHECK | billing_cycle | 027 | status, reversal_reason, reversed_by, reversed_at | - | - | FR-006 | Reversed cycle requires non-blank reason, staff actor, and timestamp; open/posted cycle must have all three NULL. |
+| pk_credit_use | PK | credit_use | 027 | use_id | - | - | - | bigint identity key (ADR0041). |
+| fk_credit_use_payment | FK | credit_use | 027 | payment_id | payment.payment_id | D | INV-DERIV-001 | Consuming payment credit source. |
+| fk_credit_use_bill | FK | credit_use | 027 | bill_id | bill.bill_id | D | INV-DERIV-001 | Target bill for bill application (use_kind = 'bill_apply'). |
+| fk_credit_use_refund | FK | credit_use | 027 | refund_id | credit_refund.refund_id | D | INV-DERIV-001 | Target refund for refund conversion (use_kind = 'refund_part'). |
+| ck_credit_use_amount | CHECK | credit_use | 027 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
+| ck_credit_use_kind | CHECK | credit_use | 027 | use_kind | - | - | - | use_kind IN ('bill_apply', 'refund_part'). |
+| ck_credit_use_polymorphic | CHECK | credit_use | 027 | use_kind, bill_id, refund_id | - | - | - | Polymorphic target check: bill_apply requires bill_id; refund_part requires refund_id. |
+| uq_credit_use_refund_payment | UNIQUE | credit_use | 027 | refund_id, payment_id | - | - | - | One refund part per credit per refund. |
+| ck_credit_refund_status | CHECK | credit_refund | 027 | status | - | - | - | status IN ('owed', 'paid'). |
+| uq_credit_refund_tx_ref | UNIQUE INDEX (partial) | credit_refund | 027 | transaction_reference | - | - | - | Payout transaction reference is unique across paid refunds. |
+| fk_credit_refund_payout_recorded_by | FK | credit_refund | 027 | payout_recorded_by | app_user.id | D | - | Staff user who recorded the payout. |
+| ck_credit_refund_payout_state | CHECK | credit_refund | 027 | status, transaction_reference, paid_at, payout_recorded_by | - | - | FR-007 | Owed refund has payout fields NULL; paid refund has all payout fields non-NULL. |
+| pk_upkeep_task | PK | upkeep_task | 028 | task_id | - | - | - | bigint identity key (ADR0042). |
+| uq_upkeep_task_code | UNIQUE | upkeep_task | 028 | task_code | - | - | FR-014, FR-008 | Public task identifier. |
+| fk_upkeep_task_unit | FK | upkeep_task | 028 | unit_id | rental_unit.unit_id | D | - | Unit spatial scope. |
+| fk_upkeep_task_room | FK | upkeep_task | 028 | room_id | room.room_id | D | - | Room spatial scope. |
+| fk_upkeep_task_bed_space | FK | upkeep_task | 028 | bed_space_id | bed_space.bed_space_id | D | - | Bed space spatial scope. |
+| fk_upkeep_task_asset | FK | upkeep_task | 028 | asset_id | property_asset.asset_id | D | INV-HIST-003 | Linked asset; mandatory for routine maintenance. |
+| fk_upkeep_task_report | FK | upkeep_task | 028 | report_id | damage_report.report_id | D | INV-HIST-003 | Linked damage report for repairs. |
+| fk_upkeep_task_schedule | FK | upkeep_task | 028 | schedule_id | maintenance_schedule.schedule_id | D | - | Source schedule for routine maintenance. |
+| fk_upkeep_task_recorded_by | FK | upkeep_task | 028 | recorded_by | app_user.id | D | - | Staff actor who recorded the repair or task. |
+| uq_upkeep_task_schedule_due | UNIQUE | upkeep_task | 028 | schedule_id, due_date | - | - | FR-014 | One generated task per schedule due date. |
+| ck_upkeep_task_type | CHECK | upkeep_task | 028 | task_type | - | - | - | task_type IN ('routine_maintenance', 'damage_repair'). |
+| ck_upkeep_task_status | CHECK | upkeep_task | 028 | status | - | - | - | status IN ('pending', 'done', 'cancelled'). |
+| ck_upkeep_task_cost | CHECK | upkeep_task | 028 | cost | - | - | INV-MONEY-001 | cost >= 0, finite NUMERIC(12,2). |
+| ck_upkeep_task_action_description | CHECK | upkeep_task | 028 | action_description | - | - | - | length(btrim(action_description)) > 0. |
+| ck_upkeep_task_type_invariants | CHECK | upkeep_task | 028 | task_type, asset_id, due_date, report_id, schedule_id | - | - | - | Routine maintenance requires asset and due date; damage repair requires report. |
+| ck_upkeep_task_cancel | CHECK | upkeep_task | 028 | status, cancelled_at, cancel_reason | - | - | FR-014 | Cancelled task requires reason and timestamp; other statuses have them NULL. |
+| ck_upkeep_task_completion | CHECK | upkeep_task | 028 | status, completed_at | - | - | - | Done task requires completed_at; other statuses have completed_at NULL. |
 | pk_verified_charge | PK | verified_charge | 009 | verified_charge_id | - | - | - | bigint identity key (C01 T23). |
 | uq_verified_charge_inspection_tenancy | UNIQUE | verified_charge | 009 | inspection_id, tenancy_id | - | - | INV-DMG-002 | One charge per inspection per tenancy [INF] (C02:270); replaces the deleted inbox dedup. |
 | fk_verified_charge_inspection | FK | verified_charge | 009 | inspection_id | inspection.inspection_id | D | INV-DMG-002 | Child total participation; provenance is a real FK (C08 1.3). |
@@ -170,40 +198,15 @@ Migration 026 / ADR0040 removes table-wide UPDATE, DELETE and TRUNCATE on alloca
 | pk_maintenance_schedule | PK | maintenance_schedule | 010 | schedule_id | - | - | - | bigint identity key (C01 T24). |
 | fk_maintenance_schedule_asset | FK | maintenance_schedule | 010 | asset_id | property_asset.asset_id | D | INV-HIST-003 | Child total participation (C01 6.1 rel 29). |
 | ck_maintenance_schedule_interval | CHECK | maintenance_schedule | 010 | interval_days | - | - | - | interval_days > 0 (C02:276). |
-| pk_maintenance_task | PK | maintenance_task | 010 | task_id | - | - | - | bigint identity key (C01 T25). |
-| fk_maintenance_task_schedule | FK | maintenance_task | 010 | schedule_id | maintenance_schedule.schedule_id | D | - | Nullable; NULL means an ad-hoc task [INF] (C01 6.1 rel 29). |
-| fk_maintenance_task_asset | FK | maintenance_task | 010 | asset_id | property_asset.asset_id | D | INV-HIST-003 | Child total participation. |
-| ck_maintenance_task_status | CHECK | maintenance_task | 010 | status | - | - | - | IN (pending, done); overdue is derived from due_date, never stored (C02:277). Replaced by 020 with the same name: IN (pending, done, cancelled) (ADR0031 D10). |
-| ck_maintenance_task_cancel | CHECK | maintenance_task | 020 | status, cancelled_at, cancel_reason | - | - | FR-014 | Not cancelled: both NULL; cancelled: cancelled_at set and cancel_reason non-blank (length(btrim) > 0) (ADR0031 D5, D10). |
-| pk_payment_credit | PK | payment_credit | 015 | payment_id | - | - | - | One credit per overpaying payment (ADR0021 D2). |
-| fk_payment_credit_payment | FK | payment_credit | 015 | payment_id | payment.payment_id | D | INV-DERIV-001 | The payment row keeps the full amount; the credit is its excess (BR-PAY-06). |
-| fk_payment_credit_tenancy | FK | payment_credit | 015 | tenancy_id | tenancy.tenancy_id | D | - | Only later bills of this tenancy consume the credit (ADR0021 D1). |
-| ck_payment_credit_amount | CHECK | payment_credit | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
-| pk_credit_application | PK | credit_application | 015 | application_id | - | - | - | bigint identity key. |
-| fk_credit_application_credit | FK | credit_application | 015 | payment_id | payment_credit.payment_id | D | INV-DERIV-001 | Consumption never exceeds the credit (trigger-computed; verify BR-PAY-06 assertion). |
-| fk_credit_application_bill | FK | credit_application | 015 | bill_id | bill.bill_id | D | INV-DERIV-001 | Consuming bill; at most its remaining due (ADR0021 D3; any bill of an ended tenancy, ADR0022 D2). |
-| ck_credit_application_amount | CHECK | credit_application | 015 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
 | pk_credit_refund | PK | credit_refund | 016 | refund_id | - | - | - | bigint identity key. |
 | uq_credit_refund_code | UNIQUE | credit_refund | 016 | refund_code | - | - | - | Public code REFUND-<tenancyCode>-<n> (ADR0022 D4). |
 | fk_credit_refund_tenancy | FK | credit_refund | 016 | tenancy_id | tenancy.tenancy_id | D | - | Only an ended tenancy with a settled deposit pool gets a refund (trigger-computed; verify ADR0022 assertion). |
 | ck_credit_refund_amount | CHECK | credit_refund | 016 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2); equals its parts (verify ADR0022 assertion). |
-| pk_credit_refund_part | PK | credit_refund_part | 016 | refund_id, payment_id | - | - | - | One part per credit per refund. |
-| fk_credit_refund_part_refund | FK | credit_refund_part | 016 | refund_id | credit_refund.refund_id | D | INV-DERIV-001 | Parts sum to the refund amount. |
-| fk_credit_refund_part_credit | FK | credit_refund_part | 016 | payment_id | payment_credit.payment_id | D | INV-DERIV-001 | Open credit = amount - applications - refund parts, never below zero. |
-| ck_credit_refund_part_amount | CHECK | credit_refund_part | 016 | amount | - | - | INV-MONEY-001 | amount > 0, finite NUMERIC(12,2). |
-| pk_credit_refund_payout | PK | credit_refund_payout | 016 | refund_id | - | - | - | One payout per refund; a second payout is a key conflict (ADR0022 D5). |
-| uq_credit_refund_payout_reference | UNIQUE | credit_refund_payout | 016 | transaction_reference | - | - | - | A payout reference is used once (ADR0022 D5). |
-| fk_credit_refund_payout_refund | FK | credit_refund_payout | 016 | refund_id | credit_refund.refund_id | D | INV-IMMUT-001 | The row makes the refund paid; status is derived (v_credit_refund). |
-| fk_credit_refund_payout_recorded_by | FK | credit_refund_payout | 016 | recorded_by | app_user.id | D | - | Staff with a current grant on the tenancy property (guard_credit_refund_payout). |
 | pk_verified_charge_report | PK | verified_charge_report | 017 | verified_charge_id, report_id | - | - | - | A report is linked to a charge once (ADR0023 D1). |
 | uq_verified_charge_report_position | UNIQUE | verified_charge_report | 017 | verified_charge_id, position | - | - | - | One report per position; position 1 is verified_charge.report_id (guard_verified_report). |
 | ck_verified_charge_report_position | CHECK | verified_charge_report | 017 | position | - | - | - | position >= 1. |
 | fk_verified_charge_report_charge | FK | verified_charge_report | 017 | verified_charge_id | verified_charge.verified_charge_id | D | INV-IMMUT-001 | Append-only links of an append-only charge. |
 | fk_verified_charge_report_report | FK | verified_charge_report | 017 | report_id | damage_report.report_id | D | FR-018 | A verified tenant-caused report of the charged inspection and tenancy (guard_verified_report; verify ADR0023 assertion). |
-| pk_billing_run_reversal | PK | billing_run_reversal | 021 | cycle_id | - | - | - | One reversal per run; a second reversal is a key conflict (ADR0032 D4, D8). |
-| ck_billing_run_reversal_reason | CHECK | billing_run_reversal | 021 | reason | - | - | - | length(btrim(reason)) > 0. |
-| fk_billing_run_reversal_cycle | FK | billing_run_reversal | 021 | cycle_id | billing_cycle.cycle_id | D | FR-006 | Only a posted cycle with no payment, credit application or deposit settlement on its regular bills (guard_billing_run_reversal). |
-| fk_billing_run_reversal_reversed_by | FK | billing_run_reversal | 021 | reversed_by | app_user.id | D | - | Staff with a current grant on the cycle's property (guard_billing_run_reversal). |
 | pk_app_user | PK | app_user | 005 | id | - | - | - | uuid PK (09:136; C01 1.4). |
 | uq_app_user_email | UNIQUE | app_user | 005 | email | - | - | - | citext unique login identifier (09:136). |
 | fk_app_user_tenant | FK | app_user | 005 | tenant_id | tenant.tenant_id | D | INV-AUTH-002 [CANDIDATE] | Nullable self-scope to a tenant row (09:136); only the INV-AUTH mapping is candidate. |
@@ -239,13 +242,11 @@ Migration 026 / ADR0040 removes table-wide UPDATE, DELETE and TRUNCATE on alloca
 | ck_damage_report_tenant_cause | CHECK | damage_report | 009 | classification, tenancy_id | - | - | INV-DMG-002 | classification <> tenant_caused OR tenancy_id IS NOT NULL; only authorized verification can set tenant_caused (SR-12). |
 | ck_damage_report_resolution | CHECK | damage_report | 009 | resolution_note, resolved_by, resolved_at | - | - | FR-010 | All three resolution fields absent or all present with nonempty note. Closure also requires a completed repair or authorized resolution transaction (SR-28). |
 | ck_app_user_status | CHECK | app_user | 005 | status | - | - | FR-008 | IN (active, disabled), default active (SR-11/16). |
-| uq_maintenance_task_schedule_due | UNIQUE | maintenance_task | 010 | schedule_id, due_date | - | - | FR-014 | One generated task per schedule due date; nullable schedule keeps ad-hoc tasks separate (SR-28). |
 | uq_audit_domain_idempotency | UNIQUE INDEX (partial expression) | audit_log | 006 | actor_id, meta | - | - | FR-024 | UNIQUE (actor_id, (meta->idempotency->>route), (meta->idempotency->>key_hash)) WHERE meta has idempotency; records request_digest and non-PII original result. A conflict rolls back domain writes (SR-27). |
 | uq_rental_rate_code | UNIQUE | rental_rate | 003 | rate_code | - | - | FR-002, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
 | uq_allocation_rule_code | UNIQUE | allocation_rule | 004 | rule_code | - | - | FR-004, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
 | uq_condition_record_code | UNIQUE | condition_record | 008 | condition_code | - | - | FR-012, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
 | uq_maintenance_schedule_code | UNIQUE | maintenance_schedule | 010 | schedule_code | - | - | FR-014, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
-| uq_maintenance_task_code | UNIQUE | maintenance_task | 010 | task_code | - | - | FR-014, FR-008 | Public identifier added by SR-31; authorization still uses scoped SQL. |
 | fk_utility_charge_tenancy | FK | utility_charge | 004 | tenancy_id | tenancy.tenancy_id | D | FR-004 | Persisted individual recipient; scoped unit/period eligibility (SR-32). |
 | ck_utility_charge_individual_target | CHECK | utility_charge | 004 | scope, tenancy_id | - | - | INV-ALLOC-003 | CHECK ((scope = individual) = (tenancy_id IS NOT NULL)); room scope retains its separate iff room FK (SR-32). |
 | fk_tenant_registration_property | FK | tenant | 003 | registration_property_id | property.property_id | D | FR-002, FR-008 | Registration has a real property scope before its first tenancy; subsequent property/self predicates remain in SQL (SR-33). |

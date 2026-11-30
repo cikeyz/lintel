@@ -35,7 +35,7 @@ class DatabaseContractTests(unittest.TestCase):
             for column, spec in fields.items():
                 self.assertEqual(tables[name][column]['type'], normalize.get(spec['type'], spec['type']), f'{name}.{column}')
                 self.assertEqual(tables[name][column]['nullable'], spec['nullable'], f'{name}.{column}')
-        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 81)
+        self.assertEqual(int(pg.sql("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f';")), 79)
 
     def test_FR_006_PG16_01_named_catalog_and_foreign_key_actions_match(self):
         actual = set(pg.sql("""SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'
@@ -233,26 +233,26 @@ class DatabaseBehaviorTests(unittest.TestCase):
 
     def test_FR_014_PG16_01_task_rerun_key_and_derived_overdue(self):
         pg.seed('002_extra_demo', self.database)
-        self.rejected("INSERT INTO maintenance_task(task_code,schedule_id,asset_id,due_date) SELECT 'COPIED-TASK',schedule_id,asset_id,due_date FROM maintenance_task LIMIT 1;", '23505')
-        self.rejected("UPDATE maintenance_task SET status='overdue';", '23514')
+        self.rejected("INSERT INTO upkeep_task(task_code,task_type,schedule_id,asset_id,unit_id,room_id,bed_space_id,due_date,action_description) SELECT 'COPIED-TASK',task_type,schedule_id,asset_id,unit_id,room_id,bed_space_id,due_date,action_description FROM upkeep_task WHERE task_type='routine_maintenance' LIMIT 1;", '23505')
+        self.rejected("UPDATE upkeep_task SET status='overdue';", '23514')
 
     def _task(self, sets, where="task_code='TASK-EXTRA-01'"):
-        return pg.execute(f"BEGIN; SET LOCAL ROLE lintel_app; UPDATE maintenance_task SET {sets} WHERE {where}; COMMIT;", self.database)
+        return pg.execute(f"BEGIN; SET LOCAL ROLE lintel_app; UPDATE upkeep_task SET {sets} WHERE {where}; COMMIT;", self.database)
 
     def _state(self):
-        return self.sql("SELECT status||'/'||(completed_at IS NOT NULL)||'/'||(cancelled_at IS NOT NULL)||'/'||coalesce(cancel_reason,'-')||'/'||due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        return self.sql("SELECT status||'/'||(completed_at IS NOT NULL)||'/'||(cancelled_at IS NOT NULL)||'/'||coalesce(cancel_reason,'-')||'/'||due_date FROM upkeep_task WHERE task_code='TASK-EXTRA-01';")
 
     def test_FR_014_PG16_02_task_cancel_and_reopen_columns_and_checks(self):
         # ADR0031 D5/D10 (migration 020): two nullable columns, status cancelled, and a cancelled task records a non-blank reason and time; no other task does.
         pg.seed('002_extra_demo', self.database)
         self.assertEqual(self.sql("""SELECT string_agg(column_name||':'||data_type||':'||is_nullable,',' ORDER BY column_name) FROM information_schema.columns
-          WHERE table_name='maintenance_task' AND column_name IN ('cancelled_at','cancel_reason');"""), 'cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES')
-        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+          WHERE table_name='upkeep_task' AND column_name IN ('cancelled_at','cancel_reason');"""), 'cancel_reason:text:YES,cancelled_at:timestamp with time zone:YES')
+        due = self.sql("SELECT due_date FROM upkeep_task WHERE task_code='TASK-EXTRA-01';")
         self.assertEqual(self._state(), f'pending/false/false/-/{due}')
         for sets in ("status='cancelled'", "status='cancelled',cancelled_at=now()", "status='cancelled',cancel_reason='Replaced'",
                      "status='cancelled',cancelled_at=now(),cancel_reason='   '", "cancelled_at=now()", "cancel_reason='Stray'",
                      "status='done',completed_at=now(),cancelled_at=now(),cancel_reason='Both'", "status='cancelled',cancelled_at=now(),cancel_reason='Done too',completed_at=now()"):
-            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '23514')
+            self.rejected(f"UPDATE upkeep_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '23514')
         result = self._task("status='cancelled',cancelled_at=now(),cancel_reason='Aircon replaced'")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self._state(), f'cancelled/false/true/Aircon replaced/{due}')
@@ -260,28 +260,28 @@ class DatabaseBehaviorTests(unittest.TestCase):
     def test_FR_014_PG16_03_reopen_is_the_only_change_a_done_or_cancelled_task_takes(self):
         # ADR0031 D4/D7/D10: identity never changes; a done or cancelled task only returns to pending with the same due date; only a pending task's date moves; no delete.
         pg.seed('002_extra_demo', self.database)
-        due = self.sql("SELECT due_date FROM maintenance_task WHERE task_code='TASK-EXTRA-01';")
+        due = self.sql("SELECT due_date FROM upkeep_task WHERE task_code='TASK-EXTRA-01';")
         for sets in ("task_code='TASK-RENAMED'", "schedule_id=NULL", "created_at=created_at - interval '1 day'",
-                     "asset_id=(SELECT asset_id FROM property_asset WHERE asset_id<>maintenance_task.asset_id LIMIT 1)"):
-            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+                     "asset_id=(SELECT asset_id FROM property_asset WHERE asset_id<>upkeep_task.asset_id LIMIT 1)"):
+            self.rejected(f"UPDATE upkeep_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
         self.assertEqual(self._task("due_date=due_date + 3").returncode, 0)
         self.assertEqual(self._task("due_date=due_date - 3").returncode, 0)
-        self.rejected("UPDATE maintenance_task SET status='done',completed_at=now(),due_date=due_date+1 WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.rejected("UPDATE upkeep_task SET status='done',completed_at=now(),due_date=due_date+1 WHERE task_code='TASK-EXTRA-01';", '55000')
         self.assertEqual(self._task("status='done',completed_at=now()").returncode, 0)
         for sets in ("due_date=due_date + 1", "completed_at=now() - interval '1 day'", "status='cancelled',completed_at=NULL,cancelled_at=now(),cancel_reason='After done'",
                      "status='pending',completed_at=NULL,due_date=due_date+1"):
-            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
-        self.rejected("UPDATE maintenance_task SET status='pending' WHERE task_code='TASK-EXTRA-01';", '23514')
+            self.rejected(f"UPDATE upkeep_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.rejected("UPDATE upkeep_task SET status='pending' WHERE task_code='TASK-EXTRA-01';", '23514')
         reopened = self._task("status='pending',completed_at=NULL")
         self.assertEqual(reopened.returncode, 0, reopened.stderr)
         self.assertEqual(self._state(), f'pending/false/false/-/{due}')
         self.assertEqual(self._task("status='cancelled',cancelled_at=now(),cancel_reason='Visit called off'").returncode, 0)
         for sets in ("due_date=due_date + 1", "cancel_reason='Changed reason'", "status='done',completed_at=now(),cancelled_at=NULL,cancel_reason=NULL",
                      "status='pending',cancelled_at=NULL,cancel_reason=NULL,due_date=due_date+1"):
-            self.rejected(f"UPDATE maintenance_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
+            self.rejected(f"UPDATE upkeep_task SET {sets} WHERE task_code='TASK-EXTRA-01';", '55000')
         self.assertEqual(self._task("status='pending',cancelled_at=NULL,cancel_reason=NULL").returncode, 0)
         self.assertEqual(self._state(), f'pending/false/false/-/{due}')
-        self.rejected("DELETE FROM maintenance_task WHERE task_code='TASK-EXTRA-01';", '55000')
+        self.rejected("DELETE FROM upkeep_task WHERE task_code='TASK-EXTRA-01';", '55000')
 
     def test_FR_024_PG16_01_durable_audit_key_arbitrates_body_facts(self):
         statement = "INSERT INTO audit_log(actor_type,actor_id,action,meta) VALUES('user','00000000-0000-4000-8000-000000000001','TEST','{\"idempotency\":{\"route\":\"POST /v1/payments\",\"key_hash\":\"fixture-key-hash\",\"request_digest\":\"fixture-request-digest\",\"result\":{\"resource\":\"fixture\"}}}');"
@@ -506,28 +506,28 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.sql(f"""BEGIN; SET LOCAL ROLE lintel_app;
           INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'CREDIT-A' FROM bill WHERE bill_number='{regular}'; COMMIT;""")
         self.assertEqual(self._money(regular), '5550.00/6000.00/450.00/0/0.00/paid')
-        self.assertEqual(self.sql("SELECT c.amount::text FROM payment_credit c JOIN payment p USING(payment_id) WHERE p.transaction_reference='CREDIT-A';"), '450.00')
+        self.assertEqual(self.sql("SELECT credit_forwarded_amount::text FROM payment WHERE transaction_reference='CREDIT-A';"), '450.00')
         self.assertEqual(self.sql("SELECT amount::text FROM payment WHERE transaction_reference='CREDIT-A';"), '6000.00')
         # A later header without lines consumes nothing; its lines consume the credit up to their due.
         self._next_bill('NEXT-1', 1)
-        self.assertEqual(self.sql('SELECT count(*) FROM credit_application;'), '0')
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_use WHERE use_kind='bill_apply';"), '0')
         self.sql("SET ROLE lintel_app; INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic line',300 FROM bill WHERE bill_number='NEXT-1';")
         self.assertEqual(self._money('NEXT-1'), '300.00/0/0/300.00/0.00/paid')
         self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:2','adjustment','Synthetic line',500 FROM bill WHERE bill_number='NEXT-1';")
         self.assertEqual(self._money('NEXT-1'), '800.00/0/0/450.00/350.00/partial')
-        self.assertEqual(self.sql('SELECT string_agg(amount::text,\',\' ORDER BY application_id) FROM credit_application;'), '300.00,150.00')
+        self.assertEqual(self.sql("SELECT string_agg(amount::text,',' ORDER BY use_id) FROM credit_use WHERE use_kind='bill_apply';"), '300.00,150.00')
         # The earlier bill reads 0, so the D4 previous balance of NEXT-1 counts the credit once.
         self.assertEqual(self.sql("""SELECT sum(pv.balance)::text FROM v_bill_paid pv JOIN bill nb ON nb.bill_number='NEXT-1'
           WHERE pv.tenancy_id=nb.tenancy_id AND (pv.issue_date,pv.bill_id)<(nb.issue_date,nb.bill_id);"""), '0.00')
         # The credit belongs to the tenancy: another tenancy's bill gets nothing.
-        self.assertEqual(self.sql("SELECT count(*) FROM credit_application a JOIN bill b USING(bill_id) JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code<>'TEN-1205-01';"), '0')
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_use a JOIN bill b USING(bill_id) JOIN tenancy t USING(tenancy_id) WHERE a.use_kind='bill_apply' AND t.tenancy_code<>'TEN-1205-01';"), '0')
         # An overpayment of the last bill stays open: no later bill exists (ADR0021 open item).
         self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,400,'CREDIT-B' FROM bill WHERE bill_number='NEXT-1';")
         self.assertEqual(self._money('NEXT-1'), '800.00/400.00/50.00/450.00/0.00/paid')
-        self.assertEqual(self.sql("SELECT count(*) FROM credit_application a JOIN payment_credit c USING(payment_id) JOIN payment p USING(payment_id) WHERE p.transaction_reference='CREDIT-B';"), '0')
-        self.rejected('UPDATE payment_credit SET amount=amount+1;', '55000')
-        self.rejected('DELETE FROM credit_application;', '55000')
-        self.rejected("SET LOCAL ROLE lintel_app; DELETE FROM payment_credit;", '42501')
+        self.assertEqual(self.sql("SELECT count(*) FROM credit_use a JOIN payment p USING(payment_id) WHERE a.use_kind='bill_apply' AND p.transaction_reference='CREDIT-B';"), '0')
+        self.rejected('UPDATE credit_use SET amount=amount+1;', '55000')
+        self.rejected('DELETE FROM credit_use;', '55000')
+        self.rejected("SET LOCAL ROLE lintel_app; DELETE FROM credit_use;", '42501')
 
     def test_FR_003_PG16_05_oldest_credit_first_and_deposit_apply_sees_consumed_credit(self):
         regular = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='regular';")
@@ -537,8 +537,8 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.assertEqual(self._money(regular), '5550.00/5670.00/120.00/0/0.00/paid')
         self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic line',100 FROM bill WHERE bill_number='NEXT-2';")
         # Oldest first: OLD-A's 50 is used up before OLD-B's 70 is touched.
-        self.assertEqual(self.sql("""SELECT string_agg(p.transaction_reference||'='||a.amount::text,',' ORDER BY a.application_id)
-          FROM credit_application a JOIN payment p USING(payment_id);"""), 'OLD-A=50.00,OLD-B=50.00')
+        self.assertEqual(self.sql("""SELECT string_agg(p.transaction_reference||'='||a.amount::text,',' ORDER BY a.use_id)
+          FROM credit_use a JOIN payment p USING(payment_id) WHERE a.use_kind='bill_apply';"""), 'OLD-A=50.00,OLD-B=50.00')
         self.assertEqual(self._money('NEXT-2'), '100.00/0/0/100.00/0.00/paid')
         self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:2','adjustment','Synthetic line',1000 FROM bill WHERE bill_number='NEXT-2';")
         self.assertEqual(self._money('NEXT-2'), '1100.00/0/0/120.00/980.00/partial')
@@ -646,13 +646,12 @@ class DatabaseBehaviorTests(unittest.TestCase):
         # current staff grant and a run whose regular bills carry a payment, credit application or deposit
         # settlement; one reversal per cycle; append-only.
         admin, landlord, tenant = ('00000000-0000-4000-8000-00000000000' + n for n in '123')
-        reverse = lambda code, who: f"""SET ROLE lintel_app; INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by)
-          SELECT cycle_id,'Synthetic wrong charge','{who}' FROM billing_cycle WHERE cycle_code='{code}';"""
+        reverse = lambda code, who: f"""SET ROLE lintel_app; UPDATE billing_cycle SET status='reversed', reversal_reason='Synthetic wrong charge', reversed_by='{who}', reversed_at=now() WHERE cycle_code='{code}';"""
         self.sql("""INSERT INTO billing_cycle(property_id,cycle_code,period_start,period_end,billing_date,due_date)
           SELECT property_id,'CYC-REV-OPEN','2026-10-01','2026-11-01','2026-11-01','2026-11-05' FROM property WHERE property_code='PROP-001';""")
         self.rejected(reverse('CYC-REV-OPEN', admin), '23514')
         self.rejected(reverse('CYC-2026-09', tenant), '42501')
-        self.rejected("INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by) SELECT cycle_id,'  ','00000000-0000-4000-8000-000000000001' FROM billing_cycle WHERE cycle_code='CYC-2026-09';", '23514')
+        self.rejected("UPDATE billing_cycle SET status='reversed', reversal_reason='  ', reversed_by='00000000-0000-4000-8000-000000000001', reversed_at=now() WHERE cycle_code='CYC-2026-09';", '23514')
         # One payment on one regular bill of the posted run blocks the reversal.
         self.rejected("""SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference)
           SELECT b.bill_id,1,'REV-PAID' FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-03' AND b.kind='regular';
@@ -664,10 +663,9 @@ class DatabaseBehaviorTests(unittest.TestCase):
           FROM bill b JOIN bill_item i USING(bill_id) WHERE b.kind='regular'
           AND (i.item_key='rent' OR i.item_key LIKE 'util:%')
           GROUP BY b.bill_id HAVING sum(i.amount)<>0; COMMIT;""")
-        self.assertEqual(self.sql("SELECT r.reason||'/'||(r.reversed_by='" + landlord + "') FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-2026-09';"), 'Synthetic wrong charge/true')
-        self.rejected(reverse('CYC-2026-09', admin), '23505')
-        self.rejected('UPDATE billing_run_reversal SET reason=reason;', '55000')
-        self.rejected('DELETE FROM billing_run_reversal;', '55000')
+        self.assertEqual(self.sql("SELECT c.reversal_reason||'/'||(c.reversed_by='" + landlord + "') FROM billing_cycle c WHERE c.cycle_code='CYC-2026-09';"), 'Synthetic wrong charge/true')
+        self.rejected(reverse('CYC-2026-09', admin), '55000')
+        self.rejected('UPDATE billing_cycle SET reversal_reason=reversal_reason WHERE cycle_code=\'CYC-2026-09\';', '55000')
 
     def test_FR_007_PG16_03_close_offsets_credit_oldest_first_and_refunds_the_rest_after_settlement(self):
         # ADR0022 D2/D4: an overpaid later bill leaves credit while the earlier bill is unpaid (ADR0021 D3);
@@ -679,29 +677,27 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.assertEqual(self._money(regular), '5550.00/0/0/0/5550.00/overdue')
         self._close()
         self.assertEqual(self._money(regular), '5550.00/0/0/5550.00/0.00/paid')
-        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '350.00')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment WHERE credit_forwarded_amount > 0;"), '350.00')
         self.assertEqual(self._refunds(), '')
         # The deposit pot is separate: a full deposit refund and the settlement marker, then the credit refund.
         self._deposit('refund', 4000)
         self.assertEqual(self._refunds(), '')
         self._deposit('settlement', 0)
         self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/owed')
-        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '0.00')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment WHERE credit_forwarded_amount > 0;"), '0.00')
         self.assertEqual(self.sql("SELECT sum(amount)::text FROM deposit_settlement d JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND d.kind='refund';"), '4000.00')
         # A later overpayment on the settled, ended tenancy becomes a further refund at once.
         self.sql("SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,200,'LATE-OVER' FROM bill WHERE bill_number='FINAL-X';")
         self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/owed,REFUND-TEN-1205-01-2=200.00/owed')
         # Payout: staff with a reference; owed -> paid by an appended row; one payout per refund; a reference once.
         admin = '00000000-0000-4000-8000-000000000001'
-        self.sql(f"""SET ROLE lintel_app; INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by)
-          SELECT refund_id,'RF-1','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-1';""")
+        self.sql(f"""SET ROLE lintel_app; UPDATE credit_refund SET status='paid', transaction_reference='RF-1', payout_recorded_by='{admin}', paid_at=now() WHERE refund_code='REFUND-TEN-1205-01-1';""")
         self.assertEqual(self._refunds(), 'REFUND-TEN-1205-01-1=350.00/paid,REFUND-TEN-1205-01-2=200.00/owed')
-        self.rejected(f"INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-2','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-1';", '23505')
-        self.rejected(f"INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-1','{admin}' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-2';", '23505')
-        self.rejected("INSERT INTO credit_refund_payout(refund_id,transaction_reference,recorded_by) SELECT refund_id,'RF-3','00000000-0000-4000-8000-000000000003' FROM credit_refund WHERE refund_code='REFUND-TEN-1205-01-2';", '42501')
+        self.rejected(f"UPDATE credit_refund SET status='paid', transaction_reference='RF-2', payout_recorded_by='{admin}', paid_at=now() WHERE refund_code='REFUND-TEN-1205-01-1';", '55000')
+        self.rejected(f"UPDATE credit_refund SET status='paid', transaction_reference='RF-1', payout_recorded_by='{admin}', paid_at=now() WHERE refund_code='REFUND-TEN-1205-01-2';", '23505')
+        self.rejected("UPDATE credit_refund SET status='paid', transaction_reference='RF-3', payout_recorded_by='00000000-0000-4000-8000-000000000003', paid_at=now() WHERE refund_code='REFUND-TEN-1205-01-2';", '42501')
         self.rejected('UPDATE credit_refund SET amount=amount+1;', '55000')
-        self.rejected('DELETE FROM credit_refund_part;', '55000')
-        self.rejected('UPDATE credit_refund_payout SET transaction_reference=transaction_reference;', '55000')
+        self.rejected('DELETE FROM credit_use;', '55000')
 
     def test_FR_007_PG16_04_credit_before_deposit_and_refund_when_settled_before_close(self):
         # ADR0022 D3: credit reaches the final bill's damage line before the deposit apply.
@@ -709,7 +705,7 @@ class DatabaseBehaviorTests(unittest.TestCase):
         self.sql(f"SET ROLE lintel_app; INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,6000,'OVER-REG' FROM bill WHERE bill_number='{regular}';")
         self._close()
         final = self.sql("SELECT bill_number FROM bill b JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code='TEN-1205-01' AND b.kind='final';")
-        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment_credit;"), '450.00')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment WHERE credit_forwarded_amount > 0;"), '450.00')
         self.sql(f"SET ROLE lintel_app; INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Synthetic closing line',1500 FROM bill WHERE bill_number='{final}';")
         self.assertEqual(self._money(final), '1500.00/0/0/450.00/1050.00/partial')
         self.rejected(f"INSERT INTO deposit_settlement(tenancy_id,bill_id,amount,kind) SELECT b.tenancy_id,b.bill_id,1051,'deposit_apply' FROM bill b WHERE bill_number='{final}';", '23514')

@@ -36,8 +36,8 @@ BEGIN
   PERFORM set_config('lintel.care_report_id',report::text,true);
   UPDATE room SET restriction_state='restricted',restricted_at=now(),restriction_reason='Synthetic verified issue marked unfit' WHERE room_id=a.room_id;
   UPDATE damage_report SET status='FOR_REPAIR' WHERE report_id=report;
-  INSERT INTO repair(report_id,action,cost,repaired_at,recorded_by)
-    VALUES(report,'Synthetic completed repair',1500,now(),'00000000-0000-4000-8000-000000000001');
+  INSERT INTO upkeep_task(task_type,task_code,unit_id,room_id,bed_space_id,asset_id,report_id,action_description,cost,status,completed_at,recorded_by)
+    VALUES('damage_repair','REP-MOVEOUT-01',a.unit_id,a.room_id,a.bed_space_id,a.asset_id,report,'Synthetic completed repair',1500,'done',now(),'00000000-0000-4000-8000-000000000001');
   UPDATE damage_report SET status='REPAIRED' WHERE report_id=report;
   UPDATE damage_report SET status='CLOSED' WHERE report_id=report;
   UPDATE room SET restriction_state='clear',restricted_at=NULL,restriction_reason=NULL WHERE room_id=a.room_id;

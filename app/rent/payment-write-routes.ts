@@ -100,8 +100,9 @@ export function mountPaymentWriteRoutes(app: Hono<Env>, deps: Deps): void {
         }
         // ADR0021: the trigger stored the part above the remaining due as credit.
         const after = await tx.execute<{ credit_centavos: string; remaining_centavos: string }>(sql`
-          SELECT coalesce((SELECT (amount * 100)::bigint FROM payment_credit WHERE payment_id = ${paymentId}), 0)::text AS credit_centavos,
-                 (SELECT (balance * 100)::bigint FROM v_bill_paid WHERE bill_id = ${bill.bill_id})::text AS remaining_centavos`);
+          SELECT (credit_forwarded_amount * 100)::bigint::text AS credit_centavos,
+                 (SELECT (balance * 100)::bigint FROM v_bill_paid WHERE bill_id = ${bill.bill_id})::text AS remaining_centavos
+          FROM payment WHERE payment_id = ${paymentId}`);
         const credit = Number(after.rows[0].credit_centavos);
         return {
           result: { resultId: body.transactionReference, resource: 'payment', code: 'CREATED' },

@@ -125,8 +125,8 @@ describe('FR-003 payment create (POST /v1/payments)', () => {
     const race = await Promise.all([pay(landlord, body('BILL-PW-6', 'REF-PW-6A', 300000)), pay(admin, body('BILL-PW-6', 'REF-PW-6B', 300000))]);
     expect(race.map(r => r.status)).toEqual([201, 201]);
     expect(await paid('BILL-PW-6')).toBe(6000);
-    const [credit] = await rows(h.fixtures, `SELECT sum(c.amount)::text AS credit, count(*)::int AS n FROM payment_credit c JOIN payment p USING(payment_id)
-      WHERE p.transaction_reference IN ('REF-PW-6A','REF-PW-6B')`);
+    const [credit] = await rows(h.fixtures, `SELECT sum(p.credit_forwarded_amount)::text AS credit, count(*)::int AS n FROM payment p
+      WHERE p.transaction_reference IN ('REF-PW-6A','REF-PW-6B') AND p.credit_forwarded_amount > 0`);
     expect(credit).toEqual({ credit: '450.00', n: 1 });
     const [view] = await rows(h.fixtures, `SELECT balance::text AS balance, status FROM v_bill_paid WHERE bill_number='BILL-PW-6'`);
     expect(view).toEqual({ balance: '0.00', status: 'paid' });
