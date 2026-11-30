@@ -1,11 +1,11 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
-@import '@fontsource-variable/work-sans/wght.css';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
 @import './tokens.css';
 /* Brand theme switch (docs/04-ui/design-language.md, Theme and brand swap): uncomment one line. */
-/* @import './themes/narra-evergreen.css'; */
+@import './themes/narra-evergreen.css';
 /* @import './themes/narra-gold.css'; */
 
 @layer base {
@@ -25,8 +25,7 @@
   h2,
   h3 {
     font-family: var(--lt-face-display);
-    font-variation-settings: 'wdth' var(--lt-display-width);
-    font-weight: 720;
+    font-weight: 700;
   }
   h1 {
     font-size: 24px;
@@ -59,7 +58,6 @@
 @layer components {
   .lt-display {
     font-family: var(--lt-face-display);
-    font-variation-settings: 'wdth' var(--lt-display-width);
   }
   .lt-link {
     color: var(--lt-beam);

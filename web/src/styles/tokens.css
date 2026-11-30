@@ -36,9 +36,8 @@
   --lt-danger-tint: #f7e3de;
 
   /* Type. */
-  --lt-face-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
-  --lt-face-text: 'Work Sans Variable', 'Segoe UI', sans-serif;
-  --lt-display-width: 84;
+  --lt-face-display: 'Figtree Variable', 'Segoe UI', sans-serif;
+  --lt-face-text: 'DM Sans Variable', 'Segoe UI', sans-serif;
 
   /* Elevation: floating layers only. The shadow is the ink at low alpha, so it follows a theme. */
   --lt-shadow-float:

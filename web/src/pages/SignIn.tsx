@@ -39,23 +39,23 @@ export function SignIn() {
   const lockedUntil = problem?.code === 'ACCOUNT_LOCKED' && problem.retryAfter ? retryClock(problem.retryAfter) : null;
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="bg-beam">
-        <div className="mx-auto flex h-48 max-w-[1248px] items-center px-16 lg:px-24">
+        <div className="mx-auto flex h-48 w-full max-w-[1248px] items-center px-16 lg:px-24">
           <BrandMark />
         </div>
       </header>
-      <main id="main" className="mx-auto grid max-w-[1248px] grid-cols-1 gap-32 px-16 pt-48 lg:grid-cols-12 lg:px-24 lg:pt-80">
-        <div className="lg:col-span-5 lg:col-start-2">
+      <main id="main" className="flex flex-1 items-center justify-center px-16 py-32">
+        <div className="w-full max-w-[420px] rounded-panel border border-concrete bg-surface p-24 md:p-32">
           <h1 className="lt-display font-display text-2xl leading-[36px]">Sign in</h1>
-          <p className="mt-8 max-w-[44ch] text-md text-ink-2">Landlords and administrators see the properties they hold. Tenants see their own statements.</p>
-          <Form onSubmit={submit} className="mt-32 flex max-w-[400px] flex-col gap-16" noValidate>
+          <p className="mt-8 text-md text-ink-2">Landlords and administrators see the properties they hold. Tenants see their own statements.</p>
+          <Form onSubmit={submit} className="mt-24 flex flex-col gap-16" noValidate>
             {problem ? <ProblemNotice problem={problem} /> : null}
             {lockedUntil ? <p className="text-sm text-ink">You can try again after {lockedUntil}.</p> : null}
             <TextField label="Email" type="email" autoComplete="username" required error={missing.email || undefined} value={email} onChange={e => setEmail(e.target.value)} />
             <TextField label="Password" type="password" autoComplete="current-password" required error={missing.password || undefined} value={password} onChange={e => setPassword(e.target.value)} />
             <div className="pt-8">
-              <Button type="submit" variant="primary" loading={login.isPending} loadingLabel="Signing in">
+              <Button type="submit" variant="primary" className="w-full" loading={login.isPending} loadingLabel="Signing in">
                 Sign in
               </Button>
             </div>
