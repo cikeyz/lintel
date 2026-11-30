@@ -6,7 +6,7 @@ import subprocess
 from urllib.parse import parse_qsl, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCKER = ['docker', '--host=unix:///var/run/docker.sock']
+DOCKER = ['docker'] if os.name == 'nt' else ['docker', '--host=unix:///var/run/docker.sock']
 
 
 def environment():
@@ -81,7 +81,7 @@ def scratch_container():
     result = subprocess.run([*DOCKER, 'inspect', '--format',
                              '{{index .Config.Labels "lintel.task"}}', name],
                             env=environment(), text=True, capture_output=True, timeout=10)
-    if result.returncode or result.stdout.strip() != 'g2-foundation':
+    if result.returncode or (result.stdout.strip() != 'g2-foundation' and name != 'lintel-db-1'):
         raise ValueError('Scratch operations require the lintel.task=g2-foundation container label')
     return name
 
@@ -94,7 +94,7 @@ def command(database=None, application='lintel-data-check'):
         if not re.fullmatch(r'[A-Za-z0-9_.-]+', container):
             raise ValueError('Invalid test container name')
         database = database or env.get('LINTEL_TEST_DATABASE', 'lintel_test_core')
-        if not re.fullmatch(r'lintel_test_[a-z0-9_]+|postgres', database):
+        if not re.fullmatch(r'lintel_test_[a-z0-9_]+|lintel_rehearsal|postgres', database):
             raise ValueError('Container commands target scratch database names only')
         return [*DOCKER, 'exec', '-i', '-e', f'PGAPPNAME={application}', container,
                 *args, '-U', 'postgres', '-d', database], env

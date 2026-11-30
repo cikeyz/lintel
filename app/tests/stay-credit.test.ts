@@ -85,8 +85,8 @@ async function statement(billNumber: string, s: Session = landlord): Promise<Sta
 }
 /** The ADR0038 D1 figure computed in SQL straight from migration 016, in centavos. */
 async function openCredit(code: string): Promise<number> {
-  const [r] = await rows(h.fixtures, `SELECT (coalesce(sum(lintel_credit_open(pc.payment_id)),0)*100)::bigint::text AS c
-    FROM payment_credit pc JOIN tenancy t USING(tenancy_id) WHERE t.tenancy_code=$1`, [code]);
+  const [r] = await rows(h.fixtures, `SELECT (coalesce(sum(lintel_credit_open(p.payment_id)),0)*100)::bigint::text AS c
+    FROM payment p JOIN bill b USING(bill_id) JOIN tenancy t USING(tenancy_id) WHERE p.credit_forwarded_amount > 0 AND t.tenancy_code=$1`, [code]);
   return Number(r.c);
 }
 

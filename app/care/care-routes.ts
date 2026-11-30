@@ -171,11 +171,11 @@ export function mountCareRoutes(app: Hono<Env>, deps: Deps): void {
     if (!report.rows[0]) throw problems.notFound();
     const reportId = report.rows[0].report_id;
     const rows = await db.execute<RepairRow>(sql`
-      SELECT ${code}::text AS report_code, rp.action, ${centavos(sql`rp.cost`)} AS cost_centavos, ${iso(sql`rp.repaired_at`)} AS repaired_at,
+      SELECT ${code}::text AS report_code, rp.action_description AS action, ${centavos(sql`rp.cost`)} AS cost_centavos, ${iso(sql`rp.completed_at`)} AS repaired_at,
              rp.recorded_by::text AS recorded_by, ${iso(sql`rp.created_at`)} AS created_at
-      FROM repair rp WHERE rp.report_id = ${reportId}
-      ORDER BY rp.created_at, rp.repair_id ${pageSql(q)}`);
-    const total = await count(deps, sql`FROM repair`, sql`report_id = ${reportId}`);
+      FROM upkeep_task rp WHERE rp.report_id = ${reportId} AND rp.task_type = 'damage_repair'
+      ORDER BY rp.created_at, rp.task_id ${pageSql(q)}`);
+    const total = await count(deps, sql`FROM upkeep_task`, sql`report_id = ${reportId} AND task_type = 'damage_repair'`);
     return respond(c, { items: rows.rows.map(repairDto), page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total));
   });
 }

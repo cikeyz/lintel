@@ -445,10 +445,10 @@ async function main(): Promise<void> {
         (SELECT count(*) FROM room)::int AS rooms, (SELECT count(*) FROM bed_space)::int AS beds,
         (SELECT count(*) FROM tenant)::int AS tenants, (SELECT count(*) FROM tenancy)::int AS tenancies,
         (SELECT count(*) FROM billing_cycle WHERE status='posted')::int AS posted_cycles, (SELECT count(*) FROM bill)::int AS bills,
-        (SELECT count(*) FROM payment)::int AS payments, (SELECT count(*) FROM payment_credit)::int AS credits,
-        (SELECT count(*) FROM verified_charge)::int AS verified_charges, (SELECT count(*) FROM credit_refund_payout)::int AS refund_payouts,
+        (SELECT count(*) FROM payment)::int AS payments, (SELECT count(*) FROM payment WHERE credit_forwarded_amount > 0)::int AS credits,
+        (SELECT count(*) FROM verified_charge)::int AS verified_charges, (SELECT count(*) FROM credit_refund WHERE status = 'paid')::int AS refund_payouts,
         (SELECT count(*) FROM inspection WHERE status='performed')::int AS performed_inspections,
-        (SELECT count(*) FROM maintenance_task)::int AS maintenance_tasks, (SELECT count(*) FROM app_user)::int AS accounts`)).rows[0];
+        (SELECT count(*) FROM upkeep_task WHERE task_type = 'routine_maintenance')::int AS maintenance_tasks, (SELECT count(*) FROM app_user)::int AS accounts`)).rows[0];
     console.log(JSON.stringify({ seed: 'demo', loaded: true, ...summary }));
   } finally {
     await database.close();

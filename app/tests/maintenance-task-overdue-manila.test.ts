@@ -81,8 +81,8 @@ beforeAll(async () => {
     ['TASK-TOM-TOMORROW', 'ASSET-TOM-2', manila.plus1, 'pending'], ['TASK-TOM-DONE', 'ASSET-TOM-2', manila.minus1, 'done'],
     ['TASK-TOM-CANCELLED', 'ASSET-TOM-2', manila.minus1, 'cancelled'], ['TASK-TOM-B', 'ASSET-TOM-B', manila.minus1, 'pending'],
   ] as const) {
-    await q(`INSERT INTO maintenance_task(task_code,asset_id,due_date,status,completed_at,cancelled_at,cancel_reason)
-      SELECT $1,asset_id,$3::date,$4,CASE WHEN $4='done' THEN now() END,CASE WHEN $4='cancelled' THEN now() END,CASE WHEN $4='cancelled' THEN 'Synthetic cancel' END
+    await q(`INSERT INTO upkeep_task(task_type,task_code,asset_id,due_date,status,completed_at,cancelled_at,cancel_reason,action_description)
+      SELECT 'routine_maintenance',$1,asset_id,$3::date,$4,CASE WHEN $4='done' THEN now() END,CASE WHEN $4='cancelled' THEN now() END,CASE WHEN $4='cancelled' THEN 'Synthetic cancel' END,'Synthetic maintenance'
       FROM property_asset WHERE asset_code=$2`, [code, assetCode, due, status]);
   }
   // PROP-TOM-A bills with nothing settled due on the same two Manila days as the pending tasks.

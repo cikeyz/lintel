@@ -55,8 +55,8 @@ beforeAll(async () => {
   await q(`INSERT INTO property_asset(asset_code,unit_id,asset_type,description) SELECT 'ASSET-DB-B',unit_id,'sink','Synthetic sink' FROM rental_unit WHERE unit_code='U-DB-B1'`);
   for (const [code, asset, due, status] of [['TASK-DB-OVERDUE', 'ASSET-DB-A', 'current_date - 5', 'pending'], ['TASK-DB-LATER', 'ASSET-DB-A', 'current_date + 5', 'pending'],
     ['TASK-DB-DONE', 'ASSET-DB-A', 'current_date - 9', 'done'], ['TASK-DB-B', 'ASSET-DB-B', 'current_date', 'pending']] as const) {
-    await q(`INSERT INTO maintenance_task(task_code,asset_id,due_date,status,completed_at)
-      SELECT $1,asset_id,${due},$2,CASE WHEN $2='done' THEN now() END FROM property_asset WHERE asset_code=$3`, [code, status, asset]);
+    await q(`INSERT INTO upkeep_task(task_type,task_code,asset_id,due_date,status,completed_at,action_description)
+      SELECT 'routine_maintenance',$1,asset_id,${due},$2,CASE WHEN $2='done' THEN now() END,'Synthetic maintenance' FROM property_asset WHERE asset_code=$3`, [code, status, asset]);
   }
   // Audit rows with fixed instants for one synthetic actor (UTC).
   for (const [action, at] of [['DB_AUDIT_1', '2026-03-01T00:00:00Z'], ['DB_AUDIT_2', '2026-03-01T12:00:00Z'], ['DB_AUDIT_3', '2026-03-02T00:00:00Z']]) {

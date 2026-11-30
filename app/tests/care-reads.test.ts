@@ -65,8 +65,8 @@ beforeAll(async () => {
   await q(`INSERT INTO damage_report(report_code,unit_id,asset_id,issue_category_id,description)
     SELECT 'REPORT-CR-B',a.unit_id,a.asset_id,c.issue_category_id,'Synthetic other-property report' FROM property_asset a, issue_category c WHERE a.asset_code='ASSET-CR-B' AND c.category_code='CAT-CR-PLUMB'`);
   await q(`UPDATE damage_report SET status='VERIFIED',classification='normal_wear',verified_by=$1,verified_at='2026-10-06T10:00:00+08:00' WHERE report_code='REPORT-CR-1'`, [landlordUser.id]);
-  await q(`INSERT INTO repair(report_id,action,cost,repaired_at,recorded_by) SELECT report_id,'Synthetic pipe reseal',250.50,'2026-10-07T10:00:00+08:00',$1 FROM damage_report WHERE report_code='REPORT-CR-1'`, [landlordUser.id]);
-  await q(`INSERT INTO repair(report_id,action,cost,recorded_by) SELECT report_id,'Synthetic follow-up check',0,$1 FROM damage_report WHERE report_code='REPORT-CR-1'`, [landlordUser.id]);
+  await q(`INSERT INTO upkeep_task(task_code,task_type,report_id,asset_id,action_description,cost,completed_at,status,recorded_by) SELECT 'REP-CR-1','damage_repair',report_id,asset_id,'Synthetic pipe reseal',250.50,'2026-10-07T10:00:00+08:00','done',$1 FROM damage_report WHERE report_code='REPORT-CR-1'`, [landlordUser.id]);
+  await q(`INSERT INTO upkeep_task(task_code,task_type,report_id,asset_id,action_description,cost,completed_at,status,recorded_by) SELECT 'REP-CR-2','damage_repair',report_id,asset_id,'Synthetic follow-up check',0,NULL,'pending',$1 FROM damage_report WHERE report_code='REPORT-CR-1'`, [landlordUser.id]);
 });
 afterAll(async () => { await h.close(); });
 beforeEach(() => { h.ip = nextIp(); });

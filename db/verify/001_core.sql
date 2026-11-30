@@ -46,35 +46,35 @@ WITH room_occupancy AS (
  UNION ALL SELECT 'FR-014: one scheduled pending task, derived overdue at 2026-09-30',
    jsonb_build_object('tasks',count(*),'overdue',count(*) FILTER(WHERE due_date<'2026-09-30'::date AND t.status='pending')),
    count(*)=1 AND count(*) FILTER(WHERE due_date<'2026-09-30'::date AND t.status='pending')=1
-   FROM maintenance_task t JOIN maintenance_schedule s USING(schedule_id) WHERE s.schedule_code='SCHED-EXTRA-01'
+   FROM upkeep_task t JOIN maintenance_schedule s USING(schedule_id) WHERE s.schedule_code='SCHED-EXTRA-01'
  UNION ALL SELECT 'BR-PAY-06: credit consumption within each credit and each bill due (ADR0021, ADR0022 D2)',
-   jsonb_build_object('overConsumedCredits',(SELECT count(*) FROM payment_credit c WHERE lintel_credit_open(c.payment_id)<0),
+   jsonb_build_object('overConsumedCredits',(SELECT count(*) FROM payment p WHERE p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)<0),
      'negativeBalances',(SELECT count(*) FROM v_bill_paid WHERE balance<0 AND (credit_applied>0 OR credit_forwarded>0)),
-     'creditsOnEarlierBills',(SELECT count(*) FROM credit_application a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
+     'creditsOnEarlierBills',(SELECT count(*) FROM credit_use a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
        JOIN bill nb ON nb.bill_id=a.bill_id JOIN tenancy nt ON nt.tenancy_id=nb.tenancy_id
-       WHERE nb.tenancy_id<>sb.tenancy_id OR ((nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id) AND nt.status<>'ended'))),
-   NOT EXISTS(SELECT 1 FROM payment_credit c WHERE lintel_credit_open(c.payment_id)<0)
+       WHERE a.use_kind='bill_apply' AND (nb.tenancy_id<>sb.tenancy_id OR ((nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id) AND nt.status<>'ended')))),
+   NOT EXISTS(SELECT 1 FROM payment p WHERE p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)<0)
    AND NOT EXISTS(SELECT 1 FROM v_bill_paid WHERE balance<0 AND (credit_applied>0 OR credit_forwarded>0))
-   AND NOT EXISTS(SELECT 1 FROM credit_application a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
+   AND NOT EXISTS(SELECT 1 FROM credit_use a JOIN payment p USING(payment_id) JOIN bill sb ON sb.bill_id=p.bill_id
      JOIN bill nb ON nb.bill_id=a.bill_id JOIN tenancy nt ON nt.tenancy_id=nb.tenancy_id
-     WHERE nb.tenancy_id<>sb.tenancy_id OR ((nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id) AND nt.status<>'ended'))
+     WHERE a.use_kind='bill_apply' AND (nb.tenancy_id<>sb.tenancy_id OR ((nb.issue_date,nb.bill_id)<=(sb.issue_date,sb.bill_id) AND nt.status<>'ended')))
  UNION ALL SELECT 'ADR0022: refunds equal their parts, belong to ended settled tenancies and leave no credit unoffset or unrefunded',
-   jsonb_build_object('partMismatches',(SELECT count(*) FROM credit_refund r WHERE r.amount<>(SELECT coalesce(sum(x.amount),0) FROM credit_refund_part x WHERE x.refund_id=r.refund_id)),
-     'partsAcrossTenancies',(SELECT count(*) FROM credit_refund_part x JOIN credit_refund r USING(refund_id) JOIN payment_credit c ON c.payment_id=x.payment_id WHERE c.tenancy_id<>r.tenancy_id),
+   jsonb_build_object('partMismatches',(SELECT count(*) FROM credit_refund r WHERE r.amount<>(SELECT coalesce(sum(x.amount),0) FROM credit_use x WHERE x.refund_id=r.refund_id AND x.use_kind='refund_part')),
+     'partsAcrossTenancies',(SELECT count(*) FROM credit_use x JOIN credit_refund r USING(refund_id) JOIN payment p ON p.payment_id=x.payment_id JOIN bill b ON b.bill_id=p.bill_id WHERE x.use_kind='refund_part' AND b.tenancy_id<>r.tenancy_id),
      'refundsBeforeSettlement',(SELECT count(*) FROM credit_refund r JOIN tenancy t USING(tenancy_id) WHERE t.status<>'ended'
        OR NOT EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=r.tenancy_id AND d.kind='settlement')),
-     'openCreditBesideUnpaidBills',(SELECT count(DISTINCT t.tenancy_id) FROM tenancy t JOIN payment_credit c USING(tenancy_id) WHERE t.status='ended'
-       AND lintel_credit_open(c.payment_id)>0 AND EXISTS(SELECT 1 FROM v_bill_paid v WHERE v.tenancy_id=t.tenancy_id AND v.balance>0)),
-     'openCreditOnSettledPools',(SELECT count(DISTINCT t.tenancy_id) FROM tenancy t JOIN payment_credit c USING(tenancy_id) WHERE t.status='ended'
-       AND lintel_credit_open(c.payment_id)>0 AND EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=t.tenancy_id AND d.kind='settlement'))),
-   NOT EXISTS(SELECT 1 FROM credit_refund r WHERE r.amount<>(SELECT coalesce(sum(x.amount),0) FROM credit_refund_part x WHERE x.refund_id=r.refund_id))
-   AND NOT EXISTS(SELECT 1 FROM credit_refund_part x JOIN credit_refund r USING(refund_id) JOIN payment_credit c ON c.payment_id=x.payment_id WHERE c.tenancy_id<>r.tenancy_id)
+     'openCreditBesideUnpaidBills',(SELECT count(DISTINCT t.tenancy_id) FROM tenancy t JOIN bill b USING(tenancy_id) JOIN payment p USING(bill_id) WHERE t.status='ended'
+       AND p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)>0 AND EXISTS(SELECT 1 FROM v_bill_paid v WHERE v.tenancy_id=t.tenancy_id AND v.balance>0)),
+     'openCreditOnSettledPools',(SELECT count(DISTINCT t.tenancy_id) FROM tenancy t JOIN bill b USING(tenancy_id) JOIN payment p USING(bill_id) WHERE t.status='ended'
+       AND p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)>0 AND EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=t.tenancy_id AND d.kind='settlement'))),
+   NOT EXISTS(SELECT 1 FROM credit_refund r WHERE r.amount<>(SELECT coalesce(sum(x.amount),0) FROM credit_use x WHERE x.refund_id=r.refund_id AND x.use_kind='refund_part'))
+   AND NOT EXISTS(SELECT 1 FROM credit_use x JOIN credit_refund r USING(refund_id) JOIN payment p ON p.payment_id=x.payment_id JOIN bill b ON b.bill_id=p.bill_id WHERE x.use_kind='refund_part' AND b.tenancy_id<>r.tenancy_id)
    AND NOT EXISTS(SELECT 1 FROM credit_refund r JOIN tenancy t USING(tenancy_id) WHERE t.status<>'ended'
        OR NOT EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=r.tenancy_id AND d.kind='settlement'))
-   AND NOT EXISTS(SELECT 1 FROM tenancy t JOIN payment_credit c USING(tenancy_id) WHERE t.status='ended'
-       AND lintel_credit_open(c.payment_id)>0 AND EXISTS(SELECT 1 FROM v_bill_paid v WHERE v.tenancy_id=t.tenancy_id AND v.balance>0))
-   AND NOT EXISTS(SELECT 1 FROM tenancy t JOIN payment_credit c USING(tenancy_id) WHERE t.status='ended'
-       AND lintel_credit_open(c.payment_id)>0 AND EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=t.tenancy_id AND d.kind='settlement'))
+   AND NOT EXISTS(SELECT 1 FROM tenancy t JOIN bill b USING(tenancy_id) JOIN payment p USING(bill_id) WHERE t.status='ended'
+       AND p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)>0 AND EXISTS(SELECT 1 FROM v_bill_paid v WHERE v.tenancy_id=t.tenancy_id AND v.balance>0))
+   AND NOT EXISTS(SELECT 1 FROM tenancy t JOIN bill b USING(tenancy_id) JOIN payment p USING(bill_id) WHERE t.status='ended'
+       AND p.credit_forwarded_amount>0 AND lintel_credit_open(p.payment_id)>0 AND EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.tenancy_id=t.tenancy_id AND d.kind='settlement'))
  UNION ALL SELECT 'broader demo counts: units/rooms/beds/tenants',jsonb_build_array(
    (SELECT count(*) FROM rental_unit),(SELECT count(*) FROM room),(SELECT count(*) FROM bed_space),(SELECT count(*) FROM tenant)),
    (SELECT count(*) FROM rental_unit)=5 AND (SELECT count(*) FROM room)=9 AND (SELECT count(*) FROM bed_space)=20 AND (SELECT count(*) FROM tenant)=20

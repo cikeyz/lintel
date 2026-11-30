@@ -90,18 +90,19 @@ export function mountCreditRefundRoutes(app: Hono<Env>, deps: Deps): void {
           WHERE cr.refund_code = ${refundCode} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
         const refund = found.rows[0];
         if (!refund) throw problems.notFound();
-        const taken = await tx.execute(sql`SELECT 1 FROM credit_refund_payout WHERE transaction_reference = ${body.transactionReference}`);
+        const taken = await tx.execute(sql`SELECT 1 FROM credit_refund WHERE transaction_reference = ${body.transactionReference}`);
         if (taken.rows.length) throw duplicateReference();
-        const paid = await tx.execute(sql`SELECT 1 FROM credit_refund_payout WHERE refund_id = ${refund.refund_id}`);
+        const paid = await tx.execute(sql`SELECT 1 FROM credit_refund WHERE refund_id = ${refund.refund_id} AND status = 'paid'`);
         if (paid.rows.length) throw alreadyPaid();
         try {
           await tx.transaction(async sp => sp.execute(sql`
-            INSERT INTO credit_refund_payout (refund_id, transaction_reference, recorded_by)
-            VALUES (${refund.refund_id}, ${body.transactionReference}, ${actor.userId})`));
+            UPDATE credit_refund
+            SET status = 'paid', transaction_reference = ${body.transactionReference}, paid_at = now(), payout_recorded_by = ${actor.userId}
+            WHERE refund_id = ${refund.refund_id}`));
         } catch (error) {
           const pg = pgError(error);
-          if (pg?.code === '23505' && pg.constraint === 'uq_credit_refund_payout_reference') throw duplicateReference();
-          if (pg?.code === '23505' && pg.constraint === 'pk_credit_refund_payout') throw alreadyPaid();
+          if (pg?.code === '23505' && (pg.constraint === 'uq_credit_refund_payout_reference' || pg.constraint === 'uq_credit_refund_tx_ref')) throw duplicateReference();
+          if (pg?.code === '55000') throw alreadyPaid();
           throw error;
         }
         const amountCentavos = Number(refund.amount_centavos);

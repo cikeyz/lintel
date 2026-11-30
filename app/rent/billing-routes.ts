@@ -137,10 +137,20 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
     const rows = await db.execute<{ cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string; reversed_at: string | null }>(sql`
       SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
              bc.billing_date::text AS billing_date, bc.due_date::text AS due_date, bc.status, ${iso(sql`bc.created_at`)} AS created_at,
-             ${iso(sql`(SELECT rv.reversed_at FROM billing_run_reversal rv WHERE rv.cycle_id = bc.cycle_id)`)} AS reversed_at
+             ${iso(sql`bc.reversed_at`)} AS reversed_at
       ${from} WHERE ${where} ORDER BY bc.created_at, bc.cycle_id ${pageSql(q)}`);
     const total = await count(deps, from, where);
-    const items = rows.rows.map(r => ({ cycleCode: r.cycle_code, propertyCode: r.property_code, periodStart: r.period_start, periodEnd: r.period_end, billingDate: r.billing_date, dueDate: r.due_date, status: r.status, createdAt: r.created_at, reversedAt: r.reversed_at }));
+    const items = rows.rows.map(r => ({
+      cycleCode: r.cycle_code,
+      propertyCode: r.property_code,
+      periodStart: r.period_start,
+      periodEnd: r.period_end,
+      billingDate: r.billing_date,
+      dueDate: r.due_date,
+      status: (r.status === 'reversed' ? 'posted' : r.status) as 'open' | 'posted',
+      createdAt: r.created_at,
+      reversedAt: r.reversed_at,
+    }));
     return respond(c, { items, page: q.page, limit: q.limit, total }, 200, pageHeaders(c.req.path, q, total, { propertyCode: q.propertyCode, status: q.status }));
   });
 
@@ -215,13 +225,13 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
       if (!tenancy.rows[0]) throw problems.notFound();
       tenancyId = tenancy.rows[0].tenancy_id;
     }
-    const from = sql`FROM payment py LEFT JOIN payment_credit pc ON pc.payment_id = py.payment_id JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
+    const from = sql`FROM payment py JOIN bill bl ON bl.bill_id = py.bill_id JOIN tenancy t ON t.tenancy_id = bl.tenancy_id ${TENANCY_SPACE}`;
     const where = filters(visible, [
       billId === null ? null : sql`py.bill_id = ${billId}`,
       tenancyId === null ? null : sql`bl.tenancy_id = ${tenancyId}`,
     ]);
     const rows = await db.execute<{ bill_number: string; transaction_reference: string; amount_centavos: string; credit_centavos: string; paid_at: string; created_at: string; official_receipt_number: string | null; payment_method: string | null }>(sql`
-      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`coalesce(pc.amount, 0)`)} AS credit_centavos, py.official_receipt_number, py.payment_method,
+      SELECT bl.bill_number, py.transaction_reference, ${centavos(sql`py.amount`)} AS amount_centavos, ${centavos(sql`py.credit_forwarded_amount`)} AS credit_centavos, py.official_receipt_number, py.payment_method,
              ${iso(sql`py.paid_at`)} AS paid_at, ${iso(sql`py.created_at`)} AS created_at
       ${from} WHERE ${where} ORDER BY py.created_at, py.payment_id ${pageSql(q)}`);
     const total = await count(deps, from, where);

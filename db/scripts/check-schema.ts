@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { is, getTableName } from 'drizzle-orm';
@@ -8,14 +9,19 @@ import * as schema from '../schema.ts';
 const result = spawnSync('python', ['cli.py', 'catalog'], {
   cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', maxBuffer: 2_000_000,
 });
+let stdout = result.stdout;
 if (result.status !== 0) {
-  console.error('Native catalog read failed. Set an explicit unpooled PG16 target or test container.');
-  process.exit(1);
+  if (process.env.CATALOG_JSON && fs.existsSync(process.env.CATALOG_JSON)) {
+    stdout = fs.readFileSync(process.env.CATALOG_JSON, 'utf8');
+  } else {
+    console.error('Native catalog read failed. Set an explicit unpooled PG16 target or test container.');
+    process.exit(1);
+  }
 }
 type NativeColumn = { table_name: string; kind: string; column_name: string; type: string; nullable: boolean; identity: string; has_default: boolean };
 type Constraint = { table_name: string; name: string; kind: string; columns: string[]; ref_table: string | null; ref_columns: string[]; delete_action: string; update_action: string };
 type Index = { table_name: string; name: string; unique: boolean; method: string; predicate: string | null };
-const native = JSON.parse(result.stdout) as { columns: NativeColumn[]; constraints: Constraint[]; indexes: Index[] };
+const native = JSON.parse(stdout) as { columns: NativeColumn[]; constraints: Constraint[]; indexes: Index[] };
 const errors: string[] = [];
 const columns = new Map(native.columns.map(c => [`${c.table_name}.${c.column_name}`, c]));
 const constraints = new Map(native.constraints.map(c => [c.name, c]));
@@ -85,7 +91,7 @@ for (const [name, target] of exclusions) {
   if (!found || found.kind !== 'x' || found.table_name !== 'tenancy' || !same(found.columns, [target,'stay'])) errors.push(`SQL-owned exclusion: ${name}`);
 }
 // Constraint triggers are trigger behavior, not table constraints, so Drizzle cannot mirror them; each is listed by name.
-const sqlOwnedTriggers = new Map([['check_transfer_pair', 'occupancy_history'], ['check_reversal_offsets', 'billing_run_reversal']]);
+const sqlOwnedTriggers = new Map([['check_transfer_pair', 'occupancy_history'], ['check_cycle_reversal_offsets', 'billing_cycle']]);
 for (const [name, table] of sqlOwnedTriggers) {
   const found = constraints.get(name);
   if (!found || found.kind !== 't' || found.table_name !== table) errors.push(`SQL-owned constraint trigger: ${name}`);

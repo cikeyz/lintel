@@ -212,8 +212,8 @@ function reverse(s: Session, cycleCode: string, body: unknown = { reason: 'Wrong
 }
 /** Every row a run writes, across the whole clone. */
 const written = () => count(h.fixtures, `SELECT (SELECT count(*) FROM bill) + (SELECT count(*) FROM bill_item) + (SELECT count(*) FROM utility_allocation)
-  + (SELECT count(*) FROM outbox) + (SELECT count(*) FROM credit_application) + (SELECT count(*) FROM billing_cycle WHERE status='posted')
-  + (SELECT count(*) FROM audit_log) + (SELECT count(*) FROM billing_run_reversal) AS n`);
+  + (SELECT count(*) FROM outbox) + (SELECT count(*) FROM credit_use WHERE use_kind='bill_apply') + (SELECT count(*) FROM billing_cycle WHERE status IN ('posted', 'reversed'))
+  + (SELECT count(*) FROM audit_log) AS n`);
 const cycleState = async (code: string) => (await q(`SELECT status, posted_at IS NOT NULL AS posted, run_idempotency_key IS NOT NULL AS keyed FROM billing_cycle WHERE cycle_code=$1`, [code])).rows[0];
 const lines = async (billNumber: string) => (await q(`SELECT i.item_key, i.kind, i.description, i.amount::text AS amount, i.allocation_id IS NOT NULL AS allocated
   FROM bill_item i JOIN bill b USING(bill_id) WHERE b.bill_number=$1 ORDER BY i.item_id`, [billNumber])).rows;
@@ -459,8 +459,8 @@ describe('FR-004 billing run allocation (ADR0027)', () => {
       ['TEN-BR-M1', '500.01', null, '50.00'], ['TEN-BR-M2', '300.00', null, '30.00'], ['TEN-BR-M4', '200.00', null, '20.00']]);
     expect(await lines('BILL-2025-11-TEN-BR-M3')).toEqual([{ item_key: 'rent', kind: 'rent', description: 'Bed space rent, November 2025', amount: '3000.00', allocated: false }]);
     expect((await lines('BILL-2025-11-TEN-BR-M4')).map(l => l.amount)).toEqual(['3000.00', '181.82', '200.00']);
-    const [credit] = (await q(`SELECT a.amount::text AS amount, v.balance::text AS balance FROM credit_application a JOIN bill b USING(bill_id) JOIN v_bill_paid v ON v.bill_id=b.bill_id
-      WHERE b.bill_number='BILL-2025-11-TEN-BR-M1'`)).rows;
+    const [credit] = (await q(`SELECT a.amount::text AS amount, v.balance::text AS balance FROM credit_use a JOIN bill b USING(bill_id) JOIN v_bill_paid v ON v.bill_id=b.bill_id
+      WHERE a.use_kind='bill_apply' AND b.bill_number='BILL-2025-11-TEN-BR-M1'`)).rows;
     expect(credit).toEqual({ amount: '500.00', balance: '3745.46' });
     const read = await Promise.resolve(h.app.request('/v1/utility-charges/CHG-BR-M-NET/allocations', { headers: authed(admin) }));
     expect(read.status).toBe(200);
@@ -503,13 +503,13 @@ describe('FR-006 billing run reversal (ADR0032)', () => {
     expect(await paid('BILL-2025-09-TEN-BR-V2')).toEqual({ billed: '0.00', balance: '0.00' });
     expect(await lines('FINAL-CYC-BR-V-2025-09-TEN-BR-V2')).toHaveLength(1);
     expect(await count(h.fixtures, runLines, ['CYC-BR-V-2025-09'])).toBe(4);
-    expect(await cycleState('CYC-BR-V-2025-09')).toEqual({ status: 'posted', posted: true, keyed: true });
-    const rows = (await q(`SELECT r.reason, r.reversed_by, r.reversed_at IS NOT NULL AS at FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-BR-V-2025-09'`)).rows;
+    expect(await cycleState('CYC-BR-V-2025-09')).toEqual({ status: 'reversed', posted: true, keyed: true });
+    const rows = (await q(`SELECT c.reversal_reason AS reason, c.reversed_by, c.reversed_at IS NOT NULL AS at FROM billing_cycle c WHERE c.cycle_code='CYC-BR-V-2025-09'`)).rows;
     expect(rows).toEqual([{ reason: 'Wrong electricity reading', reversed_by: landlordId, at: true }]);
     const audits = (await q(`SELECT actor_id, target_type, before_row AS before, after_row AS after FROM audit_log WHERE action='BILLING_RUN_REVERSAL' AND target_id='CYC-BR-V-2025-09'`)).rows;
     expect(audits).toHaveLength(1);
     expect(audits[0]).toMatchObject({ actor_id: landlordId, target_type: 'billing_cycle', before: { status: 'posted', reversed: false } });
-    expect(audits[0].after).toEqual({ status: 'posted', reversed: true, billCount: 2, lineCount: 2, reversedCentavos: 730001, reason: 'Wrong electricity reading' });
+    expect(audits[0].after).toEqual({ status: 'reversed', reversed: true, billCount: 2, lineCount: 2, reversedCentavos: 730001, reason: 'Wrong electricity reading' });
     const read = await Promise.resolve(h.app.request('/v1/billing/runs/CYC-BR-V-2025-09', { headers: authed(landlord) }));
     expect(read.status).toBe(200);
     const runRead = await read.json() as { reversedAt: string | null; status: string };
@@ -543,7 +543,7 @@ describe('FR-006 billing run reversal (ADR0032)', () => {
     await expectProblem(await reverse(admin, 'CYC-BR-E-2025-11', { reason: 'Other reason' }, k), 422, 'KEY_REUSE');
     expect(await written()).toBe(afterFirst);
     expect((await q(`SELECT after_row AS after FROM audit_log WHERE action='BILLING_RUN_REVERSAL' AND target_id='CYC-BR-E-2025-11'`)).rows.map(r => r.after))
-      .toEqual([{ status: 'posted', reversed: true, billCount: 0, lineCount: 0, reversedCentavos: 0, reason: 'Empty run' }]);
+      .toEqual([{ status: 'reversed', reversed: true, billCount: 0, lineCount: 0, reversedCentavos: 0, reason: 'Empty run' }]);
   });
 
   it('TC-FR-006-APP-13 refusals write nothing: unknown and out-of-scope cycles are the same 404; a tenant is 403; an open cycle is 422 UNPROCESSABLE rule FR-006; a payment or a consumed credit on a run bill is 409 ALREADY_PAID naming cycleCode; a blank or missing reason, an extra field, a bad path code, Origin, CSRF token or a missing key is rejected', async () => {
@@ -580,7 +580,7 @@ describe('FR-006 billing run reversal (ADR0032)', () => {
     expect(results.map(r => r.status).sort()).toEqual([200, 201]);
     for (const r of results) expect(await r.json()).toMatchObject({ resultId: 'CYC-BR-C-2025-11', code: 'POSTED' });
     expect(await count(h.fixtures, `SELECT count(*) AS n FROM bill_item i JOIN bill b USING(bill_id) JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-BR-C-2025-11' AND i.kind='adjustment'`)).toBe(2);
-    expect(await count(h.fixtures, `SELECT count(*) AS n FROM billing_run_reversal r JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-BR-C-2025-11'`)).toBe(1);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM billing_cycle c WHERE c.cycle_code='CYC-BR-C-2025-11' AND c.status='reversed'`)).toBe(1);
     expect(await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action='BILLING_RUN_REVERSAL' AND target_id='CYC-BR-C-2025-11'`)).toBe(1);
     expect(await count(h.fixtures, `SELECT count(*) AS n FROM v_bill_paid v JOIN billing_cycle c USING(cycle_id) WHERE c.cycle_code='CYC-BR-C-2025-11' AND v.kind='regular' AND v.billed<>0`)).toBe(0);
   });

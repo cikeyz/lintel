@@ -46,24 +46,23 @@ class IntegrityTests(unittest.TestCase):
     def test_FR_003_PG16_09_credit_source_is_not_an_app_writable_fact(self):
         self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,1,'INTEGRITY-SOURCE' FROM bill WHERE bill_number='BILL-TEN-1205-01';")
         self.rejected("""SET LOCAL ROLE lintel_app;
-          INSERT INTO payment_credit(payment_id,tenancy_id,amount)
-          SELECT p.payment_id,t.tenancy_id,999999 FROM payment p,tenancy t
-          WHERE p.transaction_reference='INTEGRITY-SOURCE' AND t.tenancy_code='TEN-1205-02';""", '42501')
-        self.assertEqual(self.sql('SELECT count(*) FROM payment_credit;'), '0')
+          UPDATE payment SET credit_forwarded_amount = 999999
+          WHERE transaction_reference='INTEGRITY-SOURCE';""", '42501')
+        self.assertEqual(self.sql("SELECT coalesce(credit_forwarded_amount,0)::text FROM payment WHERE transaction_reference='INTEGRITY-SOURCE';"), '0.00')
 
     def test_FR_003_PG16_10_credit_consumption_uses_only_internal_writers(self):
         self.sql("INSERT INTO payment(bill_id,amount,transaction_reference) SELECT bill_id,5551,'INTEGRITY-CREDIT' FROM bill WHERE bill_number='BILL-TEN-1205-01';")
         self.rejected("""SET LOCAL ROLE lintel_app;
-          INSERT INTO credit_application(payment_id,bill_id,amount)
-          SELECT p.payment_id,b.bill_id,99999 FROM payment p,bill b
+          INSERT INTO credit_use(payment_id,bill_id,amount,use_kind)
+          SELECT p.payment_id,b.bill_id,99999,'bill_apply' FROM payment p,bill b
           WHERE p.transaction_reference='INTEGRITY-CREDIT' AND b.bill_number='BILL-TEN-1205-02';""", '42501')
-        self.assertEqual(self.sql('SELECT lintel_credit_open(payment_id)::text FROM payment_credit;'), '1.00')
+        self.assertEqual(self.sql("SELECT lintel_credit_open(payment_id)::text FROM payment WHERE credit_forwarded_amount > 0;"), '1.00')
 
     def test_FR_007_PG16_06_app_cannot_create_unfunded_refunds_or_parts(self):
         self.rejected("""SET LOCAL ROLE lintel_app;
           INSERT INTO credit_refund(refund_code,tenancy_id,amount)
           SELECT 'REFUND-UNFUNDED',tenancy_id,99999 FROM tenancy WHERE tenancy_code='TEN-1205-01';""", '42501')
-        self.assertEqual(self.sql("SELECT has_table_privilege('lintel_app','credit_refund_part','INSERT');"), 'f')
+        self.assertEqual(self.sql("SELECT has_table_privilege('lintel_app','credit_use','INSERT');"), 'f')
 
     def test_FR_008_PG16_03_ledger_writer_is_nologin_and_mutators_are_private(self):
         self.assertEqual(self.sql("SELECT rolcanlogin OR rolsuper OR rolcreaterole FROM pg_roles WHERE rolname='lintel_ledger_writer';"), 'f')
@@ -116,12 +115,11 @@ class IntegrityTests(unittest.TestCase):
         self.rejected("UPDATE billing_cycle SET property_id=(SELECT property_id FROM property WHERE property_code='PROP-INT') WHERE cycle_code='CYC-OPEN-INT';", '55000')
 
     def test_FR_006_PG16_07_reversal_marker_requires_its_per_bill_offsets_at_commit(self):
-        statement="""SET LOCAL ROLE lintel_app; INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by)
-          SELECT cycle_id,'Integrity reversal','00000000-0000-4000-8000-000000000001' FROM billing_cycle WHERE cycle_code='CYC-2026-09';"""
+        statement="""SET LOCAL ROLE lintel_app; UPDATE billing_cycle SET status='reversed', reversal_reason='Integrity reversal', reversed_by='00000000-0000-4000-8000-000000000001', reversed_at=now() WHERE cycle_code='CYC-2026-09';"""
         result=pg.execute('BEGIN;'+statement+'COMMIT;', self.database)
         self.assertNotEqual(result.returncode,0)
         self.assertIn('23514',result.stderr)
-        self.assertEqual(self.sql('SELECT count(*) FROM billing_run_reversal;'),'0')
+        self.assertEqual(self.sql("SELECT count(*) FROM billing_cycle WHERE cycle_code='CYC-2026-09' AND status='reversed';"),'0')
         # A preexisting adjustment is independent of the run and stays after its reversal.
         self.sql("INSERT INTO bill_item(bill_id,item_key,kind,description,amount) SELECT bill_id,'adj:1','adjustment','Independent correction',10 FROM bill WHERE bill_number='BILL-TEN-1205-01';")
         self.sql('BEGIN;'+statement+"""
@@ -147,8 +145,7 @@ class IntegrityTests(unittest.TestCase):
                 time.sleep(.05)
             else:self.fail('The payment barrier was not observed')
             second=pg.execute("""BEGIN; SET LOCAL ROLE lintel_app;
-              INSERT INTO billing_run_reversal(cycle_id,reason,reversed_by)
-              SELECT cycle_id,'Concurrent reversal','00000000-0000-4000-8000-000000000001' FROM billing_cycle WHERE cycle_code='CYC-2026-09';
+              UPDATE billing_cycle SET status='reversed', reversal_reason='Concurrent reversal', reversed_by='00000000-0000-4000-8000-000000000001', reversed_at=now() WHERE cycle_code='CYC-2026-09';
               INSERT INTO bill_item(bill_id,item_key,kind,description,amount)
               SELECT b.bill_id,'adj:1','adjustment','Billing run reversed: Concurrent reversal',-sum(i.amount)
               FROM bill b JOIN bill_item i USING(bill_id) WHERE b.kind='regular' AND (i.item_key='rent' OR i.item_key LIKE 'util:%')
@@ -157,7 +154,7 @@ class IntegrityTests(unittest.TestCase):
             self.assertEqual(first.returncode,0,first.stderr.read())
             self.assertNotEqual(second.returncode,0)
             self.assertIn('23514',second.stderr)
-            self.assertEqual(self.sql('SELECT count(*) FROM billing_run_reversal;'),'0')
+            self.assertEqual(self.sql("SELECT count(*) FROM billing_cycle WHERE cycle_code='CYC-2026-09' AND status='reversed';"),'0')
         finally:
             if first.poll() is None:first.terminate();first.wait(timeout=5)
             first.stdout.close();first.stderr.close()

@@ -72,12 +72,13 @@ interface PatchMaintenanceTask { dueDate?: string }
 interface TaskReason { reason: string }
 type TaskStatus = 'pending' | 'done' | 'cancelled';
 
-type ScheduleRow = { schedule_id: string; asset_id: string; asset_code: string; property_id: string };
+type ScheduleRow = { schedule_id: string; asset_id: string; asset_code: string; property_id: string; unit_id: string; room_id: string | null; bed_space_id: string | null };
 
 /** A schedule resolved under staff scope through its asset's unit (unknown or out of scope: 404). */
 async function scopedSchedule(executor: Executor, actor: Actor, code: string): Promise<ScheduleRow> {
   const found = await executor.execute<ScheduleRow>(sql`
-    SELECT s.schedule_id::text AS schedule_id, s.asset_id::text AS asset_id, a.asset_code, u.property_id::text AS property_id
+    SELECT s.schedule_id::text AS schedule_id, s.asset_id::text AS asset_id, a.asset_code, u.property_id::text AS property_id,
+           a.unit_id::text AS unit_id, a.room_id::text AS room_id, a.bed_space_id::text AS bed_space_id
     FROM maintenance_schedule s JOIN property_asset a ON a.asset_id = s.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
     WHERE s.schedule_code = ${code} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
   if (!found.rows[0]) throw problems.notFound();
@@ -160,16 +161,16 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
           SELECT next_due_date::text AS next_due_date, is_active FROM maintenance_schedule
           WHERE schedule_id = ${schedule.schedule_id} FOR NO KEY UPDATE`)).rows[0];
         if (!cur.is_active) throw guardProblem('FR-014', 'The schedule is inactive.');
-        const existing = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE schedule_id = ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date`);
+        const existing = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE schedule_id = ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date`);
         const dueTaken = () => new HttpProblem(409, 'DUPLICATE_RESOURCE', "A task for the schedule's next due date already exists.", { details: [{ path: 'scheduleCode', message: 'Already exists' }] });
         if (existing.rows.length) throw dueTaken();
         const taskCode = `TASK-${code}-${cur.next_due_date}`;
         const inserted = await tx.execute(sql`
-          INSERT INTO maintenance_task (task_code, schedule_id, asset_id, due_date)
-          VALUES (${taskCode}, ${schedule.schedule_id}, ${schedule.asset_id}, ${cur.next_due_date}::date)
+          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status)
+          VALUES ('routine_maintenance', ${taskCode}, ${schedule.schedule_id}, ${schedule.asset_id}, ${schedule.unit_id}, ${schedule.room_id}, ${schedule.bed_space_id}, ${cur.next_due_date}::date, ${'Routine Maintenance: ' + schedule.asset_code}, 'pending')
           ON CONFLICT DO NOTHING RETURNING task_id`);
         if (!inserted.rows[0]) {
-          const codeTaken = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE task_code = ${taskCode} AND NOT (schedule_id IS NOT DISTINCT FROM ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date)`);
+          const codeTaken = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE task_code = ${taskCode} AND NOT (schedule_id IS NOT DISTINCT FROM ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date)`);
           if (codeTaken.rows.length) throw new HttpProblem(409, 'DUPLICATE_RESOURCE', 'The generated task code is already taken.', { details: [{ path: 'scheduleCode', message: 'Already exists' }] });
           throw dueTaken();
         }
@@ -206,11 +207,11 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
           scheduleId = found.rows[0].schedule_id;
         }
         const inserted = await tx.execute(sql`
-          INSERT INTO maintenance_task (task_code, schedule_id, asset_id, due_date)
-          VALUES (${body.taskCode}, ${scheduleId}, ${asset.asset_id}, ${body.dueDate}::date)
+          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status)
+          VALUES ('routine_maintenance', ${body.taskCode}, ${scheduleId}, ${asset.asset_id}, ${asset.unit_id}, ${asset.room_id}, ${asset.bed_space_id}, ${body.dueDate}::date, ${'Routine Maintenance: ' + body.assetCode}, 'pending')
           ON CONFLICT DO NOTHING RETURNING task_id`);
         if (!inserted.rows[0]) {
-          const taken = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE task_code = ${body.taskCode}`);
+          const taken = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE task_code = ${body.taskCode}`);
           if (taken.rows.length) throw problems.duplicate('taskCode', 'A maintenance task with this code already exists.');
           throw problems.duplicate('dueDate', 'The schedule already has a task due on this date.');
         }
@@ -231,8 +232,8 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
   const scopedTask = async (executor: Executor, actor: Actor, taskCode: string) => {
     const found = await executor.execute<{ task_id: string; schedule_id: string | null; property_id: string }>(sql`
       SELECT x.task_id::text AS task_id, x.schedule_id::text AS schedule_id, u.property_id::text AS property_id
-      FROM maintenance_task x JOIN property_asset a ON a.asset_id = x.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
-      WHERE x.task_code = ${taskCode} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
+      FROM upkeep_task x JOIN property_asset a ON a.asset_id = x.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
+      WHERE x.task_code = ${taskCode} AND x.task_type = 'routine_maintenance' AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
     if (!found.rows[0]) throw problems.notFound();
     return found.rows[0];
   };
@@ -240,7 +241,7 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
   /** The task row under FOR UPDATE: every task write serializes on it (ADR0031 D11). */
   const lockTask = async (tx: Executor, taskId: string): Promise<LockedTask> => (await tx.execute<LockedTask>(sql`
     SELECT status, due_date::text AS due_date, ${iso(sql`completed_at`)} AS completed_at, ${iso(sql`cancelled_at`)} AS cancelled_at, cancel_reason
-    FROM maintenance_task WHERE task_id = ${taskId} FOR UPDATE`)).rows[0];
+    FROM upkeep_task WHERE task_id = ${taskId} FOR UPDATE`)).rows[0];
   const blankReason = (reason: string) => {
     if (reason.trim() === '') throw problems.invalidInput('The reason is blank.', [{ path: 'reason', message: 'Must not be blank' }]);
   };
@@ -261,11 +262,11 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
         if (cur.status !== 'pending') throw guardProblem('FR-014', 'Only a pending task can be edited.');
         if (body.dueDate === cur.due_date) throw problems.invalidInput('The patch changes nothing.');
         if (task.schedule_id !== null) {
-          const clash = await tx.execute(sql`SELECT 1 FROM maintenance_task WHERE schedule_id = ${task.schedule_id} AND due_date = ${body.dueDate}::date AND task_id <> ${task.task_id}`);
+          const clash = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE schedule_id = ${task.schedule_id} AND due_date = ${body.dueDate}::date AND task_id <> ${task.task_id}`);
           if (clash.rows.length) throw dueTaken();
         }
         try {
-          await tx.execute(sql`UPDATE maintenance_task SET due_date = ${body.dueDate}::date WHERE task_id = ${task.task_id}`);
+          await tx.execute(sql`UPDATE upkeep_task SET due_date = ${body.dueDate}::date WHERE task_id = ${task.task_id}`);
         } catch (error) {
           // D12: a concurrent create or generate took the date after the check above.
           if (pgState(error) === '23505') throw dueTaken();
@@ -295,7 +296,7 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
         if (cur.status === 'cancelled') throw guardProblem('FR-014', 'The task is already cancelled.');
         if (cur.status === 'done') throw guardProblem('FR-014', 'A done task cannot be cancelled.');
         const done = await tx.execute<{ cancelled_at: string }>(sql`
-          UPDATE maintenance_task SET status = 'cancelled', cancelled_at = now(), cancel_reason = ${body.reason} WHERE task_id = ${task.task_id}
+          UPDATE upkeep_task SET status = 'cancelled', cancelled_at = now(), cancel_reason = ${body.reason} WHERE task_id = ${task.task_id}
           RETURNING ${iso(sql`cancelled_at`)} AS cancelled_at`);
         return {
           result: { resultId: taskCode, resource: 'maintenance_task', code: 'UPDATED' },
@@ -323,7 +324,7 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
         const cur = await lockTask(tx, task.task_id);
         if (cur.status === 'pending') throw guardProblem('FR-014', 'The task is already pending.');
         // D7/D8: the row returns to pending; the schedule is never touched.
-        await tx.execute(sql`UPDATE maintenance_task SET status = 'pending', completed_at = NULL, cancelled_at = NULL, cancel_reason = NULL WHERE task_id = ${task.task_id}`);
+        await tx.execute(sql`UPDATE upkeep_task SET status = 'pending', completed_at = NULL, cancelled_at = NULL, cancel_reason = NULL WHERE task_id = ${task.task_id}`);
         const before = cur.status === 'done'
           ? { status: 'done', completedAt: cur.completed_at }
           : { status: 'cancelled', cancelledAt: cur.cancelled_at, cancelReason: cur.cancel_reason };
@@ -353,7 +354,7 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
         const dueDate = locked.due_date;
 
         const done = await tx.execute<{ completed_at: string }>(sql`
-          UPDATE maintenance_task SET status = 'done', completed_at = now() WHERE task_id = ${task.task_id}
+          UPDATE upkeep_task SET status = 'done', completed_at = now() WHERE task_id = ${task.task_id}
           RETURNING ${iso(sql`completed_at`)} AS completed_at`);
         const completedAt = done.rows[0].completed_at;
 

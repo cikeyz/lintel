@@ -170,7 +170,7 @@ async function lockedCycle(tx: Executor, cycleId: string): Promise<CycleRow> {
   // Read after the lock, in its own statement: a reversal committed while this
   // transaction waited is visible only to a statement that starts after it (ADR0032 D9).
   const reversed = await tx.execute<{ reversed: boolean }>(sql`
-    SELECT EXISTS(SELECT 1 FROM billing_run_reversal WHERE cycle_id = ${cycleId}) AS reversed`);
+    SELECT (status = 'reversed') AS reversed FROM billing_cycle WHERE cycle_id = ${cycleId}`);
   return { ...rows.rows[0], reversed: reversed.rows[0].reversed };
 }
 
@@ -206,8 +206,8 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
       actor, method: c.req.method, path: c.req.path, key, body,
       execute: async tx => {
         const cycle = await lockedCycle(tx, await scoped(tx));
-        // ADR0027 D3 (ADR0020 D3): a posted cycle is the existing result, with zero writes.
-        if (cycle.status === 'posted') return { existing: result } satisfies ExistingOutcome;
+        // ADR0027 D3 (ADR0020 D3): a posted or reversed cycle is the existing result, with zero writes.
+        if (cycle.status === 'posted' || cycle.status === 'reversed') return { existing: result } satisfies ExistingOutcome;
         // ADR0032 D1 (BR-BILL-01, FR-003): rent is generated on the configured billing date, not before; a late run is accepted.
         if (cycle.before_billing_date) {
           throw new HttpProblem(422, 'UNPROCESSABLE', `Cycle ${body.cycleCode} bills on ${cycle.billing_date}; the run can start on or after that date (Asia/Manila).`,
@@ -355,15 +355,17 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
         const moved = await tx.execute<{ moved: boolean }>(sql`
           SELECT EXISTS(SELECT 1 FROM bill b WHERE b.cycle_id = ${cycle.cycle_id} AND b.kind = 'regular' AND (
                    EXISTS(SELECT 1 FROM payment p WHERE p.bill_id = b.bill_id)
-                OR EXISTS(SELECT 1 FROM credit_application a WHERE a.bill_id = b.bill_id)
+                OR EXISTS(SELECT 1 FROM credit_use a WHERE a.bill_id = b.bill_id AND a.use_kind = 'bill_apply')
                 OR EXISTS(SELECT 1 FROM deposit_settlement d WHERE d.bill_id = b.bill_id))) AS moved`);
         if (moved.rows[0].moved) {
           throw new HttpProblem(409, 'ALREADY_PAID', `Money has moved against a bill of cycle ${cycleCode}, so the run cannot be reversed.`,
             { details: [{ path: 'cycleCode', message: 'Money has moved against the run' }] });
         }
-        // D8: the reversal row; guard_billing_run_reversal re-checks the posted cycle, the staff grant and the money.
+        // D8: the reversal state; guard_cycle re-checks the posted cycle, the staff grant and the money.
         await tx.execute(sql`
-          INSERT INTO billing_run_reversal (cycle_id, reason, reversed_by) VALUES (${cycle.cycle_id}, ${body.reason}, ${actor.userId})`);
+          UPDATE billing_cycle
+          SET status = 'reversed', reversal_reason = ${body.reason}, reversed_by = ${actor.userId}, reversed_at = now()
+          WHERE cycle_id = ${cycle.cycle_id}`);
         // D6: one negating adj:<n> line per bill over the run's own lines (rent and util:<chargeId>).
         let billCount = 0;
         let reversed = 0n;
@@ -386,7 +388,7 @@ export function mountBillingRunRoutes(app: Hono<Env>, deps: Deps): void {
           audit: {
             action: 'BILLING_RUN_REVERSAL', targetType: 'billing_cycle', targetId: cycleCode, propertyId: BigInt(cycle.property_id),
             before: { status: 'posted', reversed: false },
-            after: { status: 'posted', reversed: true, billCount: bills.length, lineCount: billCount, reversedCentavos: Number(reversed), reason: body.reason },
+            after: { status: 'reversed', reversed: true, billCount: bills.length, lineCount: billCount, reversedCentavos: Number(reversed), reason: body.reason },
           },
         } satisfies MutationOutcome;
       },

@@ -38,7 +38,7 @@ const complete = (s: Session, taskCode: string, key = randomUUID(), extra: Recor
 
 /** Every row the two writes touch; a refusal leaves all of them unchanged. */
 async function footprint(): Promise<string> {
-  const [r] = await q(`SELECT (SELECT count(*) FROM maintenance_task)||'/'||(SELECT count(*) FROM maintenance_task WHERE status='done')||'/'||
+  const [r] = await q(`SELECT (SELECT count(*) FROM upkeep_task WHERE task_type='routine_maintenance')||'/'||(SELECT count(*) FROM upkeep_task WHERE task_type='routine_maintenance' AND status='done')||'/'||
     (SELECT string_agg(schedule_code||'='||next_due_date||':'||is_active, ',' ORDER BY schedule_id) FROM maintenance_schedule)||'/'||
     (SELECT count(*) FROM audit_log WHERE action IN ('TASK_CREATE','TASK_COMPLETE'))||'/'||(SELECT count(*) FROM audit_log WHERE meta ? 'idempotency') AS f`);
   return r.f as string;
@@ -155,7 +155,7 @@ describe('FR-014 maintenance task complete (ADR0028 D8)', () => {
     expect(read).toMatchObject({ status: 'done', overdue: false });
     expect(read?.completedAt).not.toBeNull();
     expect(await nextDue('SCHED-MWT-1')).toBe('2026-10-28'); // 2026-07-30 + 90 days
-    const [stored] = await q(`SELECT t.completed_at <= now() AS past, s.updated_at > s.created_at AS touched FROM maintenance_task t JOIN maintenance_schedule s USING(schedule_id) WHERE t.task_code='TASK-MWT-1-JUL'`);
+    const [stored] = await q(`SELECT t.completed_at <= now() AS past, s.updated_at > s.created_at AS touched FROM upkeep_task t JOIN maintenance_schedule s USING(schedule_id) WHERE t.task_code='TASK-MWT-1-JUL'`);
     expect(stored).toEqual({ past: true, touched: true });
     const audits = await q(`SELECT actor_id, target_type, target_id, before_row, after_row FROM audit_log WHERE action='TASK_COMPLETE' AND target_id='TASK-MWT-1-JUL'`);
     expect(audits).toHaveLength(1);
@@ -255,7 +255,7 @@ describe('FR-014 maintenance task complete (ADR0028 D8)', () => {
     const before = await footprint();
     try {
       await refused(await complete(admin, 'TASK-MWT-2-DEC', key), 500, 'INTERNAL', before);
-      expect(await q(`SELECT status, completed_at FROM maintenance_task WHERE task_code='TASK-MWT-2-DEC'`)).toEqual([{ status: 'pending', completed_at: null }]);
+      expect(await q(`SELECT status, completed_at FROM upkeep_task WHERE task_code='TASK-MWT-2-DEC'`)).toEqual([{ status: 'pending', completed_at: null }]);
     } finally {
       await q(`DROP TRIGGER mwt_fail_advance ON maintenance_schedule; DROP FUNCTION mwt_fail_advance();`);
     }

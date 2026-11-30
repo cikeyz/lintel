@@ -62,8 +62,8 @@ export function mountDashboardRoutes(app: Hono<Env>, deps: Deps): void {
       SELECT
         (SELECT count(*)::int FROM inspection i JOIN tenancy t ON t.tenancy_id = i.tenancy_id ${TENANCY_SPACE}
           WHERE p.property_id = ${pid} AND i.status = 'pending') AS inspections,
-        (SELECT count(*)::int FROM maintenance_task x JOIN property_asset a ON a.asset_id = x.asset_id
-          JOIN rental_unit u ON u.unit_id = a.unit_id WHERE u.property_id = ${pid} AND x.status = 'pending') AS tasks,
+        (SELECT count(*)::int FROM upkeep_task x JOIN property_asset a ON a.asset_id = x.asset_id
+          JOIN rental_unit u ON u.unit_id = a.unit_id WHERE u.property_id = ${pid} AND x.status = 'pending' AND x.task_type = 'routine_maintenance') AS tasks,
         (SELECT count(*)::int FROM room r JOIN rental_unit u ON u.unit_id = r.unit_id
           WHERE u.property_id = ${pid} AND r.restriction_state = 'restricted')
         + (SELECT count(*)::int FROM bed_space b JOIN room r ON r.room_id = b.room_id JOIN rental_unit u ON u.unit_id = r.unit_id

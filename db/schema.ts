@@ -165,15 +165,20 @@ export const billing_cycle = pgTable('billing_cycle', {
   run_idempotency_key: text('run_idempotency_key'),
   posted_at: timestamp('posted_at', { withTimezone: true, mode: 'string' }),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  reversal_reason: text('reversal_reason'),
+  reversed_by: uuid('reversed_by'),
+  reversed_at: timestamp('reversed_at', { withTimezone: true, mode: 'string' }),
 }, t => [
   primaryKey({ name: 'pk_billing_cycle', columns: [t.cycle_id] }),
   unique('uq_billing_cycle_code').on(t.cycle_code),
   unique('uq_billing_cycle_property_period').on(t.property_id, t.period_start),
   unique('uq_billing_cycle_run_key').on(t.run_idempotency_key),
   foreignKey({ name: 'fk_billing_cycle_property', columns: [t.property_id], foreignColumns: [property.property_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_billing_cycle_reversed_by', columns: [t.reversed_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
   check('ck_billing_cycle_period', sql.raw("period_start < period_end")),
   check('ck_billing_cycle_due', sql.raw("due_date >= billing_date")),
-  check('ck_billing_cycle_status', sql.raw("status IN ('open','posted')")),
+  check('ck_billing_cycle_status', sql.raw("status = ANY (ARRAY['open'::text, 'posted'::text, 'reversed'::text])")),
+  check('ck_billing_cycle_reversal_state', sql.raw("((status <> 'reversed'::text) AND (reversal_reason IS NULL) AND (reversed_by IS NULL) AND (reversed_at IS NULL)) OR ((status = 'reversed'::text) AND (reversal_reason IS NOT NULL) AND (length(btrim(reversal_reason)) > 0) AND (reversed_by IS NOT NULL) AND (reversed_at IS NOT NULL))")),
 ]);
 
 export const bill = pgTable('bill', {
@@ -303,6 +308,7 @@ export const payment = pgTable('payment', {
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
   official_receipt_number: text('official_receipt_number'),
   payment_method: text('payment_method'),
+  credit_forwarded_amount: numeric('credit_forwarded_amount', { precision: 12, scale: 2 }).notNull().default(sql.raw("0.00")),
 }, t => [
   primaryKey({ name: 'pk_payment', columns: [t.payment_id] }),
   unique('uq_payment_transaction_reference').on(t.transaction_reference),
@@ -311,6 +317,7 @@ export const payment = pgTable('payment', {
   index('ix_payment_bill_id').on(t.bill_id),
   check('ck_payment_official_receipt_number', sql.raw("(official_receipt_number IS NULL) OR (official_receipt_number ~ '^[0-9A-Z][0-9A-Z-]{0,19}$'::text)")),
   check('ck_payment_method', sql.raw("(payment_method IS NULL) OR (payment_method = ANY (ARRAY['cash'::text, 'gcash'::text, 'maya'::text, 'bank_transfer'::text, 'check'::text, 'other'::text]))")),
+  check('ck_payment_credit_forwarded', sql.raw("((credit_forwarded_amount >= (0)::numeric) AND (credit_forwarded_amount <= amount) AND (credit_forwarded_amount <> 'NaN'::numeric))")),
   index('ix_payment_official_receipt_number').on(t.official_receipt_number),
 ]);
 
@@ -473,22 +480,6 @@ export const damage_report = pgTable('damage_report', {
   index('ix_damage_report_inspection_id_tenancy_id').on(t.inspection_id,t.tenancy_id),
 ]);
 
-export const repair = pgTable('repair', {
-  repair_id: bigint('repair_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
-  report_id: bigint('report_id', { mode: 'bigint' }).notNull(),
-  action: text('action').notNull(),
-  cost: numeric('cost', { precision: 12, scale: 2 }).notNull(),
-  repaired_at: timestamp('repaired_at', { withTimezone: true, mode: 'string' }),
-  recorded_by: uuid('recorded_by'),
-  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
-}, t => [
-  primaryKey({ name: 'pk_repair', columns: [t.repair_id] }),
-  foreignKey({ name: 'fk_repair_report', columns: [t.report_id], foreignColumns: [damage_report.report_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_repair_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_repair_cost', sql.raw("(cost >= 0) AND cost<>'NaN'::numeric")),
-  index('ix_repair_report_id').on(t.report_id),
-]);
-
 export const verified_charge = pgTable('verified_charge', {
   verified_charge_id: bigint('verified_charge_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
   inspection_id: bigint('inspection_id', { mode: 'bigint' }).notNull(),
@@ -544,26 +535,48 @@ export const maintenance_schedule = pgTable('maintenance_schedule', {
   index('ix_maintenance_schedule_asset_id').on(t.asset_id),
 ]);
 
-export const maintenance_task = pgTable('maintenance_task', {
+export const upkeep_task = pgTable('upkeep_task', {
   task_id: bigint('task_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
+  task_type: text('task_type').notNull(),
   task_code: text('task_code').notNull(),
+  unit_id: bigint('unit_id', { mode: 'bigint' }).notNull(),
+  room_id: bigint('room_id', { mode: 'bigint' }),
+  bed_space_id: bigint('bed_space_id', { mode: 'bigint' }),
+  asset_id: bigint('asset_id', { mode: 'bigint' }),
+  report_id: bigint('report_id', { mode: 'bigint' }),
   schedule_id: bigint('schedule_id', { mode: 'bigint' }),
-  asset_id: bigint('asset_id', { mode: 'bigint' }).notNull(),
-  due_date: date('due_date', { mode: 'string' }).notNull(),
-  status: text('status').notNull().default(sql.raw("'pending'")),
+  action_description: text('action_description').notNull(),
+  cost: numeric('cost', { precision: 12, scale: 2 }).notNull().default(sql.raw("0.00")),
+  due_date: date('due_date', { mode: 'string' }),
+  status: text('status').notNull().default('pending'),
   completed_at: timestamp('completed_at', { withTimezone: true, mode: 'string' }),
-  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  recorded_by: uuid('recorded_by'),
   cancelled_at: timestamp('cancelled_at', { withTimezone: true, mode: 'string' }),
   cancel_reason: text('cancel_reason'),
+  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  updated_at: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
 }, t => [
-  primaryKey({ name: 'pk_maintenance_task', columns: [t.task_id] }),
-  foreignKey({ name: 'fk_maintenance_task_schedule', columns: [t.schedule_id], foreignColumns: [maintenance_schedule.schedule_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_maintenance_task_asset', columns: [t.asset_id], foreignColumns: [property_asset.asset_id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_maintenance_task_status', sql.raw("status IN ('pending','done','cancelled')")),
-  check('ck_maintenance_task_cancel', sql.raw("(status <> 'cancelled' AND cancelled_at IS NULL AND cancel_reason IS NULL) OR (status = 'cancelled' AND cancelled_at IS NOT NULL AND cancel_reason IS NOT NULL AND length(btrim(cancel_reason)) > 0)")),
-  unique('uq_maintenance_task_schedule_due').on(t.schedule_id, t.due_date),
-  unique('uq_maintenance_task_code').on(t.task_code),
-  index('ix_maintenance_task_due_date').on(t.due_date).where(sql.raw("status = 'pending'")),
+  primaryKey({ name: 'pk_upkeep_task', columns: [t.task_id] }),
+  unique('uq_upkeep_task_code').on(t.task_code),
+  foreignKey({ name: 'fk_upkeep_task_unit', columns: [t.unit_id], foreignColumns: [rental_unit.unit_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_room', columns: [t.room_id], foreignColumns: [room.room_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_bed_space', columns: [t.bed_space_id], foreignColumns: [bed_space.bed_space_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_asset', columns: [t.asset_id], foreignColumns: [property_asset.asset_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_report', columns: [t.report_id], foreignColumns: [damage_report.report_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_schedule', columns: [t.schedule_id], foreignColumns: [maintenance_schedule.schedule_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_upkeep_task_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_upkeep_task_type', sql.raw("task_type = ANY (ARRAY['routine_maintenance'::text, 'damage_repair'::text])")),
+  check('ck_upkeep_task_status', sql.raw("status = ANY (ARRAY['pending'::text, 'done'::text, 'cancelled'::text])")),
+  check('ck_upkeep_task_cost', sql.raw("(cost >= (0)::numeric) AND (cost <> 'NaN'::numeric)")),
+  check('ck_upkeep_task_action_description', sql.raw("length(btrim(action_description)) > 0")),
+  check('ck_upkeep_task_type_invariants', sql.raw("((task_type = 'routine_maintenance'::text) AND (asset_id IS NOT NULL) AND (due_date IS NOT NULL) AND (report_id IS NULL)) OR ((task_type = 'damage_repair'::text) AND (report_id IS NOT NULL) AND (schedule_id IS NULL))")),
+  check('ck_upkeep_task_cancel', sql.raw("((status <> 'cancelled'::text) AND (cancelled_at IS NULL) AND (cancel_reason IS NULL)) OR ((status = 'cancelled'::text) AND (cancelled_at IS NOT NULL) AND (cancel_reason IS NOT NULL) AND (length(btrim(cancel_reason)) > 0))")),
+  check('ck_upkeep_task_completion', sql.raw("((status = 'done'::text) AND (completed_at IS NOT NULL)) OR ((status <> 'done'::text) AND (completed_at IS NULL))")),
+  index('ix_upkeep_task_due_date').on(t.due_date).where(sql.raw("status = 'pending'::text")),
+  index('ix_upkeep_task_report_id').on(t.report_id).where(sql.raw("report_id IS NOT NULL")),
+  index('ix_upkeep_task_asset_id').on(t.asset_id).where(sql.raw("asset_id IS NOT NULL")),
+  uniqueIndex('uq_upkeep_task_schedule_due').on(t.schedule_id, t.due_date).where(sql.raw("schedule_id IS NOT NULL")),
+  index('ix_upkeep_task_unit_room').on(t.unit_id, t.room_id),
 ]);
 
 export const app_user = pgTable('app_user', {
@@ -669,32 +682,26 @@ export const audit_log = pgTable('audit_log', {
   index('ix_audit_log_property_id').on(t.property_id),
 ]);
 
-export const payment_credit = pgTable('payment_credit', {
+export const credit_use = pgTable('credit_use', {
+  use_id: bigint('use_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
   payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
-  tenancy_id: bigint('tenancy_id', { mode: 'bigint' }).notNull(),
+  use_kind: text('use_kind').notNull(),
+  bill_id: bigint('bill_id', { mode: 'bigint' }),
+  refund_id: bigint('refund_id', { mode: 'bigint' }),
   amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
 }, t => [
-  primaryKey({ name: 'pk_payment_credit', columns: [t.payment_id] }),
-  foreignKey({ name: 'fk_payment_credit_payment', columns: [t.payment_id], foreignColumns: [payment.payment_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_payment_credit_tenancy', columns: [t.tenancy_id], foreignColumns: [tenancy.tenancy_id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_payment_credit_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
-  index('ix_payment_credit_tenancy_id').on(t.tenancy_id),
-]);
-
-export const credit_application = pgTable('credit_application', {
-  application_id: bigint('application_id', { mode: 'bigint' }).generatedByDefaultAsIdentity().notNull(),
-  payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
-  bill_id: bigint('bill_id', { mode: 'bigint' }).notNull(),
-  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
-  created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
-}, t => [
-  primaryKey({ name: 'pk_credit_application', columns: [t.application_id] }),
-  foreignKey({ name: 'fk_credit_application_credit', columns: [t.payment_id], foreignColumns: [payment_credit.payment_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_credit_application_bill', columns: [t.bill_id], foreignColumns: [bill.bill_id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_credit_application_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
-  index('ix_credit_application_payment_id').on(t.payment_id),
-  index('ix_credit_application_bill_id').on(t.bill_id),
+  primaryKey({ name: 'pk_credit_use', columns: [t.use_id] }),
+  foreignKey({ name: 'fk_credit_use_payment', columns: [t.payment_id], foreignColumns: [payment.payment_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_use_bill', columns: [t.bill_id], foreignColumns: [bill.bill_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_use_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
+  check('ck_credit_use_amount', sql.raw("(amount > (0)::numeric) AND (amount <> 'NaN'::numeric)")),
+  check('ck_credit_use_kind', sql.raw("use_kind = ANY (ARRAY['bill_apply'::text, 'refund_part'::text])")),
+  check('ck_credit_use_polymorphic', sql.raw("((use_kind = 'bill_apply'::text) AND (bill_id IS NOT NULL) AND (refund_id IS NULL)) OR ((use_kind = 'refund_part'::text) AND (refund_id IS NOT NULL) AND (bill_id IS NULL))")),
+  index('ix_credit_use_payment_id').on(t.payment_id),
+  index('ix_credit_use_bill_id').on(t.bill_id).where(sql.raw("bill_id IS NOT NULL")),
+  index('ix_credit_use_refund_id').on(t.refund_id).where(sql.raw("refund_id IS NOT NULL")),
+  uniqueIndex('uq_credit_use_refund_payment').on(t.refund_id, t.payment_id).where(sql.raw("use_kind = 'refund_part'::text")),
 ]);
 
 export const credit_refund = pgTable('credit_refund', {
@@ -703,48 +710,21 @@ export const credit_refund = pgTable('credit_refund', {
   tenancy_id: bigint('tenancy_id', { mode: 'bigint' }).notNull(),
   amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
   created_at: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
+  status: text('status').notNull().default(sql.raw("'owed'")),
+  transaction_reference: text('transaction_reference'),
+  paid_at: timestamp('paid_at', { withTimezone: true, mode: 'string' }),
+  payout_recorded_by: uuid('payout_recorded_by'),
 }, t => [
   primaryKey({ name: 'pk_credit_refund', columns: [t.refund_id] }),
   unique('uq_credit_refund_code').on(t.refund_code),
   foreignKey({ name: 'fk_credit_refund_tenancy', columns: [t.tenancy_id], foreignColumns: [tenancy.tenancy_id] }).onDelete('restrict').onUpdate('cascade'),
+  foreignKey({ name: 'fk_credit_refund_payout_recorded_by', columns: [t.payout_recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
   check('ck_credit_refund_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
+  check('ck_credit_refund_status', sql.raw("status IN ('owed','paid')")),
+  check('ck_credit_refund_payout_state', sql.raw("((status = 'owed'::text) AND (transaction_reference IS NULL) AND (paid_at IS NULL) AND (payout_recorded_by IS NULL)) OR ((status = 'paid'::text) AND (transaction_reference IS NOT NULL) AND (length(btrim(transaction_reference)) > 0) AND (paid_at IS NOT NULL) AND (payout_recorded_by IS NOT NULL))")),
+  uniqueIndex('uq_credit_refund_tx_ref').on(t.transaction_reference).where(sql.raw("transaction_reference IS NOT NULL")),
+  index('ix_credit_refund_owed').on(t.status).where(sql.raw("status = 'owed'::text")),
   index('ix_credit_refund_tenancy_id').on(t.tenancy_id),
-]);
-
-export const credit_refund_part = pgTable('credit_refund_part', {
-  refund_id: bigint('refund_id', { mode: 'bigint' }).notNull(),
-  payment_id: bigint('payment_id', { mode: 'bigint' }).notNull(),
-  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
-}, t => [
-  primaryKey({ name: 'pk_credit_refund_part', columns: [t.refund_id, t.payment_id] }),
-  foreignKey({ name: 'fk_credit_refund_part_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_credit_refund_part_credit', columns: [t.payment_id], foreignColumns: [payment_credit.payment_id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_credit_refund_part_amount', sql.raw("amount > 0 AND amount<>'NaN'::numeric")),
-  index('ix_credit_refund_part_payment_id').on(t.payment_id),
-]);
-
-export const credit_refund_payout = pgTable('credit_refund_payout', {
-  refund_id: bigint('refund_id', { mode: 'bigint' }).notNull(),
-  transaction_reference: text('transaction_reference').notNull(),
-  recorded_by: uuid('recorded_by').notNull(),
-  paid_at: timestamp('paid_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
-}, t => [
-  primaryKey({ name: 'pk_credit_refund_payout', columns: [t.refund_id] }),
-  unique('uq_credit_refund_payout_reference').on(t.transaction_reference),
-  foreignKey({ name: 'fk_credit_refund_payout_refund', columns: [t.refund_id], foreignColumns: [credit_refund.refund_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_credit_refund_payout_recorded_by', columns: [t.recorded_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
-]);
-
-export const billing_run_reversal = pgTable('billing_run_reversal', {
-  cycle_id: bigint('cycle_id', { mode: 'bigint' }).notNull(),
-  reason: text('reason').notNull(),
-  reversed_by: uuid('reversed_by').notNull(),
-  reversed_at: timestamp('reversed_at', { withTimezone: true, mode: 'string' }).notNull().default(sql.raw("now()")),
-}, t => [
-  primaryKey({ name: 'pk_billing_run_reversal', columns: [t.cycle_id] }),
-  foreignKey({ name: 'fk_billing_run_reversal_cycle', columns: [t.cycle_id], foreignColumns: [billing_cycle.cycle_id] }).onDelete('restrict').onUpdate('cascade'),
-  foreignKey({ name: 'fk_billing_run_reversal_reversed_by', columns: [t.reversed_by], foreignColumns: [app_user.id] }).onDelete('restrict').onUpdate('cascade'),
-  check('ck_billing_run_reversal_reason', sql.raw("length(btrim(reason)) > 0")),
 ]);
 
 export const v_bill_paid = pgView('v_bill_paid', {

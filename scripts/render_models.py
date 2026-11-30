@@ -40,7 +40,17 @@ def schema_inventory():
     domain = [t for t in tables if t in numbers]
     infra = [t for t in tables if t not in numbers]
     sql = {path.name: path.read_text() for path in sorted((ROOT / 'db/migrations').glob('*.sql'))}
-    created = {name.lower() for body in sql.values() for name in re.findall(r'CREATE TABLE (?:IF NOT EXISTS )?(?:\w+\.)?(\w+)', body, re.I)}
+    created = set()
+    for name in sorted(sql):
+        body = sql[name]
+        for line in body.splitlines():
+            line_clean = line.strip()
+            if line_clean.startswith('--'):
+                continue
+            for m in re.finditer(r'CREATE TABLE (?:IF NOT EXISTS )?(?:\w+\.)?(\w+)', line, re.I):
+                created.add(m.group(1).lower())
+            for m in re.finditer(r'DROP TABLE (?:IF EXISTS )?(?:\w+\.)?(\w+)', line, re.I):
+                created.discard(m.group(1).lower())
     if created != set(tables):
         raise SystemExit(f'erd.dbml and db/migrations disagree: only DBML {sorted(set(tables) - created)}, only SQL {sorted(created - set(tables))}')
     definitions = {}

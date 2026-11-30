@@ -27,7 +27,7 @@ env:
 jobs:
   changes:
     name: Decide which jobs this change needs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       contracts: ${{ steps.filter.outputs.contracts }}
@@ -69,7 +69,7 @@ jobs:
 
   docs-baseline:
     name: Document and model consistency
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out the repository with main for the frozen-reference diff
@@ -89,7 +89,7 @@ jobs:
     name: API contract checks and regressions
     needs: changes
     if: needs.changes.outputs.contracts == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -113,7 +113,7 @@ jobs:
     name: PostgreSQL 16 migrations, fixtures, verification and Drizzle mirror
     needs: changes
     if: needs.changes.outputs.database == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -146,9 +146,13 @@ jobs:
       - name: Ensure the psql 16 client
         run: |
           if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-16
-            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            if [ -x /usr/lib/postgresql/16/bin/psql ]; then
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            else
+              sudo apt-get update
+              sudo apt-get install -y postgresql-client-16
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            fi
           fi
       - name: Create the disposable database
         run: |
@@ -186,7 +190,7 @@ jobs:
     name: Native PostgreSQL 16 behavior suite in an isolated container
     needs: changes
     if: needs.changes.outputs.database == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       LINTEL_TEST_CONTAINER: lintel-ci-pg16
@@ -225,7 +229,7 @@ jobs:
     name: Application typecheck and suite on PostgreSQL 16
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -259,9 +263,13 @@ jobs:
       - name: Ensure the psql 16 client
         run: |
           if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-16
-            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            if [ -x /usr/lib/postgresql/16/bin/psql ]; then
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            else
+              sudo apt-get update
+              sudo apt-get install -y postgresql-client-16
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            fi
           fi
       - name: Build the core-seeded template database
         run: |
@@ -280,7 +288,7 @@ jobs:
     name: Web SPA contract types, typecheck, tests and build
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out the repository
@@ -306,7 +314,7 @@ jobs:
     name: Web accessibility scan (axe-core and keyboard) on the real API and PostgreSQL 16
     needs: changes
     if: needs.changes.outputs.a11y == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -346,9 +354,13 @@ jobs:
       - name: Ensure the psql 16 client
         run: |
           if ! psql --version 2>/dev/null | grep -q ' 16\.'; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-16
-            echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            if [ -x /usr/lib/postgresql/16/bin/psql ]; then
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            else
+              sudo apt-get update
+              sudo apt-get install -y postgresql-client-16
+              echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+            fi
           fi
       - name: Build the four-seed disposable database
         run: |
@@ -406,7 +418,7 @@ jobs:
     name: Docker image build and compose smoke test
     needs: changes
     if: needs.changes.outputs.docker == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Check out the repository

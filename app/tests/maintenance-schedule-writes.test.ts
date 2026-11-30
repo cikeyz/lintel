@@ -41,7 +41,7 @@ const complete = (s: Session, taskCode: string) =>
 async function footprint(): Promise<string> {
   const [r] = await q(`SELECT (SELECT count(*) FROM maintenance_schedule)||'/'||
     coalesce((SELECT string_agg(schedule_code||'='||interval_days||':'||next_due_date||':'||is_active||':'||updated_at, ',' ORDER BY schedule_id) FROM maintenance_schedule), '')||'/'||
-    (SELECT count(*) FROM maintenance_task)||'/'||
+    (SELECT count(*) FROM upkeep_task WHERE task_type='routine_maintenance')||'/'||
     (SELECT count(*) FROM audit_log WHERE action IN ('SCHEDULE_CREATE','SCHEDULE_UPDATE','TASK_GENERATE'))||'/'||(SELECT count(*) FROM audit_log WHERE meta ? 'idempotency') AS f`);
   return r.f as string;
 }
@@ -58,7 +58,7 @@ async function readSchedule(s: Session, code: string, assetCode: string) {
   return page.items.find(i => i.scheduleCode === code);
 }
 async function tasksOf(scheduleCode: string) {
-  return q(`SELECT t.task_code, t.due_date::text AS due_date, t.status FROM maintenance_task t JOIN maintenance_schedule s USING(schedule_id)
+  return q(`SELECT t.task_code, t.due_date::text AS due_date, t.status FROM upkeep_task t JOIN maintenance_schedule s USING(schedule_id)
     WHERE s.schedule_code=$1 ORDER BY t.due_date`, [scheduleCode]);
 }
 
@@ -260,13 +260,13 @@ describe('FR-014 maintenance task generation (ADR0028 D6)', () => {
     // Fixture only: a trigger that fails right after the generated task row is written.
     await q(`CREATE FUNCTION mws_fail_task() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
       IF NEW.task_code LIKE 'TASK-SCHED-MWS-F-%' THEN RAISE EXCEPTION 'synthetic failure'; END IF; RETURN NEW; END $$;
-      CREATE TRIGGER mws_fail_task AFTER INSERT ON maintenance_task FOR EACH ROW EXECUTE FUNCTION mws_fail_task();`);
+      CREATE TRIGGER mws_fail_task AFTER INSERT ON upkeep_task FOR EACH ROW EXECUTE FUNCTION mws_fail_task();`);
     const k = key();
     const before = await footprint();
     try {
       await refused(await generate(landlord, 'SCHED-MWS-F', k), 500, 'INTERNAL', before);
     } finally {
-      await q(`DROP TRIGGER mws_fail_task ON maintenance_task; DROP FUNCTION mws_fail_task();`);
+      await q(`DROP TRIGGER mws_fail_task ON upkeep_task; DROP FUNCTION mws_fail_task();`);
     }
     const ok = await generate(landlord, 'SCHED-MWS-F', k);
     expect(ok.status).toBe(200);

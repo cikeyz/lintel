@@ -68,14 +68,14 @@ describe('BR-PAY-06 overpayment credit (ADR0021)', () => {
     const first = await pay(admin, 'BILL-PC-B', 'REF-PC-B1', 120000, k);
     expect(first.status).toBe(201);
     expect(await first.json()).toEqual({ resultId: 'REF-PC-B1', resource: 'payment', code: 'CREATED' });
-    const [stored] = await rows(h.fixtures, `SELECT p.amount::text AS amount, c.amount::text AS credit FROM payment p LEFT JOIN payment_credit c USING(payment_id)
+    const [stored] = await rows(h.fixtures, `SELECT p.amount::text AS amount, p.credit_forwarded_amount::text AS credit FROM payment p
       WHERE p.transaction_reference='REF-PC-B1'`);
     expect(stored).toEqual({ amount: '1200.00', credit: '200.00' });
     const [audit] = await rows(h.fixtures, `SELECT after_row FROM audit_log WHERE action='PAYMENT_CREATE' AND target_id='REF-PC-B1'`);
     expect(audit.after_row).toMatchObject({ amountCentavos: 120000, remainingBeforeCentavos: 100000, remainingAfterCentavos: 0, creditCentavos: 20000 });
     const replay = await pay(admin, 'BILL-PC-B', 'REF-PC-B1', 120000, k);
     expect(replay.status).toBe(200);
-    expect(await count(h.fixtures, `SELECT count(*) AS n FROM payment_credit c JOIN payment p USING(payment_id) WHERE p.transaction_reference='REF-PC-B1'`)).toBe(1);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM payment p WHERE p.transaction_reference='REF-PC-B1' AND p.credit_forwarded_amount > 0`)).toBe(1);
     // Fully paid bill: the whole amount is carried forward.
     expect((await pay(admin, 'BILL-PC-B', 'REF-PC-B2', 5000)).status).toBe(201);
     const statementB = (await (await get(h, '/v1/statements/BILL-PC-B', { Cookie: admin.cookie })).json()) as Statement;
@@ -83,10 +83,10 @@ describe('BR-PAY-06 overpayment credit (ADR0021)', () => {
     const list = (await (await get(h, '/v1/payments?billId=BILL-PC-B', { Cookie: admin.cookie })).json()) as { items: { transactionReference: string; amountCentavos: number; creditForwardedCentavos: number }[] };
     expect(list.items.map(i => [i.transactionReference, i.amountCentavos, i.creditForwardedCentavos])).toEqual([['REF-PC-B1', 120000, 20000], ['REF-PC-B2', 5000, 5000]]);
     // A taken reference is 409 DUPLICATE_RESOURCE before any amount handling, with no credit written.
-    const credits = await count(h.fixtures, 'SELECT count(*) AS n FROM payment_credit');
+    const credits = await count(h.fixtures, 'SELECT count(*) AS n FROM payment WHERE credit_forwarded_amount > 0');
     const dup = await expectProblem(await pay(admin, 'BILL-PC-B', 'REF-PC-B1', 999999), 409, 'DUPLICATE_RESOURCE');
     expect(dup.details).toEqual([{ path: 'transactionReference', message: 'Already exists' }]);
-    expect(await count(h.fixtures, 'SELECT count(*) AS n FROM payment_credit')).toBe(credits);
+    expect(await count(h.fixtures, 'SELECT count(*) AS n FROM payment WHERE credit_forwarded_amount > 0')).toBe(credits);
   });
 
   it('TC-FR-003-APP-26 the tenancy\'s later bills consume the credit oldest first up to their due: an existing next bill at once, a later bill when an adjustment line posts; statements show credit applied and forwarded and the previous balance counts it once; another tenancy gets nothing', async () => {
@@ -104,14 +104,14 @@ describe('BR-PAY-06 overpayment credit (ADR0021)', () => {
     const c = await statement('BILL-PC-1C');
     expect(money(c)).toEqual([80000, 0, 0, 50000, 30000, 'partial']);
     expect([c.previousBalanceCentavos, c.totalDueCentavos]).toEqual([0, 30000]);
-    const applied = await rows(h.fixtures, `SELECT b.bill_number, a.amount::text AS amount FROM credit_application a JOIN bill b USING(bill_id)
-      JOIN payment p USING(payment_id) WHERE p.transaction_reference='REF-PC-1A' ORDER BY a.application_id`);
+    const applied = await rows(h.fixtures, `SELECT b.bill_number, a.amount::text AS amount FROM credit_use a JOIN bill b USING(bill_id)
+      JOIN payment p USING(payment_id) WHERE a.use_kind='bill_apply' AND p.transaction_reference='REF-PC-1A' ORDER BY a.use_id`);
     expect(applied).toEqual([{ bill_number: 'BILL-PC-1B', amount: '1000.00' }, { bill_number: 'BILL-PC-1C', amount: '500.00' }]);
     // The neighbour tenancy's bill in the same cycle is untouched.
     expect(money(await statement('BILL-PC-2A'))).toEqual([100000, 0, 0, 0, 100000, 'overdue']);
     // Paying the rest of BILL-PC-1C exactly writes no credit.
     expect((await pay(landlord, 'BILL-PC-1C', 'REF-PC-1C', 30000)).status).toBe(201);
-    expect(await count(h.fixtures, `SELECT count(*) AS n FROM payment_credit c JOIN payment p USING(payment_id) WHERE p.transaction_reference='REF-PC-1C'`)).toBe(0);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM payment p WHERE p.transaction_reference='REF-PC-1C' AND p.credit_forwarded_amount > 0`)).toBe(0);
     expect((await statement('BILL-PC-1C')).status).toBe('paid');
   });
 
