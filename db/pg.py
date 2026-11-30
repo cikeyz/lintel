@@ -121,6 +121,13 @@ def sql(text, database=None):
     return result.stdout.strip()
 
 
+def migration_checksum(content: str) -> str:
+    """Normalize CRLF to LF for deterministic cross-platform SHA-256 calculation."""
+    import hashlib
+    normalized = content.replace('\r\n', '\n')
+    return hashlib.sha256(normalized.encode('utf-8')).hexdigest()
+
+
 def migrate(database=None):
     version = int(sql('SHOW server_version_num;', database))
     if not 160000 <= version < 170000:
@@ -128,11 +135,64 @@ def migrate(database=None):
     files = sorted((ROOT / 'db/migrations').glob('[0-9][0-9][0-9]_*.sql'))
     if len(files) < 10 or [int(path.name[:3]) for path in files] != list(range(1,len(files)+1)):
         raise ValueError('Expected the ordered contiguous migration chain starting at 001')
+
+    # Ensure lintel_meta schema and schema_migrations tracking table exist
+    sql("""
+      CREATE SCHEMA IF NOT EXISTS lintel_meta;
+      CREATE TABLE IF NOT EXISTS lintel_meta.schema_migrations (
+        version text PRIMARY KEY,
+        name text NOT NULL,
+        checksum text NOT NULL,
+        applied_at timestamptz NOT NULL DEFAULT now(),
+        source text NOT NULL DEFAULT 'applied'
+      );
+    """, database)
+
     tables = int(sql("SELECT count(*) FROM pg_tables WHERE schemaname='public';", database))
-    if tables:
-        raise ValueError('Initial migration chain requires an empty public schema; existing data is never reset')
+    raw_recorded = sql("SELECT version, name, checksum, source FROM lintel_meta.schema_migrations ORDER BY version;", database)
+    recorded = {}
+    if raw_recorded.strip():
+        for line in raw_recorded.strip().splitlines():
+            parts = line.split('|')
+            if len(parts) >= 3:
+                src = parts[3].strip() if len(parts) >= 4 else 'applied'
+                recorded[parts[0].strip()] = (parts[1].strip(), parts[2].strip(), src)
+
+    # Upgrade path: legacy database with existing tables but uninitialized schema_migrations metadata
+    if tables and not recorded:
+        existing_tables = set(sql("SELECT tablename FROM pg_tables WHERE schemaname='public';", database).splitlines())
+        if 'upkeep_task' in existing_tables and 'credit_use' in existing_tables:
+            # Database is already at migration 028 (consolidated 32-table state)
+            baseline_up_to = 28
+        elif 'repair' in existing_tables and 'payment_credit' in existing_tables:
+            # Database is at pre-consolidation migration 026
+            baseline_up_to = 26
+        elif 'tenancy' in existing_tables:
+            # Minimal core tenancy baseline
+            baseline_up_to = 3
+        else:
+            raise ValueError('Initial migration chain requires an empty public schema; existing data is never reset')
+
+        # Baseline historical migrations with explicit trust boundary
+        for path in files:
+            ver_num = int(path.name[:3])
+            if ver_num <= baseline_up_to:
+                ver = path.name[:3]
+                checksum = migration_checksum(path.read_text(encoding='utf-8'))
+                sql(f"INSERT INTO lintel_meta.schema_migrations (version, name, checksum, source) VALUES ('{ver}', '{path.name}', '{checksum}', 'baselined_legacy');", database)
+                recorded[ver] = (path.name, checksum, 'baselined_legacy')
+
     for path in files:
-        sql(path.read_text(), database)
+        ver = path.name[:3]
+        content = path.read_text(encoding='utf-8')
+        checksum = migration_checksum(content)
+        if ver in recorded:
+            rec_name, rec_hash, rec_src = recorded[ver]
+            if rec_hash != checksum:
+                raise ValueError(f'Migration checksum mismatch for {path.name}: historical migration has been modified')
+        else:
+            sql(content, database)
+            sql(f"INSERT INTO lintel_meta.schema_migrations (version, name, checksum, source) VALUES ('{ver}', '{path.name}', '{checksum}', 'applied');", database)
 
 
 def seed(name='001_core1205', database=None):
