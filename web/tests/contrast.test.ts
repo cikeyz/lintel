@@ -1,7 +1,12 @@
 // WCAG AA contrast for every foreground and ground pair the web UI draws,
-// measured for the base tokens, shipped palette and each brand theme.
-// WCAG 2.2 SC 1.4.3 and 1.4.11: text 4.5:1, large text and UI 3:1.
-// Disabled controls are exempt. Run: npm --prefix web run contrast
+// measured for the live tokens (tokens.css) and for each brand theme in
+// src/styles/themes/. A pair under its floor fails the suite: text 4.5:1,
+// large text (24px and up, or 18.66px bold) 3:1, non-text UI parts (borders
+// that identify a control, state indicators, meter cells, focus ring) 3:1
+// (WCAG 2.2 SC 1.4.3 and 1.4.11). Disabled controls are exempt (SC 1.4.3).
+// Pairs are listed from the component classes in src/ (Button, Field, Notice,
+// Badge, Table, Menu, Tooltip, AppShell, CapacityMeter) and
+// docs/04-ui/design-language.md. Run alone: npm --prefix web run contrast
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrast, liveColours, over, themeColours, themesDir } from '../scripts/theme.ts';
@@ -61,7 +66,7 @@ function measure(colours: Record<string, string>) {
   });
 }
 
-const themes = ['current', ...readdirSync(themesDir).filter(f => f.endsWith('.css')).map(f => f.replace(/.css$/, ''))];
+const themes = ['current', ...readdirSync(themesDir).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, ''))];
 
 describe('WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap)', () => {
   it('keeps the 33 component contrast pairs', () => {
