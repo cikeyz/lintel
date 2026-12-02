@@ -1,17 +1,16 @@
 # CODEOWNERS - review routing by path (last matching pattern wins).
 #
-# Roles:
-# - Project Lead (repo admin): @cikeyz (governance, contracts, infra, catch-all)
-# - Frontend Lead (repo admin): @renceeyy (web app, UI and brand docs)
-# - Backend Lead (repo admin): @Martina22O (API app, database layer)
-# - QA Lead: @AlfonsoPaulo (testing docs)
+# Org chart roles:
+# - Project Lead (repo admin): @cikeyz (Carl Ortiz)
+# - Backend Lead (repo admin): @Martina22O (Ma. Kristina Espina; team: @zeyniel, @AlfonsoPaulo)
+# - Frontend Lead (repo admin): @renceeyy (Rey Lawrence Alferez; team: @vinxbee, @jalandonimark, @leonardmanglicmot)
 #
 # Format: /path/ @handle
 
 # --- Default catch-all (Project Lead) ---------------------------------------
 *                   @cikeyz
 
-# --- Governance, contracts, and infra (Project Lead) ------------------------
+# --- Governance, contracts, infra, and general docs (Project Lead) ----------
 /.github/           @cikeyz
 /README.md          @cikeyz
 /LICENSE.md         @cikeyz
@@ -28,9 +27,6 @@
 /docs/              @cikeyz
 /docs/decisions/    @cikeyz
 
-# --- QA layer ---------------------------------------------------------------
-/docs/07-testing/   @AlfonsoPaulo
-
 # --- Frontend (Frontend Lead) -----------------------------------------------
 /web/               @renceeyy
 /docs/04-ui/        @renceeyy
@@ -39,3 +35,5 @@
 # --- Backend (Backend Lead) -------------------------------------------------
 /app/               @Martina22O
 /db/                @Martina22O
+/docs/02-data/      @Martina22O
+/docs/05-api/       @Martina22O
