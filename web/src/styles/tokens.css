@@ -39,10 +39,17 @@
   --lt-face-display: 'Figtree Variable', 'Segoe UI', sans-serif;
   --lt-face-text: 'DM Sans Variable', 'Segoe UI', sans-serif;
 
-  /* Elevation: floating layers only. The shadow is the ink at low alpha, so it follows a theme. */
+  /* Elevation: subtle architectural card depth and floating layers. */
+  --lt-shadow-card:
+    0 1px 2px color-mix(in srgb, var(--lt-ink) 6%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--lt-ink) 8%, transparent);
   --lt-shadow-float:
-    0 1px 2px color-mix(in srgb, var(--lt-ink) 18%, transparent),
-    0 8px 24px color-mix(in srgb, var(--lt-ink) 16%, transparent);
+    0 2px 4px color-mix(in srgb, var(--lt-ink) 12%, transparent),
+    0 16px 36px -8px color-mix(in srgb, var(--lt-ink) 18%, transparent);
+
+  /* Architectural fine grid pattern on the page ground (no colour literals outside tokens.css). */
+  --lt-grid-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0v96' fill='none' stroke='%237b827d' stroke-opacity='0.14' stroke-width='1'/%3E%3Cpath d='M24 0v96M48 0v96M72 0v96M0 24h96M0 48h96M0 72h96' fill='none' stroke='%237b827d' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E");
+  --lt-beam-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M64 0H0v64' fill='none' stroke='%23f2f3ee' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
 
   /* Motion: answers an action, never decoration. */
   --lt-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -117,8 +124,9 @@
   --font-weight-strong: 640;
   --font-weight-heavy: 720;
 
-  --radius-control: 4px;
-  --radius-panel: 6px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
 
+  --shadow-card: var(--lt-shadow-card);
   --shadow-float: var(--lt-shadow-float);
 }

@@ -109,17 +109,17 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-24 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Panel title="Waiting on you">
-            <ul className="flex flex-col gap-16">
-              <li className="flex items-start gap-16">
-                <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.billing.overdueBills}</p>
-                <div className="min-w-0 pt-4 text-md text-ink">
+            <ul className="flex flex-col gap-12">
+              <li className="flex items-start gap-14 rounded-control border border-concrete/80 bg-plaster/60 p-14">
+                <p className="lt-display flex h-36 w-36 shrink-0 items-center justify-center rounded-control border border-concrete bg-beam-tint/65 text-lg font-heavy tabular-nums text-beam">{d.billing.overdueBills}</p>
+                <div className="min-w-0 pt-2 text-md text-ink">
                   {d.billing.overdueBills === 1 ? 'past-due bill' : 'past-due bills'}
                   {d.billing.overdueBills > 0 ? (
                     <>
                       <span className="mt-2 block text-sm font-label text-amber-ink">
                         <Money centavos={d.billing.overdueCentavos} /> still owed
                       </span>
-                      <div className="mt-8">
+                      <div className="mt-10">
                         {/* Payments are recorded on each bill; the list opens on this property's past-due bills (ADR0030 D12), the same bills as the figure. */}
                         <Link to={overdueLink} className={buttonClass('secondary', 'sm')}>
                           Go to past-due bills
@@ -131,12 +131,12 @@ export function DashboardPage() {
                   )}
                 </div>
               </li>
-              <li className="flex items-start gap-16 border-t border-concrete pt-16">
-                <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.pendingInspections}</p>
-                <div className="min-w-0 pt-4 text-md text-ink">
+              <li className="flex items-start gap-14 rounded-control border border-concrete/80 bg-plaster/60 p-14">
+                <p className="lt-display flex h-36 w-36 shrink-0 items-center justify-center rounded-control border border-concrete bg-beam-tint/65 text-lg font-heavy tabular-nums text-beam">{d.pendingInspections}</p>
+                <div className="min-w-0 pt-2 text-md text-ink">
                   {d.pendingInspections === 1 ? 'inspection to perform' : 'inspections to perform'}
                   {d.pendingInspections > 0 ? (
-                    <div className="mt-8">
+                    <div className="mt-10">
                       {/* One pending inspection: go straight to it; several: the property's inspection list. */}
                       <Link to={next ? `/inspections/${enc(next.inspectionCode)}` : inspectionsLink} className={buttonClass('primary', 'sm')}>
                         {next ? 'Perform the inspection' : 'Go to inspections'}
@@ -147,13 +147,13 @@ export function DashboardPage() {
                   )}
                 </div>
               </li>
-              <li className="flex items-start gap-16 border-t border-concrete pt-16">
-                <p className="lt-display w-32 shrink-0 text-xl font-heavy tabular-nums text-ink">{d.pendingMaintenanceTasks}</p>
-                <div className="min-w-0 pt-4 text-md text-ink">
+              <li className="flex items-start gap-14 rounded-control border border-concrete/80 bg-plaster/60 p-14">
+                <p className="lt-display flex h-36 w-36 shrink-0 items-center justify-center rounded-control border border-concrete bg-beam-tint/65 text-lg font-heavy tabular-nums text-beam">{d.pendingMaintenanceTasks}</p>
+                <div className="min-w-0 pt-2 text-md text-ink">
                   {d.pendingMaintenanceTasks === 1 ? 'maintenance task pending' : 'maintenance tasks pending'}
                   {tasks.data && overdue > 0 ? <span className="mt-2 block text-sm font-label text-amber-ink">{plural(overdue, 'is', 'are')} past the due date</span> : null}
                   {d.pendingMaintenanceTasks > 0 ? (
-                    <div className="mt-8">
+                    <div className="mt-10">
                       {/* Complete lives on the task list: one write, one confirmation, one place for its refusals. */}
                       <Link to={tasksLink} className={buttonClass('secondary', 'sm')}>
                         Go to maintenance tasks

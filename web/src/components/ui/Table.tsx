@@ -17,7 +17,7 @@ export function Th({ numeric, className, ...rest }: ThHTMLAttributes<HTMLTableCe
   return (
     <th
       scope="col"
-      className={cx('h-36 whitespace-nowrap border-b border-concrete px-12 text-left align-middle text-sm font-label text-ink-2', numeric && 'text-right', className)}
+      className={cx('h-38 whitespace-nowrap border-b border-concrete bg-plaster/45 px-16 text-left align-middle text-sm font-label text-ink-2', numeric && 'text-right', className)}
       {...rest}
     />
   );
@@ -26,7 +26,7 @@ export function Th({ numeric, className, ...rest }: ThHTMLAttributes<HTMLTableCe
 export function Td({ numeric, size = 'sm', className, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean; size?: 'sm' | 'md' }) {
   return (
     <td
-      className={cx('border-b border-concrete/70 px-12 py-8 align-middle text-ink', size === 'md' ? 'text-md' : 'text-sm', numeric && 'text-right tabular-nums', className)}
+      className={cx('border-b border-concrete/70 px-16 py-10 align-middle text-ink', size === 'md' ? 'text-md' : 'text-sm', numeric && 'text-right tabular-nums', className)}
       {...rest}
     />
   );

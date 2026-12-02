@@ -40,28 +40,62 @@ export function SignIn() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-beam">
-        <div className="mx-auto flex h-48 w-full max-w-[1248px] items-center px-16 lg:px-24">
+      <header className="border-b-2 border-brick/65 bg-beam shadow-card">
+        <div className="mx-auto flex h-56 w-full max-w-[1248px] items-center justify-between px-16 lg:px-24">
           <BrandMark />
+          <span className="hidden rounded-control border border-on-beam/20 bg-on-beam/10 px-10 py-4 text-xs text-on-beam-2 md:inline-block">
+            Shared-condominium rental and upkeep
+          </span>
         </div>
       </header>
-      <main id="main" className="flex flex-1 items-center justify-center px-16 py-32">
-        <div className="w-full max-w-[420px] rounded-panel border border-concrete bg-surface p-24 md:p-32">
-          <h1 className="lt-display font-display text-2xl leading-[36px]">Sign in</h1>
-          <p className="mt-8 text-md text-ink-2">Landlords and administrators see the properties they hold. Tenants see their own statements.</p>
-          <Form onSubmit={submit} className="mt-24 flex flex-col gap-16" noValidate>
-            {problem ? <ProblemNotice problem={problem} /> : null}
-            {lockedUntil ? <p className="text-sm text-ink">You can try again after {lockedUntil}.</p> : null}
-            <TextField label="Email" type="email" autoComplete="username" required error={missing.email || undefined} value={email} onChange={e => setEmail(e.target.value)} />
-            <TextField label="Password" type="password" autoComplete="current-password" required error={missing.password || undefined} value={password} onChange={e => setPassword(e.target.value)} />
-            <div className="pt-8">
-              <Button type="submit" variant="primary" className="w-full" loading={login.isPending} loadingLabel="Signing in">
-                Sign in
-              </Button>
+      <div className="lt-shell-band flex flex-1 flex-col">
+        <main id="main" className="relative z-10 flex flex-1 items-center justify-center px-16 py-32">
+          <div className="w-full max-w-[860px] overflow-hidden rounded-panel border border-concrete bg-surface shadow-float md:grid md:grid-cols-12">
+            <div className="lt-brand-pattern hidden flex-col justify-between border-r border-concrete bg-beam p-32 text-on-beam md:col-span-5 md:flex">
+              <div className="relative z-10">
+                <div className="h-3 w-36 rounded-control bg-brick" aria-hidden />
+                <p className="lt-display mt-16 text-xl font-heavy leading-[28px] text-on-beam">
+                  Every door in the building, in order.
+                </p>
+                <p className="mt-10 text-sm leading-[20px] text-on-beam-2">
+                  One system carrying occupancy, monthly statements, room condition and maintenance across shared units.
+                </p>
+              </div>
+              <div className="relative z-10 mt-32 flex flex-col gap-10">
+                <div className="rounded-control border border-on-beam/15 bg-on-beam/10 p-12">
+                  <p className="text-sm font-strong text-on-beam">Lintel Ledger</p>
+                  <p className="mt-2 text-xs text-on-beam-2">Stays, rent, utility shares, payments and deposits.</p>
+                </div>
+                <div className="rounded-control border border-on-beam/15 bg-on-beam/10 p-12">
+                  <p className="text-sm font-strong text-on-beam">Lintel Upkeep</p>
+                  <p className="mt-2 text-xs text-on-beam-2">Inspections, baseline checks, repairs and schedules.</p>
+                </div>
+              </div>
             </div>
-          </Form>
-        </div>
-      </main>
+            <div className="flex flex-col justify-center bg-surface p-24 md:col-span-7 md:p-36">
+              <div className="h-3 w-28 rounded-control bg-brick md:hidden" aria-hidden />
+              <h1 className="lt-display mt-12 font-display text-2xl leading-[36px] text-ink md:mt-0">Sign in</h1>
+              <p className="mt-8 text-md text-ink-2">
+                Landlords and administrators see the properties they hold. Tenants see their own statements.
+              </p>
+              <Form onSubmit={submit} className="mt-24 flex flex-col gap-16" noValidate>
+                {problem ? <ProblemNotice problem={problem} /> : null}
+                {lockedUntil ? <p className="text-sm text-ink">You can try again after {lockedUntil}.</p> : null}
+                <TextField label="Email" type="email" autoComplete="username" required error={missing.email || undefined} value={email} onChange={e => setEmail(e.target.value)} />
+                <TextField label="Password" type="password" autoComplete="current-password" required error={missing.password || undefined} value={password} onChange={e => setPassword(e.target.value)} />
+                <div className="pt-8">
+                  <Button type="submit" variant="primary" className="h-40 w-full" loading={login.isPending} loadingLabel="Signing in">
+                    Sign in
+                  </Button>
+                </div>
+              </Form>
+              <div className="mt-20 rounded-control border border-concrete/80 bg-plaster/70 px-12 py-10 text-xs text-ink-2">
+                Scoped session access per property grant or active tenant record.
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
