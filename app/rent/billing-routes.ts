@@ -132,7 +132,7 @@ export function mountBillingRoutes(app: Hono<Env>, deps: Deps): void {
     const from = sql`FROM billing_cycle bc JOIN property p ON p.property_id = bc.property_id`;
     const where = filters(staffPropertyPredicate(c.get('actor'), sql`bc.property_id`), [
       q.propertyCode === undefined ? null : sql`p.property_code = ${q.propertyCode}`,
-      q.status === undefined ? null : sql`bc.status = ${q.status}`,
+      q.status === undefined ? null : q.status === 'posted' ? sql`bc.status IN ('posted', 'reversed')` : sql`bc.status = ${q.status}`,
     ]);
     const rows = await db.execute<{ cycle_code: string; property_code: string; period_start: string; period_end: string; billing_date: string; due_date: string; status: string; created_at: string; reversed_at: string | null }>(sql`
       SELECT bc.cycle_code, p.property_code, bc.period_start::text AS period_start, bc.period_end::text AS period_end,
