@@ -1,0 +1,67 @@
+name: Unblocked Issue Notification
+
+# Reconciles org Project #1 (LINTEL) Blocked/Todo cards and notifies assignees
+# via a github-actions[bot] @mention comment (triggering GitHub email alerts)
+# when an issue has zero open blockers and moves from Blocked to Todo.
+#
+# Auth:
+# - Project #1 read/write: org GitHub App secrets PROJECT_APP_ID and
+#   PROJECT_APP_PRIVATE_KEY (recommended; org Projects: write, repo Issues: read),
+#   or fallback secret PROJECT_TOKEN.
+# - Label cleanup and bot comment: built-in GITHUB_TOKEN (issues: write).
+# - Optional repository variables:
+#   - UNBLOCK_CC_LOGINS: comma-separated handles to CC (for example: cikeyz)
+#   - UNBLOCK_ROLLOUT_AT: ISO-8601 UTC cutoff to skip pre-rollout transitions
+#   - PROJECT_APP_INSTALLATION_ID: optional override (auto-discovered by org)
+on:
+  issues:
+    types: [closed, reopened, unlabeled]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Inspect Project #1 without mutating status, labels, or comments"
+        type: boolean
+        default: false
+
+concurrency:
+  group: unblock-notify
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reconcile-unblocked:
+    name: Reconcile LINTEL Project #1 unblocked issues
+    if: >
+      github.event_name != 'issues' ||
+      github.event.action != 'unlabeled' ||
+      github.event.label.name == 'blocked'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.21.1"
+
+      - name: Verify unblock-notify unit tests
+        run: node --test .github/scripts/unblock-notify.test.mjs
+
+      - name: Reconcile Project #1 and notify unblocked assignees
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_APP_ID: ${{ secrets.PROJECT_APP_ID }}
+          PROJECT_APP_PRIVATE_KEY: ${{ secrets.PROJECT_APP_PRIVATE_KEY }}
+          PROJECT_APP_INSTALLATION_ID: ${{ vars.PROJECT_APP_INSTALLATION_ID }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          UNBLOCK_CC_LOGINS: ${{ vars.UNBLOCK_CC_LOGINS }}
+          UNBLOCK_ROLLOUT_AT: ${{ vars.UNBLOCK_ROLLOUT_AT }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: node .github/scripts/unblock-notify.mjs
