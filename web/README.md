@@ -102,12 +102,8 @@ Docker image builds it in its web stage.
 
 ## Gaps
 
-- No logo is chosen (docs/06-brand logo-usage.md is planned): BrandMark sets the
-  plain wordmark and the icons in public/brand/ are placeholders from
-  scripts/brand-icons.ts (the wordmark, its first letter at 16 and 32px).
-- The live palette's brick active-section bar on the slate beam is 2.51:1, under
-  the 3:1 UI floor; tests/contrast.test.ts records it as the one known failure,
-  and both finalist themes pass.
+- Task 1 selects X Door hanger with Narra Evergreen (#138 / PR #146). Logo integration and generated icons remain pending that PR; BrandMark and public/brand assets keep their current fallback until it lands.
+- #139 promotes Narra Evergreen into the base tokens and updates the design-language colour tables. All 33 contrast pairs are enforced for the base tokens, shipped palette and each theme without the former Slate/Brick exception; brass on evergreen is 3.20:1 (3:1 UI floor). The optional imports in index.css remain inactive. The existing manifest and browser theme-colour still need #146's generated assets, so brand asset checks and final integration are pending. Status tokens and typography remain unchanged.
 - A stay's unused credit (ADR0038, contract 1.18.0) is shown only where
   ADR0038 D5 puts it: the staff stay page always ("None" at zero) and the
   statement view (`/bills/:billNumber`, `/statements/:billNumber`) only above
@@ -352,7 +348,7 @@ demo database and scans the changed screens at 375, 1024 and 1280.
 
 [Evidence](../docs/07-testing/evidence/2026-11-11-web-usability/README.md)
 records results and limitations. Printed statement content, existing validation
-and the known palette contrast exception remain separate.
+remain separate; the former palette contrast exception is retired by #139.
 
 CI runs the payment/refusal flow at the end of web-a11y on its disposable
 four-seed database with `LINTEL_FLOW_ONLY=1`; this mode reuses the already
