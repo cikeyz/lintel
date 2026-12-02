@@ -10,33 +10,34 @@ The vernacular of the subject is the building itself: a beam carrying a load, ro
 
 ## Palette
 
-The six base colors are the locked brand palette. Text and control steps are derived from them to pass WCAG AA; the derivations are named so nobody reaches for a framework default. Each CSS variable is named for its role (what it does), not its hue, so a brand theme can replace the values without renaming anything; the Tailwind class names stay as before (column Class).
+Narra Evergreen is the brand baseline selected for X Door hanger in #138 / PR #146. Its 11 brand roles are promoted from `narra-evergreen.css` into `tokens.css` together with these tables (#139). Status roles and the white surface retain their existing values. Text and control steps meet the WCAG AA floors below. Each CSS variable is named for its role (what it does), not its hue, so a brand theme can replace the values without renaming anything; the Tailwind class names stay as before (column Class).
 
 | Token | Class | Hex | Role and reason |
 |---|---|---|---|
-| `--lt-beam` (Deep slate blue) | `beam` | #2F4156 | The beam: the top bar, primary buttons, focus ring, the wordmark. Building steel, calm, the brand primary. |
-| `--lt-ground` (Off-white plaster) | `plaster` | #F6F3EE | Page ground. Brand background. Used only behind panels, never as a panel fill. |
-| `--lt-line` (Warm concrete gray) | `concrete` | #C8C3BA | Hairlines between table rows and panel edges. Brand secondary. |
-| `--lt-accent` (Terracotta / brick) | `brick` | #C2603F | The bar under the active section. Nowhere else. |
-| `--lt-sage` (Muted sage) | `sage` | #6B8F71 | Vacant places and paid bills, through its text step `--lt-sage-ink`. |
-| `--lt-amber` (Amber) | `amber` | #D9A441 | Restricted places and overdue bills: meter hatch (with an amber-ink edge) and, through its tint, the one badge ground. |
+| `--lt-beam` (Narra evergreen) | `beam` | #173B34 | Top bar, primary buttons, focus ring and occupied meter cells. |
+| `--lt-ground` (Off-white plaster) | `plaster` | #F2F3EE | Page ground behind white panels. |
+| `--lt-line` (Neutral gray) | `concrete` | #C3C8C2 | Table hairlines and panel edges; not a control boundary. |
+| `--lt-accent` (Brass) | `brick` | #A87A22 | Active-section bar and brand graphics. The class name remains a compatibility alias. Never body text or a button fill. |
+| `--lt-sage` (Muted sage) | `sage` | #6B8F71 | Vacant places and paid bills, through `--lt-sage-ink`. Unchanged. |
+| `--lt-amber` (Amber) | `amber` | #D9A441 | Restricted places and overdue bills, through its ink and tint. Unchanged. |
 
-Derived steps (contrast measured against `--lt-surface` #FFFFFF and plaster):
+Derived steps (contrast measured from the token hexes against the white surface and plaster):
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `--lt-ink` | #1E2B38 | Body text; slate deepened, not a tinted black | 14.4:1 on white |
-| `--lt-ink-2` | #4A5663 | Secondary text, column heads | 7.5:1 on white, 6.8:1 on plaster |
-| `--lt-surface` | #FFFFFF | Panel and table fill (the working sheet) | n/a |
-| `--lt-line-strong` | #857E73 | Input and select borders (non-text UI, 3:1 minimum) | 4.0:1 on white |
-| `--lt-sage-ink` | #3F5F45 | "Vacant", "Paid" words | 7.2:1 on white |
-| `--lt-amber-ink` | #6E4C0E | "Restricted", "Overdue" words | 7.8:1 on white; 6.4:1 on the amber tint |
-| `--lt-amber-tint` | #F6E7C6 | The one badge ground (restricted, overdue) | n/a |
-| `--lt-danger` | #A23A26 | Error text and destructive confirmation; brick deepened | 6.6:1 on white |
-| `--lt-beam-hover` | #243446 | Primary button hover | n/a |
-| `--lt-beam-tint` | #E4E8ED | Selected row, hover row | n/a |
-| `--lt-on-beam` | #F6F3EE | Text on the beam and on primary buttons | 9.4:1 on the beam |
-| `--lt-on-beam-2` | #C8C3BA | Inactive sections and the account menu on the beam | 6.0:1 on the beam |
+| `--lt-ink` | #14261F | Body text | 15.83:1 on white |
+| `--lt-ink-2` | #475550 | Secondary text, column heads | 7.83:1 on white, 7.02:1 on plaster |
+| `--lt-surface` | #FFFFFF | Panel and table fill | n/a |
+| `--lt-line-strong` | #7B827D | Input and select borders (3:1 minimum) | 3.94:1 on white, 3.53:1 on plaster |
+| `--lt-sage-ink` | #3F5F45 | Vacant and Paid text | 7.16:1 on white |
+| `--lt-amber-ink` | #6E4C0E | Restricted and Overdue text | 7.77:1 on white, 6.35:1 on its tint |
+| `--lt-amber-tint` | #F6E7C6 | Restricted and overdue badge ground | n/a |
+| `--lt-danger` | #A23A26 | Errors and destructive confirmation | 6.63:1 on white, 5.36:1 on its tint |
+| `--lt-danger-tint` | #F7E3DE | Problem notice and invalid control ground | n/a |
+| `--lt-beam-hover` | #102C27 | Primary button hover | n/a |
+| `--lt-beam-tint` | #E1E9E6 | Selected and hovered rows | n/a |
+| `--lt-on-beam` | #F2F3EE | Text on the beam and primary buttons | 11.00:1 on the beam |
+| `--lt-on-beam-2` | #BCCAC5 | Quieter text on the beam | 7.24:1 on the beam |
 
 Tailwind's default palette is removed at the theme layer (`--color-*: initial`); a class such as `bg-indigo-500` produces nothing.
 
@@ -62,23 +63,21 @@ Scale (px / line height), set per size instead of one 1.5 everywhere:
 
 Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented word in a heading, no monospace for unit, room or bed codes (they are set in Work Sans with tabular figures, weight 560).
 
-## Brand (provisional)
+## Brand
 
-The logo and palette are still being chosen. The [identity exploration](../06-brand/identity/README.md) holds the candidates: 26 marks, 10 palettes, a brand guidelines draft on a superseded mark, and a tournament judged by AI subagents (a structured AI critique, not user research) that left three finalists: Q Due-day door with Narra & Gold, X Door hanger with Narra Evergreen, and P Receipt L with Narra Evergreen. CK has not picked one.
+Task 1 selects **X Door hanger with Narra Evergreen** (#138 / PR #146). The colour tables above and `tokens.css` use that palette (#139). The [identity exploration](../06-brand/identity/README.md) retains the earlier candidates and superseded draft guide as exploration history.
 
-Until a pick lands, the tokens above stay on the locked Slate and Brick palette. The beam no longer draws the post-and-beam glyph, which the project lead rejected in October 2026 ([brand guide](../06-brand/brand-guide.md)); it sets the plain wordmark `lintel` in the display face, a neutral placeholder with no invented symbol. Rules from the exploration that already agree with this page and carry over whatever is chosen:
+Logo integration and generated brand assets remain dependent on #138 / PR #146. Until that work lands, `BrandMark` retains the plain `lintel` wordmark fallback. Carl's approval of the paired documentation and token update remains a requirement of #139.
 
-- The accent is never a button fill. Buttons use the dark tile colour, because light text on the warm accents falls under 4.5:1 (white on copper is 3.5:1 in the guide draft).
-- The accent is never body text; brass and gold accents sit near 3.2 to 3.4:1 on light grounds, which is graphics-only contrast.
-- Work Sans stays the text and data face with tabular figures, and Archivo stays the display face; Figtree is reserved for the wordmark and marketing.
-
-When CK picks a finalist, the colour tables above, `web/src/styles/tokens.css` and the critique evidence change together in one PR, with contrast measured again (see the next steps in the [identity README](../06-brand/identity/README.md#next-steps)). The next section is how that PR is made.
+- Primary buttons and links use evergreen. Brass is for brand graphics and the active-section indicator, which is 3.20:1 on evergreen (above the 3:1 UI floor).
+- Brass is never body text or a button fill: white text on brass falls below the 4.5:1 normal-text floor.
+- Status colours and typography remain unchanged by #139. After #146 lands, reconcile these files with its final typography and layout, then rerun the required checks.
 
 ## Theme and brand swap
 
 Every colour in web/ comes from the `:root` block of [web/src/styles/tokens.css](../../web/src/styles/tokens.css); the Tailwind theme, `index.css`, the capacity meter and the floating shadow read those variables, and `web/tests/brand.test.tsx` fails on a colour literal anywhere else in `web/src/` (theme files excepted). The brand mark, the favicons, the app icons and the web manifest come from one folder, [web/public/brand/](../../web/public/brand/), and one config, [web/src/brand.ts](../../web/src/brand.ts).
 
-Brand themes. A theme file overrides the brand roles and nothing else: `--lt-beam`, `--lt-beam-hover`, `--lt-beam-tint`, `--lt-on-beam`, `--lt-on-beam-2`, `--lt-ground`, `--lt-line`, `--lt-line-strong`, `--lt-accent`, `--lt-ink`, `--lt-ink-2`. The status roles (sage, amber, danger) and the white surface are left alone because they carry meaning, not brand. Two themes are ready and not active:
+Brand themes. A theme file overrides the brand roles and nothing else: `--lt-beam`, `--lt-beam-hover`, `--lt-beam-tint`, `--lt-on-beam`, `--lt-on-beam-2`, `--lt-ground`, `--lt-line`, `--lt-line-strong`, `--lt-accent`, `--lt-ink`, `--lt-ink-2`. The status roles (sage, amber, danger) and the white surface are left alone because they carry meaning, not brand. Narra Evergreen now matches the base tokens. Both optional imports remain inactive in `index.css` until the logo and theme integration in #138 / PR #146:
 
 | File | Palette | Finalists | Beam | Ground | Accent |
 |---|---|---|---|---|---|
@@ -92,7 +91,7 @@ Tile, main and accent are the catalogue hex ([palette catalogue](../06-brand/ide
 @import './themes/narra-evergreen.css';
 ```
 
-Contrast check. `web/tests/contrast.test.ts` (part of `npm --prefix web test`; alone `npm --prefix web run contrast`) measures 33 foreground and ground pairs taken from the components (text, large text and non-text UI) for the live tokens and for every file in `web/src/styles/themes/`. It fails a text pair under 4.5:1, a large-text pair under 3:1 and a UI pair (input borders, the focus ring, meter cells, the active-section bar) under 3:1, the WCAG 2.2 AA floors of SC 1.4.3 and 1.4.11; disabled controls are exempt. One live failure is recorded rather than hidden: the brick bar on the slate beam is 2.51:1 (the catalogue's "accent on tile"); both finalist themes pass every pair (brass 3.20:1, gold 3.25:1 on their beams).
+Contrast check. `web/tests/contrast.test.ts` (part of `npm --prefix web test`; alone `npm --prefix web run contrast`) measures 33 foreground and ground pairs taken from the components (text, large text and non-text UI) for the base tokens, the shipped palette (base plus active imports), and every file in `web/src/styles/themes/`. It fails a text pair under 4.5:1, a large-text pair under 3:1 and a UI pair (input borders, the focus ring, meter cells, the active-section bar) under 3:1, the WCAG 2.2 AA floors of SC 1.4.3 and 1.4.11; disabled controls are exempt. Every pair must pass without an exception list. The former Slate and Brick active-section exception (2.51:1) is retired; the base and shipped Narra Evergreen bar measure 3.20:1. Theme checks retain the same floors and the same 33 pairs. These token checks do not constitute a manual WCAG audit or cover every image, opacity and composited background.
 
 Logo slot. `BrandMark` (web/src/components/BrandMark.tsx) is the only mark the app header and the sign-in header render. With `brand.logo` null it sets the wordmark `lintel` in Archivo, the display face. Dropping in the chosen logo:
 
@@ -121,7 +120,7 @@ Motion only answers an action: a dialog or menu opens (opacity and a 4px transla
 
 ## Layout concept
 
-The shell is a doorway. A full-width slate beam (48px) carries the brand mark (the `BrandMark` slot: the plain wordmark until a logo is chosen), the section links and the account menu; the page below is the opening. The active section is marked by a 3px brick bar under its link. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
+The shell is a doorway. A full-width evergreen beam (48px) carries the brand mark (the `BrandMark` slot: the plain wordmark until a logo is chosen), the section links and the account menu; the page below is the opening. The active section is marked by a 3px brass bar under its link. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
 
 ```
 +--------------------------------------------------------------------------+
@@ -140,13 +139,13 @@ The shell is a doorway. A full-width slate beam (48px) carries the brand mark (t
   +----------------------------------------------------------------------+
 ```
 
-The capacity meter is the one bold element of the Ledger screens: one square cell per place a room or unit can hold, filled slate when taken, outlined in `--lt-line-strong` when vacant, amber-hatched with an amber-ink edge when restricted. It is drawn as inline SVG (a pattern fill, not a CSS gradient). It encodes the derived capacity and occupants the API returns (ADR0020 D1) and has a text equivalent ("6 of 6 taken") for assistive technology. Above 12 places it switches to a single proportional bar so the cell row never wraps.
+The capacity meter is the one bold element of the Ledger screens: one square cell per place a room or unit can hold, filled evergreen when taken, outlined in `--lt-line-strong` when vacant, amber-hatched with an amber-ink edge when restricted. It is drawn as inline SVG (a pattern fill, not a CSS gradient). It encodes the derived capacity and occupants the API returns (ADR0020 D1) and has a text equivalent ("6 of 6 taken") for assistive technology. Above 12 places it switches to a single proportional bar so the cell row never wraps.
 
 Staff screens below 768px keep the beam to the mark, the current section and a Menu trigger; the other sections move into that menu with the account items, and dense tables become labelled row lists (one block per row, the same fields). Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Archivo 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
 
 ## Components (built once, tokens only)
 
-Button (primary filled slate, secondary outlined, quiet text), text input, select (Radix), menu (Radix dropdown), tooltip (Radix), tabs (Radix), table, dialog (Radix), form field (label, hint, error), toast (Radix), empty state, status badge, money, date, capacity meter. Each has default, hover, focus-visible (2px slate ring with 2px offset), active, disabled, loading and error states where the state applies; the [component gallery](../../web/src/components/ui/README.md) lists them. Radix supplies keyboard and focus behavior only; all styling comes from tokens.
+Button (primary filled evergreen, secondary outlined, quiet text), text input, select (Radix), menu (Radix dropdown), tooltip (Radix), tabs (Radix), table, dialog (Radix), form field (label, hint, error), toast (Radix), empty state, status badge, money, date, capacity meter. Each has default, hover, focus-visible (2px evergreen ring with 2px offset), active, disabled, loading and error states where the state applies; the [component gallery](../../web/src/components/ui/README.md) lists them. Radix supplies keyboard and focus behavior only; all styling comes from tokens.
 
 Rules: one filled primary button per screen; no icon in front of buttons; one badge per row at most, and in long lists an exception state is colored text, not a badge, so a page of overdue bills is not a column of chips; links never end in an arrow; meta lines are separate cells or sentences, never "A · B · C".
 
@@ -167,7 +166,7 @@ Plain, sentence case, active voice, the same verb through a flow ("Record paymen
 | CAPACITY_EXCEEDED | The room is full for those dates. Pick another place or other dates. |
 | RATE_LIMITED | Too many requests in a short time. Wait a moment, then repeat the action. |
 
-## Plan review: would this be produced for any similar app?
+## Original plan review (2026-10-17, historical rationale)
 
 The plan was written, then checked against the two sources' default clusters and a thought experiment ("design an admin UI for a rental app"). What changed:
 
