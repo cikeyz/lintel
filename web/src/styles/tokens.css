@@ -9,21 +9,21 @@
    * Colour roles. A brand theme (src/styles/themes/) overrides these values and
    * nothing else; the names say what a colour does, not what it looks like, so a
    * new palette drops in without touching a component. Values below are the
-   * locked Slate and Brick palette (docs/06-brand/brand-guide.md).
+   * Narra Evergreen palette selected in #138 and promoted in #139.
    */
 
   /* Brand roles: change with the chosen palette. */
-  --lt-beam: #2f4156; /* Deep slate blue: top bar, primary buttons, links, focus ring, meter fill */
-  --lt-beam-hover: #243446; /* Primary button hover */
-  --lt-beam-tint: #e4e8ed; /* Selected and hover rows, text selection */
-  --lt-on-beam: #f6f3ee; /* Text on the beam */
-  --lt-on-beam-2: #c8c3ba; /* Quieter text on the beam: inactive sections, account menu */
-  --lt-ground: #f6f3ee; /* Off-white plaster: the page ground behind panels */
-  --lt-line: #c8c3ba; /* Warm concrete gray: hairlines, panel edges, disabled fills */
-  --lt-line-strong: #857e73; /* Input and select borders (3:1 UI contrast) */
-  --lt-accent: #c2603f; /* Terracotta brick: the active-section bar. Never text, never a button fill */
-  --lt-ink: #1e2b38; /* Body text; the beam deepened */
-  --lt-ink-2: #4a5663; /* Secondary text, column heads */
+  --lt-beam: #173b34; /* Narra evergreen: top bar, primary buttons, links, focus ring, meter fill */
+  --lt-beam-hover: #102c27; /* Primary button hover */
+  --lt-beam-tint: #e1e9e6; /* Selected and hover rows, text selection */
+  --lt-on-beam: #f2f3ee; /* Text on the beam */
+  --lt-on-beam-2: #bccac5; /* Quieter text on the beam: inactive sections, account menu */
+  --lt-ground: #f2f3ee; /* Off-white plaster: the page ground behind panels */
+  --lt-line: #c3c8c2; /* Neutral gray: hairlines, panel edges, disabled fills */
+  --lt-line-strong: #7b827d; /* Input and select borders (3:1 UI contrast) */
+  --lt-accent: #a87a22; /* Brass accent: the active-section bar. Never text, never a button fill */
+  --lt-ink: #14261f; /* Body text; the beam deepened */
+  --lt-ink-2: #475550; /* Secondary text, column heads */
   --lt-surface: #ffffff; /* Panel and table fill */
 
   /* Status roles: carry meaning, so they stay put when the brand palette changes. */
