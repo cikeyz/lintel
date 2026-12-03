@@ -44,10 +44,10 @@ Tailwind's default palette is removed at the theme layer (`--color-*: initial`);
 
 | Role | Face | Setting |
 |---|---|---|
-| Display: page titles, the wordmark, panel titles | Archivo (variable, width axis) | width 84 (semi-condensed), weight 640 to 760, tracking -0.01em at 24px and above |
-| Text and data: body, tables, forms, buttons | Work Sans (variable) | weight 400 body, 560 labels and buttons, 640 emphasis; `font-variant-numeric: tabular-nums` on every number |
+| Display: page titles, the wordmark fallback, panel titles | Figtree (variable) | weight 680 to 700, tracking -0.01em at 24px and above |
+| Text and data: body, tables, forms, buttons | DM Sans (variable) | weight 400 body, 560 labels and buttons, 640 emphasis; `font-variant-numeric: tabular-nums` on every number |
 
-Why: Work Sans is on the brand's suggested list and carries real tabular figures (checked: the `tnum` feature exists in the shipped woff2). Archivo condensed reads like the stencilled signage on a condominium directory board and gives titles a sturdier voice than the body without changing genre. Both are self-hosted (`@fontsource-variable/*`), so the CSP stays at 'self'.
+Why: DM Sans is on the brand guide's suggested list and carries clear tabular figures (`tnum`); Figtree matches the lowercase `lintel` wordmark in the chosen X Door hanger lockup so page titles and the header speak in one geometric voice. Both are self-hosted (`@fontsource-variable/*`), so the CSP stays at 'self'.
 
 Scale (px / line height), set per size instead of one 1.5 everywhere:
 

@@ -3,8 +3,8 @@
 The Lintel browser SPA (docs/03-architecture/c4-containers.md): React + Vite,
 TanStack Query for server state, Zustand for the session, Tailwind through the
 Lintel tokens only. Design plan and rules: [design language](../docs/04-ui/design-language.md).
-Tokens: [src/styles/tokens.css](src/styles/tokens.css), the one colour source; brand themes
-in [src/styles/themes/](src/styles/themes/) (not active). Components:
+Tokens: [src/styles/tokens.css](src/styles/tokens.css), the base colour source; active brand theme
+`narra-evergreen.css` in [src/styles/themes/](src/styles/themes/). Components:
 [src/components/ui](src/components/ui/README.md). Theme and logo drop-in: [design language, Theme and brand swap](../docs/04-ui/design-language.md#theme-and-brand-swap).
 
 ## Layout
@@ -13,10 +13,10 @@ in [src/styles/themes/](src/styles/themes/) (not active). Components:
 |---|---|
 | src/api/ | Contract types generated from contracts/openapi.yaml (schema.d.ts), the fetch client that checks every response with contracts/zod, problem-code copy, query hooks |
 | src/session/ | Signed-in user and the in-memory CSRF token |
-| src/brand.ts | The brand slot: product name, wordmark and the chosen logo (none yet) |
+| src/brand.ts | The brand slot: product name, wordmark and the active X Door hanger beam lockup (`/brand/logo-on-beam.svg`) |
 | src/shell/ | The beam (top bar), role-aware navigation, page header |
 | src/components/ | Shared components, the BrandMark logo slot and the capacity meter |
-| src/styles/ | tokens.css (every colour, type, space, radius, shadow and motion token), index.css (base styles and the one-line theme switch), themes/ (finalist palettes, not active) |
+| src/styles/ | tokens.css (base colour, type, space, radius, shadow and motion tokens), index.css (base styles and active `narra-evergreen.css` import), themes/ (finalist palettes) |
 | public/brand/ | Favicons (16, 32), apple-touch icon (180), app icons (192, 512, maskable 512) and the web manifest, written by scripts/brand-icons.ts |
 | scripts/ | Contract type check, the theme reader (theme.ts) and the brand icon writer (brand-icons.ts) |
 | src/pages/ | One file per screen |
@@ -102,12 +102,7 @@ Docker image builds it in its web stage.
 
 ## Gaps
 
-- No logo is chosen (docs/06-brand logo-usage.md is planned): BrandMark sets the
-  plain wordmark and the icons in public/brand/ are placeholders from
-  scripts/brand-icons.ts (the wordmark, its first letter at 16 and 32px).
-- The live palette's brick active-section bar on the slate beam is 2.51:1, under
-  the 3:1 UI floor; tests/contrast.test.ts records it as the one known failure,
-  and both finalist themes pass.
+- Brand docs (`docs/06-brand/logo-usage.md`) and retiring the base Slate/Brick token table in `tokens.css` / `design-language.md` remain tracked under #139; `narra-evergreen.css` is active in `index.css` and passes all 33 pairs in `tests/contrast.test.ts` (brass on evergreen beam is 3.20:1, above the 3:1 UI floor).
 - A stay's unused credit (ADR0038, contract 1.18.0) is shown only where
   ADR0038 D5 puts it: the staff stay page always ("None" at zero) and the
   statement view (`/bills/:billNumber`, `/statements/:billNumber`) only above
