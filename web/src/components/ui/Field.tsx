@@ -32,8 +32,8 @@ export function FieldShell({ id, label, hint, error, children }: FieldShellProps
 }
 
 export const controlClass =
-  'h-36 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink ' +
-  'placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 ' +
+  'h-40 w-full rounded-control border border-line-strong bg-surface px-12 text-md text-ink ' +
+  'transition-[border-color,box-shadow] duration-100 placeholder:text-ink-2 hover:border-ink disabled:cursor-not-allowed disabled:bg-plaster disabled:text-ink-2 ' +
   'aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-tint/40';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
@@ -69,7 +69,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={cx(controlClass.replace('h-36 ', ''), 'min-h-72 resize-y py-8', className)}
+        className={cx(controlClass.replace('h-40 ', ''), 'min-h-72 resize-y py-8', className)}
         {...rest}
       />
     </FieldShell>
