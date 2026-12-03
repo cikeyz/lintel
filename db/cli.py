@@ -8,7 +8,7 @@ import pg
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
-    sub.add_parser('migrate', help='Apply the whole chain to an empty public schema on PG16')
+    sub.add_parser('migrate', help='Verify checksums and apply pending migrations on PG16')
     seed = sub.add_parser('seed', help='Load one synthetic scenario in dependency order')
     seed.add_argument('scenario', choices=['001_core1205', '002_extra_demo', '003_move_out', '004_transfer'])
     verify = sub.add_parser('verify', help='Read-only fixture assertions; fail on any mismatch')
@@ -17,9 +17,13 @@ def main():
     sub.add_parser('counts', help='Row counts and opaque fingerprints for synthetic fixture replay')
     args = parser.parse_args()
     if args.action == 'migrate':
-        pg.migrate()
-        files = sorted((pg.ROOT / 'db/migrations').glob('[0-9][0-9][0-9]_*.sql'))
-        print(json.dumps({'server': pg.sql('SHOW server_version;'), 'applied': [p.name for p in files]}))
+        summary = pg.migrate()
+        print(json.dumps({
+            'server': pg.sql('SHOW server_version;'),
+            'applied': summary['applied'],
+            'baselined': summary['baselined'],
+            'verified': summary['verified'],
+        }))
     elif args.action == 'seed':
         pg.seed(args.scenario)
         print(json.dumps({'seed': args.scenario, 'transaction': 'committed'}))
