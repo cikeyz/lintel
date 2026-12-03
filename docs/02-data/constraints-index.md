@@ -12,7 +12,7 @@ D = ON DELETE RESTRICT, ON UPDATE CASCADE. Grants use D; the sourced session-to-
 
 ## ADR0039 integrity and configuration protocol
 
-Migration 023 removes app INSERT on payment_credit, credit_application, credit_refund and credit_refund_part. A dedicated NOLOGIN lintel_ledger_writer owns the four fixed-search-path credit-entry trigger functions; only it may execute apply/refund/settle mutators. The four internal entry trigger functions reject noncanonical tables and cannot be attached by PUBLIC or lintel_app. Existing bill/credit/deposit locks and append-only protections remain. Deferred constraint trigger check_reversal_offsets on billing_run_reversal validates every nonzero run bill's canonical negating line at commit. This is a SQL-owned constraint trigger, not a row CHECK.
+Migration 023 (updated by migration 027 / ADR0041) removes app INSERT/UPDATE/DELETE on `credit_use` and retains `lintel_ledger_writer` ownership of the fixed-search-path credit-entry triggers and apply/refund/settle mutators. The internal entry trigger functions reject noncanonical tables and cannot be attached by PUBLIC or `lintel_app`. Existing bill/credit/deposit locks and append-only protections remain. Deferred constraint trigger `check_cycle_reversal_offsets` on `billing_cycle` validates every nonzero run bill's canonical negating line at commit. This is a SQL-owned constraint trigger, not a row CHECK.
 
 Migration 024 adds guard_stable_ancestry on rental_unit, room, bed_space, property_asset and billing_cycle and guard_bill_property on bill. Identity parent legs are immutable, and bill cycle/tenancy properties must agree. No FK actions or column shapes change.
 
@@ -263,9 +263,11 @@ Migration 026 / ADR0040 removes table-wide UPDATE, DELETE and TRUNCATE on alloca
 | posted bill/item/allocation/payment immutability | 004 | INV-IMMUT-001 | No money update/delete; regular and final headers are separate kinds. |
 | condition/repair/history preservation | 008-010 | INV-HIST-003 | No DELETE route; FK RESTRICT; asset retirement keeps history. |
 | transfer history pairing: lintel_tenancy_effects transfer legs and the deferred check_transfer_pair constraint trigger on occupancy_history | 018 | BR-OCC-10, BR-TEN-06, INV-HIST-002 | A close of the tenancy named in lintel.transfer_from_tenancy_id records transfer_out (audit TRANSFER_OUT); an insert made while it is set records transfer_in (audit TRANSFER_IN) only when it continues that ended stay of the same tenant; at commit every transfer_out has its transfer_in and the reverse (same tenant, same recorded_at, old upper = new lower); no column added (ADR0025 D4/D5; db/tests TC-FR-002-PG16-03/04). check_transfer_pair is a trigger, not a table constraint, and the Drizzle checker lists it as SQL-owned. |
-| guard_task (lintel_guard_task) on maintenance_task, replaced | 010/020 | FR-014, INV-HIST-003 | 010: a scheduled task's asset is its schedule's asset (23514); done if and only if completed_at is set (23514); a done task never changes (55000). 020 (ADR0031 D10) keeps the first two (completed_at must be NULL on pending and cancelled) and on UPDATE: task_code, schedule_id, asset_id and created_at never change (55000 task identity is retained); a done or cancelled task may only return to pending with the same due date (55000 completed task is retained / cancelled task is retained); a status change keeps the due date (55000). retain_tasks still refuses DELETE and TRUNCATE (db/tests TC-FR-014-PG16-02/03). |
+| guard_upkeep_task (lintel_guard_upkeep_task) and retain_upkeep_tasks on upkeep_task | 028 | FR-014, INV-HIST-003 | Replaces legacy maintenance_task/repair triggers (ADR0042): enforces spatial agreement with property_asset/damage_report, schedule-asset match, core identity immutability, completed damage_repair immutability, routine_maintenance reopen-to-pending with unchanged due date, and refuses DELETE/TRUNCATE. |
 | guard_payment_receipt (lintel_guard_payment_receipt) on payment | 019 | FR-003 | An official_receipt_number already on a payment of the same property (through bill, tenancy and space) raises 23505 named uq_payment_official_receipt_property; a transaction advisory lock on (property, number) serializes concurrent inserts; NULL numbers never clash; the same number at another property is accepted (ADR0029 D5; db/tests TC-FR-003-PG16-07/08). It is a trigger, not a table constraint, because the property is derived, not stored on payment. Index ix_payment_official_receipt_number serves the lookup. |
-| guard_billing_run_reversal (lintel_guard_billing_run_reversal) and append-only trigger on billing_run_reversal | 021 | FR-006, BR-BILL-10, INV-IMMUT-001 | Locks the cycle row first, raises 23514 for a cycle that is not posted or whose regular bills carry a payment, credit_application or deposit_settlement row, and 42501 without a current staff grant on the cycle's property; no UPDATE/DELETE/TRUNCATE (ADR0032 D5, D8; db/tests TC-FR-006-PG16-04). |
+| guard_cycle (lintel_guard_cycle) and check_cycle_reversal_offsets on billing_cycle | 027 | FR-006, BR-BILL-10, INV-IMMUT-001 | Replaces legacy billing_run_reversal triggers (ADR0041): locks regular bills, permits posted->reversed only with authorized staff grant, non-blank reason, and no payment/credit_use/deposit_settlement rows on regular bills; deferred constraint trigger verifies exact negating bill_item adjustment rows at commit; reversed cycles are immutable. |
+| guard_credit_use (lintel_guard_credit_use) and append_credit_use on credit_use | 027 | FR-003, INV-IMMUT-001 | Locks originating payment FOR UPDATE, verifies same-tenancy lineage and SUM(credit_use.amount) <= payment.credit_forwarded_amount; refuses UPDATE/DELETE/TRUNCATE (ADR0041). |
+| guard_credit_refund_lifecycle (lintel_guard_credit_refund_lifecycle) and retain_credit_refunds on credit_refund | 027 | FR-007, INV-IMMUT-001 | Enforces one-way owed->paid transition with authorized staff grant and non-blank payout fields; core identity and paid rows are immutable; refuses DELETE/TRUNCATE (ADR0041). |
 | verified_charge_report guard, link and append-only triggers | 017 | FR-018, INV-IMMUT-001 | Every charged report verified tenant-caused of the inspection; position 1 = report_id; no UPDATE/DELETE (db/tests FR-018 PG16 regressions). |
 | derived views, each detail source pre-aggregated | 004/009 | INV-DERIV-001 | Totals/paid/credit/balance are SUM-based; deposit_apply credited exactly once. |
 | CREATE EXTENSION IF NOT EXISTS btree_gist | 001 | INV-OCC-002 | Install before tenancy EXCLUDE statements. |
@@ -294,11 +296,13 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | bill_item | (bill_id, item_key) | unique btree (constraint) | One line per key on a bill | Q3, A3 |
 | bill_item | (allocation_id) | unique btree (constraint uq_bill_item_allocation) | Trace a statement line back to its share; backing index also serves NULL-filtered lookups, no redundant index | U-A2, A2 rule-per-line |
 | payment | (bill_id) | btree | Payments for one bill, the FOR UPDATE path | Q5, A3 replay |
-| payment_credit | (tenancy_id) | btree | Open credits of one tenancy, oldest first | ADR0021 consumption |
-| credit_application | (payment_id) | btree | Consumed part of one credit | ADR0021 consumption |
-| credit_application | (bill_id) | btree | Credit applied to one bill | v_bill_paid |
-| credit_refund | (tenancy_id) | btree | Refunds of one tenancy and the refund counter | ADR0022 refund |
-| credit_refund_part | (payment_id) | btree | Refunded part of one credit | ADR0022 open credit |
+| credit_use | (payment_id) | btree | Consumed part of one originating payment credit | ADR0041 open credit |
+| credit_use | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Credit applied to one bill | v_bill_paid |
+| credit_use | (refund_id) WHERE refund_id IS NOT NULL | btree partial | Credit funding one refund | ADR0041 refund lineage |
+| credit_use | (refund_id, payment_id) WHERE use_kind = 'refund_part' | unique btree partial | One refund-part row per (refund, payment) pair | ADR0041 refund funding |
+| credit_refund | (tenancy_id) | btree | Refunds of one tenancy and the refund counter | ADR0022/0041 refund |
+| credit_refund | (transaction_reference) WHERE transaction_reference IS NOT NULL | unique btree partial | Idempotent payout reference | ADR0041 payout |
+| credit_refund | (status) WHERE status = 'owed' | btree partial | Pending owed refunds lookup | ADR0041 refund queue |
 | verified_charge_report | (report_id) | btree | Charges a report is linked to | ADR0023 D1 |
 | deposit_settlement | (tenancy_id) | btree | Settlement lookups per tenancy (move-out flow) | A5, settlement screen |
 | deposit_settlement | (bill_id) WHERE bill_id IS NOT NULL | btree partial | Bill-linked settlement applications | A5, settlement screen |
@@ -316,17 +320,19 @@ Constraint-backed indexes are not authored twice. Expression/partial indexes nee
 | inspection | (tenancy_id) | btree | Inspections for one tenancy | A5, move-out trigger |
 | condition_record | (asset_id, recorded_at) | btree | Baseline and final rows for one asset | INV-DMG-001, UAT-12 |
 | damage_report | (asset_id, issue_category_id, reported_at) | btree | Recurring detection, 3+ in 6 months | Q10, PROP:129 |
-| repair | (report_id) | btree | Repairs behind one report | v_repair_history |
+| upkeep_task | (report_id) WHERE report_id IS NOT NULL | btree partial | Repairs behind one damage report | v_repair_history |
+| upkeep_task | (asset_id) WHERE asset_id IS NOT NULL | btree partial | Tasks/repairs for one asset | ADR0042 asset history |
+| upkeep_task | (unit_id, room_id) | btree | Spatial work-order lookup | ADR0042 upkeep screens |
 | verified_charge | (inspection_id, tenancy_id) | unique btree (constraint) | One charge per inspection per tenancy | Q8 |
 | property_asset | (unit_id, room_id) | btree | Assets of a space; leftmost-prefix covers unit-only scans, add a plain (unit_id) row at freeze if scans prove otherwise | Lintel Upkeep screens, baseline gate |
 | maintenance_schedule | (asset_id) | btree | Schedules for one asset | maintenance screen |
-| maintenance_task | (due_date) WHERE status = 'pending' | btree partial | Overdue is derived, so only pending rows matter | overdue probe, PROP:147 |
+| upkeep_task | (due_date) WHERE status = 'pending' | btree partial | Overdue is derived, so only pending rows matter | overdue probe, PROP:147 |
 | tenant | (contact_email) WHERE contact_email IS NOT NULL | unique btree partial (authored, not auto-created) | UQ when present; ships as CREATE UNIQUE INDEX ... WHERE | OD-12 contact rule |
 | app_user | (email) | unique citext btree (constraint) | Login identifier lookup | auth |
 | damage_report | (baseline_condition_id) WHERE baseline_condition_id IS NOT NULL | btree partial | Baseline provenance lookup | FR-011/FR-012 |
 | damage_report | (inspection_id, tenancy_id) | btree | Aggregate eligible reports for one move-out charge | FR-018/FR-021 |
 | inspection | (tenancy_id, kind) | unique btree (constraint) | Idempotent inspection headers | FR-012/FR-020 |
-| maintenance_task | (schedule_id, due_date) | unique btree (constraint) | Scheduler reruns | FR-014 |
+| upkeep_task | (schedule_id, due_date) WHERE schedule_id IS NOT NULL | unique btree partial | Scheduler reruns | FR-014, ADR0042 |
 | audit_log | actor_id, meta.idempotency.route, meta.idempotency.key_hash WHERE idempotency present | unique expression btree (authored) | Durable domain mutation replay | FR-024 |
 
 ## 4. Transaction gates
