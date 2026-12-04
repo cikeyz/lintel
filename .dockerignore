@@ -15,7 +15,8 @@
 backups
 pgdata
 docs
-scripts
+scripts/*
+!scripts/verify_migration_checksums.py
 web/e2e
 MEMORY.md
 JOURNAL.md
