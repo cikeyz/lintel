@@ -89,6 +89,62 @@ type ReportLock = {
   status: string; classification: string; resolution_note: string | null;
 };
 
+async function scopedReport(executor: Executor, actor: Actor, code: string): Promise<void> {
+  const rows = await executor.execute(sql`
+    SELECT 1 FROM damage_report d JOIN rental_unit u ON u.unit_id = d.unit_id
+    WHERE d.report_code = ${code} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
+  if (!rows.rows[0]) throw problems.notFound();
+}
+
+async function scopedInspection(executor: Executor, actor: Actor, code: string): Promise<{ inspection_id: string; tenancy_code: string }> {
+  return one<{ inspection_id: string; tenancy_code: string }>(executor, sql`
+    SELECT i.inspection_id::text AS inspection_id, t.tenancy_code FROM inspection i JOIN tenancy t ON t.tenancy_id = i.tenancy_id ${TENANCY_SPACE}
+    WHERE i.inspection_code = ${code} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
+}
+
+async function scopedBaseline(executor: Executor, actor: Actor, code: string): Promise<{ condition_id: string }> {
+  return one<{ condition_id: string }>(executor, sql`
+    SELECT c.condition_id::text AS condition_id FROM condition_record c JOIN property_asset a ON a.asset_id = c.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
+    WHERE c.condition_code = ${code} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
+}
+
+async function resolveCreateTarget(executor: Executor, actor: Actor, body: {
+  unitCode: string; roomCode?: string | null; spaceCode?: string | null; tenancyCode?: string | null; assetCode?: string | null;
+  issueCategoryCode: string; attachmentRefs?: string[];
+}): Promise<{ leg: Leg; propertyId: string; tenancy: TenancyRef | null; asset: AssetRef | null; categoryId: string }> {
+  let leg: Leg;
+  let propertyId: string;
+  let tenancy: TenancyRef | null = null;
+  let asset: AssetRef | null = null;
+  if (actor.role === 'tenant') {
+    const stays = await ownActiveTenancies(executor, actor);
+    // lintel_guard_tenancy forbids overlapping stays of one tenant, so at most one stay is current.
+    tenancy = stays[0] ?? null;
+    if (!tenancy || (body.tenancyCode != null && body.tenancyCode !== tenancy.tenancy_code)) throw problems.notFound();
+    leg = await tenantLeg(executor, tenancy, body);
+    propertyId = tenancy.property_id;
+    if (body.assetCode != null) {
+      asset = await one<AssetRef>(executor, sql`
+        SELECT a.asset_id::text AS asset_id, a.unit_id::text AS unit_id, a.room_id::text AS room_id, a.bed_space_id::text AS bed_space_id, u.property_id::text AS property_id
+        FROM property_asset a JOIN rental_unit u ON u.unit_id = a.unit_id
+        WHERE a.asset_code = ${body.assetCode} AND (a.retired_at IS NULL OR a.retired_at > now())`);
+      // Report context: only the assets of the tenant's own stay space are permitted.
+      if (!legAppliesToTenancy(asset, tenancy)) throw problems.notFound();
+    }
+  } else {
+    const space = await scopedSpace(executor, actor, body);
+    leg = { unit_id: space.unit.unit_id, room_id: space.roomId, bed_space_id: space.bedId };
+    propertyId = space.unit.property_id;
+    if (body.tenancyCode != null) tenancy = await scopedTenancy(executor, actor, body.tenancyCode);
+    if (body.assetCode != null) asset = await scopedAsset(executor, actor, body.assetCode);
+  }
+  const category = await one<{ issue_category_id: string }>(executor, sql`SELECT issue_category_id::text AS issue_category_id FROM issue_category WHERE category_code = ${body.issueCategoryCode}`);
+  requireNoEvidence(body.attachmentRefs);
+  if (tenancy && !legAppliesToTenancy(leg, tenancy)) throw disagree('tenancyCode', "The reported space is outside the tenancy's space");
+  if (asset && !assetFitsLeg(asset, leg)) throw disagree('assetCode', 'The asset is outside the reported space');
+  return { leg, propertyId, tenancy, asset, categoryId: category.issue_category_id };
+}
+
 async function lockReport(tx: Executor, actor: Actor, code: string): Promise<ReportLock> {
   const rows = await tx.execute<ReportLock>(sql`
     SELECT d.report_id::text AS report_id, d.report_code, u.property_id::text AS property_id, d.unit_id::text AS unit_id, d.room_id::text AS room_id,
@@ -139,44 +195,20 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
     if (reportCode === undefined) {
       throw problems.invalidInput('A report code is required.', [{ path: 'reportCode', message: 'Required: no document defines a server-generated report code' }]);
     }
+    if (body.description.trim() === '') {
+      throw problems.invalidInput('The damage description is blank.', [{ path: 'description', message: 'Must not be blank' }]);
+    }
     const actor = c.get('actor');
+    // wire-rules.md: re-check current scope before a replay (FR-008, FR-024).
+    await resolveCreateTarget(db, actor, body);
     const out = await guarded('FR-010', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
-        let leg: Leg;
-        let propertyId: string;
-        let tenancy: TenancyRef | null = null;
-        let asset: AssetRef | null = null;
-        if (actor.role === 'tenant') {
-          const stays = await ownActiveTenancies(tx, actor);
-          // lintel_guard_tenancy forbids overlapping stays of one tenant, so at most one stay is current.
-          tenancy = stays[0] ?? null;
-          if (!tenancy || (body.tenancyCode != null && body.tenancyCode !== tenancy.tenancy_code)) throw problems.notFound();
-          leg = await tenantLeg(tx, tenancy, body);
-          propertyId = tenancy.property_id;
-          if (body.assetCode != null) {
-            asset = await one<AssetRef>(tx, sql`
-              SELECT a.asset_id::text AS asset_id, a.unit_id::text AS unit_id, a.room_id::text AS room_id, a.bed_space_id::text AS bed_space_id, u.property_id::text AS property_id
-              FROM property_asset a JOIN rental_unit u ON u.unit_id = a.unit_id
-              WHERE a.asset_code = ${body.assetCode} AND (a.retired_at IS NULL OR a.retired_at > now())`);
-            // Report context: only the assets of the tenant's own stay space are permitted.
-            if (!legAppliesToTenancy(asset, tenancy)) throw problems.notFound();
-          }
-        } else {
-          const space = await scopedSpace(tx, actor, body);
-          leg = { unit_id: space.unit.unit_id, room_id: space.roomId, bed_space_id: space.bedId };
-          propertyId = space.unit.property_id;
-          if (body.tenancyCode != null) tenancy = await scopedTenancy(tx, actor, body.tenancyCode);
-          if (body.assetCode != null) asset = await scopedAsset(tx, actor, body.assetCode);
-        }
-        const category = await one<{ issue_category_id: string }>(tx, sql`SELECT issue_category_id::text AS issue_category_id FROM issue_category WHERE category_code = ${body.issueCategoryCode}`);
-        requireNoEvidence(body.attachmentRefs);
-        if (tenancy && !legAppliesToTenancy(leg, tenancy)) throw disagree('tenancyCode', "The reported space is outside the tenancy's space");
-        if (asset && !assetFitsLeg(asset, leg)) throw disagree('assetCode', 'The asset is outside the reported space');
+        const { leg, propertyId, tenancy, asset, categoryId } = await resolveCreateTarget(tx, actor, body);
         const inserted = await tx.execute(sql`
           INSERT INTO damage_report (report_code, unit_id, room_id, bed_space_id, tenancy_id, asset_id, issue_category_id, description, reported_by, reported_at)
           VALUES (${reportCode}, ${leg.unit_id}, ${leg.room_id}, ${leg.bed_space_id}, ${tenancy?.tenancy_id ?? null}, ${asset?.asset_id ?? null},
-                  ${category.issue_category_id}, ${body.description}, ${actor.userId}, coalesce(${body.reportedAt ?? null}::timestamptz, now()))
+                  ${categoryId}, ${body.description}, ${actor.userId}, coalesce(${body.reportedAt ?? null}::timestamptz, now()))
           ON CONFLICT DO NOTHING RETURNING report_id`);
         if (!inserted.rows[0]) throw problems.duplicate('reportCode', 'A damage report with this code already exists.');
         return {
@@ -200,23 +232,18 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
     const code = pathCode(c, 'reportCode');
     const body = await readBody<{ classification: string; tenancyCode?: string | null; inspectionCode?: string | null; baselineConditionCode?: string | null }>(c);
     const actor = c.get('actor');
+    // wire-rules.md: re-check current scope before a replay (FR-008, FR-024).
+    await scopedReport(db, actor, code);
+    if (body.tenancyCode != null) await scopedTenancy(db, actor, body.tenancyCode);
+    if (body.inspectionCode != null) await scopedInspection(db, actor, body.inspectionCode);
+    if (body.baselineConditionCode != null) await scopedBaseline(db, actor, body.baselineConditionCode);
     const out = await guarded('FR-011', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
         const r = await lockReport(tx, actor, code);
         const tenancy = body.tenancyCode == null ? null : await scopedTenancy(tx, actor, body.tenancyCode);
-        let inspection: { inspection_id: string; tenancy_code: string } | null = null;
-        if (body.inspectionCode != null) {
-          inspection = await one<{ inspection_id: string; tenancy_code: string }>(tx, sql`
-            SELECT i.inspection_id::text AS inspection_id, t.tenancy_code FROM inspection i JOIN tenancy t ON t.tenancy_id = i.tenancy_id ${TENANCY_SPACE}
-            WHERE i.inspection_code = ${body.inspectionCode} AND ${staffPropertyPredicate(actor, sql`p.property_id`)}`);
-        }
-        let baseline: { condition_id: string } | null = null;
-        if (body.baselineConditionCode != null) {
-          baseline = await one<{ condition_id: string }>(tx, sql`
-            SELECT c.condition_id::text AS condition_id FROM condition_record c JOIN property_asset a ON a.asset_id = c.asset_id JOIN rental_unit u ON u.unit_id = a.unit_id
-            WHERE c.condition_code = ${body.baselineConditionCode} AND ${staffPropertyPredicate(actor, sql`u.property_id`)}`);
-        }
+        const inspection = body.inspectionCode == null ? null : await scopedInspection(tx, actor, body.inspectionCode);
+        const baseline = body.baselineConditionCode == null ? null : await scopedBaseline(tx, actor, body.baselineConditionCode);
         if (r.status !== 'REPORTED') throw guardProblem('FR-011', 'Only a REPORTED report can be verified.');
         if (tenancy && r.tenancy_code !== null && tenancy.tenancy_code !== r.tenancy_code) throw disagree('tenancyCode', 'The report already names another tenancy');
         const tenancyCode = tenancy?.tenancy_code ?? r.tenancy_code ?? inspection?.tenancy_code ?? null;
@@ -254,6 +281,7 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
       throw problems.invalidInput('The resolution note is blank.', [{ path: 'resolutionNote', message: 'Must not be blank' }]);
     }
     const actor = c.get('actor');
+    await scopedReport(db, actor, code);
     const out = await guarded('FR-010', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
@@ -290,31 +318,42 @@ export function mountReportWriteRoutes(app: Hono<Env>, deps: Deps): void {
   mount(app, deps, 'POST', '/v1/damage-reports/{reportCode}/repairs', async c => {
     const code = pathCode(c, 'reportCode');
     const body = await readBody<{ action: string; costCentavos: number; currency: 'PHP'; repairedAt?: string | null }>(c);
+    if (body.action.trim() === '') {
+      throw problems.invalidInput('The repair action is blank.', [{ path: 'action', message: 'Must not be blank' }]);
+    }
     const actor = c.get('actor');
+    await scopedReport(db, actor, code);
     const out = await guarded('FR-015', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
         const r = await lockReport(tx, actor, code);
         const [cnt] = (await tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM upkeep_task WHERE report_id = ${r.report_id} AND task_type = 'damage_repair'`)).rows;
-        const taskCode = `REP-${code}-${(cnt?.n ?? 0) + 1}`;
-        await tx.execute(sql`
-          INSERT INTO upkeep_task (
-            task_type, task_code, unit_id, room_id, bed_space_id, asset_id, report_id,
-            action_description, cost, status, completed_at, recorded_by
-          ) VALUES (
-            'damage_repair',
-            ${taskCode},
-            ${r.unit_id},
-            ${r.room_id},
-            ${r.bed_space_id},
-            ${r.asset_id},
-            ${r.report_id},
-            ${body.action},
-            (${body.costCentavos}::bigint)::numeric / 100,
-            ${body.repairedAt ? 'done' : 'pending'},
-            ${body.repairedAt ?? null}::timestamptz,
-            ${actor.userId}
-          )`);
+        let seq = (cnt?.n ?? 0) + 1;
+        for (;;) {
+          const taskCode = `REP-${code}-${seq}`;
+          const inserted = await tx.execute(sql`
+            INSERT INTO upkeep_task (
+              task_type, task_code, unit_id, room_id, bed_space_id, asset_id, report_id,
+              action_description, cost, due_date, status, completed_at, recorded_by
+            ) VALUES (
+              'damage_repair',
+              ${taskCode},
+              ${r.unit_id},
+              ${r.room_id},
+              ${r.bed_space_id},
+              ${r.asset_id},
+              ${r.report_id},
+              ${body.action},
+              (${body.costCentavos}::bigint)::numeric / 100,
+              (${body.repairedAt ?? null}::timestamptz AT TIME ZONE 'UTC')::date,
+              ${body.repairedAt ? 'done' : 'pending'},
+              ${body.repairedAt ?? null}::timestamptz,
+              ${actor.userId}
+            )
+            ON CONFLICT (task_code) DO NOTHING RETURNING task_id`);
+          if (inserted.rows[0]) break;
+          seq += 1;
+        }
         return {
           result: { resultId: code, resource: 'repair', code: 'CREATED' },
           status: 201,
