@@ -37,7 +37,7 @@ beforeAll(async () => {
       SELECT 'RATE-'||$1,u.property_id,b.bed_space_id,4000
       FROM bed_space b JOIN room r USING(room_id) JOIN rental_unit u USING(unit_id) WHERE b.space_code=$1`, [bed]);
   }
-  for (const t of ['T-SR-1', 'T-SR-2', 'T-SR-3']) {
+  for (const t of ['T-SR-1', 'T-SR-2', 'T-SR-3', 'T-SR-4']) {
     await q(`INSERT INTO tenant(tenant_code,registration_property_id,full_name)
       SELECT $1,property_id,'Synthetic restriction tenant' FROM property WHERE property_code='PROP-SR-A'`, [t]);
   }
@@ -343,5 +343,67 @@ describe('FR-019 / FR-022 / FR-023 space restrictions and clearances', () => {
     const tenHist = await tenHistRes.json() as { items: Array<{ event: string; tenancyCode: string | null }> };
     expect(tenHist.items.map(i => i.event)).toEqual(['assign', 'restrict', 'clear']);
     expect(tenHist.items.every(i => i.tenancyCode === 'TEN-SR-BED2-OK')).toBe(true);
+  });
+
+  it('TC-FR-023-APP-02 clearance rejects previously resolved or unrelated damage reports on the same space until the active restriction report itself is repaired or resolved', async () => {
+    // R-SR-A1-1 currently holds active stay TEN-SR-RESTORED-1 (from TC-FR-023-APP-01) and previously resolved REP-SR-ROOM1.
+    // File and verify two new reports on R-SR-A1-1: REP-SR-ROOM1-UNREL (closed via resolutionNote) and REP-SR-ROOM1-ACTIVE (unresolved).
+    for (const code of ['REP-SR-ROOM1-UNREL', 'REP-SR-ROOM1-ACTIVE']) {
+      expect((await post(h, '/v1/damage-reports', {
+        reportCode: code, unitCode: 'U-SR-A1', roomCode: 'R-SR-A1-1',
+        issueCategoryCode: 'CAT-SR-PLUMB', description: `Regression report ${code}`,
+      }, authed(landlord, { 'Idempotency-Key': randomUUID() }))).status).toBe(201);
+      expect((await post(h, `/v1/damage-reports/${code}/verify`, {
+        classification: 'normal_wear',
+      }, authed(landlord, { 'Idempotency-Key': randomUUID() }))).status).toBe(200);
+    }
+    expect((await post(h, '/v1/damage-reports/REP-SR-ROOM1-UNREL/transition', {
+      status: 'CLOSED', resolutionNote: 'Minor cosmetic mark logged separately',
+    }, authed(landlord, { 'Idempotency-Key': randomUUID() }))).status).toBe(200);
+
+    // Restrict occupied R-SR-A1-1 using unresolved REP-SR-ROOM1-ACTIVE; new assignments onto R-SR-A1-1-B2 fail with 409 SPACE_RESTRICTED.
+    expect((await sendRestrict(landlord, {
+      space: { kind: 'room', roomCode: 'R-SR-A1-1' }, reportCode: 'REP-SR-ROOM1-ACTIVE', reason: 'Active ceiling leak returned',
+    })).status).toBe(201);
+    await expectProblem(await post(h, '/v1/tenancies', {
+      tenancyCode: 'TEN-SR-OCC-BLOCKED', tenantCode: 'T-SR-4', rateCode: 'RATE-R-SR-A1-1-B2',
+      space: { kind: 'bed', spaceCode: 'R-SR-A1-1-B2' }, moveIn: '2026-10-06', depositAmountCentavos: 0, currency: 'PHP',
+    }, authed(landlord, { 'Idempotency-Key': randomUUID() })), 409, 'SPACE_RESTRICTED');
+
+    const clearHistBefore = await count(h.fixtures, `SELECT count(*) AS n FROM occupancy_history WHERE event='clear' AND space_snapshot->>'roomCode'='R-SR-A1-1'`);
+    const clearAuditBefore = await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action IN ('CLEAR','SPACE_CLEAR')`);
+
+    // Attempting to clear with previously repaired REP-SR-ROOM1 or unrelated resolved REP-SR-ROOM1-UNREL must fail with 422 FR-023.
+    const prevAttempt = await expectProblem(await sendClear(landlord, {
+      space: { kind: 'room', roomCode: 'R-SR-A1-1' }, reportCode: 'REP-SR-ROOM1', reason: 'Attempted bypass via older repaired report',
+    }), 422, 'UNPROCESSABLE');
+    expect(prevAttempt.rule).toBe('FR-023');
+
+    const unrelAttempt = await expectProblem(await sendClear(landlord, {
+      space: { kind: 'room', roomCode: 'R-SR-A1-1' }, reportCode: 'REP-SR-ROOM1-UNREL', reason: 'Attempted bypass via unrelated resolved report',
+    }), 422, 'UNPROCESSABLE');
+    expect(unrelAttempt.rule).toBe('FR-023');
+
+    // Room remains restricted and zero clear history or audit rows were written.
+    const [stillRestricted] = await q(`SELECT restriction_state, restriction_reason FROM room WHERE room_code='R-SR-A1-1'`);
+    expect(stillRestricted).toEqual({ restriction_state: 'restricted', restriction_reason: 'Active ceiling leak returned' });
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM occupancy_history WHERE event='clear' AND space_snapshot->>'roomCode'='R-SR-A1-1'`)).toBe(clearHistBefore);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action IN ('CLEAR','SPACE_CLEAR')`)).toBe(clearAuditBefore);
+
+    // Once REP-SR-ROOM1-ACTIVE itself has a completed repair, clearing against REP-SR-ROOM1-ACTIVE succeeds and replays cleanly.
+    expect((await post(h, '/v1/damage-reports/REP-SR-ROOM1-ACTIVE/repairs', {
+      action: 'Replaced riser joint and dried ceiling', costCentavos: 190000, currency: 'PHP', repairedAt: '2026-10-06T16:00:00+08:00',
+    }, authed(landlord, { 'Idempotency-Key': randomUUID() }))).status).toBe(201);
+
+    const clearKey = randomUUID();
+    const clearBody = { space: { kind: 'room', roomCode: 'R-SR-A1-1' }, reportCode: 'REP-SR-ROOM1-ACTIVE', reason: 'Riser repair verified dry' };
+    const cleared = await sendClear(landlord, clearBody, clearKey);
+    expect(cleared.status).toBe(201);
+    expect((await sendClear(landlord, clearBody, clearKey)).status).toBe(200);
+
+    const [nowClear] = await q(`SELECT restriction_state, restricted_at, restriction_reason FROM room WHERE room_code='R-SR-A1-1'`);
+    expect(nowClear).toEqual({ restriction_state: 'clear', restricted_at: null, restriction_reason: null });
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM occupancy_history WHERE event='clear' AND space_snapshot->>'roomCode'='R-SR-A1-1'`)).toBe(clearHistBefore + 1);
+    expect(await count(h.fixtures, `SELECT count(*) AS n FROM audit_log WHERE action IN ('CLEAR','SPACE_CLEAR')`)).toBe(clearAuditBefore + 2);
   });
 });

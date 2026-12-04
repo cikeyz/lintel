@@ -13,6 +13,13 @@
 // and lintel.care_report_id so lintel_care_state writes the typed
 // occupancy_history snapshot (event restrict or clear) and trigger audit row in
 // the same transaction as the space triple and domain replay audit row.
+//
+// Occupied spaces may be restricted (BR-RES-06; db/seeds/003_move_out.sql),
+// while new assignments and transfers onto a restricted space fail with 409
+// SPACE_RESTRICTED (FR-022). Clearance requires the exact damage report that
+// placed the current restriction (audit_log action RESTRICT meta.report_id),
+// so an unrelated or previously resolved report cannot lift an active
+// restriction (FR-023).
 import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import type { Executor } from '../core/db.ts';
@@ -199,12 +206,22 @@ export function mountRestrictionRoutes(app: Hono<Env>, deps: Deps): void {
         const target = await resolveTarget(tx, actor, body.space);
         const report = await resolveReport(tx, actor, body.reportCode);
         checkAncestry(target, report);
+
         const locked = await lockSpaceAndReport(tx, target, report.report_id);
         if (locked.report.verified_by === null) {
           throw guardProblem('FR-019', 'The damage report must be verified before clearing a space.');
         }
         if (locked.cur.restriction_state === 'clear') {
           throw guardProblem('FR-023', 'The space is already clear.');
+        }
+        const targetTable = target.kind === 'room' ? 'room' : 'bed_space';
+        const targetPk = target.kind === 'room' ? target.room_id : (target.bed_space_id ?? '');
+        const activeRestrict = (await tx.execute<{ report_id: string | null }>(sql`
+          SELECT meta->>'report_id' AS report_id FROM audit_log
+          WHERE target_type = ${targetTable} AND target_id = ${targetPk} AND action = 'RESTRICT'
+          ORDER BY id DESC LIMIT 1`)).rows[0];
+        if (!activeRestrict || activeRestrict.report_id !== report.report_id) {
+          throw guardProblem('FR-023', 'Clearance must reference the damage report of the active restriction.');
         }
         const repaired = Number((await tx.execute<{ n: number }>(sql`
           SELECT count(*)::int AS n FROM upkeep_task
