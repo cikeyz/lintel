@@ -62,10 +62,11 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv/lintel
-COPY db/cli.py db/pg.py db/
+COPY db/cli.py db/pg.py db/schema_migrations.json db/
 COPY db/migrations db/migrations
 COPY db/seeds db/seeds
 COPY db/verify db/verify
+COPY scripts/verify_migration_checksums.py scripts/
 COPY --chmod=0755 docker/migrate.sh /usr/local/bin/lintel-migrate
 USER postgres
 ENTRYPOINT []

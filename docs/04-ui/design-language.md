@@ -45,10 +45,10 @@ Tailwind's default palette is removed at the theme layer (`--color-*: initial`);
 
 | Role | Face | Setting |
 |---|---|---|
-| Display: page titles, the wordmark, panel titles | Archivo (variable, width axis) | width 84 (semi-condensed), weight 640 to 760, tracking -0.01em at 24px and above |
-| Text and data: body, tables, forms, buttons | Work Sans (variable) | weight 400 body, 560 labels and buttons, 640 emphasis; `font-variant-numeric: tabular-nums` on every number |
+| Display: page titles, the wordmark fallback, panel titles | Figtree (variable) | weight 680 to 700, tracking -0.01em at 24px and above |
+| Text and data: body, tables, forms, buttons | DM Sans (variable) | weight 400 body, 560 labels and buttons, 640 emphasis; `font-variant-numeric: tabular-nums` on every number |
 
-Why: Work Sans is on the brand's suggested list and carries real tabular figures (checked: the `tnum` feature exists in the shipped woff2). Archivo condensed reads like the stencilled signage on a condominium directory board and gives titles a sturdier voice than the body without changing genre. Both are self-hosted (`@fontsource-variable/*`), so the CSP stays at 'self'.
+Why: DM Sans is on the brand guide's suggested list and carries clear tabular figures (`tnum`); Figtree matches the lowercase `lintel` wordmark in the chosen X Door hanger lockup so page titles and the header speak in one geometric voice. Both are self-hosted (`@fontsource-variable/*`), so the CSP stays at 'self'.
 
 Scale (px / line height), set per size instead of one 1.5 everywhere:
 
@@ -57,34 +57,34 @@ Scale (px / line height), set per size instead of one 1.5 everywhere:
 | `--lt-text-xs` | 12 | 16 | Table footnotes, helper text |
 | `--lt-text-sm` | 13 | 18 | Table cells, secondary lines |
 | `--lt-text-md` | 15 | 22 | Body, form controls, buttons |
-| `--lt-text-lg` | 18 | 24 | Panel titles (Archivo) |
-| `--lt-text-xl` | 24 | 28 | Page titles (Archivo) |
-| `--lt-text-2xl` | 32 | 36 | The one money figure on a statement, the sign-in title (Archivo) |
+| `--lt-text-lg` | 18 | 24 | Panel titles (Figtree) |
+| `--lt-text-xl` | 24 | 28 | Page titles (Figtree) |
+| `--lt-text-2xl` | 32 | 36 | The one money figure on a statement, the sign-in title (Figtree) |
 
-Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented word in a heading, no monospace for unit, room or bed codes (they are set in Work Sans with tabular figures, weight 560).
+Labels are sentence case. No all-caps labels, no tracked eyebrows, no accented word in a heading, no monospace for unit, room or bed codes (they are set in DM Sans with tabular figures, weight 560).
 
 ## Brand
 
 Task 1 selects **X Door hanger with Narra Evergreen** (#138 / PR #146). The colour tables above and `tokens.css` use that palette (#139). The [identity exploration](../06-brand/identity/README.md) retains the earlier candidates and superseded draft guide as exploration history.
 
-Logo integration and generated brand assets remain dependent on #138 / PR #146. Until that work lands, `BrandMark` retains the plain `lintel` wordmark fallback. Carl's approval of the paired documentation and token update remains a requirement of #139.
+PR #146 integrates the chosen lockup through `brand.logo`, adds `mark.svg`, activates Narra Evergreen and generates the favicons, app icons, manifest and browser theme colour (`#173b34`). `BrandMark` renders the configured lockup in the app and sign-in headers. Carl's approval of the paired documentation and token update remains a requirement of #139.
 
 - Primary buttons and links use evergreen. Brass is for brand graphics and the active-section indicator, which is 3.20:1 on evergreen (above the 3:1 UI floor).
 - Brass is never body text or a button fill: white text on brass falls below the 4.5:1 normal-text floor.
-- Status colours and typography remain unchanged by #139. After #146 lands, reconcile these files with its final typography and layout, then rerun the required checks.
+- #139 preserves the status colours, Figtree and DM Sans typography, card and floating shadows, and grid and beam patterns from #146.
 
 ## Theme and brand swap
 
 Every colour in web/ comes from the `:root` block of [web/src/styles/tokens.css](../../web/src/styles/tokens.css); the Tailwind theme, `index.css`, the capacity meter and the floating shadow read those variables, and `web/tests/brand.test.tsx` fails on a colour literal anywhere else in `web/src/` (theme files excepted). The brand mark, the favicons, the app icons and the web manifest come from one folder, [web/public/brand/](../../web/public/brand/), and one config, [web/src/brand.ts](../../web/src/brand.ts).
 
-Brand themes. A theme file overrides the brand roles and nothing else: `--lt-beam`, `--lt-beam-hover`, `--lt-beam-tint`, `--lt-on-beam`, `--lt-on-beam-2`, `--lt-ground`, `--lt-line`, `--lt-line-strong`, `--lt-accent`, `--lt-ink`, `--lt-ink-2`. The status roles (sage, amber, danger) and the white surface are left alone because they carry meaning, not brand. Narra Evergreen now matches the base tokens. Both optional imports remain inactive in `index.css` until the logo and theme integration in #138 / PR #146:
+Brand themes. A theme file overrides the brand roles and nothing else: `--lt-beam`, `--lt-beam-hover`, `--lt-beam-tint`, `--lt-on-beam`, `--lt-on-beam-2`, `--lt-ground`, `--lt-line`, `--lt-line-strong`, `--lt-accent`, `--lt-ink`, `--lt-ink-2`. The status roles (sage, amber, danger) and the white surface are left alone because they carry meaning, not brand. Narra Evergreen matches the base tokens and is active in `index.css`. Narra & Gold remains an inactive alternative:
 
 | File | Palette | Finalists | Beam | Ground | Accent |
 |---|---|---|---|---|---|
 | [narra-evergreen.css](../../web/src/styles/themes/narra-evergreen.css) | Narra Evergreen | X Door hanger, P Receipt L | #173B34 | #F2F3EE | #A87A22 (brass) |
 | [narra-gold.css](../../web/src/styles/themes/narra-gold.css) | Narra & Gold | Q Due-day door | #5C2D1F | #F7F3EA | #B57F12 (old gold) |
 
-Tile, main and accent are the catalogue hex ([palette catalogue](../06-brand/identity/palette-catalogue.md)); hover, tint, ink, ink-2, the two line steps and on-beam-2 are derived in the theme file and measured like every other pair. The switch is one line in `web/src/styles/index.css`: uncomment the theme's `@import` under the tokens import.
+Tile, main and accent are the catalogue hex ([palette catalogue](../06-brand/identity/palette-catalogue.md)); hover, tint, ink, ink-2, the two line steps and on-beam-2 are derived in the theme file and measured like every other pair. The active theme is selected by one `@import` under the tokens import in `web/src/styles/index.css`. Narra Evergreen is already selected:
 
 ```css
 @import './tokens.css';
@@ -93,14 +93,14 @@ Tile, main and accent are the catalogue hex ([palette catalogue](../06-brand/ide
 
 Contrast check. `web/tests/contrast.test.ts` (part of `npm --prefix web test`; alone `npm --prefix web run contrast`) measures 33 foreground and ground pairs taken from the components (text, large text and non-text UI) for the base tokens, the shipped palette (base plus active imports), and every file in `web/src/styles/themes/`. It fails a text pair under 4.5:1, a large-text pair under 3:1 and a UI pair (input borders, the focus ring, meter cells, the active-section bar) under 3:1, the WCAG 2.2 AA floors of SC 1.4.3 and 1.4.11; disabled controls are exempt. Every pair must pass without an exception list. The former Slate and Brick active-section exception (2.51:1) is retired; the base and shipped Narra Evergreen bar measure 3.20:1. Theme checks retain the same floors and the same 33 pairs. These token checks do not constitute a manual WCAG audit or cover every image, opacity and composited background.
 
-Logo slot. `BrandMark` (web/src/components/BrandMark.tsx) is the only mark the app header and the sign-in header render. With `brand.logo` null it sets the wordmark `lintel` in Archivo, the display face. Dropping in the chosen logo:
+Logo slot. `BrandMark` (web/src/components/BrandMark.tsx) is the only mark the app header and the sign-in header render. `brand.logo` points to `/brand/logo-on-beam.svg` (508 x 140), the chosen X Door hanger lockup. If the config is null, the fallback sets `lintel` in Figtree, the display face. To replace the brand in future:
 
 1. Put the files in `web/public/brand/`: `logo-on-beam.svg`, the horizontal lockup drawn for the dark beam (light main shape, accent as drawn, no background, viewBox cropped to the artwork); `mark.svg`, the square app icon on its own tile; optionally `mark-maskable.svg`, a full-bleed version whose artwork sits inside the central 80% circle.
 2. In `web/src/brand.ts` set `logo: { src: '/brand/logo-on-beam.svg', width, height }` with the SVG viewBox size; the header shows it 24px high and the image is named "Lintel" for assistive technology.
-3. Uncomment the matching theme line in `index.css`, then run `npm --prefix web run brand:icons`. It renders `mark.svg` with headless Chromium to `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (the maskable file is `mark-maskable.svg`, or `mark.svg` scaled into the 80% safe zone on the beam colour), and writes `manifest.webmanifest` and the `theme-color` in `index.html` from the live theme. A hand-drawn 16px master, when it exists, replaces `favicon-16.png` after the run.
+3. Select the matching theme import in `index.css`, then run `npm --prefix web run brand:icons`. It renders `mark.svg` with headless Chromium to `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` (the maskable file is `mark-maskable.svg`, or `mark.svg` scaled into the 80% safe zone on the beam colour), and writes `manifest.webmanifest` and the `theme-color` in `index.html` from the live theme. A hand-drawn 16px master, when it exists, replaces `favicon-16.png` after the run.
 4. Run `npm --prefix web test`: the brand test checks that every linked file exists at its size, that the manifest lists 192, 512 and the maskable 512, and that its colours match the live beam and ground; the contrast test checks the theme. Then rerun the critique loop and update the colour tables above.
 
-Without `mark.svg` the script draws the placeholder: the wordmark in Archivo on the beam colour, and its first letter at 16 and 32px, where the whole word cannot be read.
+The shipped icons use `mark.svg`. Without that file the generator has a legacy Archivo placeholder: the wordmark on the beam colour, and its first letter at 16 and 32px, where the whole word cannot be read.
 
 ## Space, radius, elevation
 
@@ -108,11 +108,11 @@ Spacing is a 4px base with a deliberate compressed step for dense tables: 2, 4, 
 
 | Radius token | Value | Applies to |
 |---|---|---|
-| `--lt-radius-control` | 4px | Buttons, inputs, selects, the badge |
-| `--lt-radius-panel` | 6px | Panels, dialogs, menus, toasts |
+| `--radius-control` | 6px | Buttons, inputs, selects, the badge |
+| `--radius-panel` | 10px | Panels, dialogs, menus, toasts |
 | none | 0 | Tables inside panels, the top beam, meter cells |
 
-Shadows are for layers that float over content only: menus, select popovers, dialogs and toasts share `--lt-shadow-float`. Static panels carry a 1px concrete border and no shadow.
+Static panels carry a 1px concrete border and `--lt-shadow-card`. Layers that float over content, including menus, select popovers, dialogs and toasts, use `--lt-shadow-float`. The `--lt-grid-pattern` and `--lt-beam-pattern` tokens retain the architectural texture from #146.
 
 ## Motion
 
@@ -120,15 +120,15 @@ Motion only answers an action: a dialog or menu opens (opacity and a 4px transla
 
 ## Layout concept
 
-The shell is a doorway. A full-width evergreen beam (48px) carries the brand mark (the `BrandMark` slot: the plain wordmark until a logo is chosen), the section links and the account menu; the page below is the opening. The active section is marked by a 3px brass bar under its link. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
+The shell is a doorway. A full-width evergreen beam (56px) carries the configured X Door hanger lockup through the `BrandMark` slot, the section links and the account menu; the page below is the opening. The active section is marked by a 3px brass bar under its link. Content is left aligned on a 12-column grid with a 1200px maximum; tables span the content width.
 
 ```
 +--------------------------------------------------------------------------+
-| lintel          Properties  Occupancy  Statements  Payments    you@ v    |  slate beam
-|                 ==========                                               |  brick bar under active
+| lintel          Properties  Occupancy  Statements  Payments    you@ v    |  evergreen beam
+|                 ==========                                               |  brass bar under active
 +--------------------------------------------------------------------------+
   Properties / PROP-001                                                        breadcrumb only when nested
-  Synthetic Lintel Property                                                    page title (Archivo 24)
+  Synthetic Lintel Property                                                    page title (Figtree 24)
   18 of 22 places are taken across 5 units. 1 unit has a restricted place.     one sentence from the API
   +----------------------------------------------------------------------+
   | Unit    Capacity  Occupants  Places                      Availability |  table header
@@ -141,7 +141,7 @@ The shell is a doorway. A full-width evergreen beam (48px) carries the brand mar
 
 The capacity meter is the one bold element of the Ledger screens: one square cell per place a room or unit can hold, filled evergreen when taken, outlined in `--lt-line-strong` when vacant, amber-hatched with an amber-ink edge when restricted. It is drawn as inline SVG (a pattern fill, not a CSS gradient). It encodes the derived capacity and occupants the API returns (ADR0020 D1) and has a text equivalent ("6 of 6 taken") for assistive technology. Above 12 places it switches to a single proportional bar so the cell row never wraps.
 
-Staff screens below 768px keep the beam to the mark, the current section and a Menu trigger; the other sections move into that menu with the account items, and dense tables become labelled row lists (one block per row, the same fields). Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Archivo 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
+Staff screens below 768px keep the beam to the mark, the current section and a Menu trigger; the other sections move into that menu with the account items, and dense tables become labelled row lists (one block per row, the same fields). Tenant screens at 375px are a single column: the beam shrinks to the mark and two links, the statement total sits at the top in Figtree 32, then the line table, which stays a table (description, amount) with the allocation trace under each utility line.
 
 ## Components (built once, tokens only)
 
@@ -179,7 +179,7 @@ The plan was written, then checked against the two sources' default clusters and
 
 ## Print
 
-Statements print on A4 (`@page` 16 x 14 mm margins); payment receipts print on an 80 mm thermal roll (named page `receipt80`, 80 x 200 mm, since CSS cannot size a page to its content) or on A4. The rules live in web/src/styles/print.css as static CSS (the CSP allows no inline style element). Paper is ink on white: no plaster ground, no beam, no colored badge (status is a word), 2px ink rules under the header and around the total, hairline rows. The brand area is the plain "lintel" wordmark set in Archivo; no mark is drawn until a logo is chosen. Every amount is tabular; the footer states the currency and the Asia/Manila print time. On screen the sheet sits on the plaster under a toolbar (back link, paper choice, the one Print button) that never prints.
+Statements print on A4 (`@page` 16 x 14 mm margins); payment receipts print on an 80 mm thermal roll (named page `receipt80`, 80 x 200 mm, since CSS cannot size a page to its content) or on A4. The rules live in web/src/styles/print.css as static CSS (the CSP allows no inline style element). Paper is ink on white: no plaster ground, no beam, no colored badge (status is a word), 2px ink rules under the header and around the total, hairline rows. The print brand area keeps the plain "lintel" wordmark set in Figtree; the configured X lockup is used in the app and sign-in headers. Every amount is tabular; the footer states the currency and the Asia/Manila print time. On screen the sheet sits on the plaster under a toolbar (back link, paper choice, the one Print button) that never prints.
 
 ## Critique loop
 

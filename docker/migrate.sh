@@ -1,14 +1,13 @@
 #!/bin/sh
-# One-shot migration step for docker-compose.yml (ADR0026 D4). db/cli.py migrate
-# applies the whole ordered chain to an EMPTY public schema and refuses an
-# existing one (db/README.md), so a database that already has tables is left
-# as it is and this step succeeds without writing. It never resets anything.
+# One-shot migration and integrity verification step for docker-compose.yml (ADR0026 D4).
+# Runs on both fresh and existing databases:
+# - Fresh database: verifies manifest, applies ordered migrations atomically, records checksums.
+# - Existing verified legacy database: validates schema state, baselines history without data loss,
+#   and applies any newer pending migrations.
+# - Already-migrated database: verifies recorded checksums and applies only new pending migrations.
+# - Tampered, ambiguous, or partially migrated database: fails safely without modifying data.
 set -eu
 : "${DATABASE_URL_UNPOOLED:?DATABASE_URL_UNPOOLED is required}"
 cd /srv/lintel
-tables="$(python3 -c "import sys; sys.path.insert(0, 'db'); import pg; print(pg.sql(\"SELECT count(*) FROM pg_tables WHERE schemaname='public';\"))")"
-if [ "$tables" = "0" ]; then
-  python3 db/cli.py migrate
-else
-  echo "{\"migrate\": \"skipped\", \"reason\": \"public schema already has $tables tables\"}"
-fi
+python3 db/cli.py migrate
+python3 scripts/verify_migration_checksums.py --check-db --json

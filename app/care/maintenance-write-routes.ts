@@ -166,8 +166,8 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
         if (existing.rows.length) throw dueTaken();
         const taskCode = `TASK-${code}-${cur.next_due_date}`;
         const inserted = await tx.execute(sql`
-          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status)
-          VALUES ('routine_maintenance', ${taskCode}, ${schedule.schedule_id}, ${schedule.asset_id}, ${schedule.unit_id}, ${schedule.room_id}, ${schedule.bed_space_id}, ${cur.next_due_date}::date, ${'Routine Maintenance: ' + schedule.asset_code}, 'pending')
+          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status, recorded_by)
+          VALUES ('routine_maintenance', ${taskCode}, ${schedule.schedule_id}, ${schedule.asset_id}, ${schedule.unit_id}, ${schedule.room_id}, ${schedule.bed_space_id}, ${cur.next_due_date}::date, ${'Routine Maintenance: ' + schedule.asset_code}, 'pending', ${actor.userId})
           ON CONFLICT DO NOTHING RETURNING task_id`);
         if (!inserted.rows[0]) {
           const codeTaken = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE task_code = ${taskCode} AND NOT (schedule_id IS NOT DISTINCT FROM ${schedule.schedule_id} AND due_date = ${cur.next_due_date}::date)`);
@@ -192,6 +192,7 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
     const actor = c.get('actor');
     // wire-rules.md: re-check current scope before a replay (D3).
     await scopedAsset(deps.database.db, actor, body.assetCode);
+    if (body.scheduleCode != null) await scopedSchedule(deps.database.db, actor, body.scheduleCode);
     const out = await guarded('FR-014', () => runIdempotent(deps.database, {
       actor, method: c.req.method, path: c.req.path, key: c.get('idempotencyKey'), body,
       execute: async tx => {
@@ -207,8 +208,8 @@ export function mountMaintenanceWriteRoutes(app: Hono<Env>, deps: Deps): void {
           scheduleId = found.rows[0].schedule_id;
         }
         const inserted = await tx.execute(sql`
-          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status)
-          VALUES ('routine_maintenance', ${body.taskCode}, ${scheduleId}, ${asset.asset_id}, ${asset.unit_id}, ${asset.room_id}, ${asset.bed_space_id}, ${body.dueDate}::date, ${'Routine Maintenance: ' + body.assetCode}, 'pending')
+          INSERT INTO upkeep_task (task_type, task_code, schedule_id, asset_id, unit_id, room_id, bed_space_id, due_date, action_description, status, recorded_by)
+          VALUES ('routine_maintenance', ${body.taskCode}, ${scheduleId}, ${asset.asset_id}, ${asset.unit_id}, ${asset.room_id}, ${asset.bed_space_id}, ${body.dueDate}::date, ${'Routine Maintenance: ' + body.assetCode}, 'pending', ${actor.userId})
           ON CONFLICT DO NOTHING RETURNING task_id`);
         if (!inserted.rows[0]) {
           const taken = await tx.execute(sql`SELECT 1 FROM upkeep_task WHERE task_code = ${body.taskCode}`);

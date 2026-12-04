@@ -16,5 +16,5 @@ export type BrandLogo = {
 export const brand: { name: string; wordmark: string; logo: BrandLogo | null } = {
   name: 'Lintel',
   wordmark: 'lintel',
-  logo: null,
+  logo: { src: '/brand/logo-on-beam.svg', width: 508, height: 140 },
 };

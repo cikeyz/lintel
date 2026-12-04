@@ -1,6 +1,6 @@
 // WCAG AA contrast for every foreground and ground pair the web UI draws,
-// measured for the live tokens (tokens.css) and for each brand theme in
-// src/styles/themes/. A pair under its floor fails the suite: text 4.5:1,
+// measured for the base tokens, the shipped palette (including active
+// imports), and each brand theme in src/styles/themes/. A pair under its floor fails the suite: text 4.5:1,
 // large text (24px and up, or 18.66px bold) 3:1, non-text UI parts (borders
 // that identify a control, state indicators, meter cells, focus ring) 3:1
 // (WCAG 2.2 SC 1.4.3 and 1.4.11). Disabled controls are exempt (SC 1.4.3).

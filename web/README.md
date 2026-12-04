@@ -3,8 +3,8 @@
 The Lintel browser SPA (docs/03-architecture/c4-containers.md): React + Vite,
 TanStack Query for server state, Zustand for the session, Tailwind through the
 Lintel tokens only. Design plan and rules: [design language](../docs/04-ui/design-language.md).
-Tokens: [src/styles/tokens.css](src/styles/tokens.css), the one colour source; brand themes
-in [src/styles/themes/](src/styles/themes/) (not active). Components:
+Tokens: [src/styles/tokens.css](src/styles/tokens.css), the base colour source; active brand theme
+`narra-evergreen.css` in [src/styles/themes/](src/styles/themes/). Components:
 [src/components/ui](src/components/ui/README.md). Theme and logo drop-in: [design language, Theme and brand swap](../docs/04-ui/design-language.md#theme-and-brand-swap).
 
 ## Layout
@@ -13,10 +13,10 @@ in [src/styles/themes/](src/styles/themes/) (not active). Components:
 |---|---|
 | src/api/ | Contract types generated from contracts/openapi.yaml (schema.d.ts), the fetch client that checks every response with contracts/zod, problem-code copy, query hooks |
 | src/session/ | Signed-in user and the in-memory CSRF token |
-| src/brand.ts | The brand slot: product name, wordmark and the chosen logo (none yet) |
+| src/brand.ts | The brand slot: product name, wordmark and the active X Door hanger beam lockup (`/brand/logo-on-beam.svg`) |
 | src/shell/ | The beam (top bar), role-aware navigation, page header |
 | src/components/ | Shared components, the BrandMark logo slot and the capacity meter |
-| src/styles/ | tokens.css (every colour, type, space, radius, shadow and motion token), index.css (base styles and the one-line theme switch), themes/ (finalist palettes, not active) |
+| src/styles/ | tokens.css (base colour, type, space, radius, shadow and motion tokens), index.css (base styles and active `narra-evergreen.css` import), themes/ (finalist palettes) |
 | public/brand/ | Favicons (16, 32), apple-touch icon (180), app icons (192, 512, maskable 512) and the web manifest, written by scripts/brand-icons.ts |
 | scripts/ | Contract type check, the theme reader (theme.ts) and the brand icon writer (brand-icons.ts) |
 | src/pages/ | One file per screen |
@@ -102,8 +102,8 @@ Docker image builds it in its web stage.
 
 ## Gaps
 
-- Task 1 selects X Door hanger with Narra Evergreen (#138 / PR #146). Logo integration and generated icons remain pending that PR; BrandMark and public/brand assets keep their current fallback until it lands.
-- #139 promotes Narra Evergreen into the base tokens and updates the design-language colour tables. All 33 contrast pairs are enforced for the base tokens, shipped palette and each theme without the former Slate/Brick exception; brass on evergreen is 3.20:1 (3:1 UI floor). The optional imports in index.css remain inactive. The existing manifest and browser theme-colour still need #146's generated assets, so brand asset checks and final integration are pending. Status tokens and typography remain unchanged.
+- Brand usage documentation (`docs/06-brand/logo-usage.md`) remains a follow-up under #139. The X Door hanger lockup, generated icons, manifest and browser theme colour are active from #138 / PR #146; `narra-evergreen.css` is imported in `index.css`.
+- #139 promotes Narra Evergreen into the base tokens and updates the design-language colour tables. All 33 contrast pairs are enforced for the base tokens, shipped palette and each theme without the former Slate/Brick exception; brass on evergreen is 3.20:1 (3:1 UI floor). Status colours and the Figtree/DM Sans typography, shadows and patterns from #146 are preserved.
 - A stay's unused credit (ADR0038, contract 1.18.0) is shown only where
   ADR0038 D5 puts it: the staff stay page always ("None" at zero) and the
   statement view (`/bills/:billNumber`, `/statements/:billNumber`) only above
@@ -175,8 +175,8 @@ Docker image builds it in its web stage.
     property name and the tenant's name (ADR0029); since contract 1.13.0 it
     also carries the property address and the space of the bill's own stay
     (ADR0033), shown on the bill and statement pages and printed.
-    The brand area is the plain "lintel" wordmark in text until a logo is
-    chosen (another branch adds a BrandMark component).
+    The print brand area keeps the plain "lintel" wordmark in Figtree; the
+    app and sign-in headers use the configured X Door hanger lockup.
   - Since contract 1.14.0 (ADR0034) a tenant reads the payments of its own
     bills: `/payments` lists them with the method and the OR number on file,
     and each opens its printable receipt at
@@ -347,7 +347,7 @@ targets. `e2e/usability.mjs` drives payment and credit refresh on a disposable
 demo database and scans the changed screens at 375, 1024 and 1280.
 
 [Evidence](../docs/07-testing/evidence/2026-11-11-web-usability/README.md)
-records results and limitations. Printed statement content, existing validation
+records results and limitations. Printed statement content and existing validation
 remain separate; the former palette contrast exception is retired by #139.
 
 CI runs the payment/refusal flow at the end of web-a11y on its disposable

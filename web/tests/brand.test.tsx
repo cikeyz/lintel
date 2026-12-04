@@ -43,17 +43,17 @@ describe('one colour source', () => {
 });
 
 describe('BrandMark logo slot', () => {
-  it('sets the plain wordmark while no logo is chosen', () => {
-    expect(brand.logo).toBeNull();
-    const { container } = render(<BrandMark />);
-    expect(container.textContent).toBe('lintel');
-    expect(container.querySelector('svg, img')).toBeNull();
-  });
-  it('renders a chosen logo from the brand folder with the product name', () => {
-    render(<BrandMark logo={{ src: '/brand/logo-on-beam.svg', width: 96, height: 24 }} />);
+  it('renders the chosen logo from the brand folder with the product name', () => {
+    expect(brand.logo).toEqual({ src: '/brand/logo-on-beam.svg', width: 508, height: 140 });
+    render(<BrandMark />);
     const img = screen.getByRole('img', { name: 'Lintel' });
     expect(img.getAttribute('src')).toBe('/brand/logo-on-beam.svg');
     expect(img.className).toContain('h-24');
+  });
+  it('falls back to the plain wordmark when no logo is passed', () => {
+    const { container } = render(<BrandMark logo={null} />);
+    expect(container.textContent).toBe('lintel');
+    expect(container.querySelector('svg, img')).toBeNull();
   });
   it('is the only mark the app header and sign-in render', () => {
     for (const file of ['shell/AppShell.tsx', 'pages/SignIn.tsx']) {

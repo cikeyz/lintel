@@ -1,0 +1,175 @@
+{
+  "version": "1.0.0",
+  "algorithm": "sha256",
+  "total_migrations": 28,
+  "migrations": {
+    "001_extensions.sql": {
+      "version": "001",
+      "name": "001_extensions.sql",
+      "sha256": "aceead162f069ed6a8abb89cb93a67c775b696c41bcd1a557547e0a95202588e",
+      "bytes": 276
+    },
+    "002_spaces.sql": {
+      "version": "002",
+      "name": "002_spaces.sql",
+      "sha256": "99e99299780528ecfe4695abc59f2a305bbbed1cb77b212c261ed2d046bc94e1",
+      "bytes": 4089
+    },
+    "003_tenancy.sql": {
+      "version": "003",
+      "name": "003_tenancy.sql",
+      "sha256": "3a00e6064bbad7b22d14939ea67ed8f06a3de8a0b14a60669bec4f8f139e92b9",
+      "bytes": 12509
+    },
+    "004_billing.sql": {
+      "version": "004",
+      "name": "004_billing.sql",
+      "sha256": "d9afffda79a5fe4ff74e9a7694730fbef39a901495bc69e67a021698d81d67f6",
+      "bytes": 21614
+    },
+    "005_identity.sql": {
+      "version": "005",
+      "name": "005_identity.sql",
+      "sha256": "6aa83ff8b12599f55976efe77e983a861ad6833df0aa3d6b7c5f865eadb80a47",
+      "bytes": 4695
+    },
+    "006_audit.sql": {
+      "version": "006",
+      "name": "006_audit.sql",
+      "sha256": "d20ed17c59d131de79966c7388138172c0cbe9a308229106234e82aef8c03ee9",
+      "bytes": 1592
+    },
+    "007_assets.sql": {
+      "version": "007",
+      "name": "007_assets.sql",
+      "sha256": "856175192a24bdc155887b3146ac28ec984e5c495574c4dae8c61df4c324d133",
+      "bytes": 3002
+    },
+    "008_inspections.sql": {
+      "version": "008",
+      "name": "008_inspections.sql",
+      "sha256": "6d09aa470f3afc6ba93cb5c3f61a8be9fd42ec4852c651d81f01f5dff3e0d4c8",
+      "bytes": 10271
+    },
+    "009_damage.sql": {
+      "version": "009",
+      "name": "009_damage.sql",
+      "sha256": "22a05c0028eb0fca1e31e02cea28c51d0bfdc530ac9c213117bf3d9a89a653d2",
+      "bytes": 17876
+    },
+    "010_maintenance.sql": {
+      "version": "010",
+      "name": "010_maintenance.sql",
+      "sha256": "c17ea95bae33dd8bcbec4aac8ff5e9eda1e29ac907e455a87e9f8245a6bfec24",
+      "bytes": 3588
+    },
+    "011_correctness_edges.sql": {
+      "version": "011",
+      "name": "011_correctness_edges.sql",
+      "sha256": "370adf7c19a3cd6080a7a8ddb37f9b687c64e12dadcd06e8676e5dcb0e4cb6ad",
+      "bytes": 10268
+    },
+    "012_posted_charge_identity.sql": {
+      "version": "012",
+      "name": "012_posted_charge_identity.sql",
+      "sha256": "e346792738d79d61cf2dc16408240d3ebd5af877249567914b0983479148c463",
+      "bytes": 15895
+    },
+    "013_preserve_posted_source.sql": {
+      "version": "013",
+      "name": "013_preserve_posted_source.sql",
+      "sha256": "2588001179bf837f35c9c977c48c50eadc84c9306c679956e1cbddefadd598a7",
+      "bytes": 5634
+    },
+    "014_bill_lock_privilege.sql": {
+      "version": "014",
+      "name": "014_bill_lock_privilege.sql",
+      "sha256": "231b16d40b3566a9d6894901d12be3696e15316d99fd95981df55a489bb918b5",
+      "bytes": 497
+    },
+    "015_credit_forward.sql": {
+      "version": "015",
+      "name": "015_credit_forward.sql",
+      "sha256": "f707d3877d939d02944721c2cb357bf7ad834c0c6626693b923c0d857448dd7d",
+      "bytes": 14127
+    },
+    "016_credit_refund.sql": {
+      "version": "016",
+      "name": "016_credit_refund.sql",
+      "sha256": "511cef7d1ef34e9421398f95e3e9371a8483ea06a610d467f923b3d65c5fb41d",
+      "bytes": 12863
+    },
+    "017_verified_charge_report.sql": {
+      "version": "017",
+      "name": "017_verified_charge_report.sql",
+      "sha256": "1c42f75ed4feb151d8018d37c85489af8e93e56c1e39e243aa1dfe0cbb954701",
+      "bytes": 3765
+    },
+    "018_transfer_history.sql": {
+      "version": "018",
+      "name": "018_transfer_history.sql",
+      "sha256": "e4b16e0906f771b2b9f656cbaf7c1a2bcd0fe15ff201637dee0c9373a23c9934",
+      "bytes": 7066
+    },
+    "019_payment_receipt.sql": {
+      "version": "019",
+      "name": "019_payment_receipt.sql",
+      "sha256": "e0aff2846171052b7bb547fdb141d9317177af23ce7838fb9526efb82b6f3401",
+      "bytes": 3033
+    },
+    "020_task_cancel_reopen.sql": {
+      "version": "020",
+      "name": "020_task_cancel_reopen.sql",
+      "sha256": "63657b7a7ad6a0d81038fa7c95a5ed301b0f7fd21cdbfdab70bcf117952de445",
+      "bytes": 4399
+    },
+    "021_billing_run_reversal.sql": {
+      "version": "021",
+      "name": "021_billing_run_reversal.sql",
+      "sha256": "5ac96f66f1965bc53feacaccb104e18ae23f41e696006ea2b79736ab0d03b016",
+      "bytes": 2934
+    },
+    "022_bill_status_manila_date.sql": {
+      "version": "022",
+      "name": "022_bill_status_manila_date.sql",
+      "sha256": "0687f4d7b43be90eee7a10c9f8cbd43a80842331e4dfaa89654f13966cf9876b",
+      "bytes": 3721
+    },
+    "023_ledger_write_boundary.sql": {
+      "version": "023",
+      "name": "023_ledger_write_boundary.sql",
+      "sha256": "bd4fe5c177dd007eee98a9a76a03e1d41cf4cedd09a8f73c71e3e49cf86ea6ab",
+      "bytes": 11355
+    },
+    "024_stable_property_ancestry.sql": {
+      "version": "024",
+      "name": "024_stable_property_ancestry.sql",
+      "sha256": "265302bdb18d9f9efcde632744a03cbb322e5b26f68012ec876f3331c19f7002",
+      "bytes": 3384
+    },
+    "025_allocation_configuration_lock.sql": {
+      "version": "025",
+      "name": "025_allocation_configuration_lock.sql",
+      "sha256": "b68eeb446911cdc208af054e9bb610e8dbf574b6a9145d13b21ab31f25e79b60",
+      "bytes": 1842
+    },
+    "026_rule_write_privileges.sql": {
+      "version": "026",
+      "name": "026_rule_write_privileges.sql",
+      "sha256": "decd18ac983494f156997fbc5235673bff37fcc08e4d40fe84934a11807c7425",
+      "bytes": 586
+    },
+    "027_consolidate_financial_core.sql": {
+      "version": "027",
+      "name": "027_consolidate_financial_core.sql",
+      "sha256": "06ba006295494f907774fec8f5fd5d850b54f95a872c712bdd74a2a2a8ce591f",
+      "bytes": 28134
+    },
+    "028_consolidate_upkeep_task.sql": {
+      "version": "028",
+      "name": "028_consolidate_upkeep_task.sql",
+      "sha256": "bdd481b215eaa52104e708a43150e8a1454968c53df944e26858a2e4b3e39da0",
+      "bytes": 17199
+    }
+  }
+}
