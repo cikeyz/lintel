@@ -1,6 +1,6 @@
 // Runtime configuration from the environment template (.env.example, SR-30).
 // Values are validated once at start; secrets are never logged or echoed.
-import { isAbsolute } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 
 export interface AppConfig {
   databaseUrl: string;
@@ -13,6 +13,8 @@ export interface AppConfig {
   appHost?: string;
   /** Absolute directory of the built web/ bundle (APP_WEB_ROOT, ADR0026 D1). Absent means the API serves no files. */
   webRoot?: string | null;
+  /** Private evidence directory (EVIDENCE_ROOT, SR-29). Absent means unconfigured. */
+  evidenceRoot?: string | null;
 }
 
 export class ConfigError extends Error {}
@@ -44,6 +46,9 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   // ADR0026 D1: the built SPA directory, absolute so the working directory never changes what is served.
   const webRoot = env.APP_WEB_ROOT || null;
   if (webRoot !== null && !(webRoot.startsWith('/') || isAbsolute(webRoot))) throw new ConfigError('APP_WEB_ROOT must be an absolute path');
+  const rawEvidence = env.EVIDENCE_ROOT?.trim() || null;
+  if (rawEvidence !== null && rawEvidence.includes('\0')) throw new ConfigError('EVIDENCE_ROOT must be a valid path');
+  const evidenceRoot = rawEvidence === null ? null : resolve(rawEvidence);
   return {
     databaseUrl: env.DATABASE_URL as string,
     sessionSecret: Buffer.from(secret, 'hex'),
@@ -53,5 +58,6 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     production,
     appHost: host,
     webRoot,
+    evidenceRoot,
   };
 }
