@@ -5,10 +5,26 @@
 // status IN ('pending', 'sent', 'failed', 'dead'), attempts, next_attempt_at,
 // sent_at) and never sends external email, SMS, or push notifications.
 //
-// Reviewable implementation choice: BR-INT-18, BR-BILL-16, and SR-13 require
-// retry with backoff and dead-lettering with an alert, while live docs do not
-// fix numeric retry thresholds. REMINDER_RETRY_POLICY defaults are exposed as
-// configurable constants pending Backend Lead confirmation.
+// Approved retry policy (Backend Lead review on PR #153):
+// 5 maximum attempts, 5-second initial delay, 2x exponential backoff, and a
+// 300-second maximum delay (REMINDER_RETRY_POLICY).
+//
+// Terminal 'sent' semantics (ck_outbox_status):
+// - Dispatched reminder: eligible overdue/due bill processed internally via
+//   deliver() (recording REMINDER_DISPATCHED in audit_log), then marked
+//   status = 'sent', sent_at = now().
+// - Suppressed reminder: valid, consistent event whose bill is already paid,
+//   has zero balance, or belongs to a reversed cycle. Marked status = 'sent',
+//   sent_at = now() WITHOUT invoking deliver() or writing REMINDER_DISPATCHED,
+//   signifying the outbox item is resolved with no dispatch required (never an
+//   external email, SMS, or push notification).
+//
+// Canonical event_key enforcement (ADR0027 D10):
+// Every reminder row must use REMINDER:<cycle_id>:<tenancy_id>:<YYYY-MM-DD>
+// with positive canonical integer IDs and a real Gregorian calendar date, and
+// its cycle_id and tenancy_id must match the bill resolved from payload.bill_number.
+// Malformed or inconsistent events are never dispatched or suppressed; they
+// fail inside their per-row savepoint and follow the approved retry/dead-letter path.
 import { sql } from 'drizzle-orm';
 import { writeAudit } from '../core/audit.ts';
 import type { Database, Tx } from '../core/db.ts';
@@ -116,6 +132,14 @@ function defaultOnDeadLetter(alert: ReminderDeadLetterAlert): void {
   }));
 }
 
+const CANONICAL_EVENT_KEY_RE = /^REMINDER:([1-9]\d*):([1-9]\d*):(\d{4}-\d{2}-\d{2})$/;
+
+export interface ParsedReminderEventKey {
+  cycleId: string;
+  tenancyId: string;
+  targetDate: string;
+}
+
 /** Validate YYYY-MM-DD is a real Gregorian calendar date (rejects e.g. 2025-02-30). */
 function isValidIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -124,13 +148,16 @@ function isValidIsoDate(value: string): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-/** Validate reminder event_key structure when using the REMINDER:<cycle>:<tenancy>:<YYYY-MM-DD> format. */
-function validateEventKey(eventKey: string): void {
-  if (!eventKey.startsWith('REMINDER:')) return;
-  const parts = eventKey.split(':');
-  if (parts.length !== 4 || !parts[1] || !parts[2] || !isValidIsoDate(parts[3])) {
-    throw new Error('Malformed reminder event_key');
+/**
+ * Strictly parse and validate the canonical reminder event_key format:
+ * REMINDER:<cycle_id>:<tenancy_id>:<YYYY-MM-DD> (ADR0027 D10).
+ */
+export function parseCanonicalEventKey(eventKey: string): ParsedReminderEventKey {
+  const match = CANONICAL_EVENT_KEY_RE.exec(eventKey);
+  if (!match || !isValidIsoDate(match[3])) {
+    throw new Error('Malformed or noncanonical reminder event_key');
   }
+  return { cycleId: match[1], tenancyId: match[2], targetDate: match[3] };
 }
 
 /**
@@ -166,7 +193,7 @@ export async function processReminders(
           AND o.status IN ('pending', 'failed')
           AND o.next_attempt_at <= now()
           AND (
-            o.event_key !~ '^REMINDER:[^:]+:[^:]+:\\d{4}-\\d{2}-\\d{2}$'
+            o.event_key !~ '^REMINDER:[1-9][0-9]*:[1-9][0-9]*:[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
             OR split_part(o.event_key, ':', 4) <= to_char((now() AT TIME ZONE 'Asia/Manila')::date, 'YYYY-MM-DD')
           )
           ${seenFilter}
@@ -182,7 +209,7 @@ export async function processReminders(
         seenIds.push(row.outbox_id);
         await tx.execute(sql.raw('SAVEPOINT sp_reminder'));
         try {
-          validateEventKey(row.event_key);
+          const parsedKey = parseCanonicalEventKey(row.event_key);
           if (typeof row.bill_number !== 'string' || row.bill_number.trim() === '') {
             throw new Error('Reminder payload missing bill_number');
           }
@@ -200,11 +227,16 @@ export async function processReminders(
           if (!check) {
             throw new Error('Reminder bill not found');
           }
+          if (parsedKey.cycleId !== check.cycle_id || parsedKey.tenancyId !== check.tenancy_id) {
+            throw new Error('Reminder event_key does not match resolved bill');
+          }
 
           const balanceCentavos = BigInt(check.balance_centavos);
           const ineligible = check.cycle_status === 'reversed' || balanceCentavos <= 0n || check.bill_status === 'paid';
 
           if (ineligible) {
+            // Suppressed reminder (paid, zero-balance, or reversed cycle): resolve to terminal
+            // 'sent' under ck_outbox_status without calling deliver() or auditing a dispatch.
             await tx.execute(sql`
               UPDATE outbox SET status = 'sent', sent_at = now() WHERE outbox_id = ${row.outbox_id}`);
             counts.skipped += 1;

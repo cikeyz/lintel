@@ -11,6 +11,7 @@ import { createDatabase } from '../core/db.ts';
 import { sweepSessions } from '../core/session-cleanup.ts';
 import {
   computeBackoffDelayMs,
+  parseCanonicalEventKey,
   processReminders,
   REMINDER_RETRY_POLICY,
   type ReminderCandidate,
@@ -572,5 +573,125 @@ describe('FR-025 billing reminder worker', () => {
       deliver: async () => { throw new Error('Transient error'); },
     });
     expect(res).toEqual({ processed: 3, sent: 0, skipped: 0, failed: 3, dead: 0 });
+  });
+
+  it('TC-FR-025-APP-22 rejects canonical event keys whose cycle_id or tenancy_id disagrees with the resolved bill without dispatching or suppressing', async () => {
+    const { billId } = await seedBillWithReminder({
+      cycleCode: 'CYC-REM-22', periodStart: '2020-01-01', periodEnd: '2020-02-01',
+      billingDate: '2020-02-01', dueDate: '2020-02-05',
+      tenancyCode: 'TEN-REM-1', billNumber: 'BILL-REM-22', amount: '5000.00',
+      paidAmount: '5000.00', // Paid bill: must still fail on mismatch, NOT be suppressed as 'sent'
+      targetDate: '2020-02-06', outboxStatus: 'sent',
+    });
+    const ids = (await q(`SELECT cycle_id::text AS cycle_id, tenancy_id::text AS tenancy_id FROM bill WHERE bill_id = $1`, [billId])).rows[0];
+    const wrongCycle = String(BigInt(ids.cycle_id) + 999n);
+    const wrongTenancy = String(BigInt(ids.tenancy_id) + 999n);
+
+    const mismatchedCycle = (await q(`INSERT INTO outbox(aggregate, topic, event_key, payload)
+      VALUES ('bill', 'reminder', $1, '{"bill_number":"BILL-REM-22"}'::jsonb) RETURNING outbox_id::text AS id`,
+    [`REMINDER:${wrongCycle}:${ids.tenancy_id}:2020-02-06`])).rows[0].id as string;
+    const mismatchedTenancy = (await q(`INSERT INTO outbox(aggregate, topic, event_key, payload)
+      VALUES ('bill', 'reminder', $1, '{"bill_number":"BILL-REM-22"}'::jsonb) RETURNING outbox_id::text AS id`,
+    [`REMINDER:${ids.cycle_id}:${wrongTenancy}:2020-02-06`])).rows[0].id as string;
+    const mismatchedBoth = (await q(`INSERT INTO outbox(aggregate, topic, event_key, payload)
+      VALUES ('bill', 'reminder', $1, '{"bill_number":"BILL-REM-22"}'::jsonb) RETURNING outbox_id::text AS id`,
+    [`REMINDER:${wrongCycle}:${wrongTenancy}:2020-02-06`])).rows[0].id as string;
+
+    let deliverCalls = 0;
+    const res = await processReminders(h.database, {
+      policy: { maxAttempts: 5, baseDelayMs: 60_000 },
+      deliver: async () => { deliverCalls += 1; },
+    });
+
+    expect(res).toEqual({ processed: 3, sent: 0, skipped: 0, failed: 3, dead: 0 });
+    expect(deliverCalls).toBe(0);
+    for (const id of [mismatchedCycle, mismatchedTenancy, mismatchedBoth]) {
+      const row = (await q(`SELECT status, attempts, sent_at FROM outbox WHERE outbox_id = $1`, [id])).rows[0];
+      expect(row.status).toBe('failed');
+      expect(row.attempts).toBe(1);
+      expect(row.sent_at).toBeNull();
+    }
+  });
+
+  it('TC-FR-025-APP-23 strictly rejects noncanonical and malformed event keys without dispatching and dead-letters on exhaustion', async () => {
+    const badKeys = [
+      'CUSTOM:1:2:2020-03-06',
+      'reminder:1:2:2020-03-06',
+      'REMINDER:01:2:2020-03-06',
+      'REMINDER:1:02:2020-03-06',
+      'REMINDER:abc:2:2020-03-06',
+      'REMINDER:1:2:2020-03-06:extra',
+      'REMINDER:1:2:2099-99-99',
+    ];
+    for (const key of badKeys) {
+      expect(() => parseCanonicalEventKey(key)).toThrow();
+    }
+
+    await seedBillWithReminder({
+      cycleCode: 'CYC-REM-23', periodStart: '2020-02-01', periodEnd: '2020-03-01',
+      billingDate: '2020-03-01', dueDate: '2020-03-05',
+      tenancyCode: 'TEN-REM-1', billNumber: 'BILL-REM-23', amount: '5000.00',
+      targetDate: '2020-03-06', outboxStatus: 'sent',
+    });
+
+    const insertedIds: string[] = [];
+    for (const key of badKeys) {
+      const r = await q(`INSERT INTO outbox(aggregate, topic, event_key, payload, status, attempts)
+        VALUES ('bill', 'reminder', $1, '{"bill_number":"BILL-REM-23"}'::jsonb, 'failed', 4)
+        RETURNING outbox_id::text AS id`, [key]);
+      insertedIds.push(r.rows[0].id as string);
+    }
+
+    let deliverCalls = 0;
+    const alerts: string[] = [];
+    const res = await processReminders(h.database, {
+      deliver: async () => { deliverCalls += 1; },
+      onDeadLetter: a => { alerts.push(a.outboxId); },
+    });
+
+    expect(res).toEqual({ processed: badKeys.length, sent: 0, skipped: 0, failed: 0, dead: badKeys.length });
+    expect(deliverCalls).toBe(0);
+    expect(alerts.sort()).toEqual(insertedIds.sort());
+    for (const id of insertedIds) {
+      const row = (await q(`SELECT status, attempts, sent_at FROM outbox WHERE outbox_id = $1`, [id])).rows[0];
+      expect(row.status).toBe('dead');
+      expect(row.attempts).toBe(5);
+      expect(row.sent_at).toBeNull();
+    }
+  });
+
+  it('TC-FR-025-APP-24 isolates invalid and mismatched events from valid dispatched and suppressed reminders in the same batch', async () => {
+    const { outboxId: validOverdueId, billId } = await seedBillWithReminder({
+      cycleCode: 'CYC-REM-24A', periodStart: '2020-03-01', periodEnd: '2020-04-01',
+      billingDate: '2020-04-01', dueDate: '2020-04-05',
+      tenancyCode: 'TEN-REM-1', billNumber: 'BILL-REM-24A', amount: '5000.00',
+      targetDate: '2020-04-06',
+    });
+    const { outboxId: validPaidId } = await seedBillWithReminder({
+      cycleCode: 'CYC-REM-24B', periodStart: '2020-04-01', periodEnd: '2020-05-01',
+      billingDate: '2020-05-01', dueDate: '2020-05-05',
+      tenancyCode: 'TEN-REM-2', billNumber: 'BILL-REM-24B', amount: '5000.00',
+      paidAmount: '5000.00',
+      targetDate: '2020-05-06',
+    });
+    const ids = (await q(`SELECT cycle_id::text AS cycle_id, tenancy_id::text AS tenancy_id FROM bill WHERE bill_id = $1`, [billId])).rows[0];
+    const badMismatchId = (await q(`INSERT INTO outbox(aggregate, topic, event_key, payload)
+      VALUES ('bill', 'reminder', $1, '{"bill_number":"BILL-REM-24A"}'::jsonb) RETURNING outbox_id::text AS id`,
+    [`REMINDER:${BigInt(ids.cycle_id) + 500n}:${ids.tenancy_id}:2020-04-06`])).rows[0].id as string;
+    const badPrefixId = (await q(`INSERT INTO outbox(aggregate, topic, event_key, payload)
+      VALUES ('bill', 'reminder', 'WRONG:1:2:2020-04-06', '{"bill_number":"BILL-REM-24A"}'::jsonb) RETURNING outbox_id::text AS id`)).rows[0].id as string;
+
+    const dispatched: string[] = [];
+    const res = await processReminders(h.database, {
+      policy: { maxAttempts: 5, baseDelayMs: 60_000 },
+      deliver: async (_tx, item) => { dispatched.push(item.billNumber); },
+    });
+
+    expect(res).toEqual({ processed: 4, sent: 1, skipped: 1, failed: 2, dead: 0 });
+    expect(dispatched).toEqual(['BILL-REM-24A']);
+    expect((await q(`SELECT status FROM outbox WHERE outbox_id = $1`, [validOverdueId])).rows[0].status).toBe('sent');
+    expect((await q(`SELECT status FROM outbox WHERE outbox_id = $1`, [validPaidId])).rows[0].status).toBe('sent');
+    expect((await q(`SELECT status, attempts FROM outbox WHERE outbox_id = $1`, [badMismatchId])).rows[0]).toEqual({ status: 'failed', attempts: 1 });
+    expect((await q(`SELECT status, attempts FROM outbox WHERE outbox_id = $1`, [badPrefixId])).rows[0]).toEqual({ status: 'failed', attempts: 1 });
   });
 });
