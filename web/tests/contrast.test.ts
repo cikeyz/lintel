@@ -1,6 +1,6 @@
 // WCAG AA contrast for every foreground and ground pair the web UI draws,
-// measured for the live tokens (tokens.css) and for each brand theme in
-// src/styles/themes/. A pair under its floor fails the suite: text 4.5:1,
+// measured for the base tokens, the shipped palette (including active
+// imports), and each brand theme in src/styles/themes/. A pair under its floor fails the suite: text 4.5:1,
 // large text (24px and up, or 18.66px bold) 3:1, non-text UI parts (borders
 // that identify a control, state indicators, meter cells, focus ring) 3:1
 // (WCAG 2.2 SC 1.4.3 and 1.4.11). Disabled controls are exempt (SC 1.4.3).
@@ -9,7 +9,7 @@
 // docs/04-ui/design-language.md. Run alone: npm --prefix web run contrast
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { contrast, over, themeColours, themesDir } from '../scripts/theme.ts';
+import { contrast, liveColours, over, themeColours, themesDir } from '../scripts/theme.ts';
 
 type Kind = 'text' | 'large' | 'ui';
 const FLOOR: Record<Kind, number> = { text: 4.5, large: 3, ui: 3 };
@@ -52,13 +52,6 @@ const PAIRS: [string, string, Kind, string][] = [
   ['accent', 'beam', 'ui', 'active-section bar under the link on the beam'],
 ];
 
-// Measured failures of the live palette, kept visible instead of hidden: the
-// suite fails if one starts to pass (drop it here) or another pair fails.
-// accent on beam: brick #C2603F on slate #2F4156 is 2.51:1 (palette-catalogue.md,
-// "Accent on tile"); the active section is also named by aria-current and the
-// brighter on-beam text, but the bar alone is under 3:1. Fixed by either finalist palette.
-const KNOWN: Record<string, string[]> = { current: ['accent on beam (ui)'] };
-
 function ground(colours: Record<string, string>, role: string): string {
   const [name, pct] = role.split('/');
   const hex = colours[name];
@@ -66,8 +59,7 @@ function ground(colours: Record<string, string>, role: string): string {
   return pct ? over(hex, Number(pct) / 100, colours.surface) : hex;
 }
 
-function measure(theme: string) {
-  const colours = themeColours(theme);
+function measure(colours: Record<string, string>) {
   return PAIRS.map(([fg, bg, kind, where]) => {
     const ratio = contrast(ground(colours, fg), ground(colours, bg));
     return { pair: `${fg} on ${bg} (${kind})`, ratio: Math.round(ratio * 100) / 100, floor: FLOOR[kind], pass: ratio >= FLOOR[kind], where };
@@ -77,12 +69,22 @@ function measure(theme: string) {
 const themes = ['current', ...readdirSync(themesDir).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, ''))];
 
 describe('WCAG AA contrast of the colour roles (design-language.md, Theme and brand swap)', () => {
+  it('keeps the 33 component contrast pairs', () => {
+    expect(PAIRS).toHaveLength(33);
+  });
+  it('live bundle: every pair meets its floor', () => {
+    const failing = measure(liveColours()).filter(r => !r.pass);
+    expect(failing, JSON.stringify(failing, null, 1)).toEqual([]);
+  });
+  it('promotes Narra Evergreen into the base tokens', () => {
+    expect(themeColours('current')).toEqual(themeColours('narra-evergreen'));
+  });
   it('finds the live tokens and both finalist themes', () => {
     expect(themes).toEqual(expect.arrayContaining(['current', 'narra-evergreen', 'narra-gold']));
   });
   it.each(themes)('%s: every pair meets its floor', theme => {
-    const failing = measure(theme).filter(r => !r.pass);
-    expect(failing.map(r => r.pair), JSON.stringify(failing, null, 1)).toEqual(KNOWN[theme] ?? []);
+    const failing = measure(themeColours(theme)).filter(r => !r.pass);
+    expect(failing.map(r => r.pair), JSON.stringify(failing, null, 1)).toEqual([]);
   });
   it.each(themes)('%s: overrides only colour roles that tokens.css declares', theme => {
     const base = Object.keys(themeColours('current'));

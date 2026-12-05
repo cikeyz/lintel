@@ -102,7 +102,8 @@ Docker image builds it in its web stage.
 
 ## Gaps
 
-- Brand docs (`docs/06-brand/logo-usage.md`) and retiring the base Slate/Brick token table in `tokens.css` / `design-language.md` remain tracked under #139; `narra-evergreen.css` is active in `index.css` and passes all 33 pairs in `tests/contrast.test.ts` (brass on evergreen beam is 3.20:1, above the 3:1 UI floor).
+- Brand usage documentation (`docs/06-brand/logo-usage.md`) remains a follow-up under #139. The X Door hanger lockup, generated icons, manifest and browser theme colour are active from #138 / PR #146; `narra-evergreen.css` is imported in `index.css`.
+- #139 promotes Narra Evergreen into the base tokens and updates the design-language colour tables. All 33 contrast pairs are enforced for the base tokens, shipped palette and each theme without the former Slate/Brick exception; brass on evergreen is 3.20:1 (3:1 UI floor). Status colours and the Figtree/DM Sans typography, shadows and patterns from #146 are preserved.
 - A stay's unused credit (ADR0038, contract 1.18.0) is shown only where
   ADR0038 D5 puts it: the staff stay page always ("None" at zero) and the
   statement view (`/bills/:billNumber`, `/statements/:billNumber`) only above
@@ -174,8 +175,8 @@ Docker image builds it in its web stage.
     property name and the tenant's name (ADR0029); since contract 1.13.0 it
     also carries the property address and the space of the bill's own stay
     (ADR0033), shown on the bill and statement pages and printed.
-    The brand area is the plain "lintel" wordmark in text until a logo is
-    chosen (another branch adds a BrandMark component).
+    The print brand area keeps the plain "lintel" wordmark in Figtree; the
+    app and sign-in headers use the configured X Door hanger lockup.
   - Since contract 1.14.0 (ADR0034) a tenant reads the payments of its own
     bills: `/payments` lists them with the method and the OR number on file,
     and each opens its printable receipt at
@@ -346,8 +347,8 @@ targets. `e2e/usability.mjs` drives payment and credit refresh on a disposable
 demo database and scans the changed screens at 375, 1024 and 1280.
 
 [Evidence](../docs/07-testing/evidence/2026-11-11-web-usability/README.md)
-records results and limitations. Printed statement content, existing validation
-and the known palette contrast exception remain separate.
+records results and limitations. Printed statement content and existing validation
+remain separate; the former palette contrast exception is retired by #139.
 
 CI runs the payment/refusal flow at the end of web-a11y on its disposable
 four-seed database with `LINTEL_FLOW_ONLY=1`; this mode reuses the already
