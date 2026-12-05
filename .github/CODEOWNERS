@@ -1,35 +1,14 @@
 # CODEOWNERS - review routing by path (last matching pattern wins).
 #
-# Roles:
-# - Project Lead (repo admin): @cikeyz (governance, contracts, infra, catch-all)
-# - Frontend Lead (repo admin): @renceeyy (web app, UI and brand docs)
-# - Backend Lead (repo admin): @Martina22O (API app, database layer)
-# - QA Lead: @AlfonsoPaulo (testing docs)
+# Org chart roles:
+# - Project Lead (repo admin): @cikeyz (Carl Ortiz; not a required CODEOWNERS reviewer)
+# - Backend Lead (repo admin): @Martina22O (Ma. Kristina Espina; team: @zeyniel, @AlfonsoPaulo)
+# - Frontend Lead (repo admin): @renceeyy (Rey Lawrence Alferez; team: @vinxbee, @jalandonimark, @leonardmanglicmot)
+#
+# All paths outside frontend and backend are intentionally unowned so PRs
+# touching shared files (such as CHANGELOG.md) do not block on @cikeyz.
 #
 # Format: /path/ @handle
-
-# --- Default catch-all (Project Lead) ---------------------------------------
-*                   @cikeyz
-
-# --- Governance, contracts, and infra (Project Lead) ------------------------
-/.github/           @cikeyz
-/README.md          @cikeyz
-/LICENSE.md         @cikeyz
-/CONTRIBUTING.md    @cikeyz
-/AGENTS.md          @cikeyz
-/.gitignore         @cikeyz
-/.gitattributes     @cikeyz
-/.env.example       @cikeyz
-/contracts/         @cikeyz
-/docker/            @cikeyz
-/Dockerfile         @cikeyz
-/docker-compose.yml @cikeyz
-/scripts/           @cikeyz
-/docs/              @cikeyz
-/docs/decisions/    @cikeyz
-
-# --- QA layer ---------------------------------------------------------------
-/docs/07-testing/   @AlfonsoPaulo
 
 # --- Frontend (Frontend Lead) -----------------------------------------------
 /web/               @renceeyy
@@ -39,3 +18,5 @@
 # --- Backend (Backend Lead) -------------------------------------------------
 /app/               @Martina22O
 /db/                @Martina22O
+/docs/02-data/      @Martina22O
+/docs/05-api/       @Martina22O

@@ -2,8 +2,8 @@
 // Status: v0.2 internal rulings authored 2026-10-13; formal G1/G2 sign-off pending; SQL applied on isolated PG16.
 // Source: docs/reference/planning-snapshot/consolidation/C01-fused-schema.md section 6.2,
 //   inherited base; live changes follow schema-rulings.md (SR-01..SR-34). The frozen snapshot stays untouched.
-// Entity count, scripted: 32 domain tables + 5 infra tables = 37 Table blocks, 4 derived views
-//   (T26-T27 from migration 015, ADR0021; T28-T30 from migration 016, ADR0022; T31 from migration 017, ADR0023; T32 from migration 021, ADR0032).
+// Entity count, scripted: 27 domain tables + 5 infra tables = 32 Table blocks, 4 derived views
+//   (consolidated via migration 027 / ADR0041 and migration 028 / ADR0042).
 // Money remains numeric(12,2); migration 011 rejects NaN without changing columns.
 //   Count them with: Select-String -Path erd.dbml -Pattern '^Table ' | Measure-Object
 // Product: Lintel, one app, one PostgreSQL 16 database, one UI.
@@ -20,7 +20,7 @@
 // ASCII only, hyphens only, no em dash by design.
 
 // Lintel fused logical model v0.2 -- 2026-10-13 -- counts computed by scripts/check_baseline.py
-// GROUP: domain (31 tables)
+// GROUP: domain (27 tables)
 
 // T01
 // ADR0039 migrations 023-025 preserve this structural model. Private ledger
@@ -459,4 +459,4 @@ Table audit_log {
   meta jsonb [not null, default: '{}', note: 'redacted metadata; successful domain-key replay facts under idempotency; no passwords/tokens/PII response']
 }
 
-// VIEWS (derived, not tables): v_bill_paid, v_tenant_balance (08:67-76), v_repair_history (per asset ordered by time)
+// VIEWS (derived, not tables): v_bill_paid, v_tenant_balance, v_repair_history (over upkeep_task), v_credit_refund (over credit_refund)

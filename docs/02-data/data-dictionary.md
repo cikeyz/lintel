@@ -6,11 +6,11 @@ Authority: [PRD](../01-requirements/prd.md), [rulings](schema-rulings.md), [cons
 
 The model contains 27 domain tables, 5 infra tables and 4 derived views. Money is NUMERIC(12,2) at the database boundary and integer centavos in application code. Date ranges are half-open. UUID actor FKs reference app_user.id. Dictionary default values and key/CHECK notes mirror DBML; exact constraint names and migration placement live in the catalog. The [database execution record](../07-testing/evidence/2026-10-13-pg16-foundation/README.md) bounds the exercised SQL behavior; application behavior is not inferred from it.
 
-## Integrity write protocol (ADR0039)
+## Integrity write protocol (ADR0039 / ADR0041 / ADR0042)
 
-Migrations 023-026 preserve every table and column below. payment_credit, credit_application, credit_refund and credit_refund_part are SELECT-only to lintel_app; their existing credit-entry triggers execute as the narrowly privileged NOLOGIN lintel_ledger_writer. The mutating apply/refund/settle helpers and the four internal trigger functions are not executable by PUBLIC or lintel_app; the trigger functions also reject foreign-table attachments. Canonical preexisting triggers continue to fire on PG16. Payment, bill-line, close and deposit-settlement entry points retain their existing transaction/credit-lock behavior. Payout remains a guarded staff insert.
+Migrations 023-028 establish and preserve the 32-table baseline. `credit_use` and `credit_refund` are SELECT-only to `lintel_app` for ledger mutations (`lintel_app` has scoped column UPDATE on `credit_refund` payout fields and `billing_cycle` reversal fields); credit-entry triggers execute as the narrowly privileged NOLOGIN `lintel_ledger_writer`. The mutating apply/refund/settle helpers and internal trigger functions are not executable by PUBLIC or `lintel_app`; the trigger functions also reject foreign-table attachments. Canonical triggers continue to fire on PG16. Payment, bill-line, close and deposit-settlement entry points retain their existing transaction/credit-lock behavior.
 
-check_reversal_offsets is a deferred constraint trigger on billing_run_reversal: each nonzero regular-bill run total requires its matching negating adjustment at commit, using the existing description and transaction timestamp. Independent adjustments are retained. rental_unit.property_id, room.unit_id, bed_space.room_id, the property_asset unit/room/bed legs and billing_cycle.property_id are immutable identity anchors. Labels and supported non-parent patches remain editable. A bill's cycle property must agree with its tenancy's space property.
+`check_cycle_reversal_offsets` is a deferred constraint trigger on `billing_cycle`: each nonzero regular-bill run total requires its matching negating adjustment at commit, using the canonical description and reversal timestamp. Independent adjustments are retained. `rental_unit.property_id`, `room.unit_id`, `bed_space.room_id`, the `property_asset` unit/room/bed legs and `billing_cycle.property_id` are immutable identity anchors. Labels and supported non-parent patches remain editable. A bill's cycle property must agree with its tenancy's space property.
 
 Allocation-rule DML uses an exclusive property configuration advisory lock; billing holds the shared lock before reading/planning through commit. Rule create/PATCH takes that lock before rule row locks. The same lock protects matching-set inserts and version edits. See ADR0039 and the constraint catalog for exact triggers and function permissions.
 
@@ -697,7 +697,7 @@ Relationships: property_id -> property.property_id
 
 ### V1 v_bill_paid - Bill paid state
 
-Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = deposit_apply), credit_applied = SUM(credit_application.amount) on the consuming bill and credit_forwarded = SUM(payment_credit.amount) of the bill's payments (migration 015, ADR0021). Balance = billed - paid + credit_forwarded - deposit_applied - credit_applied, so an overpaid bill reads 0, never negative. Do not join all three detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status: paid when paid - credit_forwarded + deposit_applied + credit_applied reaches billed, partial when it is above zero, otherwise overdue when the Asia/Manila calendar date of the read, (now() AT TIME ZONE 'Asia/Manila')::date, is after due_date, else unpaid (migration 022, ADR0035; migration 015 used the session's current_date). A deposit application is not a second payment row.
+Aggregate each source separately: billed = SUM(bill_item.amount), paid = SUM(payment.amount), deposit_applied = SUM(deposit_settlement.amount WHERE kind = 'deposit_apply'), credit_applied = SUM(credit_use.amount WHERE use_kind = 'bill_apply') on the consuming bill and credit_forwarded = SUM(payment.credit_forwarded_amount) of the bill's payments (migration 027, ADR0041). Balance = billed - paid + credit_forwarded - deposit_applied - credit_applied, so an overpaid bill reads 0, never negative. Do not join all detail sets before SUM. paid/partial/unpaid/overdue are derived, with no stored total or status: paid when paid - credit_forwarded + deposit_applied + credit_applied reaches billed, partial when it is above zero, otherwise overdue when the Asia/Manila calendar date of the read, (now() AT TIME ZONE 'Asia/Manila')::date, is after due_date, else unpaid (migration 022, ADR0035). A deposit application is not a second payment row.
 
 ### V2 v_tenant_balance - Tenant balance
 
@@ -705,11 +705,11 @@ Aggregate v_bill_paid by tenancy. The regular and final bill have different kind
 
 ### V3 v_repair_history - Repair history
 
-Join repair -> damage_report -> property_asset, retaining source IDs and chronological order. History is preserved by RESTRICT and no hard-delete route. Recurring detection remains a query over asset/category/reported_at, fixed at 3 reports in 6 months.
+Project upkeep_task WHERE task_type = 'damage_repair' joined to damage_report and left-joined to property_asset (migration 028, ADR0042), exposing task_id AS repair_id, action_description AS action, cost, completed_at AS repaired_at, recorded_by and created_at. History is preserved by RESTRICT and no hard-delete route. Recurring detection remains a query over asset/category/reported_at, fixed at 3 reports in 6 months.
 
 ### V4 v_credit_refund - Credit refund state
 
-One row per credit_refund with its payout, if any: status is paid when a credit_refund_payout row exists, otherwise owed (migration 016, ADR0022). transaction_reference, paid_at and recorded_by are null while owed. Nothing is stored or updated to change the status.
+One row per credit_refund exposing payout_recorded_by AS recorded_by (migration 027, ADR0041): status is 'paid' once payout fields are recorded, otherwise 'owed'. transaction_reference, paid_at and payout_recorded_by are NULL while status = 'owed' and all non-NULL when status = 'paid'.
 
 ## Reproducibility and lineage
 
@@ -717,9 +717,12 @@ For each table, primary/unique/composite keys, CHECKs, FK actions and indexes ar
 
 ## Applied foundation notes
 
-Migrations 001-014 reproduced the 30-table, 293-column, 68-FK model on isolated
-PG16; migration 015 (ADR0021 credit forward) adds payment_credit and
-credit_application for 32 tables, 302 columns and 72 FKs; migration 016 (ADR0022 credit refund) adds credit_refund, credit_refund_part and credit_refund_payout and the view v_credit_refund for 35 tables, 314 columns, 77 FKs and four views; migration 017 (ADR0023 verified-charge write) adds verified_charge_report for 36 tables, 318 columns and 79 FKs; migration 019 (ADR0029) adds two payment columns (320 columns); migration 020 (ADR0031) adds cancelled_at and cancel_reason to maintenance_task (322 columns); migration 021 (ADR0032 billing run reversal) adds billing_run_reversal for 37 tables, 326 columns and 81 FKs; migration 022 changes only the bill-status view clock. There are no new model fields or migration-ledger relation. Money checks
+Migrations 001-026 evolved the schema to 37 tables; migration 027 (ADR0041)
+consolidates the financial core into `payment` (with `credit_forwarded_amount`),
+`credit_use`, `credit_refund`, and `billing_cycle` (-4 tables), and migration 028
+(ADR0042) consolidates corrective repairs and routine maintenance into `upkeep_task`
+(-1 table), yielding the approved 32-table (27 domain + 5 infra), 323-column,
+79-FK, 4-view baseline. There is no separate migration-ledger table. Money checks
 retain their named inequalities and also reject PostgreSQL NaN in 011.
 Migrations 012/013 serialize bill-line creation with posting and preserve a
 charge's posted source cycle. Current capacity can shrink after occupants leave.

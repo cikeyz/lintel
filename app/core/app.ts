@@ -28,6 +28,7 @@ import { mountInspectionMaintenanceRoutes } from '../care/inspection-maintenance
 import { mountVerifiedChargeRoutes } from '../care/verified-charge-routes.ts';
 import { mountInspectionPerformRoutes } from '../care/inspection-perform-routes.ts';
 import { mountMaintenanceWriteRoutes } from '../care/maintenance-write-routes.ts';
+import { mountRestrictionRoutes } from '../care/restriction-routes.ts';
 import { mountDashboardRoutes } from '../care/dashboard-routes.ts';
 import { mountWebApp } from './static.ts';
 
@@ -101,6 +102,7 @@ export function createApp(options: AppOptions): Hono<Env> {
   mountVerifiedChargeRoutes(app, deps);
   mountInspectionPerformRoutes(app, deps);
   mountMaintenanceWriteRoutes(app, deps);
+  mountRestrictionRoutes(app, deps);
   mountDashboardRoutes(app, deps);
   options.extend?.(app, deps);
   // ADR0026 D1: the built SPA is served last, so every /v1 route above wins.

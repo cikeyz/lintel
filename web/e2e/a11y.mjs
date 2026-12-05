@@ -352,6 +352,8 @@ await check('dialog-traps-and-restores-focus', async () => {
   }
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+  // Radix FocusScope dispatches onUnmountAutoFocus in a setTimeout(0) after detachment.
+  await page.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 5000 }).catch(() => {});
   a = await active(page);
   assert(a.text === 'Record payment' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
   await page.close();
@@ -392,6 +394,7 @@ await check('maintenance-dialog-traps-and-restores-focus', async () => {
   }
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 15000 });
+  await page.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 5000 }).catch(() => {});
   a = await active(page);
   assert(a.text === 'Edit' && !a.inDialog, `focus after Escape is ${JSON.stringify(a)}`);
   await page.close();

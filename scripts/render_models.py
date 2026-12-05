@@ -3,7 +3,9 @@ from datetime import date
 from html import escape
 from pathlib import Path
 import argparse
+import os
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -69,7 +71,67 @@ def schema_inventory():
         if found:
             modules.append((found[2], int(found[3]), int(found[4])))
     module_of = {t: next((m for m, low, high in modules if low <= numbers[t] <= high), None) for t in domain}
+    # Reconcile post-consolidation module ownership (ADR0041 financial core, ADR0023 upkeep)
+    for t, mod in (
+        ('credit_use', 'Lintel Ledger'),
+        ('credit_refund', 'Lintel Ledger'),
+        ('verified_charge_report', 'Lintel Upkeep'),
+    ):
+        if t in module_of:
+            module_of[t] = mod
     return tables, domain, infra, views, module_of, numbers, sorted(sql)[-1][:3]
+
+
+def parse_composite_pks(dbml_text):
+    """Extract composite primary keys declared inside DBML indexes blocks."""
+    pks = {}
+    current = None
+    in_indexes = False
+    for line in dbml_text.splitlines():
+        table = re.match(r'^Table (\w+) \{', line)
+        if table:
+            current = table[1]
+            in_indexes = False
+            continue
+        if current is None:
+            continue
+        stripped = line.strip()
+        if stripped == '}' and not in_indexes:
+            current = None
+            continue
+        if stripped.startswith('indexes {'):
+            in_indexes = True
+            match = re.search(r'\(([^)]+)\)\s*\[pk\]', stripped)
+            if match:
+                pks[current] = tuple(c.strip() for c in match[1].split(','))
+            if stripped.endswith('}'):
+                in_indexes = False
+            continue
+        if in_indexes:
+            if stripped == '}':
+                in_indexes = False
+                continue
+            match = re.search(r'\(([^)]+)\)\s*\[pk\]', stripped)
+            if match:
+                pks[current] = tuple(c.strip() for c in match[1].split(','))
+    return pks
+
+
+def find_dot():
+    found = shutil.which('dot')
+    if found:
+        return found
+    candidates = [
+        Path('C:/Program Files/Graphviz/bin/dot.exe'),
+        Path('C:/Program Files (x86)/Graphviz/bin/dot.exe'),
+    ]
+    local_app = os.environ.get('LOCALAPPDATA')
+    if local_app:
+        candidates.extend(sorted(Path(local_app, 'Programs', 'Graphviz').glob('**/bin/dot.exe')))
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return 'dot'
 
 
 def quoted(value):
@@ -78,30 +140,32 @@ def quoted(value):
 
 def render(path, lines):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('\n'.join(lines) + '\n')
-    subprocess.run(['dot', '-Tsvg', str(path), '-o', str(path.with_suffix('.svg'))], check=True)
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    subprocess.run([find_dot(), '-Tsvg', str(path), '-o', str(path.with_suffix('.svg'))], check=True)
     ET.parse(path.with_suffix('.svg'))
 
 
 def model_diagrams():
     tables, domain_list, infra, views, module_of, numbers, last_migration = schema_inventory()
-    names = list(tables)
+    composite_pks = parse_composite_pks((ROOT / 'docs/02-data/erd.dbml').read_text(encoding='utf-8'))
     domain = set(domain_list)
     unassigned = [t for t in domain_list if module_of[t] is None]
     first, last = min(numbers.values()), max(numbers.values())
     groups = ', '.join(f'{sum(1 for t in domain_list if module_of[t] == m)} {m.split()[-1]}' for m in dict.fromkeys(v for v in module_of.values() if v))
     later = f', {len(unassigned)} T{min(numbers[t] for t in unassigned):02d}-T{max(numbers[t] for t in unassigned):02d} with no PRD module range' if unassigned else ''
-    base = ['graph [fontname="DejaVu Sans", bgcolor="white", pad="0.4", nodesep="0.35", ranksep="0.8"];',
-            'node [fontname="DejaVu Sans", fontsize=11];', 'edge [fontname="DejaVu Sans", fontsize=9, color="#607080"];']
+    base = ['graph [fontname="Sans", bgcolor="white", pad="0.5", nodesep="0.45", ranksep="0.95", splines=true, overlap=false];',
+            'node [fontname="Sans", fontsize=11];', 'edge [fontname="Sans", fontsize=9, color="#607080"];']
     view_names = ', '.join(views)
     logical = ['digraph Logical {', 'rankdir=LR;', *base,
-               f'label="Lintel logical ERD | {AS_OF} | Authored, G1 review pending; applied on PostgreSQL 16 through migration {last_migration}\\n{len(tables)} tables: {len(domain_list)} domain T{first:02d}-T{last:02d} ({groups}{later}) + {len(infra)} infra; {len(views)} derived views ({view_names}). Blue: Ledger; green: Upkeep; teal: later domain tables; grey: infra. PK underlined; FK endpoints show required/optional and crow foot. Full live fields.";', 'labelloc=t;']
+               f'label="Lintel logical ERD | {AS_OF} | 32-table baseline (migrations 001-{last_migration})\\n{len(tables)} tables: {len(domain_list)} domain T{first:02d}-T{last:02d} ({groups}{later}) + {len(infra)} infra; {len(views)} derived views ({view_names}). Blue: Ledger; green: Upkeep; grey: infra. PK underlined; FK endpoints show required/optional and crow foot.";', 'labelloc=t;']
     palette = {'Lintel Ledger': '#00599C', 'Lintel Upkeep': '#446844', None: '#1F6F78'}
     for table, fields in tables.items():
         color = palette[module_of[table]] if table in domain else '#505766'
+        table_cpks = composite_pks.get(table, ())
         rows = []
         for field, spec in fields.items():
-            name = '<U>' + escape(field) + '</U>' if 'pk' in spec['options'] else escape(field)
+            is_pk = 'pk' in spec['options'] or field in table_cpks
+            name = '<U>' + escape(field) + '</U>' if is_pk else escape(field)
             mark = ' FK' if spec['ref'] else ''
             rows.append(f'<TR><TD ALIGN="LEFT">{name}{mark}</TD><TD ALIGN="LEFT">{escape(spec["type"])} {"?" if spec["nullable"] else "!"}</TD></TR>')
         label = f'<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="{color}"><FONT COLOR="white"><B>{table}</B></FONT></TD></TR>{"".join(rows)}</TABLE>>'
@@ -121,15 +185,22 @@ def model_diagrams():
     render(ROOT / 'docs/02-data/exports/erd-logical.dot', logical)
 
     chen = ['graph Chen {', 'rankdir=LR;', *base,
-            f'label="Lintel Chen conceptual ERD | {AS_OF} | Authored, G1 review pending\\n{len(domain_list)} domain entities + dashed repair-history view; {len(infra)} infra tables excluded. Double box: weak; diamond-in-box: associative. Double line: total child participation. Key attributes underlined. Other attributes: logical sheet/dictionary.";', 'labelloc=t;']
+            f'label="Lintel Chen conceptual ERD | {AS_OF} | 32-table baseline (migrations 001-{last_migration})\\n{len(domain_list)} domain entities + dashed v_repair_history view; {len(infra)} infra tables excluded. Double box: weak; diamond-in-box: associative. Double line: total child participation. Key attributes underlined. Other attributes: logical ERD / data dictionary.";', 'labelloc=t;']
     weak = {'bed_space', 'bill_item'}
-    associative = {'tenancy', 'bill_item', 'utility_allocation', 'verified_charge'}
+    associative = {'tenancy', 'bill_item', 'utility_allocation', 'verified_charge', 'verified_charge_report'}
     for table in domain_list:
         title = table.upper() + ('\nassociative' if table in associative else '')
         label = f'<<TABLE BORDER="0"><TR><TD>{table.upper()}</TD></TR><TR><TD><FONT POINT-SIZE="22">&#9671;</FONT> associative</TD></TR></TABLE>>' if table in associative else quoted(title)
         chen.append(f'{table} [shape=box, peripheries={2 if table in weak else 1}, color="#00599C", label={label}];')
         fields = tables[table]
-        key = 'space_label' if table == 'bed_space' else 'item_key' if table == 'bill_item' else next(iter(fields))
+        if table == 'bed_space':
+            key = 'space_label'
+        elif table == 'bill_item':
+            key = 'item_key'
+        elif table in composite_pks:
+            key = ', '.join(composite_pks[table])
+        else:
+            key = next((f for f, s in fields.items() if 'pk' in s['options']), next(iter(fields)))
         attribute = f'{table}_key'
         chen.append(f'{attribute} [shape=ellipse, label=<<U>{escape(key)}</U>>]; {table} -- {attribute};')
     number = 0
@@ -146,7 +217,9 @@ def model_diagrams():
             chen.append(f'{rel} -- {child} [label="{ "0..1" if "unique" in spec["options"] else "N" }"{total}];')
     if 'v_repair_history' not in views:
         raise SystemExit('v_repair_history is not defined in db/migrations')
-    chen.append('v_repair_history [shape=box, style=dashed, label="V_REPAIR_HISTORY\\nderived"]; repair -- v_repair_history [style=dashed, label="derived"];')
+    if 'upkeep_task' not in domain:
+        raise SystemExit('upkeep_task is not defined in domain tables')
+    chen.append('v_repair_history [shape=box, style=dashed, label="V_REPAIR_HISTORY\\nderived"]; upkeep_task -- v_repair_history [style=dashed, label="derived"];')
     chen.append('}')
     render(ROOT / 'docs/02-data/exports/erd-chen.dot', chen)
     return {'tables': len(tables), 'domain': len(domain_list), 'infra': len(infra), 'views': len(views), 'relations': number}

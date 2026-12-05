@@ -1,6 +1,6 @@
 /*
  * Brand theme: Narra Evergreen (finalists X Door hanger and P Receipt L).
- * NOT ACTIVE. To apply it, uncomment its @import line in src/styles/index.css.
+ * Active theme, imported by src/styles/index.css.
  * Source hex: docs/06-brand/identity/palette-catalogue.md (Tile #173B34,
  * Main #F2F3EE, Accent #A87A22, Secondary #4E6B63). Steps not in the
  * catalogue (hover, tint, ink, lines) are derived here and measured by

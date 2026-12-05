@@ -47,14 +47,14 @@ export function AppShell() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-8 focus:top-8 focus:z-50 focus:rounded-control focus:bg-surface focus:px-12 focus:py-6">
         Skip to content
       </a>
-      <header className="lt-no-print bg-beam text-on-beam">
-        <div className="mx-auto flex h-48 max-w-[1248px] items-stretch gap-16 px-16 lg:gap-32 lg:px-24">
-          <NavLink to={homeFor(me.user.role)} className="flex items-center rounded-control" aria-label={`${brand.name} home`}>
+      <header className="lt-no-print sticky top-0 z-30 border-b-2 border-brick/65 bg-beam text-on-beam shadow-card">
+        <div className="mx-auto flex h-56 max-w-[1248px] items-stretch gap-16 px-16 lg:gap-24 lg:px-24">
+          <NavLink to={homeFor(me.user.role)} className="flex shrink-0 items-center rounded-control" aria-label={`${brand.name} home`}>
             <BrandMark />
           </NavLink>
-          <nav aria-label="Sections" className="flex min-w-0 flex-1 items-stretch gap-4">
+          <nav aria-label="Sections" className="flex min-w-0 flex-1 items-stretch gap-4 overflow-x-auto">
             {inMenu && active ? (
-              <span className="relative flex items-center whitespace-nowrap px-8 text-md font-label text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:bg-brick">
+              <span className="relative flex items-center whitespace-nowrap px-10 text-md font-label text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:rounded-control after:bg-brick">
                 {active.label}
               </span>
             ) : null}
@@ -64,8 +64,10 @@ export function AppShell() {
                 to={item.to}
                 aria-current={active === item ? 'page' : undefined}
                 className={[
-                  'relative flex items-center whitespace-nowrap px-8 text-md font-label',
-                  active === item ? 'text-on-beam after:absolute after:inset-x-8 after:bottom-0 after:h-3 after:bg-brick' : 'text-on-beam-2 hover:text-on-beam',
+                  'relative my-8 flex items-center whitespace-nowrap rounded-control px-10 text-md font-label transition-[background-color,color] duration-100',
+                  active === item
+                    ? 'bg-on-beam/12 text-on-beam after:absolute after:inset-x-8 after:-bottom-8 after:h-3 after:bg-brick'
+                    : 'text-on-beam-2 hover:bg-on-beam/8 hover:text-on-beam',
                 ].join(' ')}
               >
                 {item.label}
@@ -73,7 +75,7 @@ export function AppShell() {
             ))}
           </nav>
           <Menu>
-            <MenuTrigger className="my-auto flex h-32 max-w-[40vw] items-center gap-8 rounded-control px-8 text-sm text-on-beam-2 hover:text-on-beam data-[state=open]:text-on-beam">
+            <MenuTrigger className="my-auto flex h-36 shrink-0 max-w-[40vw] items-center gap-8 rounded-control border border-on-beam/20 bg-on-beam/10 px-12 text-sm text-on-beam hover:bg-on-beam/16 data-[state=open]:bg-on-beam/20">
               <span className="truncate">{inMenu ? 'Menu' : me.user.email}</span>
               <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" fill="none">
                 <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
@@ -99,9 +101,11 @@ export function AppShell() {
           </Menu>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-[1248px] px-16 pb-48 pt-24 outline-none focus:shadow-none lg:px-24 lg:pt-32">
-        <Outlet />
-      </main>
+      <div className="lt-shell-band">
+        <main id="main" tabIndex={-1} className="relative z-10 mx-auto max-w-[1248px] px-16 pb-48 pt-24 outline-none focus:shadow-none lg:px-24 lg:pt-28">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
