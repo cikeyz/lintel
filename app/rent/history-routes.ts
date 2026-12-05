@@ -72,7 +72,9 @@ export function mountHistoryRoutes(app: Hono<Env>, deps: Deps): void {
     const q = readQuery<CycleQuery>(c);
     const parts = [staffPropertyPredicate(c.get('actor'), sql`bc.property_id`), sql`bc.status IN ('posted', 'reversed')`];
     if (q.propertyCode !== undefined) parts.push(sql`p.property_code = ${q.propertyCode}`);
-    if (q.status !== undefined) parts.push(sql`bc.status = ${q.status}`);
+    if (q.status !== undefined) {
+      parts.push(q.status === 'posted' ? sql`bc.status IN ('posted', 'reversed')` : sql`bc.status = ${q.status}`);
+    }
     const where = sql.join(parts, sql` AND `);
     const rows = await db.execute<CycleRow>(sql`${cycleSelect} WHERE ${where} ORDER BY bc.created_at, bc.cycle_id ${pageSql(q)}`);
     const n = await total(sql`FROM billing_cycle bc JOIN property p ON p.property_id = bc.property_id`, where);

@@ -634,4 +634,46 @@ describe('BE-X2 financial statement & credit-use reconciliation', () => {
     expect(await dbViewBalanceCentavos(bMax)).toBe(0);
     expect(await dbTenantBalanceCentavos('TEN-REC-MAX')).toBe(0);
   });
+
+  it('TC-FR-006-APP-17 includes both normal posted and reversed cycles in GET /v1/billing/runs?status=posted with accurate counts, pagination, and property scope', async () => {
+    const unfilteredRes = await get(h, '/v1/billing/runs?propertyCode=PROP-REC&limit=50', { Cookie: landlord.cookie });
+    expect(unfilteredRes.status).toBe(200);
+    const unfiltered = await unfilteredRes.json() as { items: { cycleCode: string; propertyCode: string; status: string; reversedAt: string | null }[]; total: number };
+
+    const postedRes = await get(h, '/v1/billing/runs?propertyCode=PROP-REC&status=posted&limit=50', { Cookie: landlord.cookie });
+    expect(postedRes.status).toBe(200);
+    const posted = await postedRes.json() as { items: { cycleCode: string; propertyCode: string; status: string; reversedAt: string | null }[]; total: number };
+
+    expect(posted.total).toBe(unfiltered.total);
+    expect(posted.items.map(i => i.cycleCode)).toEqual(unfiltered.items.map(i => i.cycleCode));
+    expect(posted.items.every(i => i.status === 'posted' && i.propertyCode === 'PROP-REC')).toBe(true);
+
+    const normal = posted.items.find(i => i.cycleCode === 'CYC-REC-2025-01');
+    const reversed = posted.items.find(i => i.cycleCode === 'CYC-REC-2025-05');
+    expect(normal).toBeTruthy();
+    expect(normal?.reversedAt).toBeNull();
+    expect(reversed).toBeTruthy();
+    expect(reversed?.status).toBe('posted');
+    expect(reversed?.reversedAt).not.toBeNull();
+
+    // Property scope excludes ungranted PROP-REC-C and PROP-REC-MAX runs.
+    expect(posted.items.some(i => i.propertyCode === 'PROP-REC-C' || i.propertyCode === 'PROP-REC-MAX')).toBe(false);
+
+    // Pagination total and Link stay consistent with status=posted.
+    const pagedRes = await get(h, '/v1/billing/runs?propertyCode=PROP-REC&status=posted&limit=2', { Cookie: landlord.cookie });
+    expect(pagedRes.status).toBe(200);
+    const paged = await pagedRes.json() as { items: unknown[]; total: number };
+    expect(paged.items).toHaveLength(2);
+    expect(paged.total).toBe(posted.total);
+    expect(pagedRes.headers.get('X-Total-Count')).toBe(String(posted.total));
+    expect(pagedRes.headers.get('Link')).toContain('status=posted');
+
+    // Single-run detail preserves posted status and non-null reversedAt.
+    const detailRes = await get(h, '/v1/billing/runs/CYC-REC-2025-05', { Cookie: landlord.cookie });
+    expect(detailRes.status).toBe(200);
+    const detail = await detailRes.json() as { cycleCode: string; status: string; reversedAt: string | null };
+    expect(detail.cycleCode).toBe('CYC-REC-2025-05');
+    expect(detail.status).toBe('posted');
+    expect(detail.reversedAt).not.toBeNull();
+  });
 });
